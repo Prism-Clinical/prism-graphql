@@ -7,6 +7,7 @@ import type { PplCode, PplDiagnostic } from './diagnostic';
 import { lowerOverrides, lowerRoutes } from './lower-routes';
 import { locationOf, lowerCondition } from './lower-conditions';
 import { lowerAsk, lowerEvidence, pinnedId } from './lower-evidence';
+import { inSeveralFiles } from './names';
 import type { NameTable } from './names';
 import { notAvailableYet, type NotAvailableForm } from './not-available';
 import { checkPeriod, periodThatNames } from './period';
@@ -153,7 +154,7 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
         report('NOT_AVAILABLE_YET', node.ask.span, "A question can be asked only when 'admit' lists the kind 'ClinicianDocumented', because the answer is recorded as one.");
       }
     }
-    if (contract && contract.kind !== 'hole' && !expansions.has(contract.valueSet)) {
+    if (contract && contract.kind !== 'hole' && !expansions.has(contract.valueSet) && !inSeveralFiles(tree)) {
       report('UNDEFINED_REFERENCE', node.concept!.span, `The value set "${node.concept!.value}" has no expansion, so no record could match it. Add an 'expansion' for it.`);
     }
     if (failed || contract === null) return null;
@@ -255,6 +256,11 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
     expansion(statement);
   }
 
+  rule = null;
+  if (tree.part) unavailable('part', tree.part.span);
+  if (tree.parts) unavailable('parts', tree.parts.span);
+  for (const include of tree.includes ?? []) unavailable('include', include.span);
+
   const declarations: CompiledDeclaration[] = [];
   const references: CompiledReference[] = [];
   const applicabilities: TextNode[] = [];
@@ -338,7 +344,7 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
     }
   }
   rule = null;
-  if (applicabilities.length === 0) {
+  if (applicabilities.length === 0 && !inSeveralFiles(tree)) {
     report('MISSING_CLAUSE', tree.library.span, "This program has no 'applicability'. Every program says whom it is for; write applicability \"In scope\": true if it is for everyone.");
   }
 

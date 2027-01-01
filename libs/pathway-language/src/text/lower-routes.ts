@@ -2,6 +2,7 @@ import type { CompiledDeclaration, Expr } from '../compile/types';
 import { compareCodePoints } from '../s1/resolve';
 import type { PplCode, PplDiagnostic } from './diagnostic';
 import { locationOf, lowerCondition } from './lower-conditions';
+import { inSeveralFiles } from './names';
 import type { NameTable } from './names';
 import type { Span } from './span';
 import type { ProgramNode, RecommendationNode, RecommendNode, RouteNode, TextNode } from './tree';
@@ -139,7 +140,8 @@ export function lowerRoutes(tree: ProgramNode, names: NameTable, applicabilityId
     if (recommendation.indicated?.kind !== 'routes') continue;
     const name = recommendation.name.value;
     if (!named.has(name)) {
-      reporter(name)('RECOMMENDATION_NOT_REACHED', recommendation.indicated.span, `"${name}" is indicated by routes, and no route leads to it. Write recommend "${name}" in a root or a step, or give it a condition with 'indicated when'.`);
+      // In a plan in several files the route may be in another one.
+      if (!inSeveralFiles(tree)) reporter(name)('RECOMMENDATION_NOT_REACHED', recommendation.indicated.span, `"${name}" is indicated by routes, and no route leads to it. Write recommend "${name}" in a root or a step, or give it a condition with 'indicated when'.`);
       continue;
     }
     const own = routes.get(name) ?? [];

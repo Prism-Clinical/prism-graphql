@@ -16,9 +16,21 @@ grammar Ppl;
 
 // ---- Program -------------------------------------------------------------------------------
 
-// [PPL]
+// [PPL] `parts` and `include` are read anywhere, and so are `nonclinical` and `rationale` in a part, so that
+// build-tree.ts can say where each belongs (R-FILE-1, R-FILE-2, R-FILE-9).
 program
-    : 'ppl' NUMBER libraryDefinition 'nonclinical'? rationaleClause? (statement | definitionsSection)* EOF
+    : 'ppl' NUMBER (libraryDefinition | partDefinition) 'nonclinical'? rationaleClause?
+      (partsDeclaration | includeDefinition | statement | definitionsSection)* EOF
+    ;
+
+// [PPL] The header of a part of a plan in several files (R-FILE-2). A part has the plan's version.
+partDefinition
+    : 'part' identifier 'of' qualifiedIdentifier
+    ;
+
+// [PPL] Every part of the plan, by name (R-FILE-1).
+partsDeclaration
+    : 'parts' identifier (',' identifier)*
     ;
 
 // [PPL] The one place for what gives a name its meaning: codesystem, valueset, expansion, citation, period (R-DEF-1).
@@ -56,6 +68,16 @@ statement
 // [CQL]
 libraryDefinition
     : 'library' qualifiedIdentifier ('version' versionSpecifier)?
+    ;
+
+// [CQL] PPL requires the version; build-tree.ts reports one that is missing (R-FILE-9).
+includeDefinition
+    : 'include' qualifiedIdentifier ('version' versionSpecifier)? ('called' localIdentifier)?
+    ;
+
+// [CQL]
+localIdentifier
+    : identifier
     ;
 
 // [CQL, reduced] no access modifier
@@ -185,6 +207,12 @@ identifier
     | QUOTEDIDENTIFIER
     ;
 
+// [PPL] A name that refers to a definition. The short name of a shared file may stand before it, as in
+// Obstetrics."At term" (R-FILE-10). A condition needs no such rule: an expression already reads a dot.
+reference
+    : (identifier '.')? identifier
+    ;
+
 // ---- Prism declarations --------------------------------------------------------------------
 // Clauses may come in any order and repeat here, so that a later check can report a repeated or
 // missing clause by name and with both lines (R-LANG-4).
@@ -197,7 +225,7 @@ annotation
 
 // [PPL]
 citesClause
-    : 'cites' identifier (',' identifier)*
+    : 'cites' reference (',' reference)*
     ;
 
 // [PPL]
@@ -207,12 +235,12 @@ rationaleClause
 
 // [PPL]
 expansionDeclaration
-    : 'expansion' identifier 'covers' identifier (',' identifier)* 'codes' ('none' | '{' (expansionCode (',' expansionCode)*)? '}')
+    : 'expansion' reference 'covers' reference (',' reference)* 'codes' ('none' | '{' (expansionCode (',' expansionCode)*)? '}')
     ;
 
 // [PPL]
 expansionCode
-    : codeId 'from' identifier
+    : codeId 'from' reference
     ;
 
 // [PPL] The source lines this program accounts for (R-VIEW-2 of the language improvements design).
@@ -247,8 +275,8 @@ periodDeclaration
 // [PPL] `starts`, `ends`, `before` and `after` are CQL's interval words. Here they are clauses, never operators.
 periodClause
     : 'one' 'for' 'each' identifier                                                                 #periodOneForEach
-    | 'starts' ('on' | quantity ('before' | 'after') | identifier 'before') identifier              #periodStarts
-    | 'ends' 'on' identifier                                                                        #periodEnds
+    | 'starts' ('on' | quantity ('before' | 'after') | identifier 'before') reference               #periodStarts
+    | 'ends' 'on' reference                                                                         #periodEnds
     | 'lasts' 'at' 'most' quantity                                                                  #periodLasts
     | 'check' 'visits'                                                                              #periodCheckVisits
     ;
@@ -270,15 +298,15 @@ selectionClause
     : 'policy' STRING 'version' versionSpecifier                                        #selectPolicy
     | 'records' STRING 'version' versionSpecifier                                       #selectRecords
     | 'sources' STRING (',' STRING)*                                                    #selectSources
-    | 'concept' 'in' identifier                                                         #selectConcept
+    | 'concept' 'in' reference                                                          #selectConcept
     | 'corrections' STRING 'version' versionSpecifier                                   #selectCorrections
     | 'admit' admitRule (',' admitRule)*                                                #selectAdmit
     | 'current' 'within' quantity                                                       #selectCurrent
-    | 'counts' 'from' quantity 'after' identifier countsWhenMissing?                    #selectCountsFrom
-    | 'not' 'within' quantity 'after' identifier countsWhenMissing?                     #selectNotWithin
+    | 'counts' 'from' quantity 'after' reference countsWhenMissing?                     #selectCountsFrom
+    | 'not' 'within' quantity 'after' reference countsWhenMissing?                      #selectNotWithin
     | 'use' ('agreed' | 'latest' | 'first') ('only' 'when' usePair (',' usePair)*)?     #selectUse
     | 'ask' 'clinician' STRING 'answers' STRING (',' STRING)* settlesClause?            #selectAsk
-    | 'during' ('current' | 'earlier') identifier ('through' quantity 'after')?         #selectDuring
+    | 'during' ('current' | 'earlier') reference ('through' quantity 'after')?          #selectDuring
     ;
 
 // [PPL]
@@ -336,7 +364,7 @@ undecidedType
 
 // [PPL]
 undecidedReference
-    : 'undecided' identifier
+    : 'undecided' reference
     ;
 
 // [PPL]
@@ -366,7 +394,7 @@ recommendationClause
     | 'indicated' 'by' 'routes'                                                     #recommendationByRoutes
     | 'requires' conditionList                                                      #recommendationRequires
     | 'excluded' 'when' conditionList                                               #recommendationExcluded
-    | 'overrides' identifier (',' identifier)*                                      #recommendationOverrides
+    | 'overrides' reference (',' reference)*                                        #recommendationOverrides
     | 'safety' (STRING 'version' versionSpecifier | undecidedReference | 'none')    #recommendationSafety
     | 'review' 'clinician' ('with' 'patient')?                                      #recommendationReview
     ;
@@ -374,7 +402,7 @@ recommendationClause
 // [PPL] 'list' marks a whole undecided list, so the parser never needs the declared type (R-UND-7).
 conditionList
     : 'none'                                #noConditions
-    | 'undecided' 'list' identifier         #undecidedConditions
+    | 'undecided' 'list' reference          #undecidedConditions
     | expression (',' expression)*          #someConditions
     ;
 
@@ -397,7 +425,7 @@ nodeItem
     | 'choice' identifier 'one' 'of' annotation* '{' optionDeclaration* '}' #choiceItem
     | 'group' identifier annotation* '{' nodeItem* '}'                      #groupItem
     | 'stop' 'when' expression annotation*                                  #stopItem
-    | 'recommend' identifier                                                #recommendItem
+    | 'recommend' reference                                                 #recommendItem
     ;
 
 // [PPL]
@@ -407,7 +435,7 @@ optionDeclaration
 
 // [PPL] Names two events (R-SEQ-1).
 sequenceDeclaration
-    : 'sequence' identifier ':' identifier ('after' | 'before') identifier
+    : 'sequence' identifier ':' reference ('after' | 'before') reference
     ;
 
 // ---- Readings, events, known, only one (clinical vocabulary design 5 and 6; language improvements 5 and 8.1) ----
@@ -415,7 +443,7 @@ sequenceDeclaration
 // [PPL] The short form `reading "N": "Reading" at "Event"` takes no clause (time addendum, R-AT-1). Clauses are
 // read after it all the same, so that the error can say so.
 readingDeclaration
-    : 'reading' identifier (':' identifier 'at' identifier)? (readingClause | annotation)*
+    : 'reading' identifier (':' reference 'at' reference)? (readingClause | annotation)*
     ;
 
 // [PPL] 'established when' and 'refuted when' are read so that the error can say they belong to evidence.
@@ -423,8 +451,8 @@ readingClause
     : selectionClause                                               #readingSelection
     | 'unit' unit 'step' quantity                                   #readingUnit
     | 'value' identifier                                            #readingValue
-    | 'advances' 'daily' ('while' identifier)?                      #readingAdvances
-    | 'reaches' quantity 'on' identifier ('while' identifier)?      #readingReaches
+    | 'advances' 'daily' ('while' reference)?                       #readingAdvances
+    | 'reaches' quantity 'on' identifier ('while' reference)?       #readingReaches
     | ('established' | 'refuted') 'when' criterion                  #readingCriterion
     ;
 
@@ -443,12 +471,12 @@ eventClause
 
 // [PPL] Every cause is read, so that the error for 'conflicting' and 'invalid' can say why (R-KNOWN-3).
 knownDeclaration
-    : 'known' identifier ':' identifier 'false' 'when' settledCause (',' settledCause)*
+    : 'known' identifier ':' reference 'false' 'when' settledCause (',' settledCause)*
     ;
 
 // [PPL] One name is read, so that the error can ask for two (R-ONE-1).
 onlyOneDeclaration
-    : 'only' 'one' identifier ':' identifier (',' identifier)*
+    : 'only' 'one' identifier ':' reference (',' reference)*
     ;
 
 // ---- Case files (SPEC 4.4) ------------------------------------------------------------------

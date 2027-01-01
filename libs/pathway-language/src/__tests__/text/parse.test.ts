@@ -146,7 +146,7 @@ describe('parseProgram', () => {
     ]);
     expect(parse('library X')).toMatchObject([{ message: "Expected 'ppl' at the start of the file, but found 'library'." }]);
     expect(parse('ppl 2\ndefine "A": "B"')).toMatchObject([
-      { message: "Expected 'library' after '2', but the header ends here.", span: { start: { line: 1, column: 6 } } },
+      { message: "Expected 'library' or 'part' after '2', but the header ends here.", span: { start: { line: 1, column: 6 } } },
     ]);
   });
 

@@ -15,6 +15,7 @@ import { PplParser } from './grammar/generated/PplParser';
 import type { ProgramContext } from './grammar/generated/PplParser';
 import { scanSource, type Unclosed } from './source';
 import type { Position } from './span';
+import { belongsInMainFile } from './text';
 import type { ProgramNode } from './tree';
 
 const literal = (word: string): number => {
@@ -28,6 +29,8 @@ const literal = (word: string): number => {
  * `covers` only before text in single quotes.
  */
 const STATEMENT_WORDS = [
+  'parts',
+  'include',
   'codesystem',
   'valueset',
   'expansion',
@@ -42,11 +45,20 @@ const STATEMENT_WORDS = [
   'event',
   'known',
 ].map(literal);
-const STATEMENT_STARTS = new Set(STATEMENT_WORDS);
+const PARTS = literal('parts');
+const INCLUDE = literal('include');
+/** Words that an older program could use as a name without quotes, so it is told to quote them in a condition too (P6.26). */
+const NEW_WORDS = new Set(['part', 'parts']);
+/** All of them but two: `parts` and `include` begin one only before a name or text, so a field written `parts` stays in its statement. */
+const STATEMENT_STARTS = new Set(STATEMENT_WORDS.filter((type) => type !== PARTS && type !== INCLUDE));
 /** Words that begin a statement of the routes, and words that begin something inside a node. */
 const ROUTE_STARTS = ['root', 'group', 'sequence'].map(literal);
 const NODE_WORDS = ['step', 'choice', 'option', 'stop', 'recommend'].map(literal);
 const ROUTE_WORDS = new Set([...ROUTE_STARTS, ...NODE_WORDS]);
+/** The words that stand directly before a name that is being defined. `undecided` and `only one` are looked at where they are used. */
+const BEFORE_NEW_NAME = new Set(
+  ['codesystem', 'valueset', 'citation', 'period', 'evidence', 'applicability', 'define', 'finding', 'recommendation', 'reading', 'event', 'known', 'root', 'group', 'sequence', 'step', 'choice', 'option'].map(literal),
+);
 const OPEN_BRACE = literal('{');
 const CLOSE_BRACE = literal('}');
 const UNDECIDED = literal('undecided');
@@ -123,15 +135,15 @@ const wordOfLanguage = (token: Token): string => `${show(token)} is a word of th
 
 /**
  * Parses one statement, or the header or a whole program when `header` is true. Gives the parse, or its first
- * syntax error. `following` is the first token of the next statement.
+ * syntax error. `following` is the first token of the next statement. `inPart` says the file is a part of a plan.
  */
-function parsePiece(tokens: readonly Token[], header: boolean, following?: Token): ProgramContext | (Problem & Break) {
+function parsePiece(tokens: readonly Token[], header: boolean, following?: Token, inPart = false): ProgramContext | (Problem & Break) {
   const broke: Break = { atEnd: false, wantsName: false, afterFirstWord: false };
-  const result = readPiece(tokens, header, following, broke);
+  const result = readPiece(tokens, header, following, broke, inPart);
   return 'at' in result ? { ...result, ...broke } : result;
 }
 
-function readPiece(tokens: readonly Token[], header: boolean, following: Token | undefined, broke: Break): ProgramContext | Problem {
+function readPiece(tokens: readonly Token[], header: boolean, following: Token | undefined, broke: Break, inPart: boolean): ProgramContext | Problem {
   const all = header ? [...tokens] : [...HEADER, ...tokens];
   const parser = new PplParser(new CommonTokenStream(new ListTokenSource(all)));
   parser.removeErrorListeners();
@@ -209,6 +221,19 @@ function readPiece(tokens: readonly Token[], header: boolean, following: Token |
     return { at, end, message };
   }
 
+  // A plan in several files (R-FILE-1, R-FILE-2, R-FILE-10).
+  if ((opens === 'parts' || opens === 'include') && (written === 'nonclinical' || written === 'rationale')) {
+    if (inPart) return { at, end, message: belongsInMainFile(written === 'rationale' ? "The plan's 'rationale'" : "'nonclinical'") };
+    return { at, end, message: `'${written}' stands directly after the 'library' line, before 'parts' and 'include'. Move it there.` };
+  }
+  if (header && inPart && written === 'version') {
+    return { at, end, message: "A part has no version of its own. It has the version of its plan, which stands in the main file." };
+  }
+  // ponytail: looks only at the word before the name, so a clause word that is also in the list would match; none is.
+  if (written === '.' && isName(previous) && (BEFORE_NEW_NAME.has(all[index - 2]?.type ?? -1) || (within === 2 && opens === 'undecided') || (within === 3 && opens === 'only'))) {
+    return { at, end, message: `This is where a name is given, so no short name can stand before it. A short name and a dot, as in Obstetrics."At term", are for using a name of a shared file.` };
+  }
+
   // A start of a period with a part left out. `starts "E"` would otherwise read "E" as the field that gives a length.
   const beforeThat = all[index - 2]?.text;
   if (opens === 'period' && ((previous?.text === 'starts' && ['before', 'after'].includes(written)) || (beforeThat === 'starts' && isName(previous)))) {
@@ -218,7 +243,7 @@ function readPiece(tokens: readonly Token[], header: boolean, following: Token |
   // Rejected CQL is named, with its reason from the ledger (R-CQL-2).
   const place = { startsCondition: expected.includes(literal('not')), opens };
   // A word of CQL or of PPL where only a name fits (R-LANG-12).
-  if (!atEnd && !place.startsCondition && expected.includes(PplParser.IDENTIFIER) && /^[A-Za-z_]/.test(offending.text ?? '') && !['function', 'fluent'].includes(offending.text!)) {
+  if (!atEnd && (!place.startsCondition || NEW_WORDS.has(written)) && expected.includes(PplParser.IDENTIFIER) && /^[A-Za-z_]/.test(offending.text ?? '') && !['function', 'fluent'].includes(offending.text!)) {
     return { at, end, message: wordOfLanguage(offending) };
   }
   const refused = atEnd ? null : refusedAt(all, index, place);
@@ -382,7 +407,10 @@ export function parseProgram(
     const defines = DEFINITION_STARTS.has(word.type);
     if (defines === inside) return null;
     const holds = `${DEFINITION_WORDS.slice(0, -1).join(', ')} and ${DEFINITION_WORDS.at(-1)}`;
-    const message = defines
+    const top = word.type === PARTS || word.type === INCLUDE;
+    const message = top
+      ? `'${word.text}' does not belong in the definitions section. It stands at the top of the file, before every other statement. Move it there.`
+      : defines
       ? `${word.text === 'expansion' ? 'An' : 'A'} ${word.text} belongs in the definitions section. Move it into definitions { … }, the one place for every ${holds}.`
       : `${show(word)} does not belong in the definitions section, which holds only ${holds}. Move this statement out of its braces.`;
     return { at: startOf(word), end: endOf(word), message };
@@ -420,7 +448,10 @@ export function parseProgram(
     const routeWord = ROUTE_WORDS.has(token.type) && (token.text === 'stop' ? tokens[i + 1]?.text === 'when' : isName(tokens[i + 1]));
     const startsStatement =
       STATEMENT_STARTS.has(token.type) ||
+      ((token.type === PARTS || token.type === INCLUDE) && (isName(tokens[i + 1]) || tokens[i + 1]?.type === PplParser.STRING)) ||
       (token.type === UNDECIDED && isName(tokens[i + 1]) && tokens[i + 2]?.type === COLON) ||
+      // The same with a short name before the new name, which is a mistake that is then named where it is.
+      (token.type === UNDECIDED && isName(tokens[i + 1]) && tokens[i + 2]?.text === '.' && isName(tokens[i + 3]) && tokens[i + 4]?.type === COLON) ||
       (token.type === COVERS && tokens[i + 1]?.type === PplParser.STRING) ||
       // `only one` begins a statement (P1.8b); `only when` continues a `use` clause.
       (token.text === 'only' && tokens[i + 1]?.text === 'one') ||
@@ -459,7 +490,7 @@ export function parseProgram(
   // brace, so it is not reported again. For the same reason a closing brace with nothing to close is not
   // reported once a piece of the routes is broken: the brace that was to open it is the one already reported.
   // ponytail: this can hide a second, unrelated stray brace until the first mistake is fixed.
-  const results = pieces.map((piece, i) => parsePiece(piece, i === 0, pieces[i + 1]?.[0]));
+  const results = pieces.map((piece, i) => parsePiece(piece, i === 0, pieces[i + 1]?.[0], all[2]?.text === 'part'));
   // A statement word written where a name belongs, such as `define "D": event`, was cut off as a new statement.
   // The piece before it then ends where a name fits, and the piece it begins has no name after its first word.
   // The two are one statement with one mistake: the word, which must be in double quotes to be a name.
@@ -515,7 +546,9 @@ export function parseProgram(
   const diagnostics = found.map(({ at, end, message, code, related, noRule }): PplDiagnostic => {
     while (piece + 1 < pieces.length && !before(at, startOf(pieces[piece + 1]![0]!))) piece += 1;
     // `only one "Name"` has two words before its name.
-    const name = piece > 0 ? pieces[piece]![pieces[piece]![0]!.text === 'only' ? 2 : 1] : undefined;
+    const opens = pieces[piece]![0]?.text;
+    // `parts` and `include` are not declarations, so what follows them is no rule's name.
+    const name = piece > 0 && opens !== 'parts' && opens !== 'include' ? pieces[piece]![pieces[piece]![0]!.text === 'only' ? 2 : 1] : undefined;
     const rule = noRule === true || !isName(name) ? null : name!.type === PplParser.IDENTIFIER ? name!.text! : name!.text!.slice(1, -1);
     return { code: code ?? 'SYNTAX_ERROR', severity: 'error', span: { file: fileName, start: at, end }, rule, message, ...(related === undefined ? {} : { related: { file: fileName, ...related } }) };
   });

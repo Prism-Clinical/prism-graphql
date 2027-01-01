@@ -34,6 +34,7 @@ import type {
   ConditionListNode,
   DefineNode,
   FindingNode,
+  NameRef,
   RecommendationNode,
   TextNode,
   UndecidedItemNode,
@@ -84,7 +85,7 @@ export function buildUndecidedItem(ctx: UndecidedDeclarationContext, tools: Tree
 
 /** `finding "Name": <condition>` with its label, heading and urgency. */
 export function buildFinding(ctx: FindingDeclarationContext, tools: TreeTools): FindingNode {
-  const { spanOf, text, name } = helpers(tools);
+  const { spanOf, text, name, ref } = helpers(tools);
   const found: FoundClause[] = [];
   let label: TextNode | null = null;
   let heading: TextNode | null = null;
@@ -99,7 +100,7 @@ export function buildFinding(ctx: FindingDeclarationContext, tools: TreeTools): 
       heading ??= text(clause.STRING());
     } else {
       found.push({ clause: 'urgency', span });
-      urgency ??= { span, undecided: name((clause as FindingUrgencyContext).undecidedReference().identifier()) };
+      urgency ??= { span, undecided: ref((clause as FindingUrgencyContext).undecidedReference().reference()) };
     }
   }
   const { clauses, rationale, cites } = tools.annotations(ctx.annotation());
@@ -109,14 +110,14 @@ export function buildFinding(ctx: FindingDeclarationContext, tools: TreeTools): 
 
 /** `recommendation "Name"` with every clause. A clause that is not written is null. */
 export function buildRecommendation(ctx: RecommendationDeclarationContext, tools: TreeTools): RecommendationNode {
-  const { spanOf, text, name, word, words } = helpers(tools);
+  const { spanOf, text, name, ref, word, words } = helpers(tools);
   const { report } = tools;
   const found: FoundClause[] = [];
 
   const list = (c: ConditionListContext, clause: string): ConditionListNode => {
     const span = spanOf(c);
     if (c instanceof NoConditionsContext) return { kind: 'none', span };
-    if (c instanceof UndecidedConditionsContext) return { kind: 'undecidedList', span, name: name(c.identifier()) };
+    if (c instanceof UndecidedConditionsContext) return { kind: 'undecidedList', span, name: ref(c.reference()) };
     const conditions = (c as SomeConditionsContext).expression().map(tools.condition);
     // R-LANG-17: only conditions that are nothing but a name are compared. `"A" and "A"` is a condition, not a list.
     reportRepeats(asNames(conditions.flatMap((condition) => (condition.kind === 'reference' ? [condition.name] : []))), clause, report);
@@ -129,7 +130,7 @@ export function buildRecommendation(ctx: RecommendationDeclarationContext, tools
   let indicated: RecommendationNode['indicated'] = null;
   let requires: RecommendationNode['requires'] = null;
   let excluded: RecommendationNode['excluded'] = null;
-  let overrides: TextNode[] | null = null;
+  let overrides: NameRef[] | null = null;
   let safety: RecommendationNode['safety'] = null;
   let review: RecommendationNode['review'] = null;
 
@@ -166,7 +167,7 @@ export function buildRecommendation(ctx: RecommendationDeclarationContext, tools
       excluded ??= node;
     } else if (clause instanceof RecommendationOverridesContext) {
       found.push({ clause: 'overrides', span });
-      const names = clause.identifier().map(name);
+      const names = clause.reference().map(ref);
       reportRepeats(asNames(names), 'overrides', report);
       overrides ??= names;
     } else if (clause instanceof RecommendationSafetyContext) {
@@ -175,7 +176,7 @@ export function buildRecommendation(ctx: RecommendationDeclarationContext, tools
       const id = clause.STRING();
       safety ??=
         reference !== null
-          ? { kind: 'undecided', span, name: name(reference.identifier()) }
+          ? { kind: 'undecided', span, name: ref(reference.reference()) }
           : id !== null
             ? { kind: 'checks', span, id: text(id), version: text(clause.versionSpecifier()!.STRING()) }
             : { kind: 'none', span };

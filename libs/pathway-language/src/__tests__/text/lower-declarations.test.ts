@@ -221,6 +221,9 @@ describe('P2.6 forms that are read but not available yet: one refusal test for e
   const evidenceWith = (change: (clauses: string) => string) => `evidence "E2" ${change(`${EVIDENCE_CLAUSES} established when assertion = 'Affirmed' refuted when assertion = 'Denied'`)}\n`;
   const EVENT = `event "Ev" ${EVIDENCE_CLAUSES} dated by completed use latest elapsed days\n`;
   const PERIOD = `period "P" starts on "Ev" lasts at most 2 weeks\n`;
+  /** BASE with other lines at its top. */
+  const headed = (top: string) => BASE.replace(HEADER.trimEnd(), top);
+  const WHOLE: readonly NotAvailableForm[] = ['codesystem version', 'period', 'parts', 'part', 'include', 'shared name'];
   /** One program for each form. A form that starts to work is removed from the list, and then from here. */
   const SAMPLES: Record<NotAvailableForm, string> = {
     limit: `reading "Rd": "E" at "Ev"\ndefine "L": "Rd".quantity >= 38 weeks\n`,
@@ -233,8 +236,8 @@ describe('P2.6 forms that are read but not available yet: one refusal test for e
     'admit episode any': evidenceWith((c) => c.replace('episode same, encounter same', 'episode any, encounter any')),
     'admit episode earlier': evidenceWith((c) => c.replace('episode same, encounter same', 'episode earlier, encounter any')),
     during: evidenceWith((c) => `${c.replace('episode same, encounter same', 'episode any, encounter any')} during current "P"`),
-    period: PERIOD,
-    'codesystem version': `codesystem "V2": 'v' version '2'\n`,
+    period: defined(PERIOD),
+    'codesystem version': defined(`codesystem "V2": 'v' version '2'\n`),
     'direction against': REC({ direction: 'direction against' }),
     'quoted strength': REC({ strength: "strength 'Strong'" }),
     'clinician with patient': REC({ review: 'review clinician with patient' }),
@@ -246,6 +249,10 @@ describe('P2.6 forms that are read but not available yet: one refusal test for e
     covers: `covers 'f.md' lines 1 to 9\n`,
     sequence: `sequence "S": "Ev" after "Ev2"\n`,
     'one of': `root "Rt" when "D" { choice "Ch" one of { option "O1" when "D" { } option "O2" when "D" { } } }\n`,
+    parts: headed(`${HEADER.trimEnd()} parts "Facts"`),
+    part: headed('ppl 2\npart "Facts" of X'),
+    include: headed(`${HEADER.trimEnd()} include Shared version '1'`),
+    'shared name': `${headed(`${HEADER.trimEnd()} include Shared version '1'`)}define "S": Shared."A"\n`,
   };
 
   it('has a sample for every form of the list, and no other', () => {
@@ -253,9 +260,9 @@ describe('P2.6 forms that are read but not available yet: one refusal test for e
   });
 
   it.each(Object.keys(NOT_AVAILABLE_FORMS) as NotAvailableForm[])('%s', (form) => {
-    const { errors } = lower(form === 'codesystem version' || form === 'period' ? defined(SAMPLES[form]) : `${BASE}${SAMPLES[form]}`, form === 'limit' || form === 'only one' ? expect.anything() : []);
+    const { names, errors } = lower(WHOLE.includes(form) ? SAMPLES[form] : `${BASE}${SAMPLES[form]}`, form === 'limit' || form === 'only one' ? expect.anything() : []);
     const message = NOT_AVAILABLE_FORMS[form];
-    const refusals = errors.filter((e) => e.startsWith('NOT_AVAILABLE_YET'));
+    const refusals = [...names, ...errors].filter((e) => e.startsWith('NOT_AVAILABLE_YET'));
     expect(refusals.length).toBeGreaterThan(0);
     // The form's own refusal is among them: its message starts with the form's name, or with the name as written.
     expect(refusals.some((e) => e.includes(`] ${message} is read`) || (form === 'use' && e.includes("] 'use latest' is read")))).toBe(true);

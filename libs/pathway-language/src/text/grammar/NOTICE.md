@@ -13,7 +13,7 @@
 
 Neither file has a copyright or licence notice of its own, and the source has no `NOTICE` file at that commit. The header of `cql.g4` says CQL version 1.5.
 
-The grammar has 84 rules: 32 copied, 10 copied and changed, and 42 added. The tests check these lists against `Ppl.g4`.
+The grammar has 89 rules: 34 copied, 10 copied and changed, and 45 added. The tests check these lists against `Ppl.g4`.
 
 ## Copied from CQL
 
@@ -22,6 +22,8 @@ Same rule text; only spacing and comments differ.
 | Rule | File |
 |---|---|
 | `libraryDefinition` | `cql.g4` |
+| `includeDefinition` | `cql.g4` |
+| `localIdentifier` | `cql.g4` |
 | `codesystemId` | `cql.g4` |
 | `valuesetId` | `cql.g4` |
 | `versionSpecifier` | `cql.g4` |
@@ -76,6 +78,9 @@ All from `cql.g4`.
 | Rule |
 |---|
 | `program` |
+| `partDefinition` |
+| `partsDeclaration` |
+| `reference` |
 | `definitionsSection` |
 | `statement` |
 | `annotation` |
@@ -134,7 +139,16 @@ The grammar started as the trial grammar, `libs/pathway-language/trial/Ppl.g4` a
 
 | Rule | Change |
 |---|---|
-| `program` | P2.12: takes a `definitionsSection` among its statements |
+| `program` | P2.12: takes a `definitionsSection` among its statements. P6.26: begins with a `libraryDefinition` or a `partDefinition`, and takes `partsDeclaration` and `includeDefinition` |
+| `partDefinition` | P6.26: new. `part "Name" of Library`, the header of a part of a plan in several files (R-FILE-2). It makes `part` a word of the language |
+| `partsDeclaration` | P6.26: new. `parts "A", "B"` (R-FILE-1). It makes `parts` a word of the language |
+| `includeDefinition` | P6.26: new, copied (R-FILE-9) |
+| `localIdentifier` | P6.26: new, copied |
+| `reference` | P6.26: new. A name that refers to a definition, with the short name of a shared file before it if there is one, as in `Obstetrics."At term"` (R-FILE-10). Every rule below that names another definition now takes one |
+| `citesClause` | P6.26: takes `reference` |
+| `conditionList` | P6.26: takes `reference` |
+| `expansionCode` | P6.26: takes `reference` |
+| `undecidedReference` | P6.26: takes `reference` |
 | `definitionsSection` | P2.12: new. `definitions { … }`, the one place for `codesystem`, `valueset`, `expansion` and `citation` (R-DEF-1). It makes `definitions` a word of the language. P6.7n: also `period`; the rule's text did not change |
 | `periodDeclaration` | P6.7n: new. `period "Name"`, a timeframe the care plan describes and names (R-PREG-1) |
 | `periodClause` | P6.7n: new. It makes `period`, `each`, `lasts`, `most`, `check` and `visits` words of the language |

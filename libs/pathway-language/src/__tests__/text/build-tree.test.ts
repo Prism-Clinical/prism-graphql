@@ -422,6 +422,9 @@ describe('the clause list', () => {
       [
         // R-LANG-5
         'library / nonclinical',
+        // Several files (R-FILE-1, R-FILE-9)
+        'library / parts',
+        'include / called',
         'citation / quote line',
         'evidence / ask',
         'codesystem / version',

@@ -1,8 +1,9 @@
 import { quote } from '../quote';
 import type { PplCode, PplDiagnostic } from './diagnostic';
 import type { Span } from './span';
+import { notAvailableYet } from './not-available';
 import { misfit } from './undecided';
-import type { ConditionListNode, ConditionNode, ProgramNode, RouteKind, RouteNode, SelectionNode, StatementNode, TextNode, UndecidedType } from './tree';
+import type { ConditionListNode, ConditionNode, NameRef, ProgramNode, RouteKind, RouteNode, SelectionNode, StatementNode, TextNode, UndecidedType } from './tree';
 
 /**
  * Names and references (P2.2; R-DL-1, R-SHAPE-9). Every declaration and every node of the routes shares one
@@ -55,6 +56,9 @@ const CONDITION_KINDS: readonly NameKind[] = ['define', 'applicability', 'known'
 /** Whether a looked-up name may stand alone as a condition. */
 export const isConditionName = (entry: NameEntry | undefined): boolean => entry !== undefined && CONDITION_KINDS.includes(entry.kind);
 
+/** Whether the plan has other files, which may hold what this one lacks. Nothing reads them yet (P6.27). */
+export const inSeveralFiles = (tree: ProgramNode): boolean => tree.part !== undefined || tree.parts !== undefined;
+
 export function resolveNames(tree: ProgramNode): { readonly names: NameTable; readonly diagnostics: readonly PplDiagnostic[] } {
   const names = new Map<string, NameEntry>();
   const diagnostics: PplDiagnostic[] = [];
@@ -84,10 +88,27 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
 
   // ---- References.
 
+  const shortNames = new Set(tree.includes?.map((include) => include.shortName.value));
+  /** A name of a shared file, which is read and refused (P6.26). True when `ref` is one. */
+  const shared = (ref: NameRef): boolean => {
+    if (ref.from === undefined) return false;
+    const { shortName } = ref.from;
+    // The main file holds the includes of a part, so a part's short names are not checked here.
+    if (shortNames.has(shortName.value) || tree.part !== undefined) report('NOT_AVAILABLE_YET', ref.span, notAvailableYet('shared name'));
+    else report('UNDEFINED_REFERENCE', shortName.span, `No 'include' of this file gives the short name "${shortName.value}". Add one at the top of the file: include <library> version '…', and called "${shortName.value}" if that is not the last part of the library's name.`);
+    return true;
+  };
   /** The entry a reference names when it is one of `kinds`; otherwise null, with the error reported. */
-  const lookup = (ref: TextNode, kinds: readonly NameKind[], wanted: string): NameEntry | null => {
+  const lookup = (ref: NameRef, kinds: readonly NameKind[], wanted: string): NameEntry | null => {
+    if (shared(ref)) return null;
     const entry = names.get(ref.value);
     if (entry === undefined) {
+      if (shortNames.has(ref.value)) {
+        report('UNDEFINED_REFERENCE', ref.span, `"${ref.value}" is the short name of a shared file. To use something from that file, write its name after a dot, as in "${ref.value}"."Name".`);
+        return null;
+      }
+      // It may stand in another file of the plan, and this file is refused all the same.
+      if (inSeveralFiles(tree)) return null;
       report('UNDEFINED_REFERENCE', ref.span, `Nothing is named "${ref.value}". A name must match exactly, letter for letter and space for space.`);
       return null;
     }
@@ -95,19 +116,19 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
     report('TYPE_MISMATCH', ref.span, `"${ref.value}" is ${WHAT[entry.kind]}, not ${wanted}.`);
     return null;
   };
-  const citations = (cites: readonly TextNode[]): void => cites.forEach((cite) => lookup(cite, ['citation'], 'a citation'));
+  const citations = (cites: readonly NameRef[]): void => cites.forEach((cite) => lookup(cite, ['citation'], 'a citation'));
   /** A use of an undecided item, in a place that takes the type `needs` (R-UND-1). */
-  const undecidedItem = (ref: TextNode, needs: UndecidedType): void => {
+  const undecidedItem = (ref: NameRef, needs: UndecidedType): void => {
     const entry = lookup(ref, ['undecided'], 'an undecided item');
     const wrong = entry?.node.kind === 'undecided' ? misfit(entry.node, needs) : null;
     if (wrong !== null) report('TYPE_MISMATCH', ref.span, wrong, entry!.span);
   };
-  const recommendation = (ref: TextNode): void => void lookup(ref, ['recommendation'], 'a recommendation');
-  const event = (ref: TextNode): void => void lookup(ref, ['event'], 'an event');
+  const recommendation = (ref: NameRef): void => void lookup(ref, ['recommendation'], 'a recommendation');
+  const event = (ref: NameRef): void => void lookup(ref, ['event'], 'an event');
 
   /** A name that stands alone as a condition. */
-  const conditionName = (ref: TextNode): void => {
-    const entry = names.get(ref.value);
+  const conditionName = (ref: NameRef): void => {
+    const entry = ref.from ? undefined : names.get(ref.value);
     if (entry === undefined || CONDITION_KINDS.includes(entry.kind)) return void (entry ?? lookup(ref, [], ''));
     const name = `"${ref.value}"`;
     if (entry.kind === 'evidence') report('TYPE_MISMATCH', ref.span, `${name} is evidence, not a condition. Write ${name}.value to read it.`);
@@ -123,10 +144,10 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
         if (node.member.value !== 'value') {
           // R-LANG-14. The name is still looked up, so a misspelt name is reported as well.
           report('TYPE_MISMATCH', node.member.span, `Only .value may follow a name, and this is .${node.member.value}.`);
-          if (!names.has(node.name.value)) lookup(node.name, [], '');
+          if (node.name.from || !names.has(node.name.value)) lookup(node.name, [], '');
           return;
         }
-        const entry = names.get(node.name.value);
+        const entry = node.name.from ? undefined : names.get(node.name.value);
         if (entry === undefined) return void lookup(node.name, [], '');
         if (entry.kind !== 'evidence') report('TYPE_MISMATCH', node.name.span, `.value reads evidence, and "${node.name.value}" is ${WHAT[entry.kind]}. Name it without .value.`);
         return;
@@ -163,12 +184,12 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
       citations(stop.cites);
     }
     // What a `recommend` names must be a recommendation; `lowerRoutes` says so with the route's own code (P2.7a).
-    node.recommends.forEach((recommend) => names.has(recommend.name.value) || lookup(recommend.name, [], ''));
+    node.recommends.forEach((recommend) => (!recommend.name.from && names.has(recommend.name.value)) || lookup(recommend.name, [], ''));
     node.children.forEach(routeNode);
   };
 
   /** The code system ID a name stands for, or null when the name is not a code system (already reported). */
-  const codeSystemId = (ref: TextNode): string | null => {
+  const codeSystemId = (ref: NameRef): string | null => {
     const entry = lookup(ref, ['codesystem'], 'a code system');
     return entry?.node.kind === 'codesystem' ? entry.node.id.value : null;
   };

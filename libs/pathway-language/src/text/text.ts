@@ -4,8 +4,8 @@ import type { PplCode } from './diagnostic';
 import { PplParser } from './grammar/generated/PplParser';
 import { hex, isInvisible } from './source';
 import type { Position, Span } from './span';
-import type { AnnotationContext, ExpressionContext } from './grammar/generated/PplParser';
-import type { ConditionNode, TextNode } from './tree';
+import type { AnnotationContext, ExpressionContext, IdentifierContext, ReferenceContext } from './grammar/generated/PplParser';
+import type { ConditionNode, NameRef, TextNode } from './tree';
 
 /** How the tree builders hand over a diagnostic; the caller adds severity and the enclosing declaration. */
 export type Report = (code: PplCode, span: Span, message: string, related?: Span) => void;
@@ -106,13 +106,34 @@ export function decodeText(token: Token, file: string, report: Report, chart = f
   return { span, value };
 }
 
+export const nameToken = (id: IdentifierContext): Token => (id.IDENTIFIER() ?? id.QUOTEDIDENTIFIER() ?? id.DELIMITEDIDENTIFIER())!.symbol;
+
+/** The reference `Obstetrics."At term"`, from its two names. */
+export const sharedName = (shortName: TextNode, name: TextNode): NameRef => ({
+  span: { ...shortName.span, end: name.span.end },
+  value: `${/^[A-Za-z_][A-Za-z0-9_]*$/.test(shortName.value) ? shortName.value : quote(shortName.value)}.${quote(name.value)}`,
+  from: { shortName, name },
+});
+
+/** A name that refers to a definition, with the short name of a shared file before it if there is one. */
+export function buildReference(ctx: ReferenceContext, file: string, report: Report): NameRef {
+  const [first, second] = ctx.identifier().map((id) => decodeText(nameToken(id), file, report));
+  return second === undefined ? first! : sharedName(first!, second);
+}
+
+/** A reference as a message writes it: `"At term"`, or `Obstetrics."At term"`. */
+export const shownName = ({ value, from }: NameRef): string => (from === undefined ? `"${value}"` : value);
+
+/** What a part may not hold: the main file shows everything the plan is made of (R-FILE-2). */
+export const belongsInMainFile = (what: string): string => `${what} belongs in the main file of the plan, the one that begins with 'library'. Take it out of this part.`;
+
 /** One item of a list, for `reportRepeats`: `key` is what must not come twice, `shown` how the message writes it. */
 export interface ListItem {
   readonly span: Span;
   readonly key: string;
   readonly shown: string;
 }
-export const asNames = (nodes: readonly TextNode[]): ListItem[] => nodes.map(({ span, value }) => ({ span, key: value, shown: `"${value}"` }));
+export const asNames = (nodes: readonly NameRef[]): ListItem[] => nodes.map((node) => ({ span: node.span, key: shownName(node), shown: shownName(node) }));
 export const asTexts = (nodes: readonly { span: Span; value: string }[]): ListItem[] => nodes.map(({ span, value }) => ({ span, key: value, shown: quote(value, "'") }));
 
 /**
@@ -144,7 +165,7 @@ export interface TreeTools {
   /** Reports REPEATED_CLAUSE and MISSING_CLAUSE for the clauses found in one statement. */
   readonly check: (statement: string, head: Span, found: readonly FoundClause[]) => void;
   /** Reads the `rationale` and `cites` a statement holds, as nodes and as clauses for `check`. */
-  readonly annotations: (list: readonly AnnotationContext[]) => { clauses: FoundClause[]; rationale: TextNode | null; cites: readonly TextNode[] };
+  readonly annotations: (list: readonly AnnotationContext[]) => { clauses: FoundClause[]; rationale: TextNode | null; cites: readonly NameRef[] };
   /** Builds one condition and reports a limit that does not stand alone (R-LIM-2). */
   readonly condition: (ctx: ExpressionContext) => ConditionNode;
 }
