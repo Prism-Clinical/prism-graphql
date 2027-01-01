@@ -180,6 +180,19 @@ describe('limits', () => {
     expect(build('"R".quantity in Interval[0.10000000000000000002 days, 0.10000000000000000001 days]').found).toHaveLength(1);
   });
 
+  it('compares the two ends with the number module (P3.0b)', () => {
+    expect(build('"R".quantity in Interval[38.5 weeks, 38 weeks]').found).toEqual([
+      'SYNTAX_ERROR 17-47 The low end of this interval, 38.5 weeks, is above its high end, 38 weeks.',
+    ]);
+    expect(build('"R".quantity in Interval[9007199254740993 days, 9007199254740992 days]').found).toEqual([
+      'SYNTAX_ERROR 17-71 The low end of this interval, 9007199254740993 days, is above its high end, 9007199254740992 days.',
+    ]);
+    // 38.0 and 38 are one number, so neither end is above the other.
+    expect(build('"R".quantity in Interval[38.0 weeks, 38 weeks]').found).toEqual([]);
+    expect(build('"R".quantity in Interval[38 weeks, 38.00 weeks]').found).toEqual([]);
+    expect(build('"R".quantity in Interval[038 weeks, 38.5 weeks]').found).toEqual([]);
+  });
+
   it('accepts equal ends, a longer number that is smaller, and ends in different words', () => {
     expect(build('"R".quantity in Interval[38 weeks, 38.0 weeks]').found).toEqual([]);
     expect(build('"R".quantity in Interval[9 weeks, 10 weeks]').found).toEqual([]);

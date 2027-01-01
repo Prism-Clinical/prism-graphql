@@ -25,6 +25,7 @@ import type {
   QuantityContext,
   TermContext,
 } from './grammar/generated/PplParser';
+import { compareNumbers, readNumber } from '../number';
 import { lengthWord } from '../time';
 import { refusal } from './cql-ledger';
 import type { LedgerRowName } from './cql-ledger';
@@ -33,8 +34,14 @@ import { decodeText, spanBetween } from './text';
 import type { Report } from './text';
 import type { ConditionNode, IntervalNode, LimitNode, QuantityNode, TextNode, UnsupportedNode } from './tree';
 
-/** Compares two decimal numbers written as text, exactly. Negative, zero or positive, like a sort function. */
-function compareDecimals(a: string, b: string): number {
+/**
+ * Compares two decimal numbers written as text, exactly. Negative, zero or positive, like a sort function.
+ *
+ * OPEN (card P3.0b, "stop and report"): the parser accepts a number past the ceiling of the number module, such
+ * as one with nine decimal places, and the module cannot compare such a number. Until the owner decides what a
+ * program may write there, this older comparison is kept for those numbers only, so that no message changes.
+ */
+function comparePastCeiling(a: string, b: string): number {
   const [aWhole = '', aFraction = ''] = a.split('.');
   const [bWhole = '', bFraction = ''] = b.split('.');
   const whole = (digits: string) => digits.replace(/^0+(?=\d)/, '');
@@ -44,6 +51,13 @@ function compareDecimals(a: string, b: string): number {
   const width = Math.max(aFraction.length, bFraction.length);
   const [f, g] = [aFraction.padEnd(width, '0'), bFraction.padEnd(width, '0')];
   return f === g ? 0 : f < g ? -1 : 1;
+}
+
+/** True when the first number, as written, is above the second. The number module compares them (P3.0b). */
+function isAbove(a: string, b: string): boolean {
+  const [x, y] = [readNumber(a), readNumber(b)];
+  if (x.state === 'exact' && y.state === 'exact') return compareNumbers(x.number, y.number) > 0;
+  return comparePastCeiling(a, b) > 0;
 }
 
 /**
@@ -175,7 +189,7 @@ export function buildCondition(ctx: ExpressionContext, file: string, report: Rep
       const unit = (q: QuantityNode) => (q.unit!.quoted ? q.unit!.value : q.unit!.value.replace(/s$/, ''));
       if (low.unit.quoted !== high.unit.quoted) {
         report('SYNTAX_ERROR', span, `The two ends of an interval need the same kind of unit. ${written(low)} and ${written(high)} do not have it.`);
-      } else if (unit(low) === unit(high) && compareDecimals(low.value, high.value) > 0) {
+      } else if (unit(low) === unit(high) && isAbove(low.value, high.value)) {
         report('SYNTAX_ERROR', span, `The low end of this interval, ${written(low)}, is above its high end, ${written(high)}.`);
       }
     }
