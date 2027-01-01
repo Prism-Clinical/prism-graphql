@@ -1,7 +1,7 @@
-import { RECORD_TYPES } from '../compile/catalogue';
 import { normalizedExpansion, sortedSet } from '../identity';
 import type { IdValue } from '../identity/encode';
 import { quote } from '../quote';
+import { modelFields, recordModel, type RecordModel } from '../record/models';
 import type { ValueSetExpansion } from '../s2/types';
 import { lengthInDays, lengthWord } from '../time';
 import { buildWholeLength } from './conditions';
@@ -101,21 +101,21 @@ export const periodThatNames = (tree: ProgramNode, event: string): PeriodNode | 
 
 /**
  * The fields a period names must be fields of its events' records. A name that is not an event was reported by
- * `resolveNames`. Nothing is said of a record type that is not in `types`. No check looks
+ * `resolveNames`. Nothing is said of a record type that `modelNamed` does not know. No check looks
  * at an event's record type yet, because no event compiles: the slice that compiles events must report a wrong one.
  */
-export function checkPeriod(node: PeriodNode, names: NameTable, report: Report, types: typeof RECORD_TYPES = RECORD_TYPES): void {
-  const recordType = (ref: TextNode): { readonly id: string; readonly fields: ReadonlyMap<string, string | null> } | null => {
+export function checkPeriod(node: PeriodNode, names: NameTable, report: Report, modelNamed: (pinned: string) => RecordModel | undefined = recordModel): void {
+  const recordType = (ref: TextNode): { readonly id: string; readonly model: RecordModel } | null => {
     const records = eventOf(ref, names)?.records ?? null;
     const id = records && pinnedId(records.id, records.version);
-    const fields = id === null ? undefined : types.get(id);
-    return id === null || fields === undefined ? null : { id, fields };
+    const model = id === null ? undefined : modelNamed(id);
+    return id === null || model === undefined ? null : { id, model };
   };
   if (node.oneForEach) {
     const { field } = node.oneForEach;
     const without = new Map(eventNames(node).flatMap((ref) => {
       const type = recordType(ref);
-      return type === null || type.fields.has(field.value) ? [] : [[ref.value, type.id] as const];
+      return type === null || modelFields(type.model).includes(field.value) ? [] : [[ref.value, type.id] as const];
     }));
     for (const [event, id] of without) {
       report('UNDEFINED_REFERENCE', field.span, `The event "${event}" is read from records of type ${quote(id, "'")}, which have no field '${field.value}'. Every event of this period must have it.`);
@@ -124,8 +124,8 @@ export function checkPeriod(node: PeriodNode, names: NameTable, report: Report, 
   for (const { field, event } of node.starts) {
     const type = field && recordType(event);
     if (!field || !type) continue;
-    if (!type.fields.has(field.value)) report('UNDEFINED_REFERENCE', field.span, `A record of type ${quote(type.id, "'")} has no field '${field.value}'.`);
-    else if (type.fields.get(field.value) !== 'Quantity') report('TYPE_MISMATCH', field.span, `The field '${field.value}' of a record of type ${quote(type.id, "'")} does not hold a length of time, so a period cannot start that long before "${event.value}".`);
+    if (!modelFields(type.model).includes(field.value)) report('UNDEFINED_REFERENCE', field.span, `A record of type ${quote(type.id, "'")} has no field '${field.value}'.`);
+    else if (type.model.fields[field.value]?.is !== 'quantity') report('TYPE_MISMATCH', field.span, `The field '${field.value}' of a record of type ${quote(type.id, "'")} does not hold a length of time, so a period cannot start that long before "${event.value}".`);
   }
 }
 

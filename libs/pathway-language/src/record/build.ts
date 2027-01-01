@@ -9,10 +9,13 @@
  */
 import { readNumber, writeNumber } from '../number';
 import { quote } from '../quote';
+import { COMMON_FIELDS, DEMO_MODEL, RECORD_MODELS, recordModel, type OwnField, type RecordModel } from './models';
 import { isRefused, readDate, readMoment, readPartialDate, recordDate } from '../time';
 import type {
   AcquisitionFailure,
+  AnyRecord,
   CoverageStatement,
+  EpicRecord,
   EvaluationContext,
   EvidenceRecord,
   Field,
@@ -150,7 +153,9 @@ export function quantityOf(number: string, unit: string): Quantity {
 // What each field may hold.
 
 export type Shape =
-  | { readonly is: 'text' | 'texts' | 'codes' | 'date' | 'moment' }
+  | { readonly is: 'text' | 'texts' | 'codes' | 'date' | 'moment' | 'quantity' }
+  /** A list whose every place is stated by itself, as present, absent or malformed. Never an empty list. */
+  | { readonly is: 'list'; readonly of: Shape }
   | { readonly is: 'choice'; readonly allowed: readonly string[] }
   | { readonly is: 'members'; readonly members: { readonly [name: string]: Shape } };
 
@@ -162,23 +167,66 @@ const AUTHOR: Shape = { is: 'members', members: { actor: TEXT, permissions: TEXT
 const PROVENANCE: Shape = { is: 'members', members: { acquisition: TEXT, sourceRecordRef: TEXT } };
 const STATEMENT = { appliesTo: TEXT, recordType: TEXT, subject: TEXT, sources: TEXTS };
 
-/** What each field of each kind may hold. The case reader (src/case/parse.ts) reads a case's fields by it. */
+const CODES: Shape = { is: 'codes' };
+/** The shape of a type's own field (card P3.11b). */
+const ownShape = (field: OwnField): Shape => {
+  switch (field.is) {
+    case 'choice':
+      return choice(...field.allowed);
+    case 'reactions':
+      return { is: 'list', of: { is: 'members', members: { codes: CODES, text: TEXT } } };
+    case 'choices':
+      return { is: 'list', of: choice(...field.allowed) };
+    default:
+      return { is: field.is };
+  }
+};
+
+// A row whose own field has the name of a field every record has would put two values under one name in the
+// digest input. Such a table is refused when the library loads.
+const EVERY_RECORD = [...COMMON_FIELDS, 'observed', 'recorded', 'storedAt', 'unrecognized'];
+for (const model of RECORD_MODELS) {
+  const clash = Object.keys(model.fields).find((name) => (EVERY_RECORD as readonly string[]).includes(name));
+  if (clash !== undefined) throw new Error(`The record type ${model.name} names its own field '${clash}', which is a field of every record.`);
+}
+
+/** The fields of a record of one type: those every record has, with the type's own after `concept`, where `assertion` always was. */
+const shapesOf = (model: RecordModel): { readonly [name: string]: Shape } => ({
+  recordType: TEXT,
+  subject: TEXT,
+  supersedes: TARGET,
+  episode: TEXT,
+  encounter: TEXT,
+  concept: CODES,
+  ...Object.fromEntries(Object.entries(model.fields).map(([name, field]) => [name, ownShape(field)])),
+  assertionKind: choice(...model.kinds),
+  author: AUTHOR,
+  provenance: PROVENANCE,
+  observed: { is: 'date' },
+  recorded: { is: 'date' },
+  storedAt: { is: 'moment' },
+});
+
+/**
+ * The row of the table that a record's fields are read by, from its type as written: the row that a readable
+ * `recordType` names.
+ *
+ * TEMPORARY, until the demo model goes (coordinator, 2027-01-01). A record whose type is absent, unreadable or
+ * in no row is read by the demo row, as it was before there was a table, so that every existing record and
+ * digest stays. This is the only place that does so. The type stays on the record exactly as it arrived, so the
+ * record is never taken for a demo record: evidence that asks for a type still compares `recordType`. An Epic
+ * record must not rely on this: a service that cannot name one of the types in the table passes a rejected item.
+ */
+export function modelOf(recordType: string | null): RecordModel {
+  return (recordType === null ? undefined : recordModel(recordType)) ?? DEMO_MODEL;
+}
+
+/** The fields of a record whose type is written as `recordType` (null when it is absent or unreadable). The case reader reads a record by it. */
+export const recordShapes = (recordType: string | null): { readonly [name: string]: Shape } => shapesOf(modelOf(recordType));
+
+/** What each field of each kind may hold. The case reader (src/case/parse.ts) reads a case's fields by it. `EvidenceRecord` is the demo row; a record of another type is read by `recordShapes`. */
 export const SHAPES: { readonly [K in Exclude<BuiltKind, 'EvaluationContext' | 'Snapshot'>]: { readonly [name: string]: Shape } } = {
-  EvidenceRecord: {
-    recordType: TEXT,
-    subject: TEXT,
-    supersedes: TARGET,
-    episode: TEXT,
-    encounter: TEXT,
-    concept: { is: 'codes' },
-    assertion: choice('Affirmed', 'Denied', 'Indeterminate'),
-    assertionKind: choice('ClinicianDocumented', 'PatientReport'),
-    author: AUTHOR,
-    provenance: PROVENANCE,
-    observed: { is: 'date' },
-    recorded: { is: 'date' },
-    storedAt: { is: 'moment' },
-  },
+  EvidenceRecord: shapesOf(DEMO_MODEL),
   Retraction: { target: TARGET, author: AUTHOR, provenance: PROVENANCE, storedAt: { is: 'moment' } },
   CoverageStatement: { ...STATEMENT, status: choice('Complete', 'Incomplete', 'Unknown'), attestedBy: TEXT },
   AcquisitionFailure: { ...STATEMENT, attempt: TEXT, outcome: choice('Failed', 'TimedOut', 'Refused'), valueSet: TEXT, episode: TEXT, encounter: TEXT },
@@ -213,7 +261,7 @@ function value(given: unknown, shape: Shape, path: string): unknown {
       return Object.freeze(given.map((item, index) => text(item, `${path}[${index}]`)));
     case 'codes':
       if (!isList(given)) return fail(`${path} must be a list of codes. One code is a list of one.`);
-      if (given.length === 0) return fail(`${path} is an empty list, which cannot be present. State 'concept' as absent.`);
+      if (given.length === 0) return fail(`${path} is an empty list, which cannot be present. State '${path.slice(path.lastIndexOf('.') + 1)}' as absent.`);
       return Object.freeze(given.map((code, index) => fields(members(code, ['system', 'code'], `${path}[${index}]`), { system: TEXT, code: TEXT }, `${path}[${index}]`)));
     case 'date':
       return date(given, path);
@@ -223,6 +271,19 @@ function value(given: unknown, shape: Shape, path: string): unknown {
     }
     case 'members':
       return fields(members(given, Object.keys(shape.members), path), shape.members, path);
+    case 'quantity': {
+      // Only what `quantityOf` makes: exact number text in its normal form, the places as sent, and the unit.
+      const stated = members(given, ['value', 'places', 'unit'], path);
+      const read = readNumber(text(stated['value'], `${path}.value`));
+      if (read.state !== 'exact' || writeNumber(read.number) !== stated['value'] || !Number.isInteger(stated['places']) || (stated['places'] as number) < 0 || (stated['places'] as number) > 8) {
+        return fail(`${path} must be a quantity made by quantityOf(number, unit). A number that cannot be one is stated as malformed.`);
+      }
+      return Object.freeze({ value: stated['value'], places: stated['places'], unit: text(stated['unit'], `${path}.unit`) });
+    }
+    case 'list':
+      if (!isList(given)) return fail(`${path} must be a list, each place stated as present, absent or malformed.`);
+      if (given.length === 0) return fail(`${path} is an empty list, which cannot be present. State '${path.slice(path.lastIndexOf('.') + 1)}' as absent.`);
+      return Object.freeze(given.map((item, index) => field(item, shape.of, `${path}[${index}]`)));
   }
 }
 
@@ -364,8 +425,7 @@ function unrecognizedList(given: unknown, path: string): readonly Unrecognized[]
 }
 
 /** Builds one value: the readable identity members as they are, every other member as a field, then the registry. */
-function build<T extends object>(kind: keyof typeof SHAPES, given: T, identity: { readonly [name: string]: unknown }, what: string): T {
-  const shapes = SHAPES[kind];
+function build<T extends object>(kind: keyof typeof SHAPES, given: T, identity: { readonly [name: string]: unknown }, what: string, shapes: { readonly [name: string]: Shape } = SHAPES[kind]): T {
   members(given, [...Object.keys(identity), ...Object.keys(shapes), 'unrecognized'], what);
   const out = Object.freeze({ ...identity, ...fields(given as { [name: string]: unknown }, shapes, what), unrecognized: unrecognizedList((given as { unrecognized?: unknown }).unrecognized, what) });
   built.set(out, kind);
@@ -378,8 +438,14 @@ const readable = (given: unknown, path: string): string => {
   return text(given, path);
 };
 
-/** The only way to make a record. */
-export function buildRecord(given: EvidenceRecord): EvidenceRecord {
+/**
+ * The only way to make a record. The caller states every field of the record's type, and no field of another
+ * type is accepted (card P3.11b). `buildRecord` takes a demo record and `buildEpicRecord` one of the Epic types;
+ * they are one builder with two types, so that each call is checked against the fields of its own kind.
+ */
+export const buildRecord = (given: EvidenceRecord): EvidenceRecord => record(given) as EvidenceRecord;
+export const buildEpicRecord = (given: EpicRecord): EpicRecord => record(given) as EpicRecord;
+function record(given: AnyRecord): AnyRecord {
   if (!isPlainObject(given)) return fail('A record must be an object.');
   const key = isPlainObject(given.key) ? given.key : fail(`A record's key must be readable, with a source and a local ID. ${PASS_REJECTED_ITEM}`);
   members(key, ['source', 'localId'], "A record's key");
@@ -387,7 +453,15 @@ export function buildRecord(given: EvidenceRecord): EvidenceRecord {
     key: Object.freeze({ source: readable(key.source, "A record's source"), localId: readable(key.localId, "A record's local ID") }),
     revision: readable(given.revision, "A record's revision"),
   };
-  return build('EvidenceRecord', given, identity, `The record ${identity.key.source}:${identity.key.localId}:${identity.revision}`);
+  const what = `The record ${identity.key.source}:${identity.key.localId}:${identity.revision}`;
+  const stated = field((given as { recordType?: unknown }).recordType, TEXT, `${what}.recordType`);
+  const model = modelOf(stated.state === 'present' ? (stated.value as string) : null);
+  const made = build('EvidenceRecord', given, identity, what, shapesOf(model)) as unknown as { readonly [name: string]: Field<readonly unknown[]> };
+  // Place n of `reaction` and of `severity` is one reaction, so two present lists have one length.
+  const lists = Object.entries(model.fields).flatMap(([name, own]) => (own.is === 'reactions' || own.is === 'choices' ? [name] : []));
+  const lengths = lists.flatMap((name) => (made[name]!.state === 'present' ? [(made[name] as { value: readonly unknown[] }).value.length] : []));
+  if (new Set(lengths).size > 1) fail(`${what} states ${lists.map((name) => `'${name}'`).join(' and ')} with different lengths. Place n of each is one reaction: state a place that was not sent as absent.`);
+  return made as unknown as AnyRecord;
 }
 
 /** The only way to make a retraction. */

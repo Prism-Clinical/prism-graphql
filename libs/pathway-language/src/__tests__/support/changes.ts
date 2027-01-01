@@ -11,6 +11,8 @@ const other = (shape: Shape, value: any): unknown => {
     case 'codes': return value.slice(0, 1);
     case 'date': return { date: '2020-02-02', time: null };
     case 'moment': return '2020-02-02T00:00:00.000Z';
+    case 'quantity': return { ...value, unit: `${value.unit} changed` };
+    case 'list': return [absent, ...value.slice(1)];
     case 'members': throw new Error('the members are changed one by one');
   }
 };

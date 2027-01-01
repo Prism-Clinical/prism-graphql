@@ -7,6 +7,7 @@ import { compileText } from '../../text/compile';
 import { lowerDeclarations } from '../../text/lower-declarations';
 import { resolveNames } from '../../text/names';
 import { parseProgram } from '../../text/parse';
+import { pinnedModel, type RecordModel } from '../../record/models';
 import { checkPeriod, duringIdentity } from '../../text/period';
 import type { EvidenceNode, PeriodNode } from '../../text/tree';
 
@@ -190,19 +191,25 @@ describe('what a period names', () => {
 
   it('accepts a field of every event, and a field that holds a length, when the record types have them', () => {
     const select = (type: string) => SELECT(undefined, `'t/${type}' version '1'`);
-    const types = new Map<string, ReadonlyMap<string, string | null>>([
-      ['t/Due@1', new Map([['pregnancy', null]])],
-      ['t/End@1', new Map([['pregnancy', null], ['length', 'Quantity']])],
-    ]);
+    const row = (name: string, fields: RecordModel['fields']): RecordModel => ({ name, version: '1', fields, kinds: [], setAside: [], inDoubt: [] });
+    const types = new Map([row('t/Due', { pregnancy: { is: 'text' } }), row('t/End', { pregnancy: { is: 'text' }, length: { is: 'quantity' } })].map((model) => [pinnedModel(model), model]));
     const events = event('Chosen due date', '', select('Due')) + event('Other due date', '', select('Due')) + event('Last period', '', select('Due')) + event('Birth or other end', '', select('End'));
     const check = (clauses: readonly string[]) => {
       const { tree, names } = analyzed(whole({ clauses, events }));
       const said: string[] = [];
-      checkPeriod(tree.statements.find((s): s is PeriodNode => s.kind === 'period')!, names, (code, at, message) => void said.push(show({ code, span: at, message })), types);
+      checkPeriod(tree.statements.find((s): s is PeriodNode => s.kind === 'period')!, names, (code, at, message) => void said.push(show({ code, span: at, message })), (pinned) => types.get(pinned));
       return said;
     };
     expect(check(PREGNANCY)).toEqual([]);
     expect(check(['starts length before "Last period"', 'lasts at most 1 week'])).toEqual(["UNDEFINED_REFERENCE 8:10 A record of type 't/Due@1' has no field 'length'."]);
+  });
+
+  it('reads the fields of a record type from the one table of record types', () => {
+    const before = (field: string) =>
+      errorsIn(whole({ clauses: [`starts ${field} before "T"`, 'lasts at most 30 days'], events: event('T', '', SELECT(undefined, "'epic/Measurement' version '0.1'")) }));
+    expect(before('"value"')).toEqual([]);
+    expect(before('status')).toEqual(["TYPE_MISMATCH 8:10 The field 'status' of a record of type 'epic/Measurement@0.1' does not hold a length of time, so a period cannot start that long before \"T\"."]);
+    expect(before('length')).toEqual(["UNDEFINED_REFERENCE 8:10 A record of type 'epic/Measurement@0.1' has no field 'length'."]);
   });
 });
 
@@ -373,7 +380,7 @@ describe('no sentence names a condition, a drug or a life event (R-FLEX-16)', ()
   const SRC = join(__dirname, '../..');
   const WORDS = /pregnan|gestation|birth|delivery/i;
   /** The table of record types may name them (P3.11c): that is where a record's own fields are listed. */
-  const RECORD_TYPE_TABLES = ['compile/catalogue.ts'];
+  const RECORD_TYPE_TABLES = ['record/models.ts'];
   /** Every string, template part and regular expression of a source text, comments left out. */
   const written = (text: string): string[] => {
     const found: string[] = [];
