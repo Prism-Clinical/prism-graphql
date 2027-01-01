@@ -148,7 +148,7 @@ refuted when result = "GBS result"."Not found"
 | A result that no value covers is unknown | `any other` on a value (R-RES-15) |
 | Records that disagree are put to the provider | `use latest`, `use first` or `use latest only when …` decides which record counts (DIS). What still disagrees after that is asked |
 
-What is left is not clinical. It keeps any plan honest:
+What is left is not clinical. It keeps any plan honest. (The whole list for the owner, with these four in it, is in [FLEX](2027-01-01-ppl-plan-defaults-design.md) section 2.)
 
 1. A plan cannot contradict itself: one value cannot mean both yes and no, and one result cannot have two values.
 2. An answer or a result to which the plan gives no meaning is never a yes or a no.
@@ -218,7 +218,7 @@ Questions 3 and 4 together settle points a, b, c and d.
 **Approved rules that fail the same test.** Two are written for every plan, and a plan could say them instead:
 
 - A lab result that is not final is always unknown (R-EPIC-24, R-EUSE-16). Now a default, and R-RES-14 lets a plan differ.
-- A provider's answer holds for the named episode, or else for that visit (R-EUSE-2). A plan might want an answer about a lifelong condition to hold for longer. It is to become a default too. It is not designed here: the review of the whole language covers it.
+- A provider's answer holds for the named episode, or else for that visit (R-EUSE-2). A plan might want an answer about a lifelong condition to hold for longer. Now a default too: `holds` in an `ask` ([FLEX](2027-01-01-ppl-plan-defaults-design.md) R-FLEX-2).
 
 ## 8. Cards
 

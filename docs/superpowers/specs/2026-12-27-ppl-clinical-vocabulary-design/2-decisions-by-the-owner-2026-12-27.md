@@ -6,7 +6,7 @@ These are the owner's answers, relayed by the coordinator. Everything else in th
 |---|---|---|
 | Approach | How are numbers and limits written? | Typed readings with CQL comparisons; a structured `action medication`; every limit in a named `define` |
 | Q1 | May a proposal carry a range? | Yes. A proposal keeps the range as written, and the prescriber chooses |
-| Q2 | Is the allergy check automatic? | Yes, automatic and compulsory. A program with a medication and no allergy policy does not compile |
+| Q2 | Is the allergy check automatic? | Yes, automatic and compulsory. A program with a medication and no allergy policy does not compile. *On 2027-01-01 the owner said that there should be no hard and fast rules: it is now the default ([FLEX](../2027-01-01-ppl-plan-defaults-design.md) section 5)* |
 | Q3 | What if the allergy check cannot run? | By default the medication is withheld as unresolved |
 | Q4 | Must every rule state a maximum record age? | **No.** The limit is optional, the default is no limit, and the record's date is always shown. (The author had recommended a required clause) |
 | Q5 | May PPL calculate? | One calculation only: gestational age advanced by whole days to the run date. No other arithmetic. **Widened by the owner on 2026-12-30 by one more: the time since an event (6.2)** |

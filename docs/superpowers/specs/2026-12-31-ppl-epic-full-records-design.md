@@ -118,7 +118,7 @@ First record types, in this order. The names are proposals.
 | `epic/BloodPressure` | Vital signs with the two standard parts | `systolic`, `diastolic`, `status` | `effectiveDateTime` | `issued` |
 | `epic/ProblemListEntry` | Problems on the problem list | `clinicalStatus`, `verificationStatus`, `resolved` | `onsetDateTime` | `recordedDate` |
 | `epic/VisitDiagnosis` | Visit diagnoses | The same three | `onsetDateTime` | `recordedDate` |
-| `epic/Allergy` | Allergies | `clinicalStatus`, `verificationStatus`, `criticality` | `onsetDateTime` | `recordedDate` |
+| `epic/Allergy` | Allergies | `clinicalStatus`, `verificationStatus`, `criticality`, `reaction`, `severity` ([FLEX](2027-01-01-ppl-plan-defaults-design.md) R-FLEX-8) | `onsetDateTime` | `recordedDate` |
 
 *(Changed by the owner on 2027-01-01: problems and visit diagnoses were one type, `epic/Problem`, with a field `category`. See [EUSE](2027-01-01-ppl-epic-use-design.md) R-EUSE-7.)*
 

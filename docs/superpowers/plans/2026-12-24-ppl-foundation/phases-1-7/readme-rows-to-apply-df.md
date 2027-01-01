@@ -13,3 +13,6 @@ Only the coordinator edits the README table. These are the rows it needs for the
 | P6.7x | Several questions for one item | P6.5, P6.7 | R | locked |
 
 P6.5 and P6.7 no longer wait for R-FIX-4 points a to d. Their rows should say so.
+
+---
+

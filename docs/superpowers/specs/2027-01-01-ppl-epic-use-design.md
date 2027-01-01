@@ -59,8 +59,8 @@ The words, the 7 days and the 140 are placeholders. A clinician chooses them.
 | B. For the patient, until the records change | Fewest questions | An answer to "nothing is on file" has no record that could change. It would hold for years |
 | C. Only when the run names an episode | No new rule | No questions on Epic data until the pregnancy design is done |
 
-- **R-EUSE-2** Under `episode any`, an answer belongs to the run's episode when it has one, and otherwise to the run's encounter. An answer from elsewhere is not used and is listed as "answered in another episode" or "answered at another visit". A run with neither cannot ask, and says so. Within that time the answer holds only for the records it lists, as SPEC R-FIX-1 says. This settles SPEC R-FIX-4 point e for `episode any` only.
-- **R-EUSE-3** The clinician's view reads: "Records from any time count, including earlier pregnancies." Where the item has no `current within`, it adds: "However old they are."
+- **R-EUSE-2** Under `episode any`, an answer belongs to the run's episode when it has one, and otherwise to the run's encounter. An answer from elsewhere is not used and is listed as "answered in another episode" or "answered at another visit". A run with neither cannot ask, and says so. Within that time the answer holds only for the records it lists, as SPEC R-FIX-1 says. This settles SPEC R-FIX-4 point e for `episode any` only. *Since later that day it is the default, and a plan may write another time with `holds` ([FLEX](2027-01-01-ppl-plan-defaults-design.md) R-FLEX-2, card P6.18).*
+- **R-EUSE-3** The clinician's view reads: "Records from any time count." *(The words "including earlier pregnancies" are gone: [FLEX](2027-01-01-ppl-plan-defaults-design.md) R-FLEX-16.)* Where the item has no `current within`, it adds: "However old they are."
 
 **The risk.** `episode any` is the only form that works on Epic records today. An author may choose it for a fact that belongs to this pregnancy, and then a culture from the last pregnancy counts. The compiler cannot see this. R-EUSE-3 puts it in front of the clinician, and `current within` can narrow it.
 
@@ -104,7 +104,7 @@ The two in the middle column are resolved problems.
 | B. One type, and a new clause that filters by `category` | Keeps the cards | A new clause in the language, and an author who forgets it gets "unknown" for nearly every patient |
 
 - **R-EUSE-7** `epic/Problem` becomes `epic/ProblemListEntry` and `epic/VisitDiagnosis`, with the same fields except `category`. An entry Epic marks as both is given as a problem-list entry. One with neither mark is a rejected item.
-- **R-EUSE-8** The first version lets a care plan use problem-list entries only. `epic/VisitDiagnosis` is built and shown, and stays `NOT_AVAILABLE_YET` in a program. A visit diagnosis says only that a code was used at a visit, sometimes for a condition that was being ruled out. Whether that establishes a fact is a clinician's question.
+- **R-EUSE-8** The first version lets a care plan use problem-list entries only. `epic/VisitDiagnosis` is built and shown, and stays `NOT_AVAILABLE_YET` in a program. A visit diagnosis says only that a code was used at a visit, sometimes for a condition that was being ruled out. Whether that establishes a fact is a clinician's question. *Since later that day the care plan answers it ([FLEX](2027-01-01-ppl-plan-defaults-design.md) R-FLEX-6 and 7, card P6.19).*
 
 **Entries that differ.** One patient can have an active entry and a resolved one for codes on the same list. By the approved default (SPEC R-FIX-4) the provider is asked. This design keeps that. "Any record that establishes it is enough" was put off until a care plan needs it (DIS decision 5). The test data has no such pair, so there is no evidence yet of how often it would ask. Count them in the first real charts before deciding.
 
