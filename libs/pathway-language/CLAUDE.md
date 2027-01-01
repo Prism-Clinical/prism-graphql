@@ -2,6 +2,14 @@
 
 Experimental and nonclinical. Open the smallest file that answers the question. Do not read a whole spec or the whole plan.
 
+## Before you add a rule to the language or the engine
+
+Ask first: **could a care plan say this instead?** If it could, do not build one answer into the language for every plan. Give authors the words to say it, such as what to look for and in what timeframe, and let each care plan say it at the item it concerns. This holds for designs, build cards, code, and the services that feed the engine.
+
+- **Example.** Some conditions have a part that concerns pregnancy. The care plan writes that part and gives it a timeframe. The language has no rule that ties conditions or records to a pregnancy.
+- **Signs that a choice belongs in a care plan:** a clinical number, a list of clinical words, a named condition, or "this always counts" in a rule of the language.
+- **What stays the same for every plan:** rules that keep any plan honest, such as never inventing a date and never treating unknown as "no". A design that builds in anything else says in one line why a care plan could not state it.
+
 ## Find the right file
 
 | You need | Open |
