@@ -60,6 +60,13 @@ describe('every record is used, contributed to unknown, or set aside with a reas
     expect(account([SUPPORTING, rev('r5', {}, 's9')])).toEqual(['s1/r1@1: used', 's9/r5@1: set aside, source not declared']);
   });
 
+  it('a record sent twice from a source the item does not read gives the result, with one entry for both copies', () => {
+    // Found by review: this stopped the whole run ("accounted for twice"). The same bytes, and other bytes under the same reference.
+    expect(account([SUPPORTING, rev('r5', {}, 's9'), rev('r5', {}, 's9')])).toEqual(['s1/r1@1: used', 's9/r5@1: set aside, source not declared']);
+    expect(account([SUPPORTING, rev('r5', {}, 's9'), rev('r5', { assertion: 'Denied' }, 's9')])).toEqual(['s1/r1@1: used', 's9/r5@1: set aside, source not declared']);
+    expect(evidenceOf([SUPPORTING, rev('r5', {}, 's9'), rev('r5', {}, 's9')])).toMatchObject({ status: 'Known', value: true });
+  });
+
   it('set aside: amended, and the amendment is used', () => {
     expect(account(history('r1', {}, { assertion: 'Denied', author: AMEND }))).toEqual(['s1/r1@1: set aside, amended', 's1/r1@2: used']);
   });
