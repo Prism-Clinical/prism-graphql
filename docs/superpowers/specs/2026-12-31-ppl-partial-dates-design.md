@@ -1,6 +1,6 @@
 # PPL partial dates: a date known only to the year or the month
 
-**Status:** draft for the owner, 2026-12-31. Nothing here is approved, and nothing is built from it until it is. No code, grammar, card or approved spec was changed.
+**Status:** approved by the owner on 2027-01-01, all four decisions of section 7 ("yes to all"). The rules are now named in the specs they change, and cards P3.0c and P6.7f are in the plan. Nothing is built.
 **Branch:** `docs/ppl-partial-dates`, from `docs/ppl-clinic-date-cards` at `f5489a2c`.
 **Fills the gap named in** TIME section 12 and card P6.7d ("this needs a design of its own").
 **Short names:** SPEC = [text foundation](2026-12-24-ppl-text-cql-foundation-design.md). VOCAB = [clinical vocabulary](2026-12-27-ppl-clinical-vocabulary-design.md). TIME = [time addendum](2026-12-30-ppl-time-addendum-design.md). IMPROVE = [language improvements](2026-12-30-ppl-language-improvements-design.md). DIS = [records that disagree](../records/pathway-language/foundation/disagreement-handling.md). Cards are in the [foundation plan](../plans/2026-12-24-ppl-foundation/README.md).
@@ -15,7 +15,7 @@ A chart may say only "2019" or "December 2026". Today PPL cannot read that, so t
 
 The owner already decided this for a date that is missing altogether (VOCAB R-TIME-8). A partial date is the same case with fewer possible days, so this design extends that rule and adds no second one.
 
-There are four decisions for the owner, in section 7, and four questions only a clinician can answer, in section 8.
+The owner's four decisions are in section 7. Four questions only a clinician can answer are in section 8.
 
 ## 2. What it does for one patient
 
@@ -124,11 +124,11 @@ Two records of one diagnosis say `2019` and `2019-06-14`, and the plan says the 
 - **R-PDATE-14** When a provider has supplied a year or month and the question is still open, any provider who may answer can give a closer date inside it. No reason is needed, because nothing is contradicted. The first entry stays visible, and its provider is told and can doubt the new one. A date outside what the first provider gave is still a doubt or a replacement, under the table of P6.7e. While a partial date is in doubt, the dates to try are all the days that each given date allows.
 - **R-PDATE-15** A supplied day, month or year belongs to one version of the record, as the owner decided for every supplied date (SPEC R-FIX-1). When the record changes, the date stops counting, and the provider is asked again only if the date still matters. That question shows the date given for the earlier version, with who gave it and when, as history and never filled in, as P6.7d does for a date that was taken back. *(Judgement. It matters more with Epic: Epic sends no version numbers, so the full Epic records design, not approved yet, makes a version from the record's content, and any change to the record makes a new one. Carrying the date over by itself would be quicker for the provider, but could attach an old answer to changed facts, and would change the owner's decision.)*
 
-## 6. What has to change elsewhere
+## 6. What changes elsewhere
 
 ### 6.1 Earlier decisions this changes
 
-Three of the owner's decisions of 2026-12-31 would be widened. None is reversed.
+Three of the owner's decisions of 2026-12-31 are widened, as the owner approved on 2027-01-01. None is reversed.
 
 | Decided | Change |
 |---|---|
@@ -136,29 +136,34 @@ Three of the owner's decisions of 2026-12-31 would be widened. None is reversed.
 | A different date from a different provider is a doubt, unless they say it replaces the first (P6.7e) | A closer date inside the first provider's year or month is neither |
 | An undated event always leaves the item unknown, because its `elapsed` changes with the date (VOCAB R-TIME-8, last sentence) | Judged at the limit instead. This follows the owner's own rule, that a date which cannot change the answer does not block |
 
-### 6.2 Rules and cards, after approval
+### 6.2 Rules and cards
 
-None of these cards is built, and phase 2 compiles no date (Reported, `contained-modules.md`), so phase 2 is not touched. The edits should be made before P3.0a and P3.1 are built. No new card is needed.
+Made on this branch on 2027-01-01; lines in cards are marked [PD]. Checked against finished phase 2 (`feat/ppl-phase2`, 3225b180): it reads no date, and refuses `use`, `current within`, readings and events by name, so nothing in it changes. Two cards are new. The draft had said that none was needed, but a card of its own keeps each change small and easy to review.
 
 | Place | Change |
 |---|---|
-| VOCAB R-TIME-3, R-TIME-5, R-TIME-8, R-EVT-4; TIME sections 6, 7 and 12; DIS R-DIS-2a, R-DIS-10; IMPROVE R-SEQ-1 | Point to the rules above |
-| P3.0a | Reads `2019` and `2026-12` as partial dates instead of refusing them, and gives the first and last possible day up to the run date. `readDate` still takes full dates only |
+| VOCAB R-TIME-3, R-TIME-8, R-EVT-4, R-CASE-V2; TIME R-AT-5 and section 12; DIS R-DIS-2a; IMPROVE R-SEQ-1; SPEC R-FIX-1, R-FIX-6 | Point to the rules above. Every other rule that needs a date goes through R-TIME-8 |
+| **P3.0c** (new) | Reads `2019` and `2026-12` as partial dates, and gives the first and last possible day up to the run date |
+| P3.0a | Points to P3.0c. One more test file, added by phase 2, has to stop using `Date.now` |
 | P3.1, P3.10 | The date fields of R-PDATE-1. The partial date is in the record's identity as written |
 | P3.1b | A year or month from Epic is passed on as a partial date. How Epic is read belongs to the full Epic records design |
 | P3.3 | A case may write `observed: @2019` or `@2026-12`, which are CQL's own forms |
 | P6.7b | Its function takes a first and last possible day for a record, beside "every date" and "these dates". Its test that `2019` stays unknown on its own changes: one "yes" of `2019` is "yes" |
-| P6.7d, P6.7e | R-PDATE-11 to R-PDATE-15. The test that refuses an answer of `2019` is turned round |
-| The later slices for events, ages and `sequence` | R-PDATE-6 to R-PDATE-8 |
+| **P6.7f** (new) | R-PDATE-9 to R-PDATE-15: answering with a year or month, and giving a closer date. P6.7d points to it |
+| The later slices for events, ages and `sequence` | R-PDATE-6 to R-PDATE-8. They have no cards yet; the rows for the README say so |
 
-## 7. Decisions for the owner
+## 7. Decisions by the owner, 2027-01-01
 
-1. **Use a year or month when it is enough?** Keep "2019" as "2019", and let the plan go on when every day in 2019 gives the same answer (4.1 D, 4.2 B). *Recommended: yes.*
-2. **May a provider answer with only a year or a month, and make a year more exact?** This covers a year in the chart and a year from another provider. Both dates stay visible (4.3 B, R-PDATE-11 to R-PDATE-14). It widens two decisions of today (6.1). *Recommended: yes.*
-3. **Do "2019" and "14 June 2019" count as a disagreement?** *Recommended: no. They fit. The plan does not assume they are the same event, and asks only if the day matters* (4.4 C).
-4. **Leave out "before the pregnancy" for now?** A provider could then answer with a day, month or year, but not in words. *Recommended: yes, wait for the clinician's answer to question 2 below. It can be added later without changing stored records.*
+All four were decided as recommended.
+
+1. **A year or month is used when it is enough.** "2019" stays "2019", and the plan goes on when every day in 2019 gives the same answer (4.1 D, 4.2 B).
+2. **A provider may answer with only a year or a month, and may make a year more exact,** whether it is in the chart or from another provider. Both dates stay visible (4.3 B, R-PDATE-11 to R-PDATE-14).
+3. **"2019" and "14 June 2019" do not disagree.** They fit. The plan does not assume they are the same event, and asks only if the day matters (4.4 C).
+4. **"Before the pregnancy" is left out for now,** until a clinician answers question 2 below. It can be added later without changing stored records.
 
 ## 8. Questions only a clinician can answer
+
+They are K30 to K33 in the [full list for a clinician](https://claude.ai/artifact/AJE7X98E6Fi2w2pJFB1XbC), in this order.
 
 1. If a whole year lies before the cut-off, is the year enough to place a diagnosis before 20 weeks? Years are often remembered and not looked up, so should a year close to the cut-off be checked anyway? *(Adds to question 4 of the [diagnosis-date questions](../records/pathway-language/foundation/clinician-question-diagnosis-date.md).)*
 2. Is "before the pregnancy" enough with no year? If so, from which day does the pregnancy count here: the first day of the dating, conception, or the first visit?
