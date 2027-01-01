@@ -78,6 +78,9 @@ The local commands and what each CI job runs: [docs/guide/testing-and-ci.md](doc
 | `src/text/` | The text parser: source checks, syntax errors and the tree |
 | `src/text/grammar/Ppl.g4` | The grammar. Edit this file, then run `npm run gen:grammar` |
 | `src/text/grammar/generated/` | The parser generated from the grammar. Never edit or read it by hand |
+| `src/time/` | The time module, part A: dates and moments as text, day and hour counts, order, and the table of length words. Imports nothing (card P3.0a) |
+| `src/clinic-time/` | The time module, part B: the clinic's clock. The only place where a UTC time becomes a clinic date. Nothing else in `src/` imports it |
+| `src/__tests__/time/no-date-logic.test.ts` | Fails when date or time code appears anywhere outside those two folders |
 | `src/__tests__/` | Tests. The text parser's tests are in `src/__tests__/text/` |
 | `try/` | Editable programs and scenarios for `npm run try:ppl` |
 | `docs/guide/` | The guide, one file for each section |

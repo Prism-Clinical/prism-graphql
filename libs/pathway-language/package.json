@@ -5,6 +5,11 @@
   "description": "EXPERIMENTAL, NONCLINICAL. Isolated Prism Pathway Language (PPL) baseline: the first compiler subset with preview of authoring holes, the S1-S7 evidence pipeline for the explicit-assertion-v0 policy, program execution and preview from raw records, query-level Need identity and existence, a provider-assessment harness, and one fixed Education Recommendation. Not clinically validated; not for patient care. See README.md.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./time": { "types": "./dist/time/index.d.ts", "default": "./dist/time/index.js" },
+    "./clinic-time": { "types": "./dist/clinic-time/index.d.ts", "default": "./dist/clinic-time/index.js" }
+  },
   "license": "UNLICENSED",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

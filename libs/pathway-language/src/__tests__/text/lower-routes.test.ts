@@ -310,9 +310,9 @@ describe('P2.7a what is refused about routes, each by its smallest example (7.7,
   it('the loop search visits each recommendation once: 40, each overriding all later ones, are checked at once', () => {
     const names = Array.from({ length: 40 }, (_, i) => `N${String(i).padStart(2, '0')}`);
     const text = names.map((name, i) => recommendation(name, { indicated: 'indicated when "A holds"', ...(i < 39 ? { overrides: `overrides ${names.slice(i + 1).map((n) => `"${n}"`).join(', ')}` } : {}) })).join('');
-    const started = Date.now();
+    const started = performance.now();
     expect(errorsOf(text).errors).toEqual([]);
-    expect(Date.now() - started).toBeLessThan(30000); // Only to catch a hang: the old search would not finish.
+    expect(performance.now() - started).toBeLessThan(30000); // Only to catch a hang: the old search would not finish.
   });
   it('DUPLICATE_ACTION: the same action, word for word, under two names', () => {
     const { errors, warnings } = errorsOf(`${recommendation('X', { indicated: 'indicated when "A holds"' })}${recommendation('Y', { indicated: 'indicated when "A holds"', action: "action education 'X text'" })}`);

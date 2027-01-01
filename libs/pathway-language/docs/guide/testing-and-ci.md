@@ -20,7 +20,7 @@ node --test .github/scripts/ppl-ci-helpers.test.cjs                             
 
 | Job | What it runs |
 |---|---|
-| `PPL package (Node 22)`, `PPL package (Node 24)` | `npm ci`, typecheck, build, the complete Jest suite with a JSON report, the test-inventory guard (every `src/**/*.test.ts` file ran; no empty, partial or skipped suite), and the canonicalization cross-check |
+| `PPL package (Node 22)`, `PPL package (Node 24)` | `npm ci`, typecheck, build, the complete Jest suite with a JSON report, the suite again with the machine's zone set to `UTC`, `America/New_York` and `Asia/Tokyo` (card P3.0a), the test-inventory guard (every `src/**/*.test.ts` file ran; no empty, partial or skipped suite), and the canonicalization cross-check |
 | `PPL conformance, programs and whitespace` | `validate.py` and its self-test, `programs/check.py`, `R1/check.js`, whitespace, and the CI helper regression tests |
 | `PPL production dependency audit` | `npm audit --omit=dev --audit-level=high`, which fails closed on an incomplete report |
 | **`PPL gate`** | Passes only if all three jobs succeeded |

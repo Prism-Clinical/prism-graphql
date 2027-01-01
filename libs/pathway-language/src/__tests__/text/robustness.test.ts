@@ -46,14 +46,14 @@ const PIECES = [...WORDS, ...WORDS, ...MARKS, ...MARKS, ...ODD];
 
 /** Reads `text`, and fails with the text itself if the read throws or takes as long as a hang. */
 function read(text: string): ReturnType<typeof parseProgram> {
-  const started = Date.now();
+  const started = performance.now();
   let result: ReturnType<typeof parseProgram>;
   try {
     result = parseProgram(text, 'x.ppl');
   } catch (error) {
     throw new Error(`parseProgram threw ${String(error)} on ${JSON.stringify(text)}`);
   }
-  const took = Date.now() - started;
+  const took = performance.now() - started;
   if (took >= HANG_MS) throw new Error(`parseProgram took ${took} ms on ${JSON.stringify(text)}`);
   // What comes back is always usable: a tree with no error, or no tree and at least one diagnostic with a position.
   if (result.tree === null && result.diagnostics.length === 0) throw new Error(`no tree and no diagnostic for ${JSON.stringify(text)}`);

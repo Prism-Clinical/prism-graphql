@@ -1,4 +1,5 @@
 import type { Token } from 'antlr4ng';
+import { lengthWord } from '../time';
 import { PplParser } from './grammar/generated/PplParser';
 
 /**
@@ -153,7 +154,6 @@ export const startsCqlStatement = (token: Token | undefined, next: Token | undef
 const ARITHMETIC = new Set(['+', '-', '*', '/', '^', 'div', 'mod']);
 const EQUALITY = new Set(['=', '!=', '~', '!~']);
 const INTERVAL_OPERATORS = new Set(['overlaps', 'includes', 'included in', 'during', 'meets', 'starts', 'ends', 'contains']);
-const UNIT_WORDS = /^(year|month|week|day|hour|minute|second|millisecond)s?$/;
 /** What can stand directly before an operand of a condition. */
 const BEFORE_OPERAND = new Set([':', 'when', 'and', 'or', 'not', '(', ',', '[', 'requires', 'in', '<', '<=', '>', '>=']);
 /** The first words of the statements that hold conditions, and what stands directly before a fact in one. */
@@ -184,7 +184,7 @@ export function refusedAt(
   const quantityEnds = (t: Token | undefined, before: Token | undefined) =>
     t !== undefined &&
     (t.type === PplParser.NUMBER ||
-      UNIT_WORDS.test(t.text ?? '') ||
+      lengthWord(t.text ?? '') !== null ||
       (t.type === PplParser.STRING && before?.type === PplParser.NUMBER) ||
       ((t.text === 'quantity' || t.text === 'elapsed') && before?.text === '.'));
 
@@ -238,7 +238,7 @@ export function refusedAt(
     if (text === 'after' || text === 'before') return here('otherQuantity', `The timing operator '${text}'`);
     if (text === 'within') return here('otherQuantity', "The timing operator 'within … of'");
     if (text === 'same') return here('otherQuantity', "The timing operator 'same … as'");
-    if (token.type === PplParser.NUMBER && UNIT_WORDS.test(next?.text ?? '')) {
+    if (token.type === PplParser.NUMBER && lengthWord(next?.text ?? '') !== null) {
       const words = [tokens[index + 2]?.text ?? '', tokens[index + 3]?.text ?? ''];
       const direction = (word: string): boolean => word === 'after' || word === 'before';
       const length = direction(words[0]!) ? 1 : (words[0] === 'or more' || words[0] === 'or less') && direction(words[1]!) ? 2 : 0;

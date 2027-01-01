@@ -25,6 +25,7 @@ import type {
   QuantityContext,
   TermContext,
 } from './grammar/generated/PplParser';
+import { lengthWord } from '../time';
 import { refusal } from './cql-ledger';
 import type { LedgerRowName } from './cql-ledger';
 import type { Span } from './span';
@@ -46,6 +47,17 @@ function compareDecimals(a: string, b: string): number {
 }
 
 /**
+ * The ledger row that refuses a length word wherever a quantity stands: a month or a year, which has no fixed
+ * length, and a second or a millisecond. Null for every other word.
+ */
+export function refusedLengthWord(word: string): 'monthsYears' | 'timeQuantity' | null {
+  const row = lengthWord(word);
+  if (row === null) return null;
+  if (!row.fixed) return 'monthsYears';
+  return row.word === 'second' || row.word === 'millisecond' ? 'timeQuantity' : null;
+}
+
+/**
  * A quantity as written: its number as exact text and its unit. Months and years are refused here, wherever the
  * quantity stands, and so are seconds and milliseconds (clinical vocabulary design, section 9).
  */
@@ -54,7 +66,7 @@ export function buildQuantity(ctx: QuantityContext, file: string, report: Report
   const quoted: TerminalNode | null = unit?.STRING() ?? null;
   const word = unit !== null && quoted === null ? unit.start!.text! : '';
   const unitSpan = unit === null ? null : spanBetween(file, unit.start!, unit.stop!);
-  const row = /^(month|year)s?$/.test(word) ? 'monthsYears' : /^(milli)?seconds?$/.test(word) ? 'timeQuantity' : null;
+  const row = refusedLengthWord(word);
   if (row !== null) {
     const { code, message } = refusal(row, `'${word}'`);
     report(code, unitSpan!, message);

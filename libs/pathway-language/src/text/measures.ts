@@ -1,4 +1,5 @@
-import { buildQuantity } from './conditions';
+import { READING_LENGTH_WORDS } from '../time';
+import { buildQuantity, refusedLengthWord } from './conditions';
 import { helpers, buildSelection } from './evidence';
 import {
   EventCriterionContext,
@@ -76,8 +77,8 @@ export function buildReading(ctx: ReadingDeclarationContext, tools: TreeTools): 
       for (const written of [u, clause.quantity().unit()]) {
         const plain = written === null || written.STRING() !== null ? '' : written.start!.text!;
         // Months, years and seconds in the step are refused by name where the quantity is read, just above.
-        const refused = written !== u && /^(month|year|(milli)?second)s?$/.test(plain);
-        if (plain !== '' && !refused && !/^(day|week)s?$/.test(plain)) {
+        const refused = written !== u && refusedLengthWord(plain) !== null;
+        if (plain !== '' && !refused && !READING_LENGTH_WORDS.has(plain)) {
           report('SYNTAX_ERROR', spanOf(written!), `A reading is held in 'days' or 'weeks', or in a UCUM unit in single quotes such as 'mm[Hg]'. '${plain}' is neither.`);
         }
       }

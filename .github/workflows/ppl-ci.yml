@@ -68,6 +68,13 @@ jobs:
         run: npm run build
       - name: Test (complete suite)
         run: npm test -- --ci --json --outputFile="$RUNNER_TEMP/jest-results.json"
+      - name: Test in three machine time zones (P3.0a, no result may depend on the machine's zone)
+        run: |
+          for zone in UTC America/New_York Asia/Tokyo; do
+            echo "::group::TZ=$zone"
+            TZ="$zone" npm test -- --ci
+            echo "::endgroup::"
+          done
       - name: Test inventory (no empty, partial or skipped suite)
         if: ${{ !cancelled() }}
         run: node ../../.github/scripts/ppl-test-inventory.cjs "$RUNNER_TEMP/jest-results.json"

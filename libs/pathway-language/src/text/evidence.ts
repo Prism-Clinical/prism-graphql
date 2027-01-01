@@ -1,5 +1,6 @@
 import type { ParserRuleContext, TerminalNode, Token } from 'antlr4ng';
-import { buildQuantity } from './conditions';
+import { LIMIT_LENGTH_WORDS } from '../time';
+import { buildQuantity, refusedLengthWord } from './conditions';
 import {
   AdmitEncounterContext,
   AdmitEpisodeContext,
@@ -59,7 +60,6 @@ export function helpers({ file, report }: Pick<TreeTools, 'file' | 'report'>) {
   return { spanOf, text, name, word, words };
 }
 
-const TIME_UNITS = /^(hour|day|week)s?$/;
 const NOT_ON_EVENT = (clause: string): string => `'${clause}' is a clause of evidence and of a reading. An event cannot have it.`;
 
 /**
@@ -90,8 +90,8 @@ export function buildSelection(
     const quantity = buildQuantity(ctx, file, report);
     const unit = quantity.unit;
     // Months, years and seconds were refused by name just above.
-    const named = unit !== null && !unit.quoted && /^(month|year|second|millisecond)s?$/.test(unit.value);
-    if (!named && (unit === null || unit.quoted || !TIME_UNITS.test(unit.value))) {
+    const named = unit !== null && !unit.quoted && refusedLengthWord(unit.value) !== null;
+    if (!named && (unit === null || unit.quoted || !LIMIT_LENGTH_WORDS.has(unit.value))) {
       report('SYNTAX_ERROR', quantity.span, `'${clause}' takes a length of time in hours, days or weeks, such as 5 days.`);
     }
     return quantity;
