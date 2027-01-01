@@ -3,7 +3,7 @@
  * and undecided items that could still change one finding or recommendation.
  *
  * Pure. P6.10 (undecided only where it matters, off until P6.8; `src/execute/execute.ts`) calls it, and P6.11
- * (questions only where they matter) will, so that one function decides for both. It may list an item that could not
+ * (questions only where they matter, `src/need.ts`, off until P6.8) does too, so that one function decides for both. It may list an item that could not
  * change the result (`X or not X`), and never leaves out one that could.
  */
 import { contractHoles } from './compile/markers';
