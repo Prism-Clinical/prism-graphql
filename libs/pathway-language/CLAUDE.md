@@ -2,13 +2,19 @@
 
 Experimental and nonclinical. Open the smallest file that answers the question. Do not read a whole spec or the whole plan.
 
-## Before you add a rule to the language or the engine
+## The first rule: every clinical choice belongs to the care plan
 
-Ask first: **could a care plan say this instead?** If it could, do not build one answer into the language for every plan. Give authors the words to say it, such as what to look for and in what timeframe, and let each care plan say it at the item it concerns. This holds for designs, build cards, code, and the services that feed the engine.
+Flexibility is the most important point of this language (owner, 2027-01-01). Studies and patient data change, so an author must be able to write any care plan at any time. **The language and the engine only give defaults, and a care plan can change every one of them.** This holds for designs, build cards, code, and the services that feed the engine.
+
+Before you add a rule, ask: **could a care plan say this instead?** If it could:
+
+1. Give authors the words to say it, at the item it concerns. Words that several items share go in the plan's `definitions` section.
+2. Say what happens when the plan says nothing. Choose the safe side, such as asking the provider.
+3. Write both in the design and in the build card. A default that a plan cannot change is not finished.
 
 - **Example.** Some conditions have a part that concerns pregnancy. The care plan writes that part and gives it a timeframe. The language has no rule that ties conditions or records to a pregnancy.
-- **Signs that a choice belongs in a care plan:** a clinical number, a list of clinical words, a named condition, or "this always counts" in a rule of the language.
-- **What stays the same for every plan:** rules that keep any plan honest, such as never inventing a date and never treating unknown as "no". A design that builds in anything else says in one line why a care plan could not state it.
+- **Signs of a clinical choice:** a clinical number, a closed list of clinical words, a named condition, or "always", "never" or "compulsory" in a rule of the language.
+- **What stays fixed** is only what keeps any plan honest about its data, such as never inventing a date and never treating unknown as "no". A design that fixes anything else says in one line why a care plan could not state it, and asks the owner.
 
 ## Find the right file
 
