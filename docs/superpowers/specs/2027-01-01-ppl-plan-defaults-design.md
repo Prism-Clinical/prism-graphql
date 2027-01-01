@@ -213,7 +213,7 @@ A record that a plan asks for is kept whole. So a plan that asks when a pregnanc
 |---|---|---|
 | 4 | Must the outcome be kept apart from the rest of a saved result? | Yes. It is stored apart, and not only hidden on a screen |
 | 5 | Is a recommendation that gives the outcome away the same information? | Yes, where a clinic's restriction is on: it is then restricted like the outcome itself. Otherwise it is shown in full (answer 2). The mark of R-FLEX-19 is always there, so that a restriction can be switched on later |
-| 6 | Do other rules apply to a minor, or to what a parent may see? | Only staff of the clinic can open a result. There is no access for patients or parents. A lawyer is asked before either is added |
+| 6 | Do other rules apply to a minor, or to what a parent may see? | Only people who treat the patient, at a clinic that uses Prism, can open a result. There is no access for patients or parents. A lawyer is asked before either is added |
 
 **Purely legal. They wait until before any real patient data.**
 
@@ -234,7 +234,7 @@ These belong to the services and not to the language. Nothing is changed there n
 - A record that its source marks as restricted keeps its mark, and so does everything that rests on it.
 - A clinic's setting for a marked field: normal, restricted to named groups, closed to other states, or off. The default is normal. Setting up a clinic asks for this setting, and it cannot be skipped, so that a clinic in a state with a stricter law does not start with the default by accident. What is withheld is shown as withheld, also when it is a whole recommendation. So the service knows the state of the clinic and of the viewer.
 - Whatever carries the mark is stored apart from the rest of a result, so that it can be closed or restricted by itself.
-- Only staff of the clinic can open a result.
+- Only people who treat the patient, at a clinic that uses Prism, can open a result. That can be another clinic than the one that made it, such as a specialist's.
 - Today's clinical snapshots copy whole parts of a chart, whether or not a care plan asks for them. The rebuilt services read and keep only what the care plans ask for (EPIC section 5.1). Before a run they check that the read covers the plan, and read again if it does not.
 - If the owner agrees with the recommendation of section 8.3 on old results: a restriction also hides what is in old results, and keeps one locked copy.
 - The outcome is in no log and no error message of any service.
