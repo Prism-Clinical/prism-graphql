@@ -80,7 +80,7 @@ FILES says that a version's text never changes (R-FILE-22). An author who correc
 
 ### 5.4 Try a patient
 
-- **R-SUB-8** The page lists the facts that the plan asks records for. For each, the author chooses one of: a record says yes; a record says no; nothing on file; the source could not be read; two records disagree. The service makes records that meet what the plan asks for, and keeps the patient as an ordinary case file.
+- **R-SUB-8** The page lists the facts that the plan asks records for. For each, the author chooses one of: a record says yes; a record says no; nothing on file; two records disagree. "The source could not be read" is chosen for a source, not for a fact, because the engine then treats every fact that uses the source as not known. *(Verified on 2027-01-01.)* The service makes records that meet what the plan asks for, and keeps the patient as an ordinary case file.
 - **R-SUB-9** A fact for which the service cannot make such records is shown as "not available on this form", with its PPL text, and is never left out. Such patients are written as a case file. Readings with numbers, dates and named results get their own fields as the language's cards for them are finished.
 - **R-SUB-10** The result shows each recommendation and finding with the engine's own outcome, and below it the named rules that led there, each with its value and, if it is unknown, its causes. Opening a rule goes to its text. Each result also names the records it rests on, as the engine gives them, or else the rules it reads. When UTC stood in for the clinic's time zone, the page says so.
 - **R-SUB-11** Before the run, the author is asked what they expect for each recommendation. They may skip this.
