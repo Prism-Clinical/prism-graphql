@@ -9,11 +9,6 @@ import type { IdValue } from '../identity/encode';
 import { quote } from '../quote';
 import type { ExplicitAssertionSettings } from './types';
 
-// TEMPORARY (P5.8b): exported for the stage tests that still name these shapes; nothing else may use them.
-export const SAME_EPISODE_RULE = { eq: [{ field: ['c', 'episode'] }, { ref: 'ctx.episode' }] } as const;
-export const SAME_ENCOUNTER_RULE = { eq: [{ field: ['c', 'encounter'] }, { ref: 'ctx.encounter' }] } as const;
-export const EPISODE_ONLY_ENCOUNTER_RULE = Object.freeze({ anyInEpisode: true } as const);
-
 const same = (field: 'episode' | 'encounter'): IdValue => ({ eq: [{ field: ['c', field] }, { ref: `ctx.${field}` }] });
 
 /** `episode: 'same'` is eq(c.episode, ctx.episode); `encounter: 'any'` is today's episode-only rule. */

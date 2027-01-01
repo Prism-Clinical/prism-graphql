@@ -30,7 +30,7 @@ node --test .github/scripts/ppl-ci-helpers.test.cjs                             
 - **Not in CI:** the more expensive reproductions (C1/C2/R6 trial harnesses, regeneration of recorded results, independent rebuild) are reserved for M4 or manual verification.
 
 **Canonicalization.**
-- The engine writes the retained text of a payload with `canonicalize@2.1.0` (RFC 8785). Since card P4.4 the digest of a payload is not made from that text.
+- The library no longer uses `canonicalize` (card P5.9). The dependency and this check go away with card P5.10; until then it checks the JSON fixtures only.
 - The cross-check runs the canonical bytes and digests of the JSON fixtures (from before P4.4) through a *different version* of the same library, `canonicalize@5.1.0`. It is installed in isolation, needs Node ≥ 22, and is guarded so that it fails if the runtime 2.1.0 is resolved instead (negative control).
 - This is a cross-version check, not an independent implementation. Details: [conformance README §Canonicalization checks](../../../../docs/superpowers/records/pathway-language/conformance/explicit-assertion-v0/README.md#canonicalization-checks).
 

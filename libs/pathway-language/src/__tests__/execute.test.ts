@@ -6,13 +6,12 @@
  */
 import {
   DEMO_AUTHORITY_RULE,
-  SAME_ENCOUNTER_RULE,
   compileText,
   compileTextPreview,
   experimentalExecutePreviewWithSuppliedQueryResults,
   experimentalExecuteWithSuppliedQueryResults,
   type CompiledPackage,
-  type JsonValue,
+  type Held,
   type PreviewPackage,
   type SuppliedEvidence,
 } from '../index';

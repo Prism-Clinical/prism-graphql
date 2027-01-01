@@ -16,7 +16,7 @@ import {
   RawExecutionConfigurationError,
   RawPreviewConfigurationError,
   type CompiledPackage,
-  type JsonValue,
+  type Held,
   type NodeRef,
   type PreviewPackage,
   type RawExecutionResult,
@@ -352,7 +352,7 @@ const multi = (o: { a?: Rule; b?: Rule; applicability?: string; recs?: string[] 
       ...(o.recs ?? []),
     ],
   });
-const runMulti = (src: string, revisions: J[]) => executeTyped(normal(src), { ...CTX, revisions: revisions as JsonValue[], retractions: [], snapshot: snap() });
+const runMulti = (src: string, revisions: J[]) => executeTyped(normal(src), { ...CTX, revisions: revisions as Held[], retractions: [], snapshot: snap() });
 const node = (localId: string, revision = '1', source = 's1'): NodeRef => ({ revision: { source, localId, revision } });
 const S1_ONLY = contract({ sources: ['s1'] });
 const S2_ONLY = contract({ sources: ['s2'] });

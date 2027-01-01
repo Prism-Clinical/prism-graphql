@@ -15,7 +15,7 @@ import {
   experimentalSelectForQuery,
   type CompiledPackage,
   type EvaluationSnapshot,
-  type JsonValue,
+  type Held,
   type NodeRef,
   type RawExecutionResult,
   type RawSingleQueryExecutionResult,
@@ -35,7 +35,7 @@ const source = (applicability = 'true', statements: string[] = [query(), ...REST
 const compiled = (program: string): CompiledPackage => pkg(program);
 const PROG = compiled(source());
 
-const input = (revisions: J[], snapshot: EvaluationSnapshot = snap(), retractions: J[] = []) => ({ ...CTX, revisions: revisions as JsonValue[], retractions: retractions as JsonValue[], snapshot });
+const input = (revisions: J[], snapshot: EvaluationSnapshot = snap(), retractions: J[] = []) => ({ ...CTX, revisions: revisions as Held[], retractions: retractions as Held[], snapshot });
 /** A one-query program keeps the one-query result shape. */
 const single = (r: RawExecutionResult): RawSingleQueryExecutionResult => {
   if (r.scope !== 'one-query-program-from-raw-records') throw new Error(`expected the one-query shape, got ${r.scope}`);
@@ -152,7 +152,7 @@ describe('raw-input execution: computed evidence, identity and ownership', () =>
 
   it('12. variant digests survive selection, evidence, evidenceValue, all and the Finding', () => {
     const records = [rev('r11'), rev('r11', { assertion: 'Denied', provenance: { acquisition: 'a1', sourceRecordRef: 's1:r11' } })];
-    const digests = resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: records as JsonValue[], retractions: [] })
+    const digests = resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: records as Held[], retractions: [] })
       .keys[0]!.revisions[0]!.variants.map((v) => v.digest).sort();
     expect(digests).toHaveLength(2);
     const r = run(records);

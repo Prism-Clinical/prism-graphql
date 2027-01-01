@@ -12,7 +12,7 @@ import {
   experimentalNeedIdentity,
   QueryNeedConfigurationError,
   type CompiledPackage,
-  type JsonValue,
+  type Held,
   type NeedKey,
   type QueryNeedInput,
   type QueryNeedResult,

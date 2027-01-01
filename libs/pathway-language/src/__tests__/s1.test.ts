@@ -7,7 +7,7 @@ import {
   DEMO_AMEND_PERMISSION,
   DEMO_AUTHORITY_RULE,
   experimentalResolveRevisionHistory,
-  type JsonValue,
+  type Held,
   type KeyResolution,
   type S1Result,
 } from '../index';
@@ -20,9 +20,9 @@ const AMEND = { actor: 'u2', permissions: [DEMO_AMEND_PERMISSION] };
 const NO_PERM = { actor: 'u2', permissions: [] as string[] };
 const NO_AUTH_FIELD = { actor: 'u2' };
 
-type Over = Record<string, JsonValue | undefined>;
-function rev(source: string, localId: string, revision: string, over: Over = {}): JsonValue {
-  const base: Record<string, JsonValue> = {
+type Over = Record<string, Held | undefined>;
+function rev(source: string, localId: string, revision: string, over: Over = {}): Held {
+  const base: Record<string, Held> = {
     key: { source, localId },
     revision,
     recordType: ENV.recordType,
@@ -42,7 +42,7 @@ function rev(source: string, localId: string, revision: string, over: Over = {})
   return base;
 }
 const sup = (source: string, localId: string, revision: string) => ({ source, localId, revision });
-const retr = (id: string, source: string, localId: string, target: JsonValue, author: JsonValue = AMEND): JsonValue => ({
+const retr = (id: string, source: string, localId: string, target: Held, author: Held = AMEND): Held => ({
   id,
   key: { source, localId },
   target,
@@ -52,13 +52,13 @@ const retr = (id: string, source: string, localId: string, target: JsonValue, au
 
 // ---------- Card P3.10: every test below also runs with typed records, and the result must be the same.
 
-type Obj = { readonly [name: string]: JsonValue };
-const isObj = (v: JsonValue | undefined): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
-const unread = (v: JsonValue): UnreadValue =>
+type Obj = { readonly [name: string]: Held };
+const isObj = (v: Held | undefined): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
+const unread = (v: Held): UnreadValue =>
   typeof v === 'number' ? { number: String(v) } : Array.isArray(v) ? v.map(unread) : isObj(v) ? { members: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, unread(x)])) } : (v as UnreadValue);
 class NotTyped extends Error {}
 /** A JSON member as a typed field. Throws NotTyped for what a typed record cannot say word for word. */
-function field(v: JsonValue | undefined, shape: Shape): Field<any> {
+function field(v: Held | undefined, shape: Shape): Field<any> {
   if (v === undefined) return absent;
   const nested = (members: { readonly [name: string]: Shape }) => {
     if (Object.keys(v as Obj).some((k) => !Object.hasOwn(members, k))) throw new NotTyped();
@@ -74,7 +74,7 @@ function field(v: JsonValue | undefined, shape: Shape): Field<any> {
   return shape.is === 'members' ? present(nested(shape.members)) : present(v);
 }
 const DATES = ['observed', 'recorded', 'storedAt'];
-function typedOf(v: JsonValue, kind: 'EvidenceRecord' | 'Retraction'): EvidenceRecord | Retraction | JsonValue {
+function typedOf(v: Held, kind: 'EvidenceRecord' | 'Retraction'): EvidenceRecord | Retraction | Held {
   try {
     if (!isObj(v) || !isObj(v['key'])) throw new NotTyped();
     const shapes = Object.entries(SHAPES[kind]).filter(([name]) => !DATES.includes(name));
@@ -97,7 +97,7 @@ afterAll(() => {
   expect(typedRecords).toBeGreaterThan(100);
 });
 
-function run(revisions: JsonValue[], retractions: JsonValue[] = []): S1Result {
+function run(revisions: Held[], retractions: Held[] = []): S1Result {
   // Card P5.8b: S1 takes typed records only. The expected results are those the JSON records gave.
   const typed = typedHistory({ revisions, retractions }) as { revisions: unknown[]; retractions: unknown[] };
   typedRecords += [...typed.revisions, ...typed.retractions].filter((r, i) => r !== [...revisions, ...retractions][i]).length;
@@ -129,7 +129,7 @@ describe('step 1: identity, payload equality, variants', () => {
   it('identical payloads with different key order and provenance are one variant (CANONICALIZATION §1, §6)', () => {
     const a = rev('s1', 'r1', '1');
     const b = { ...(rev('s1', 'r1', '1', { provenance: { acquisition: 'a9', sourceRecordRef: 'native-7' } }) as object) };
-    const reordered = Object.fromEntries(Object.entries(b).reverse()) as JsonValue;
+    const reordered = Object.fromEntries(Object.entries(b).reverse()) as Held;
     const r = run([a, reordered]);
     expect(view(r, 's1/r1')).toMatchObject({ status: 'Current', current: 's1/r1@1' });
     const variants = key(r, 's1/r1').revisions[0]?.variants ?? [];
@@ -150,7 +150,7 @@ describe('step 1: identity, payload equality, variants', () => {
   });
 
   it('a malformed value with a `toJSON` member has one identity regardless of member order (CAN-12)', () => {
-    const occ = (assertion: string) => JSON.parse(JSON.stringify(rev('s1', 'r1', '1')).replace('"assertion":"Affirmed"', `"assertion":${assertion}`)) as JsonValue;
+    const occ = (assertion: string) => JSON.parse(JSON.stringify(rev('s1', 'r1', '1')).replace('"assertion":"Affirmed"', `"assertion":${assertion}`)) as Held;
     const r = run([occ('{"toJSON":"x","b":"1","a":"2"}'), occ('{"a":"2","b":"1","toJSON":"x"}')]);
     expect(view(r, 's1/r1')).toMatchObject({ status: 'Current', current: 's1/r1@1', active: [] });
     expect(key(r, 's1/r1').revisions[0]?.variants[0]?.occurrences).toHaveLength(2);
@@ -202,7 +202,7 @@ describe('steps 2–3: envelope membership, boundaries and correction edges', ()
     ['permissions not a set', { actor: 'u2', permissions: 'yes' }, 'Invalid', 'CorrectionAuthorityMalformed'],
     ['author not an object', 'u2', 'Invalid', 'CorrectionAuthorityMalformed'],
   ] as const)('undeterminable authority (%s) keeps both revisions possible', (_n, author, cause, reason) => {
-    const r = run([rev('s1', 'r1', '1'), rev('s1', 'r1', '2', { assertion: 'Denied', supersedes: sup('s1', 'r1', '1'), author: author as JsonValue | undefined })]);
+    const r = run([rev('s1', 'r1', '1'), rev('s1', 'r1', '2', { assertion: 'Denied', supersedes: sup('s1', 'r1', '1'), author: author as Held | undefined })]);
     expect(view(r, 's1/r1')).toEqual({
       status: 'UnresolvedRevision', current: null, causes: [cause], possible: ['s1/r1@1', 's1/r1@2'], active: [reason], historical: [],
     });
@@ -237,7 +237,7 @@ describe('steps 2–3: envelope membership, boundaries and correction edges', ()
     ['malformed reference', 'r1@1', 'Invalid', 'CorrectionRefMalformed', ['s1/r1@1', 's1/r1@2']],
     ['absent target', sup('s1', 'r1', '0'), 'Missing', 'CorrectionTargetAbsent', ['s1/r1@1', 's1/r1@2', 'unknown']],
   ] as const)('%s', (_n, supersedes, cause, reason, possible) => {
-    const r = run([rev('s1', 'r1', '1'), rev('s1', 'r1', '2', { supersedes: supersedes as JsonValue, author: AMEND })]);
+    const r = run([rev('s1', 'r1', '1'), rev('s1', 'r1', '2', { supersedes: supersedes as Held, author: AMEND })]);
     expect(view(r, 's1/r1')).toMatchObject({ status: 'UnresolvedRevision', causes: [cause], active: [reason], possible });
   });
 
@@ -273,7 +273,7 @@ describe('steps 5–7: forks, retractions and history resolution', () => {
     rev('s1', 'r1', '2a', { supersedes: sup('s1', 'r1', '1'), author: AMEND }),
     rev('s1', 'r1', '2b', { assertion: 'Denied', supersedes: sup('s1', 'r1', '1'), author: AMEND }),
   ];
-  const retract2b = (author: JsonValue = AMEND) => [retr('x1', 's1', 'r1', sup('s1', 'r1', '2b'), author)];
+  const retract2b = (author: Held = AMEND) => [retr('x1', 's1', 'r1', sup('s1', 'r1', '2b'), author)];
 
   it('fork before retraction is Conflicting', () => {
     expect(view(run(fork()), 's1/r1')).toMatchObject({ causes: ['Conflicting'], possible: ['s1/r1@2a', 's1/r1@2b'], active: ['Fork'] });
@@ -309,7 +309,7 @@ describe('steps 5–7: forks, retractions and history resolution', () => {
   });
 
   // Cases 85–87: retracting a correction does not erase uncertainty about its supersession effect.
-  const corr = (author: JsonValue) => [rev('s1', 'r1', '1'), rev('s1', 'r1', '2', { assertion: 'Denied', supersedes: sup('s1', 'r1', '1'), author })];
+  const corr = (author: Held) => [rev('s1', 'r1', '1'), rev('s1', 'r1', '2', { assertion: 'Denied', supersedes: sup('s1', 'r1', '1'), author })];
   const x2 = [retr('x2', 's1', 'r1', sup('s1', 'r1', '2'))];
   it('85: unknown authority, then retracted → Unresolved{Missing}, possible {@1, excluded}', () => {
     expect(view(run(corr(NO_AUTH_FIELD), x2), 's1/r1')).toEqual({
@@ -389,13 +389,13 @@ describe('steps 5–7: forks, retractions and history resolution', () => {
 
 describe('undeclared fields named like inherited JavaScript properties', () => {
   /** Inserts `"name": value` as an own JSON property (JSON.parse, never an object literal). */
-  const withField = (occ: JsonValue, name: string, value: JsonValue, at: 'top' | 'concept'): JsonValue => {
+  const withField = (occ: Held, name: string, value: Held, at: 'top' | 'concept'): Held => {
     const member = `${JSON.stringify(name)}:${JSON.stringify(value)}`;
     const text = JSON.stringify(occ);
-    return JSON.parse(at === 'top' ? `{${member},${text.slice(1)}` : text.replace('"concept":{', `"concept":{${member},`)) as JsonValue;
+    return JSON.parse(at === 'top' ? `{${member},${text.slice(1)}` : text.replace('"concept":{', `"concept":{${member},`)) as Held;
   };
   const cases = ['constructor', '__proto__', 'toString', 'hasOwnProperty'].flatMap((name) =>
-    (['extra', { x: 1 }] as JsonValue[]).flatMap((value) => (['top', 'concept'] as const).map((at) => [name, value, at] as const)),
+    (['extra', { x: 1 }] as Held[]).flatMap((value) => (['top', 'concept'] as const).map((at) => [name, value, at] as const)),
   );
   /** The result without undeclared-field diagnostics, occurrence lists or input positions. */
   const semantic = (r: S1Result) =>
@@ -433,7 +433,7 @@ describe('undeclared fields named like inherited JavaScript properties', () => {
 describe('retraction trace', () => {
   const r1 = () => [rev('s1', 'r1', '1')];
   const prov = (id: string, acquisition = 'a0') => ({ acquisition, sourceRecordRef: `s1:${id}` });
-  const occ = (provenance: JsonValue, undeclaredPaths: string[] = [], undeclaredFields: unknown[] = []) => ({ provenance, undeclaredPaths, undeclaredFields, inputIndex: expect.any(Number) });
+  const occ = (provenance: Held, undeclaredPaths: string[] = [], undeclaredFields: unknown[] = []) => ({ provenance, undeclaredPaths, undeclaredFields, inputIndex: expect.any(Number) });
 
   it('a valid retraction producing Retracted is traceable to its id, target, authority and provenance', () => {
     const r = run(r1(), [retr('x1', 's1', 'r1', sup('s1', 'r1', '1'))]);
@@ -453,7 +453,7 @@ describe('retraction trace', () => {
 
   it('identical duplicates keep every occurrence and change no semantic result', () => {
     const x = retr('x1', 's1', 'r1', sup('s1', 'r1', '1'));
-    const again = { ...(x as object), provenance: prov('x1', 'a1'), note: 'n' } as JsonValue;
+    const again = { ...(x as object), provenance: prov('x1', 'a1'), note: 'n' } as Held;
     const single = run(r1(), [x]);
     const dup = run(r1(), [again, x]);
     const semantic = (r: S1Result) => JSON.parse(JSON.stringify(r, (k, v) => (k === 'occurrences' ? undefined : v))) as unknown;
@@ -519,8 +519,8 @@ describe('retraction trace', () => {
   it('retraction traces and their occurrence order do not depend on input order', () => {
     const rets = [
       retr('x1', 's1', 'r1', sup('s1', 'r1', '1')),
-      { ...(retr('x1', 's1', 'r1', sup('s1', 'r1', '1')) as object), note: 'b' } as JsonValue,
-      { ...(retr('x1', 's1', 'r1', sup('s1', 'r1', '1')) as object), note: 'a' } as JsonValue,
+      { ...(retr('x1', 's1', 'r1', sup('s1', 'r1', '1')) as object), note: 'b' } as Held,
+      { ...(retr('x1', 's1', 'r1', sup('s1', 'r1', '1')) as object), note: 'a' } as Held,
       retr('x2', 's1', 'r2', sup('s1', 'r2', '1'), NO_AUTH_FIELD),
       retr('x2', 's1', 'r2', sup('s1', 'r2', '1')),
       retr('x3', 's1', 'r2', { localId: 'r2' }),
@@ -546,7 +546,7 @@ describe('envelope, determinism and purity', () => {
     ).toThrow(/Unsupported authority rule/);
   });
 
-  const mixed = (): [JsonValue[], JsonValue[]] => [
+  const mixed = (): [Held[], Held[]] => [
     [
       rev('s1', 'r1', '1'),
       rev('s1', 'r1', '1', { assertion: 'Denied', provenance: { acquisition: 'a1', sourceRecordRef: 'x' } }),
@@ -569,7 +569,7 @@ describe('envelope, determinism and purity', () => {
   it('input permutation changes nothing but input indices', () => {
     const [revs, rets] = mixed();
     const baseline = stripIndices(run(revs, rets));
-    const permutations: [JsonValue[], JsonValue[]][] = [
+    const permutations: [Held[], Held[]][] = [
       [[...revs].reverse(), [...rets].reverse()],
       [[...revs.slice(5), ...revs.slice(0, 5)], rets],
       [revs.filter((_, i) => i % 2 === 1).concat(revs.filter((_, i) => i % 2 === 0)), [...rets].reverse()],
@@ -580,7 +580,7 @@ describe('envelope, determinism and purity', () => {
   it('an identical duplicate occurrence changes only that variant’s occurrence list', () => {
     const [revs, rets] = mixed();
     const base = run(revs, rets);
-    const dup = run([...revs, revs[3] as JsonValue], rets);
+    const dup = run([...revs, revs[3] as Held], rets);
     const strip = (r: S1Result) =>
       JSON.parse(JSON.stringify(r, (k, v) => (k === 'occurrences' || k === 'inputIndex' ? undefined : v))) as unknown;
     expect(strip(dup)).toEqual(strip(base));

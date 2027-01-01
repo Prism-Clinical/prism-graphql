@@ -79,7 +79,7 @@
   - PPL-01 to PPL-04, PPL-06a–c, PPL-07a–d and PPL-08a–c are run from raw records; PPL-05a/b have no package to run.
 
   Multi-query preview checks (PPL-08a–c, a ninth column omitted from the table above): every expected output (7) and trace `source`/`result` (7), the query list, and per query its authoring state with stages run and snapshot-statement handling. An incomplete query also gets its preview-query marker and its per-record `establishes`/`refutes` values. A complete query gets its S6 `causeAttribution` and no per-record criterion value, because its evidence trace holds only S6 summaries. Then `IncompleteAuthoring` with publication blocked. In the preview-output column, a criterion-holed query's output and trace are left to the raw run: its expected `stagesRun` is the S1–S5 that raw preview runs, and isolated preview runs none.
-- **`src/__tests__/canonical-json.test.ts`** has 28 tests of the RFC 8785 library (above).
+- **`src/__tests__/canonical-json.test.ts`** tests the text that is kept of a payload against RFC 8785.
 - **`src/__tests__/s1.test.ts`** has 99 independent tests (counting each parameterized case) whose expectations are derived by hand from the contract. They cover:
   - identical versus conflicting payloads, RFC 8785 number equality, absent versus `null`, and set-valued permissions;
   - authorized, unauthorized and undeterminable corrections;

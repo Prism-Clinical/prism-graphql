@@ -12,7 +12,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import canonicalize from 'canonicalize';
+import { payloadText } from '../s1/payload';
 import { contractDigestProjection } from '../identity';
 import { idHash } from '../identity/encode';
 import { parseCases } from '../case/parse';
@@ -21,7 +21,6 @@ import { assessActor, assessChart, caseScenario, scenarioInput } from './support
 import {
   AssessmentValidationConfigurationError,
   EncounterCheckConfigurationError,
-  EPISODE_ONLY_ENCOUNTER_RULE,
   experimentalCheckEncounterScope,
   compileText,
   compileTextPreview,
@@ -30,10 +29,10 @@ import {
   experimentalNextAssessmentInput,
   experimentalValidateAssessmentResponse,
   NeedIdentityConfigurationError,
-  SAME_ENCOUNTER_RULE,
   type CompiledPackage,
-  type JsonValue,
+  type Held,
 } from '../index';
+import * as library from '../index';
 import { oldForm } from '../s1/payload';
 import { needTyped, withTypedContent, withTypedParent, resolveTyped, selectForQueryTyped } from './support/typed-records';
 
@@ -119,7 +118,7 @@ const need = (pkg: CompiledPackage, revisions: J[], contextEncounter: J, context
     package: pkg,
     query: 'q.demo',
     subject: 'P1',
-    revisions: revisions as JsonValue[],
+    revisions: revisions as Held[],
     retractions: [],
     contextEncounter: contextEncounter as never,
     contextEpisode: contextEpisode as never,
@@ -132,7 +131,7 @@ describe('R8a case 155: one episode-only Need key across encounters', () => {
   it('no records at N1 and at N2 give byte-identical four-member keys', () => {
     const [a, b] = [need(DEO, [], { known: 'N1' }), need(DEO, [], { known: 'N2' })];
     if (a.need.kind !== 'evidence' || b.need.kind !== 'evidence') throw new Error('expected evidence Needs');
-    expect(canonicalize(a.need.key)).toBe(canonicalize(b.need.key));
+    expect(payloadText(a.need.key as never)).toBe(payloadText(b.need.key as never));
     expect(Object.keys(a.need.key).sort()).toEqual(['contractDigest', 'episode', 'query', 'subject']);
     expect('encounter' in a.need.key).toBe(false);
     expect(a.need.key).toEqual({ query: { package: 'pkg.a', id: 'q.demo' }, contractDigest: { scheme: 'ppl-query-contract-digest/1', sha256: DEO_SHA }, subject: 'P1', episode: 'E1' });
@@ -150,14 +149,14 @@ describe('R8a case 156: projection and digest', () => {
   const p1 = contractDigestProjection(D1, D1.declarations[0] as never) as J;
   const peo = contractDigestProjection(DEO, DEO.declarations[0] as never) as J;
   it('the projections are the proposal §4 text and its episode-only replacement', () => {
-    expect(canonicalize(p1)).toBe(NI_D1);
-    expect(canonicalize(peo)).toBe(NI_DEO);
+    expect(payloadText(p1)).toBe(NI_D1);
+    expect(payloadText(peo)).toBe(NI_DEO);
     expect(idHash(JSON.parse(NI_D1))).toBe(D1_SHA);
     expect(idHash(JSON.parse(NI_DEO))).toBe(DEO_SHA);
   });
   it('they differ only in admissible.encounter, and the digests differ', () => {
-    expect(Object.keys(p1).filter((k) => canonicalize(p1[k]) !== canonicalize(peo[k]))).toEqual(['admissible']);
-    expect(Object.keys(p1.admissible).filter((k) => canonicalize(p1.admissible[k]) !== canonicalize(peo.admissible[k]))).toEqual(['encounter']);
+    expect(Object.keys(p1).filter((k) => payloadText(p1[k]) !== payloadText(peo[k]))).toEqual(['admissible']);
+    expect(Object.keys(p1.admissible).filter((k) => payloadText(p1.admissible[k]) !== payloadText(peo.admissible[k]))).toEqual(['encounter']);
     const [k1, keo] = [identity(D1, { known: 'N1' }), identity(DEO, { known: 'N1' })] as J[];
     expect([k1!.key.contractDigest.sha256, keo!.key.contractDigest.sha256]).toEqual([D1_SHA, DEO_SHA]);
   });
@@ -223,7 +222,7 @@ describe('R8a identity and Need (D-R7-2(b), D-R7-3(ii))', () => {
 
 describe('R8a S3: the episode-only encounter rule is not consulted', () => {
   const s1 = (records: J[]) =>
-    resolveTyped({ envelope: { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] }, authorityRule: 'demo-policy/same-source-amend@1', revisions: records as JsonValue[], retractions: [] } as never);
+    resolveTyped({ envelope: { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] }, authorityRule: 'demo-policy/same-source-amend@1', revisions: records as Held[], retractions: [] } as never);
   const check = (rule: unknown, records: J[], ctx: J) =>
     experimentalCheckEncounterScope({ s1: s1(records), valueSet: 'demo-vs/item-x@1', expansion: { id: 'demo-vs/item-x@1', expansion: [{ system: 'demo-cs', code: 'item-x' }], coveredSystems: ['demo-cs'] }, rule: rule as never, contextEncounter: ctx as never });
   const outcome = (r: ReturnType<typeof check>) => (r.keys[0]!.possibilities[0] as J).encounter;
@@ -250,7 +249,7 @@ describe('R8a S3: the episode-only encounter rule is not consulted', () => {
     for (const bad of [{ anyInEpisode: true }, { eq: [{ field: ['c', 'encounter'] }, { ref: 'ctx.encounter' }] }, 'other', { anyInEpisode: false }, { anyInEpisode: true, x: 1 }, null]) expect(errorOf(() => check(bad, [rec()], { known: 'N1' }))).toBeInstanceOf(EncounterCheckConfigurationError);
   });
   it('the combined S3 result is Admissible under episode-only for an earlier encounter (case 150 at S3)', () => {
-    const s4 = selectForQueryTyped({ package: DEO, query: 'q.demo', subject: 'P1', revisions: [rec({ encounter: 'N0' })] as JsonValue[], retractions: [], contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' }, snapshot: { id: 'snap-1', coverage: COVERAGE as never, failures: [], rejectedItems: [] } } as never) as J;
+    const s4 = selectForQueryTyped({ package: DEO, query: 'q.demo', subject: 'P1', revisions: [rec({ encounter: 'N0' })] as Held[], retractions: [], contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' }, snapshot: { id: 'snap-1', coverage: COVERAGE as never, failures: [], rejectedItems: [] } } as never) as J;
     const p = s4.keys[0].possibilities[0];
     expect([p.rules.encounter, p.admissibility]).toEqual([{ outcome: 'NotConsulted' }, { outcome: 'Admissible' }]);
   });
@@ -380,27 +379,12 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
     expect(errorOf(() => experimentalNextAssessmentInput(withTypedParent({ package: companion, parent: { revisions: loop.base.revisions, retractions: loop.base.retractions, snapshot: loop.base.snapshot }, requests: loop.requests, registry: loop.registry, accepted: [forged], next }) as never))).not.toBeNull();
   });
 
-  // ---------- R8a repair F1 (reviews/R8a.md): changing the exported rule cannot change any interpretation.
-  // Each attempt is made and any error swallowed, so the behavioral checks below run whether or not it threw.
-  describe('repair F1: the exported episode-only rule is immutable and not authoritative', () => {
-    const live = EPISODE_ONLY_ENCOUNTER_RULE as unknown as J;
-    afterEach(() => {
-      // Only reached at an unrepaired engine: undo the mutation so later tests are not contaminated.
-      if (Object.isFrozen(live)) return;
-      for (const k of Object.keys(live)) delete live[k];
-      live.anyInEpisode = true;
+  // ---------- R8a repair F1 (reviews/R8a.md): the rule was once an exported object that a caller could change. It is
+  // not exported since card P5.9, so nothing is left to change; what the two rules mean is still checked here.
+  describe('repair F1: what the episode-only rule and the same-encounter rule mean', () => {
+    it('no rule is exported', () => {
+      expect(Object.keys(library).filter((name) => /RULE/.test(name))).toEqual(['DEMO_AUTHORITY_RULE']);
     });
-    const attempt = (...steps: ((r: J) => unknown)[]) => {
-      for (const step of steps) errorOf(() => step(live));
-    };
-    const ATTEMPTS: [string, (r: J) => unknown][] = [
-      ['Object.assign false (the review counterexample)', (r) => Object.assign(r, { anyInEpisode: false })],
-      ['assign false', (r) => (r.anyInEpisode = false)],
-      ['delete the member', (r) => delete r.anyInEpisode],
-      ['add a member', (r) => (r.extra = 1)],
-      ['defineProperty false', (r) => Object.defineProperty(r, 'anyInEpisode', { value: false })],
-      ['replace with the same-encounter rule', (r) => (delete r.anyInEpisode, Object.assign(r, SAME))],
-    ];
     const validate = (pkg: CompiledPackage, requests: J[]) => {
       const submission = { envelope: 'ppl-assessment-response/1', requestId: 'req-1', responseId: 'resp-2', binding: { needKey: requests[0]!.needKey, descriptorDigest: requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
       try {
@@ -410,12 +394,7 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
       }
     };
 
-    it('is frozen at runtime with exactly its authored member', () => {
-      expect(Object.isFrozen(live)).toBe(true);
-      expect(live).toEqual({ anyInEpisode: true });
-    });
-    it.each(ATTEMPTS)('after attempting %s: the rule, identity, deferral and digests are unchanged', (_n, step) => {
-      attempt(step);
+    it('identity, deferral and digests', () => {
       // already-compiled packages
       const eo = identity(DEO, { unknown: ['Conflicting'] }) as J;
       expect(Object.keys(eo.key).sort()).toEqual(['contractDigest', 'episode', 'query', 'subject']);
@@ -434,16 +413,12 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
       expect(identity(compiled(program(admit(SAME))), { unknown: ['Missing'] })).toEqual({ unresolvedBindings: ['encounter'] });
       for (const bad of ['other', 'none', 'true']) expect(compileText(program(admit(bad)), FILE).outcome).not.toBe('Compiled');
       // S3 under the authored form
-      const s4 = selectForQueryTyped({ package: DEO, query: 'q.demo', subject: 'P1', revisions: [rec({ encounter: 'N0' })] as JsonValue[], retractions: [], contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' }, snapshot: { id: 'snap-1', coverage: COVERAGE as never, failures: [], rejectedItems: [] } } as never) as J;
+      const s4 = selectForQueryTyped({ package: DEO, query: 'q.demo', subject: 'P1', revisions: [rec({ encounter: 'N0' })] as Held[], retractions: [], contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' }, snapshot: { id: 'snap-1', coverage: COVERAGE as never, failures: [], rejectedItems: [] } } as never) as J;
       expect(s4.keys[0].possibilities[0].rules.encounter).toEqual({ outcome: 'NotConsulted' });
-      // and the exported rule itself
-      expect(Object.keys(live)).toEqual(['anyInEpisode']);
-      expect(live.anyInEpisode).toBe(true);
     });
-    it.each(ATTEMPTS)('after attempting %s: the five-member request claiming the episode-only digest is still refused at step 12', (_n, step) => {
+    it('the five-member request claiming the episode-only digest is refused at step 12', () => {
       const digest = { scheme: 'ppl-query-contract-digest/1', sha256: GERD_EO_SHA };
       const requests = loop.requests.map((r): J => ({ ...r, needKey: { ...r.needKey, contractDigest: digest } }));
-      attempt(step);
       const got = validate(gerdEo, requests);
       expect(got).toBeInstanceOf(AssessmentValidationConfigurationError);
       expect((got as Error).message).toMatch(/current Need key is episode-only/);
@@ -452,8 +427,7 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
       const next = { id: 'snap-3', coverage: [], failures: [], rejectedItems: [] };
       expect(errorOf(() => experimentalNextAssessmentInput(withTypedParent({ package: gerdEo, parent: { revisions: loop.base.revisions, retractions: loop.base.retractions, snapshot: loop.base.snapshot }, requests, registry: loop.registry, accepted: [got], next }) as never))).not.toBeNull();
     });
-    it.each(ATTEMPTS)('after attempting %s: a legitimate same-encounter response is still accepted and converts at N1', (_n, step) => {
-      attempt(step);
+    it('a legitimate same-encounter response is accepted and converts at N1', () => {
       const got = validate(companion, loop.requests);
       expect(got).toMatchObject({ outcome: 'accepted' });
       const record = oldForm(experimentalConvertAcceptedAssessment({ package: companion, query: Q, accepted: got } as never)) as J;

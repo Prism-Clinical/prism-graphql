@@ -8,8 +8,6 @@ import {
   CriteriaConfigurationError,
   DEMO_AMEND_PERMISSION,
   DEMO_AUTHORITY_RULE,
-  SAME_ENCOUNTER_RULE,
-  SAME_EPISODE_RULE,
   experimentalCheckAdmissibility,
   experimentalClassifyRecord,
   experimentalEvaluateCriteria,
@@ -17,7 +15,7 @@ import {
   type ClassificationResult,
   type CompiledPackage,
   type CriterionValue,
-  type JsonValue,
+  type Held,
   type PossibleSelection,
   type SelectionResult,
 } from '../index';
@@ -34,8 +32,8 @@ function compiled(establishes = 'Affirmed', refutes = 'Denied', id = 'test.s5c')
 }
 const PKG = compiled();
 
-function rev(localId: string, revision: string, over: Record<string, JsonValue | undefined> = {}): Record<string, JsonValue> {
-  const base: Record<string, JsonValue> = {
+function rev(localId: string, revision: string, over: Record<string, Held | undefined> = {}): Record<string, Held> {
+  const base: Record<string, Held> = {
     key: { source: 's1', localId },
     revision,
     recordType: RT,
@@ -54,12 +52,12 @@ function rev(localId: string, revision: string, over: Record<string, JsonValue |
   }
   return base;
 }
-const sel = (revisions: JsonValue[], retractions: JsonValue[] = [], pkg = PKG): SelectionResult =>
+const sel = (revisions: Held[], retractions: Held[] = [], pkg = PKG): SelectionResult =>
   selectForQueryTyped({ package: pkg, query: 'q', subject: 'P1', revisions, retractions, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
 const possibilities = (s4: SelectionResult, localId: string) => s4.keys.find((k) => k.key.localId === localId)!.possibilities;
 const first = (s4: SelectionResult, localId: string) => possibilities(s4, localId)[0]!;
 const run = (s4: SelectionResult, possibility: PossibleSelection, pkg = PKG) => experimentalClassifyRecord({ package: pkg, query: 'q', s4, possibility });
-const one = (assertion: JsonValue | undefined, pkg = PKG) => {
+const one = (assertion: Held | undefined, pkg = PKG) => {
   const s4 = sel([rev('r1', '1', { assertion })], [], pkg);
   return run(s4, first(s4, 'r1'), pkg);
 };
@@ -103,7 +101,7 @@ describe('S5 classification: the §3.3 table through the compiler (reachable row
     expect(r).toMatchObject({ establishes: { result: { value: 'Unknown', findings: MISSING } }, refutes: { result: { value: 'Unknown', findings: MISSING } } });
   });
 
-  it.each([null, 3, true, {}, [], 'affirmed', 'Affirmed ', ''] as JsonValue[])('malformed assertion %j → Unclassified{Invalid}, findings kept', (assertion) => {
+  it.each([null, 3, true, {}, [], 'affirmed', 'Affirmed ', ''] as Held[])('malformed assertion %j → Unclassified{Invalid}, findings kept', (assertion) => {
     const r = one(assertion);
     expect(cls(r)).toEqual({ class: 'Unclassified', causes: ['Invalid'] });
     expect(r).toMatchObject({ establishes: { result: { value: 'Unknown', findings: INVALID } }, refutes: { result: { value: 'Unknown', findings: INVALID } } });

@@ -38,7 +38,7 @@ import { idHash } from '../../identity/encode';
 import { engineInput } from '../../execute/from-records';
 import { detach } from '../../compile/registry';
 import { compileText, compileTextPreview } from '../../text/compile';
-import { canonicalJson, oldRecord, oldStatement, payloadIdentity, readChoice, readCodes, retainedPayload } from '../../s1/payload';
+import { payloadText, oldRecord, oldStatement, payloadIdentity, readChoice, readCodes, retainedPayload } from '../../s1/payload';
 import { recordDate, type RecordDate } from '../../time';
 import { resolveTyped } from '../support/typed-records';
 
@@ -494,8 +494,8 @@ describe('identity (card P3.1, through the bridge)', () => {
     const coverage = (text: string) => buildCoverage({ ...(statement(ESTABLISHED.coverage[0], [...STATEMENT, 'status', 'attestedBy']) as any), unrecognized: [unrecognized('note', text)] });
     const good = typed(ESTABLISHED);
     const [first, again, second] = engineInput({ ...good, snapshot: buildSnapshot({ ...good.snapshot, coverage: ['first', 'first', 'second'].map(coverage) }) }).snapshot!.coverage.map((s) => oldStatement(s as never));
-    expect(canonicalJson(first!)).toBe(canonicalJson(again!));
-    expect(canonicalJson(first!)).not.toBe(canonicalJson(second!));
+    expect(payloadText(first!)).toBe(payloadText(again!));
+    expect(payloadText(first!)).not.toBe(payloadText(second!));
     expect(first).toEqual({ ...ESTABLISHED.coverage[0], note: 'first' });
   });
   it('an unrecognized field with the name of a field of the record model is refused', () => {

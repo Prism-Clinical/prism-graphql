@@ -7,8 +7,6 @@
 import {
   BaseResultConfigurationError,
   DEMO_AUTHORITY_RULE,
-  SAME_ENCOUNTER_RULE,
-  SAME_EPISODE_RULE,
   experimentalBaseResult,
   experimentalCheckAdmissibility,
   compileTextPreview,
@@ -16,7 +14,7 @@ import {
   experimentalSelectForQuery,
   type BaseResult,
   type EvaluationSnapshot,
-  type JsonValue,
+  type Held,
 } from '../index';
 import { AMEND, COMPLETE, INADMISSIBLE, NONINF, OTHER_CS, OUT, PIN, PKG, REFUTING, SUPPORTING, T, UNCLASSIFIED, fail, history, retract, rev, sel, show, snap, sup, type J, pkg, query, source } from './support/s6-records';
 import { resolveTyped } from './support/typed-records';

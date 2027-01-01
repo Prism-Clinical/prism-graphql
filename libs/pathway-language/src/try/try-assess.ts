@@ -60,7 +60,7 @@ import { buildCoverage, present } from '../record/build';
 import type { AnyRecord } from '../record/types';
 import { engineInput } from '../execute/from-records';
 import { RecordBridgeError } from '../s1/payload';
-import type { JsonValue } from '../s1/types';
+import type { Held } from '../s1/payload';
 import { compileText, compileTextPreview } from '../text/compile';
 import { diagnosticLines, InputError, readText } from './try-ppl';
 
@@ -184,7 +184,7 @@ function caseInput(node: CaseNode, pkg: CompiledPackage, shown: string): RawExec
 }
 
 /** A statement of plain data as a line of a case: the members become the fields of a Tuple. */
-const dataLine = (word: string, data: unknown): string => `${word} ${writeData(data as JsonValue)}`;
+const dataLine = (word: string, data: unknown): string => `${word} ${writeData(data as Held)}`;
 /** A case with more statements, read again so that every case of the state is written in the one form. */
 const caseText = (node: CaseNode, lines: readonly string[], shown: string): string => writeCase(oneCase(writeCase(node) + lines.map((line) => `  ${line}\n`).join(''), shown, 'state'));
 /** The content digest of what a case's input states. */
@@ -259,7 +259,7 @@ function request(argv: readonly string[], cwd: string): Out {
   };
 
   // Root registration (B2b-P7 root case): its content, its digest, and no answer-channel record. A typed value is kept as it is (card P3.15).
-  const content = (v: unknown, list: ContentList, name: string) => strictContent(v, list, name, fail) as JsonValue;
+  const content = (v: unknown, list: ContentList, name: string) => strictContent(v, list, name, fail) as Held;
   const revisions = content(input.revisions, 'revisions', 'records') as unknown[];
   const statements: Obj = { coverage: content(input.snapshot.coverage, 'coverage', 'statements/coverage'), failures: content(input.snapshot.failures, 'failures', 'statements/failures'), rejectedItems: content(input.snapshot.rejectedItems, 'rejectedItems', 'statements/rejectedItems') };
   const snapshotId = input.snapshot.id;

@@ -397,7 +397,7 @@ describe('structure (step 2; PA-016)', () => {
     ['non-enumerable member', hidden, malformed('/answer', 'NotPlainData')],
     ['symbol key', symbolKey, malformed('', 'NotPlainData')],
     ['cycle', cycle, malformed('/answer/self', 'NotPlainData')],
-    // The same container jsonValueProblem rejects: the first one with more than MAX_JSON_DEPTH (32) ancestors.
+    // The same container dataProblem rejects: the first one with more than MAX_JSON_DEPTH (32) ancestors.
     ['too deep', { ...envelope('G'), answer: deep }, malformed('/answer' + '/0'.repeat(32), 'NotPlainData')],
     ['class instance', Object.assign(new Envelope(), envelope('G')), malformed('', 'NotPlainData')],
     ['throwing proxy', throwing, malformed('', 'NotPlainData')],

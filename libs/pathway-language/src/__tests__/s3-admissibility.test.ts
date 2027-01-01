@@ -12,15 +12,13 @@ import {
   EncounterCheckConfigurationError,
   EpisodeCheckConfigurationError,
   S2ConfigurationError,
-  SAME_ENCOUNTER_RULE,
-  SAME_EPISODE_RULE,
   experimentalCheckAdmissibility,
   experimentalCheckEncounterScope,
   experimentalIdentifyCandidates,
   type AdmissibilityCheckResult,
   type EncounterBinding,
   type EpisodeBinding,
-  type JsonValue,
+  type Held,
   type KeyAdmissibility,
   type PossibleAdmissibility,
   type S1Result,
@@ -39,9 +37,9 @@ const ADM = { encounter: 'same', episode: 'same', assertionKinds: [CD] } as cons
 const N1: EncounterBinding = { known: 'N1' };
 const E1: EpisodeBinding = { known: 'E1' };
 
-type Over = Record<string, JsonValue | undefined>;
-function rev(source: string, localId: string, revision: string, over: Over = {}): JsonValue {
-  const base: Record<string, JsonValue> = {
+type Over = Record<string, Held | undefined>;
+function rev(source: string, localId: string, revision: string, over: Over = {}): Held {
+  const base: Record<string, Held> = {
     key: { source, localId },
     revision,
     recordType: ENV.recordType,
@@ -61,18 +59,18 @@ function rev(source: string, localId: string, revision: string, over: Over = {})
   return base;
 }
 const sup = (source: string, localId: string, revision: string) => ({ source, localId, revision });
-const retr = (id: string, localId: string, target: JsonValue, author: JsonValue = AMEND): JsonValue => ({
+const retr = (id: string, localId: string, target: Held, author: Held = AMEND): Held => ({
   id,
   key: { source: 's1', localId },
   target,
   author,
   provenance: { acquisition: 'a0', sourceRecordRef: `s1:${id}` },
 });
-const s1Of = (revisions: JsonValue[], retractions: JsonValue[] = []): S1Result =>
+const s1Of = (revisions: Held[], retractions: Held[] = []): S1Result =>
   resolveTyped({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
 const run = (s1: S1Result, over: Record<string, unknown> = {}): AdmissibilityCheckResult =>
   experimentalCheckAdmissibility({ s1, valueSet: PIN, expansion: VS, admissible: ADM, contextEncounter: N1, contextEpisode: E1, ...over } as never);
-const check = (revisions: JsonValue[], retractions: JsonValue[] = [], over: Record<string, unknown> = {}) => run(s1Of(revisions, retractions), over);
+const check = (revisions: Held[], retractions: Held[] = [], over: Record<string, unknown> = {}) => run(s1Of(revisions, retractions), over);
 function key(r: AdmissibilityCheckResult, k: string): KeyAdmissibility {
   const found = r.keys.find((x) => `${x.key.source}/${x.key.localId}` === k);
   if (!found) throw new Error(`key ${k} missing`);
@@ -274,9 +272,9 @@ describe('combined admissibility: configuration, snapshot, determinism and detac
     ['a precomputed encounter result', { encounter: {} }, AdmissibilityCheckConfigurationError],
     ['an unexpected field', { rules: ADM }, AdmissibilityCheckConfigurationError],
     ['an invalid encounter rule', { admissible: { ...ADM, encounter: 'other' } }, EncounterCheckConfigurationError],
-    ['the authored JSON form of the encounter rule', { admissible: { ...ADM, encounter: SAME_ENCOUNTER_RULE } }, EncounterCheckConfigurationError],
+    ['the authored JSON form of the encounter rule', { admissible: { ...ADM, encounter: { eq: [{ field: ['c', 'encounter'] }, { ref: 'ctx.encounter' }] } } }, EncounterCheckConfigurationError],
     ['an invalid episode rule', { admissible: { ...ADM, episode: 'earlier' } }, EpisodeCheckConfigurationError],
-    ['the authored JSON form of the episode rule', { admissible: { ...ADM, episode: SAME_EPISODE_RULE } }, EpisodeCheckConfigurationError],
+    ['the authored JSON form of the episode rule', { admissible: { ...ADM, episode: { eq: [{ field: ['c', 'episode'] }, { ref: 'ctx.episode' }] } } }, EpisodeCheckConfigurationError],
     ['an invalid assertionKinds rule', { admissible: { ...ADM, assertionKinds: ['PhoneCall'] } }, AssertionKindCheckConfigurationError],
     ['a malformed context encounter', { contextEncounter: { known: '' } }, EncounterCheckConfigurationError],
     ['a malformed context episode', { contextEpisode: { unknown: [] } }, EpisodeCheckConfigurationError],

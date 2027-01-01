@@ -5,7 +5,6 @@
  * §2 (declarations, forms, context), §6 (compile-time checks) and §7 (preview).
  * Compilation confers no clinical approval. No evaluation happens here.
  */
-import type { JsonValue } from '../s1/types';
 import type { ValueSetExpansion } from '../s2/types';
 
 export type ValueType = 'Decision' | 'Evidence<Boolean>';
@@ -251,6 +250,9 @@ export interface CompiledPackage extends CompiledProgram<ExplicitAssertionContra
   readonly experimental: 'nonclinical-ppl-compile-v0';
 }
 
+/** The authored texts a preview can show as they are: a finding's label, heading and citations, a recommendation's action. */
+export type Inspectable = { readonly [output: string]: string | readonly string[] | Extract<CompiledDeclaration, { kind: 'Recommendation' }>['action'] };
+
 /** A well-formed program accepted with its holes. Never publishable or clinically executable. */
 export interface PreviewPackage extends CompiledProgram {
   readonly kind: 'PreviewPackage';
@@ -258,5 +260,5 @@ export interface PreviewPackage extends CompiledProgram {
   readonly publication: 'Blocked';
   readonly markers: readonly PreviewMarker[];
   /** Static attributes that stay inspectable: Finding `<id>.label`, `<id>.heading`, `<id>.cites`; Recommendation `<id>.action`. */
-  readonly inspectable: { readonly [output: string]: JsonValue };
+  readonly inspectable: Inspectable;
 }

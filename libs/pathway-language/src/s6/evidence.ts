@@ -15,7 +15,7 @@
  */
 import { selectionEvaluation } from '../bound';
 import { detach } from '../compile/registry';
-import { valueKey, type Received } from '../s1/payload';
+import { valueKey, type Held } from '../s1/payload';
 import type { NodeRef } from '../s1/types';
 import { compareNodes } from './base';
 import { causeAttribution, CauseAttributionConfigurationError, type Cause, type CauseAttributionInput, type CauseAttributionResult } from './causes';
@@ -29,7 +29,7 @@ export type QueryEvidenceInput = CauseAttributionInput;
 /** The acquisition provenance S1 retained for one supporting revision: distinct values, §5.3 order. */
 export interface SupportingProvenance {
   readonly ref: NodeRef;
-  readonly occurrences: readonly (Received | null)[];
+  readonly occurrences: readonly Held[];
 }
 
 /**
@@ -83,7 +83,7 @@ export function queryEvidence(input: QueryEvidenceInput): QueryEvidenceResult {
       if (!variant) throw new Error('invariant: a supporting revision is a variant of this evaluation’s S1 result');
       // Distinct values only: identical duplicate occurrences add no provenance (S1 already orders them, §5.3).
       const seen = new Set<string>();
-      const occurrences: (Received | null)[] = [];
+      const occurrences: Held[] = [];
       for (const o of variant.occurrences) {
         const key = valueKey(o.provenance);
         if (!seen.has(key)) occurrences.push(o.provenance);

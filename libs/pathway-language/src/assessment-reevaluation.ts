@@ -19,8 +19,8 @@ import { contractDigest, contractDigestProjection, readFields, type ContractDige
 import { queryNeed, type QueryNeedResult } from './need';
 import { quote } from './quote';
 import { contentRecord, snapshotContent } from './s1/payload';
-import type { JsonValue } from './s1/types';
-import type { EncounterBinding } from './s3/types';
+import type { Held } from './s1/payload';
+import type { EncounterBinding, EpisodeBinding } from './s3/types';
 
 /** A harness defect: never an evaluation result, never patient uncertainty. */
 export class AssessmentReevaluationConfigurationError extends Error {}
@@ -64,7 +64,7 @@ export interface AssessmentReevaluation {
   readonly query: { readonly package: string; readonly id: string };
   /** The selected query's contract digest under this package object; equal for both sides by construction. */
   readonly contractDigest: ContractDigest;
-  readonly context: { readonly subject: string; readonly contextEpisode: JsonValue; readonly contextEncounter: JsonValue };
+  readonly context: { readonly subject: string; readonly contextEpisode: EpisodeBinding; readonly contextEncounter: EncounterBinding };
   readonly parent: string;
   readonly child: string;
   readonly responses: readonly AssessmentReevaluationResponse[];
@@ -75,9 +75,9 @@ export interface AssessmentReevaluation {
 }
 
 /** A context binding with exactly one member `unknown` holding a list (validated fully by the evaluation below). */
-const unknownShaped = (b: JsonValue) => b !== null && typeof b === 'object' && !Array.isArray(b) && Object.keys(b).length === 1 && Array.isArray((b as { unknown?: unknown }).unknown);
+const unknownShaped = (b: Held) => b !== null && typeof b === 'object' && !Array.isArray(b) && Object.keys(b).length === 1 && Array.isArray((b as { unknown?: unknown }).unknown);
 
-const known = (b: JsonValue): string | undefined =>
+const known = (b: Held): string | undefined =>
   b !== null && typeof b === 'object' && !Array.isArray(b) && Object.keys(b).length === 1 && typeof (b as { known?: unknown }).known === 'string' ? ((b as { known: string }).known) : undefined;
 
 /**

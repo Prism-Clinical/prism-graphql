@@ -5,7 +5,7 @@
 Like the encounter check, this is **one rule** of S3 (contract §2.2), specified on its own in contract §2.5 (cases 108–113). It is not the S3 result. A match says only that this rule holds. The encounter and `assertionKind` rules are not applied, rule outcomes are not combined, and there is no per-key admissibility decision, selection, evidence result, clinical conclusion or Need. Neither check consumes the other's result.
 
 ```ts
-import { experimentalCheckEpisodeScope, SAME_EPISODE_RULE, EpisodeCheckConfigurationError } from '@prism/pathway-language';
+import { experimentalCheckEpisodeScope, EpisodeCheckConfigurationError } from '@prism/pathway-language';
 
 const epi = experimentalCheckEpisodeScope({
   s1,                                   // experimentalResolveRevisionHistory(...) output
@@ -19,7 +19,7 @@ const epi = experimentalCheckEpisodeScope({
 **Boundary.** The same as the encounter check, through the shared `src/s3/scope.ts`:
 
 - There is no `s2` parameter. S2 runs on the supplied `s1`, so the two always read one snapshot. Any unexpected input field (`s2`, an encounter-check result, `contextEncounter`, …) throws `EpisodeCheckConfigurationError`.
-- `rule` must equal `SAME_EPISODE_RULE`, `{eq: [{field: [c, episode]}, {ref: ctx.episode}]}`. It is recognized, not interpreted, and a missing rule is never defaulted.
+- `rule` must be `'same'`. A missing rule is never defaulted.
 - A bad pin or expansion throws S2's `S2ConfigurationError`.
 - Configuration errors (contract §2.5): an evaluation episode that is not exactly one of `{known: …}` or `{unknown: …}`; a `known` that is not a well-formed `EpisodeRef` (non-string, empty or whitespace-only); an `unknown` list that is empty, repeated, sparse or has an unrecognized cause; a non-S1 input.
 - **Unlike the encounter result**, the episode result is **detached and deep-frozen** (`detach`, as for compiler and I2 results). Later edits to the S1 result or to the context binding cannot reach it.

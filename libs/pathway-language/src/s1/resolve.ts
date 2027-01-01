@@ -17,7 +17,6 @@ import {
   type Defect,
   type DefectReason,
   type DefectSubject,
-  type JsonValue,
   type KeyDiagnostic,
   type KeyResolution,
   type Membership,
@@ -40,7 +39,6 @@ import {
   type Variant,
 } from './types';
 
-type JsonObject = { readonly [key: string]: JsonValue };
 
 const CAUSE_ORDER: readonly S1Cause[] = ['Missing', 'Conflicting', 'Invalid'];
 
@@ -812,5 +810,3 @@ function stronglyConnected(nodes: string[], edges: [string, string][]): string[]
   }
   return out;
 }
-
-export type { JsonObject };
