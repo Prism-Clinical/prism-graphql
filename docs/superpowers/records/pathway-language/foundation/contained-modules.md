@@ -70,11 +70,13 @@ R-DIS-2a, R-AGE-1, R-EVT-5, VOCAB R-TIME-2 and R-TIME-3 say that a time carries 
 
 ## 4. Still with the owner
 
+**Update 2027-01-01.** The owner decided points 1, 3 and 4 that day; the decisions, in his words, are under P3.1a. Points 7 and 8 below are as they were.
+
 The numbers up to 6 are those of "Open points on clinic dates" in [`P3.1a`](../../../plans/2026-12-24-ppl-foundation/phases-1-7/P3.1a.md). Point 2 is closed by decision 4. The owner closed points 5 and 6 on 2026-12-31. That list has since gained points 7 to 10 of its own, on supplied dates, which are not points 7 to 10 below.
 
-1. Who supplies "today", and from what. P3.0a provides `runDateAt` and reads no clock; who calls it is not decided.
-3. Where each clinic's zone is kept. It is an argument in P3.0a and P3.1b.
-4. How a case file writes a time. P3.0a reads the form with an offset and refuses `Z`; P3.3 decides what a case may write.
+1. *Decided 2027-01-01:* the server sets "today" once, at the start of each run, and saves it with the results.
+3. *Decided 2027-01-01:* a clinic with no time zone filled in falls back to UTC until one is filled in, and the results say so. The setting itself is still to be built, in a service.
+4. *Decided 2027-01-01:* a case file writes the clinic's local time with its offset, and states the zone once.
 5. *Decided:* the provider's date fills in only the date (P6.7d).
 6. *Decided:* it is asked for only when it could change that patient's result (P6.7d).
 

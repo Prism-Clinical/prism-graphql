@@ -152,12 +152,12 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P2.9 | Temporary converter and comparison tool | P2.8 | | locked |
 | P2.10 | All 15 programs and the UTI draft converted and proven equal | P2.9 | R | locked |
 | P2.11 | Cross-checks against official CQL, kept as a separate package | P2.10 | | locked |
-| P3.1 | Typed record types. It no longer waits for the P0.10 report: the owner lifted that hold on 2027-01-01 ("Um, let's lift the hold."). See the note under this table | P2.11 | R | locked |
-| P3.2 | Typed engine entry point over the old internals | P3.1 | | locked |
-| P3.3 | Case files: context and records | P3.1 | | locked |
-| P3.4 | Case files: coverage, failures, rejections, retractions | P3.3 | | locked |
-| P3.5 | Case files: expected results and runner | P3.2, P3.4 | | locked |
-| P3.6 | 13 trial scenarios and 16 UTI patients converted | P3.5 | | locked |
+| P3.1 | Typed record types. It no longer waits for the P0.10 report: the owner lifted that hold on 2027-01-01 ("Um, let's lift the hold."). See the note under this table | P2.11 | R | review |
+| P3.2 | Typed engine entry point over the old internals | P3.1 | | review |
+| P3.3 | Case files: context and records | P3.1 | | review |
+| P3.4 | Case files: coverage, failures, rejections, retractions | P3.3 | | review |
+| P3.5 | Case files: expected results and runner | P3.2, P3.4 | | review |
+| P3.6 | 13 trial scenarios and 16 UTI patients converted | P3.5 | | review |
 | P3.7 | 16 program examples converted | P3.5 | | locked |
 | P3.8 | Generator for the 169 evidence fixtures | P3.5 | | locked |
 | P3.9 | Fixture tests run from typed data | P3.8 | R | locked |
@@ -211,6 +211,8 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P7.3 | Final check of every requirement | P7.1, P7.2 | R | locked |
 
 **The hold on phase 3 is lifted (owner, 2027-01-01, on a call).** P3.1 and the cards after it used to wait until the owner accepted the report of the second trial, P0.10. Asked "our plan holds the rest of phase 3, starting with how patient records are stored, until that trial is done. Shall I lift that hold and keep building?", with the risk named as rework if the trial later changes the language, the owner said: "Um, let's lift the hold." On the same call: "we shouldn't be prioritizing work that is being essentially blocked by a clinical author. We should be building out the architecture and stuff that doesn't need that." So phase 3 is built in plan order without the report. A card is skipped only when it truly needs a clinician's answer or the storage of real patient records. P0.10 stays blocked until its people and models are named, and its verdict can still change built slices.
+
+**Built and waiting for the owner's review (2027-01-01).** P3.1 and P3.2 are on `feat/ppl-phase3-records`; P3.3 to P3.6 are on `feat/ppl-phase3-cases`, which sits on top of it. The module cards P3.0a, P3.0b and P3.0c, which this table does not list on this branch, are built on `feat/ppl-phase3-modules` and `feat/ppl-partial-dates`. None is merged. P3.7 follows P2.12 (the definitions section), P3.8 and P3.9 are built in a thread of their own, and P3.10 follows P3.9.
 
 ## Shared interfaces
 
