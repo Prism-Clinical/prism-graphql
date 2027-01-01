@@ -31,7 +31,7 @@ function compileCql(text) {
 }
 const CQL_HEADER = "library Check version '1'\n";
 
-const PPL_HEADER = `ppl 2\nlibrary X version '1'\ncodesystem "CS": 'cs'\nvalueset "VS": 'vs/x' version '1'\nexpansion "VS" covers "CS" codes { 'c' from "CS" }\napplicability "In scope": true\n`;
+const PPL_HEADER = `ppl 2\nlibrary X version '1'\ndefinitions { codesystem "CS": 'cs'\nvalueset "VS": 'vs/x' version '1'\nexpansion "VS" covers "CS" codes { 'c' from "CS" } }\napplicability "In scope": true\n`;
 const pplEvidence = (name) =>
   `evidence "${name}"\n  policy 'explicit-assertion' version '0'\n  records 'demo-model/DemoAssessment' version '0.1'\n  sources 's1'\n  concept in "VS"\n` +
   `  corrections 'demo-policy/same-source-amend' version '1'\n  admit episode same, encounter same, kind 'ClinicianDocumented'\n` +

@@ -52,7 +52,7 @@ it('no two different programs share a library name: the four changed copies have
     const [, name] = /^ppl 2\nlibrary "([^"]+)" version '0'\n/.exec(read(p.text)) ?? [];
     expect(name).toBeDefined();
     // Two files of one name must be one program: the same text but for the path of a cited file.
-    byName.set(name!, (byName.get(name!) ?? new Set()).add(read(p.text).replace(/\n  file '[^']*'/g, '')));
+    byName.set(name!, (byName.get(name!) ?? new Set()).add(read(p.text).replace(/\n +file '[^']*'/g, '')));
   }
   expect([...byName].filter(([, texts]) => texts.size > 1).map(([name]) => name)).toEqual([]);
   expect(PROGRAMS.filter((p) => p.library !== undefined)).toHaveLength(4);

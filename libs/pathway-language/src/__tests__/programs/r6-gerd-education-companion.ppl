@@ -3,29 +3,31 @@ library "trial.r6.gerd.education-companion" version '0'
 nonclinical
 rationale 'R6 EXPERIMENTAL COMPANION, NONCLINICAL. A labelled runnable copy of the GERD education example for an engineering trial only. It is NOT the source model: the accepted source sketch is artifacts/R1/gerd-education.sketch.ppl.json, unchanged, whose five holes stay open. The action text and its citation come from the source; every executable condition below is an experimental assumption listed in artifacts/R6/mapping.md (A-SCOPE, A-IND, A-ADM, A-SRC, A-PRE, A-EXC, A-SAFE). None is a clinical rule, an eligibility determination or an answer to a sketch hole.'
 
-codesystem "trial-r6-cs": 'trial-r6-cs'
+definitions {
+  codesystem "trial-r6-cs": 'trial-r6-cs'
 
-valueset "trial-vs/r6-gerd-clinician-reported": 'trial-vs/r6-gerd-clinician-reported' version '0'
-expansion "trial-vs/r6-gerd-clinician-reported" covers "trial-r6-cs" codes { 'gerd-clinician-reported' from "trial-r6-cs" }
+  valueset "trial-vs/r6-gerd-clinician-reported": 'trial-vs/r6-gerd-clinician-reported' version '0'
+  expansion "trial-vs/r6-gerd-clinician-reported" covers "trial-r6-cs" codes { 'gerd-clinician-reported' from "trial-r6-cs" }
 
-citation "src.gerd.l104-110"
-  file '../../../corpus/GERD-Pregnancy-Care-Pathway.txt'
-  sha256 '937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032'
-  lines 104 to 110
-  quote line 104 'FIRST-LINE: LIFESTYLE AND DIETARY MODIFICATIONS (Grade B-C Evidence)'
-  quote line 106 'Dietary Recommendations:'
-  quote line 107 '• Avoid fatty/fried foods, spicy foods, citrus, tomatoes, chocolate, peppermint, caffeine'
-  quote line 108 '• Eliminate alcohol consumption'
-  quote line 109 '• Eat smaller, more frequent meals (4-6 small meals vs 3 large meals)'
-  quote line 110 '• Avoid eating within 3 hours of bedtime (critical modification)'
+  citation "src.gerd.l104-110"
+    file '../../../corpus/GERD-Pregnancy-Care-Pathway.txt'
+    sha256 '937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032'
+    lines 104 to 110
+    quote line 104 'FIRST-LINE: LIFESTYLE AND DIETARY MODIFICATIONS (Grade B-C Evidence)'
+    quote line 106 'Dietary Recommendations:'
+    quote line 107 '• Avoid fatty/fried foods, spicy foods, citrus, tomatoes, chocolate, peppermint, caffeine'
+    quote line 108 '• Eliminate alcohol consumption'
+    quote line 109 '• Eat smaller, more frequent meals (4-6 small meals vs 3 large meals)'
+    quote line 110 '• Avoid eating within 3 hours of bedtime (critical modification)'
 
-citation "src.gerd.l68-72"
-  file '../../../corpus/GERD-Pregnancy-Care-Pathway.txt'
-  sha256 '937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032'
-  lines 68 to 72
-  quote line 68 'CLINICAL DIAGNOSIS'
-  quote line 71 'Symptom-Based Diagnosis:'
-  quote line 72 'GERD diagnosis in pregnancy is primarily clinical. When classic symptoms are present without alarm features, empiric therapy is appropriate without additional diagnostic testing (ACG 2022, Strong Recommendation).'
+  citation "src.gerd.l68-72"
+    file '../../../corpus/GERD-Pregnancy-Care-Pathway.txt'
+    sha256 '937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032'
+    lines 68 to 72
+    quote line 68 'CLINICAL DIAGNOSIS'
+    quote line 71 'Symptom-Based Diagnosis:'
+    quote line 72 'GERD diagnosis in pregnancy is primarily clinical. When classic symptoms are present without alarm features, empiric therapy is appropriate without additional diagnostic testing (ACG 2022, Strong Recommendation).'
+}
 
 applicability "applicability": true
   rationale 'A-SCOPE (experimental assumption): unconditional trial scope, written explicitly as the empty conjunction. Not an answer to the sketch\'s H-SCOPE.'

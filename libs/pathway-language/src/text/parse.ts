@@ -324,7 +324,16 @@ export function parseProgram(
   let neverClosed = false;
   for (let i = 0; i < all.length; i += 1) {
     const [word, brace] = [all[i]!, all[i + 1]];
-    if (word.type !== DEFINITIONS || brace?.type !== OPEN_BRACE) continue;
+    if (word.type !== DEFINITIONS) continue;
+    if (brace?.type !== OPEN_BRACE) {
+      // The word alone at the start of a line is the section without its brace. Anywhere else it is a name that
+      // needs quotes, and the statement it is in says so.
+      if (i > 0 && all[i - 1]!.line < word.line && brace?.type !== COLON) {
+        outside.add(word);
+        found.push({ at: startOf(word), end: endOf(word), message: "Expected '{' after 'definitions'. The section is written definitions { … }." });
+      }
+      continue;
+    }
     let open = 0;
     let close = -1;
     for (let j = i + 1; j < all.length && close < 0; j += 1) {
@@ -353,7 +362,7 @@ export function parseProgram(
     }
     outside.add(all[close]!);
     sections.push({ word, from: i + 1, to: close });
-    i = close;
+    // The search goes on inside the section, so that a section written inside it is reported as a second one.
   }
   const place = new Map(all.map((token, i) => [token, i]));
   const tokens = all.filter((token) => !outside.has(token));
@@ -367,7 +376,7 @@ export function parseProgram(
     if (defines === inside) return null;
     const holds = `${DEFINITION_WORDS.slice(0, -1).join(', ')} and ${DEFINITION_WORDS.at(-1)}`;
     const message = defines
-      ? `A ${word.text} belongs in the definitions section. Move it into definitions { … }, the one place for every ${holds}.`
+      ? `${word.text === 'expansion' ? 'An' : 'A'} ${word.text} belongs in the definitions section. Move it into definitions { … }, the one place for every ${holds}.`
       : `${show(word)} does not belong in the definitions section, which holds only ${holds}. Move this statement out of its braces.`;
     return { at: startOf(word), end: endOf(word), message };
   };

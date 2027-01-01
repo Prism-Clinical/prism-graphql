@@ -80,10 +80,10 @@ describe('a bad escape in the name of a declaration (N4)', () => {
     ['sequence "a\\q": "A" after "B"', 12],
     ["undecided \"a\\q\": Boolean explains 'x'", 13],
     ['evidence "a\\q": undecided "U"', 12],
-    ["valueset \"a\\q\": 'v'", 12],
-    ["codesystem \"a\\q\": 'c'", 14],
-    ['expansion "a\\q" covers "V" codes none', 13],
-    ["citation \"a\\q\" file 'f' sha256 'x' lines 1 to 2", 12],
+    ["definitions { valueset \"a\\q\": 'v' }", 26],
+    ["definitions { codesystem \"a\\q\": 'c' }", 28],
+    ['definitions { expansion "a\\q" covers "V" codes none }', 27],
+    ["definitions { citation \"a\\q\" file 'f' sha256 'x' lines 1 to 2 }", 26],
   ])('is reported once for %s, with the name as the rule', (statement, column) => {
     const { diagnostics } = parse(`${statement}\n`);
     expect(diagnostics.map((d) => [d.code, d.span.start.column, d.rule, d.message.slice(0, BAD.length)])).toEqual([['SYNTAX_ERROR', column, 'aq', BAD]]);
@@ -157,7 +157,7 @@ describe('a line number too large to hold (N7)', () => {
   const LARGE = 'is too large. A line number must be a whole number that can be held exactly, at most 9007199254740991.';
 
   it('is an error in a citation and in covers', () => {
-    expect(errors("citation \"C\"\n  file 'f'\n  sha256 'x'\n  lines 1 to 99999999999999999999999\n")).toEqual([`SYNTAX_ERROR 4:14 C The line number 99999999999999999999999 ${LARGE}`]);
+    expect(errors("definitions { citation \"C\"\n  file 'f'\n  sha256 'x'\n  lines 1 to 99999999999999999999999 }\n")).toEqual([`SYNTAX_ERROR 4:14 C The line number 99999999999999999999999 ${LARGE}`]);
     expect(errors("covers 'f' lines 9007199254740993 to 9007199254740993\n")).toEqual([
       `SYNTAX_ERROR 1:18 null The line number 9007199254740993 ${LARGE}`,
       `SYNTAX_ERROR 1:38 null The line number 9007199254740993 ${LARGE}`,

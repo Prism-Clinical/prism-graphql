@@ -88,7 +88,7 @@ describe('P2.5 the trial programs: text evidence gives the JSON version\'s contr
   });
 });
 
-const HEADER = "ppl 2\nlibrary X version '1'\ncodesystem \"CS\": 'cs'\nvalueset \"VS\": 'vs/x' version '1'\nundecided \"U\": Boolean explains 'x'\ndefine \"Ev\": true\n";
+const HEADER = "ppl 2\nlibrary X version '1'\ndefinitions { codesystem \"CS\": 'cs'\nvalueset \"VS\": 'vs/x' version '1' }\nundecided \"U\": Boolean explains 'x'\ndefine \"Ev\": true\n";
 const CLAUSES: Record<string, string> = {
   policy: "policy 'explicit-assertion' version '0'",
   records: "records 'demo-model/DemoAssessment' version '0.1'",

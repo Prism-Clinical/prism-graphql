@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { experimentalCompilePreview, type JsonValue } from '../../index';
-import { type Answer, build, fact, HEADER, recommendation, run, VALUE_SET } from './support';
+import { type Answer, build, fact, HEADER, recommendation, run, VALUE_SET, defined } from './support';
 
 const LIB = join(__dirname, '../../..');
 const withoutLocations = (value: unknown) => JSON.parse(JSON.stringify(value, (key, v) => (key === 'location' || key === 'locations' ? undefined : v)));
@@ -229,9 +229,9 @@ describe('P2.7a flat programs are untouched (TS11; R-SHAPE-28)', () => {
 });
 
 describe('P2.7a a rationale and citations on a node change no result (TS13, first half; R-SHAPE-5a, R-SHAPE-30)', () => {
-  const CITATION = `citation "C" file 'f.md' sha256 '${'a'.repeat(64)}' lines 1 to 9\ncitation "C2" file 'g.md' sha256 '${'b'.repeat(64)}' lines 1 to 9\n`;
+  const CITATION = `citation "C" file 'f.md' sha256 '${'a'.repeat(64)}' lines 1 to 9\ncitation "C2" file 'g.md' sha256 '${'b'.repeat(64)}' lines 1 to 9`;
   const source = (node: string, stop: string) =>
-    program('ABF', `${CITATION}${recommendation('X')}root "R" when "A holds"${node} { stop when "F holds"${stop} step "S" when "B holds" { recommend "X" } }\n`);
+    defined(program('ABF', `${recommendation('X')}root "R" when "A holds"${node} { stop when "F holds"${stop} step "S" when "B holds" { recommend "X" } }\n`), CITATION);
   const plain = build(source('', ''));
   const variants = [
     source(" rationale 'Why this root is here' cites \"C\"", ''),

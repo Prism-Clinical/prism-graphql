@@ -18,7 +18,7 @@ const E_RULE = `undecided "E rule": Evidence explains 'Not decided.'\n`;
 describe('P2.2 one namespace (R-DL-1)', () => {
   it('lists every declaration, route nodes included, by its name', () => {
     const { names, diagnostics } = resolve(
-      `codesystem "CS": 'cs'\nvalueset "VS": 'vs'\ncitation "C" file 'f.md' sha256 '${'a'.repeat(64)}' lines 1 to 2\n` +
+      `definitions { codesystem "CS": 'cs'\nvalueset "VS": 'vs'\ncitation "C" file 'f.md' sha256 '${'a'.repeat(64)}' lines 1 to 2 }\n` +
         `${E_RULE}${EVIDENCE('"E"')}applicability "A": true\ndefine "D": "E".value\nfinding "F": "D" label 'L'\n` +
         `root "R" when "D" { step "S" when "D" { choice "Ch" one of { option "O" when "D" { } option "O2" when "D" { } } } group "G" { } }\n`,
     );
@@ -67,7 +67,7 @@ describe('P2.2 what a condition may name (R-CQL-3, R-LANG-14)', () => {
 
   it('refuses a citation, a value set or a recommendation used as a condition', () => {
     const body =
-      `citation "C" file 'f.md' sha256 '${'a'.repeat(64)}' lines 1 to 2\nvalueset "VS": 'vs'\n` +
+      `definitions { citation "C" file 'f.md' sha256 '${'a'.repeat(64)}' lines 1 to 2\nvalueset "VS": 'vs' }\n` +
       `recommendation "Rec" action education 'T' direction for strength none indicated when "A" requires none excluded when none safety 'nonclinical-no-safety-checks' version '0' review clinician\n` +
       'applicability "A": true\n';
     expect(errors(`${body}define "D1": "C"\ndefine "D2": "VS" and "A"\ndefine "D3": not "Rec"\n`)).toEqual([
@@ -111,8 +111,8 @@ describe('P2.2 names in clauses', () => {
   it('checks cites, concept, expansion, overrides and undecided clauses', () => {
     expect(
       errors(
-        `define "D": true cites "D"\n` +
-          `expansion "D" covers "Nope" codes { 'c' from "D" }\n` +
+        `define "D": true cites "D" definitions {\n` +
+          `expansion "D" covers "Nope" codes { 'c' from "D" } }\n` +
           `finding "F": "D" label 'L' urgency undecided "D"\n` +
           `recommendation "Rec" action education 'T' direction for strength none indicated when "D" requires undecided list "D" excluded when none overrides "D" safety undecided "Nope" review clinician\n`,
       ),
@@ -129,7 +129,7 @@ describe('P2.2 names in clauses', () => {
   });
 
   it('reports a list that names one thing twice once names are looked up, at the second (R-LANG-17)', () => {
-    expect(errors(`codesystem "One": 'cs'\ncodesystem "Other": 'cs'\nvalueset "VS": 'vs'\nexpansion "VS" covers "One", "Other" codes none\n`)).toEqual([
+    expect(errors(`definitions { codesystem "One": 'cs'\ncodesystem "Other": 'cs'\nvalueset "VS": 'vs'\nexpansion "VS" covers "One", "Other" codes none }\n`)).toEqual([
       'SYNTAX_ERROR 4:30 (first 4:23) [null] "Other" and "One" are two names for the code system \'cs\', so it is listed twice in \'covers\'.',
     ]);
   });

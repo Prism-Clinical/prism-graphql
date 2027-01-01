@@ -148,8 +148,10 @@ export function jsonToPpl(program: object): string {
     const setName = name(pin.slice(0, Math.max(pin.lastIndexOf('@'), 0)) || pin);
     sets.push(`valueset ${setName}: ${pinned(pin, where)}\nexpansion ${setName} covers ${covered.map(name).join(', ')} codes ${codes.length === 0 ? 'none' : `{ ${codes.join(', ')} }`}\n`);
   }
-  if (systems.size > 0) out.push([...systems].map((s) => `codesystem ${name(s)}: ${text(s)}\n`).join(''));
-  out.push(...sets);
+  // Everything that gives a name its meaning goes in the one definitions section (R-DEF-1).
+  const definitions: string[] = [];
+  if (systems.size > 0) definitions.push([...systems].map((s) => `codesystem ${name(s)}: ${text(s)}\n`).join(''));
+  definitions.push(...sets);
   const valueSetName = (pin: string, where: string): string => (pin in valueSets ? name(pin.slice(0, Math.max(pin.lastIndexOf('@'), 0)) || pin) : fail(`${where} names the value set ${JSON.stringify(pin)}, which the program does not have`));
 
   // ---- Citations.
@@ -164,7 +166,11 @@ export function jsonToPpl(program: object): string {
     const quotes = Object.entries('quote' in r ? obj(r['quote'], `${where}.quote`) : {})
       .sort(([a], [b]) => Number(a) - Number(b))
       .map(([line, quoted]) => `\n  quote line ${line} ${text(str(quoted, `${where}.quote`))}`);
-    out.push(`citation ${name(str(r['id'], `${where}.id`))}\n  file ${text(str(r['file'], `${where}.file`))}\n  sha256 ${text(str(r['sha256'], `${where}.sha256`))}\n  lines ${lines[0]} to ${lines[1]}${quotes.join('')}\n`);
+    definitions.push(`citation ${name(str(r['id'], `${where}.id`))}\n  file ${text(str(r['file'], `${where}.file`))}\n  sha256 ${text(str(r['sha256'], `${where}.sha256`))}\n  lines ${lines[0]} to ${lines[1]}${quotes.join('')}\n`);
+  }
+  if (definitions.length > 0) {
+    const indented = definitions.join('\n').split('\n').map((line) => (line === '' ? '' : `  ${line}`)).join('\n');
+    out.push(`definitions {\n${indented}}\n`);
   }
 
   // ---- Declarations. Undecided items are written before them, once all are known.
