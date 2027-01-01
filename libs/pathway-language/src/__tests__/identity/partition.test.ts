@@ -57,17 +57,19 @@ const BASE = `ppl 2
 library "pkg.a" version '1'
 nonclinical
 
-codesystem "CS": 'demo-cs'
-codesystem "Other CS": 'other-cs'
+definitions {
+  codesystem "CS": 'demo-cs'
+  codesystem "Other CS": 'other-cs'
 
-valueset "VS": 'demo-vs/item-x' version '1'
-expansion "VS" covers "CS", "Other CS" codes { 'item-x' from "CS" }
+  valueset "VS": 'demo-vs/item-x' version '1'
+  expansion "VS" covers "CS", "Other CS" codes { 'item-x' from "CS" }
 
-citation "Source"
-  file 'guideline.txt'
-  sha256 '${'0'.repeat(64)}'
-  lines 1 to 2
-  quote line 1 'A line of the source'
+  citation "Source"
+    file 'guideline.txt'
+    sha256 '${'0'.repeat(64)}'
+    lines 1 to 2
+    quote line 1 'A line of the source'
+}
 
 applicability "Everyone": true
 
@@ -221,12 +223,14 @@ describe('P4.2a the table of evidence rules and questions', () => {
   });
 
   it('a rationale or a citation on any statement changes nothing', () => {
-    const { header, statements } = pieces(BASE);
+    const { header, definitions, statements } = pieces(BASE);
     const base = identities(BASE);
-    expect(statements).toHaveLength(10);
-    statements.forEach((statement, i) => {
-      for (const extra of statement.startsWith('citation') ? ["  rationale 'Why'\n"] : ["  rationale 'Why'\n", '  cites "Source"\n']) {
-        expect(identities([header, ...statements.map((s, j) => (i === j ? `${statement.trimEnd()}\n${extra}` : s))].join('\n'))).toEqual(base);
+    expect([definitions.length, statements.length]).toEqual([5, 5]);
+    const all = [...definitions, ...statements];
+    all.forEach((statement, i) => {
+      for (const extra of statement.trim().startsWith('citation') ? ["  rationale 'Why'\n"] : ["  rationale 'Why'\n", '  cites "Source"\n']) {
+        const changed = all.map((s, j) => (i === j ? `${s.trimEnd()}\n${extra}` : s));
+        expect(identities(program(header, changed.slice(0, definitions.length), changed.slice(definitions.length)))).toEqual(base);
       }
     });
   });
@@ -381,12 +385,16 @@ describe('P4.2a every field of what is compiled is in an identity or is listed a
 
 // ---------- The programs of this library
 
-/** The header of a program, and each statement as its own text, cut where the parser says it starts. */
-function pieces(source: string): { header: string; statements: string[] } {
+/** The header of a program, and each definition and each other statement as its own text, cut where the parser says it starts. */
+function pieces(source: string): { header: string; definitions: string[]; statements: string[] } {
   const lines = source.split('\n');
+  const open = lines.indexOf('definitions {');
+  const close = lines.indexOf('}', open);
   const starts = parseProgram(source, 'x.ppl').tree!.statements.map((s) => s.span.start.line - 1);
-  return { header: lines.slice(0, starts[0]).join('\n'), statements: starts.map((start, i) => lines.slice(start, starts[i + 1] ?? lines.length).join('\n')) };
+  const cut = (from: number[], end: number) => from.map((start, i) => lines.slice(start, from[i + 1] ?? end).join('\n'));
+  return { header: lines.slice(0, open).join('\n'), definitions: cut(starts.filter((n) => n < close), close), statements: cut(starts.filter((n) => n > close), lines.length) };
 }
+const program = (header: string, definitions: readonly string[], statements: readonly string[]): string => [header, 'definitions {', ...definitions, '}', ...statements].join('\n');
 
 const PROGRAMS = join(__dirname, '../programs');
 /** These show forms that the compiler refuses so far, so nothing in them has an identity yet. */
@@ -406,8 +414,8 @@ describe('P4.2a the programs of this library', () => {
 
   it.each(programs)('%s keeps its identities when only its writing changes', (_file, source) => {
     const before = identities(source);
-    const { header, statements } = pieces(source);
-    expect(identities([header, ...[...statements].reverse()].join('\n'))).toEqual(before);
+    const { header, definitions, statements } = pieces(source);
+    expect(identities(program(header, [...definitions].reverse(), [...statements].reverse()))).toEqual(before);
     expect(identities(source.replace(/\n/g, '\n // a comment\n\n'))).toEqual(before);
     expect(identities(source.replace(/rationale '/g, "rationale 'Reworded. "))).toEqual(before);
     expect(identities(source.replace(/^(library .*?)( version '.*')?$/m, "$1 version 'another'"))).toEqual(before);
