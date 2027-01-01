@@ -5,7 +5,7 @@
  */
 import {
   QueryDecisionConfigurationError,
-  experimentalCompilePreview,
+  compileTextPreview,
   experimentalExecuteWithSuppliedQueryResults,
   experimentalQueryDecision,
   experimentalQueryEvidence,
@@ -15,7 +15,7 @@ import {
   type SuppliedEvidence,
 } from '../index';
 import { projectEvidence } from '../execute/project';
-import { COMPLETE, INADMISSIBLE, NONINF, PKG, REFUTING, SUPPORTING, UNCLASSIFIED, compiled, fail, history, program, rev, sel, show, snap, type J } from './support/s6-records';
+import { COMPLETE, INADMISSIBLE, NONINF, PKG, REFUTING, SUPPORTING, UNCLASSIFIED, fail, history, rev, sel, show, snap, type J, pkg, query, source } from './support/s6-records';
 
 const run = (revisions: J[], snapshot: EvaluationSnapshot = snap()): QueryDecisionResult =>
   experimentalQueryDecision({ package: PKG, query: 'q', s4: sel(revisions, [], snapshot) });
@@ -116,9 +116,9 @@ describe('S7 query decision: evidence and trace retained, ownership, immutabilit
     bad({ package: PKG, query: 'q', s4: sel([SUPPORTING], [], 'none') }, /without a snapshot/);
     bad({ package: PKG, query: 'q', s4: JSON.parse(JSON.stringify(s4)) }, /produced by experimentalSelectForQuery/);
     bad({ package: PKG, query: 'q', s4: { ...s4 } }, /produced by experimentalSelectForQuery/);
-    bad({ package: compiled(), query: 'q', s4 }, /another compiled package/);
+    bad({ package: pkg(), query: 'q', s4 }, /another compiled package/);
     bad({ package: PKG, query: 'pv', s4 }, /not an EvidenceQuery/);
-    const p = experimentalCompilePreview({ ...program(), nodes: [{ ...program().nodes[0], contract: { hole: { id: 'H', type: 'EvidenceSelectionContract<Boolean>', explains: 'x' } } }, program().nodes[1]] } as JsonValue);
+    const p = compileTextPreview(source({ undecided: [`undecided "H": Evidence explains 'x'`], statements: ['evidence "q": undecided "H"', 'define "pv": "q".value'] }), 'x.ppl');
     if (p.outcome !== 'PreviewPackage') throw new Error('preview');
     bad({ package: p.package, query: 'q', s4 }, /preview packages are not evaluated here/);
   });

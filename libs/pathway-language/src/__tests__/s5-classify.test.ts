@@ -12,7 +12,6 @@ import {
   SAME_EPISODE_RULE,
   experimentalCheckAdmissibility,
   experimentalClassifyRecord,
-  experimentalCompile,
   experimentalEvaluateCriteria,
   experimentalResolveRevisionHistory,
   experimentalSelect,
@@ -24,6 +23,7 @@ import {
   type PossibleSelection,
   type SelectionResult,
 } from '../index';
+import { pkg, query, source } from './support/s6-records';
 
 type J = { [k: string]: any };
 const RT = 'demo-model/DemoAssessment@0.1';
@@ -31,33 +31,7 @@ const PIN = 'demo-vs/item-x@1';
 const EXP = [{ system: 'demo-cs', code: 'item-x' }];
 const eq = (value: string) => ({ eq: [{ field: ['c', 'assertion'] }, { enum: `AssertionValue.${value}` }] });
 function compiled(establishes = 'Affirmed', refutes = 'Denied', id = 'test.s5c'): CompiledPackage {
-  const r = experimentalCompile({
-    ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
-    package: { id, state: 'Draft' },
-    references: [],
-    valueSets: { [PIN]: { expansion: EXP, coveredSystems: ['demo-cs'] } },
-    applicability: { id: 'scope', kind: 'Predicate', expr: { all: [] } },
-    nodes: [
-      {
-        id: 'q',
-        kind: 'EvidenceQuery',
-        subject: 'patient',
-        output: 'Evidence<Boolean>',
-        contract: {
-          retrieve: { type: RT, sources: ['s1', 's2'], valueSet: PIN },
-          corrections: { authority: DEMO_AUTHORITY_RULE },
-          admissible: { episode: SAME_EPISODE_RULE, encounter: SAME_ENCOUNTER_RULE, assertionKind: { in: ['ClinicianDocumented'] } },
-          policy: 'explicit-assertion-v0',
-          establishes: eq(establishes),
-          refutes: eq(refutes),
-          obligations: [{ disjoint: ['establishes', 'refutes'] }],
-        },
-      },
-      { id: 'pv', kind: 'Predicate', expr: { evidenceValue: { ref: 'q' } } },
-    ],
-  } as JsonValue);
-  if (r.outcome !== 'Compiled') throw new Error(JSON.stringify(r.diagnostics));
-  return r.package;
+  return pkg(source({ library: id, statements: [query('q', 'pv', { established: `assertion = '${establishes}'`, refuted: `assertion = '${refutes}'` })] }));
 }
 const PKG = compiled();
 

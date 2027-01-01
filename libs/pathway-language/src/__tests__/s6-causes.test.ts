@@ -11,7 +11,7 @@ import {
   SAME_EPISODE_RULE,
   experimentalCauseAttribution,
   experimentalCheckAdmissibility,
-  experimentalCompilePreview,
+  compileTextPreview,
   experimentalMateriality,
   experimentalResolveRevisionHistory,
   experimentalSelect,
@@ -20,7 +20,7 @@ import {
   type EvaluationSnapshot,
   type JsonValue,
 } from '../index';
-import { AMEND, COMPLETE, NONINF, OTHER_CS, PIN, PKG, REFUTING, SUPPORTING, T, UNCLASSIFIED, INADMISSIBLE, compiled, fail, history, program, rev, sel, show, snap, sup, type J } from './support/s6-records';
+import { AMEND, COMPLETE, NONINF, OTHER_CS, PIN, PKG, REFUTING, SUPPORTING, T, UNCLASSIFIED, INADMISSIBLE, fail, history, rev, sel, show, snap, sup, type J, pkg, query, source } from './support/s6-records';
 
 const run = (revisions: J[], retractions: J[] = [], snapshot: EvaluationSnapshot = snap()): CauseAttributionResult =>
   experimentalCauseAttribution({ package: PKG, query: 'q', s4: sel(revisions, retractions, snapshot) });
@@ -316,14 +316,14 @@ describe('S6 step C: determinism, identity, ownership and immutability', () => {
     bad({ package: PKG, query: 'q', s4: sel([SUPPORTING], [], 'none') }, /without a snapshot/);
     bad({ package: PKG, query: 'q', s4: JSON.parse(JSON.stringify(s4)) }, /produced by experimentalSelectForQuery/);
     bad({ package: PKG, query: 'q', s4: { ...s4 } }, /produced by experimentalSelectForQuery/);
-    bad({ package: compiled(), query: 'q', s4 }, /another compiled package/);
+    bad({ package: pkg(), query: 'q', s4 }, /another compiled package/);
     bad({ package: PKG, query: 'pv', s4 }, /not an EvidenceQuery/);
-    const two = compiled({ ...program(), nodes: [...program().nodes, ...program('q2').nodes.map((n: J) => (n.id === 'pv' ? { ...n, id: 'pv2' } : n))] });
+    const two = pkg(source({ statements: [query(), query('q2', 'pv2')] }));
     bad({ package: two, query: 'q2', s4: sel([SUPPORTING], [], snap(), two) }, /selected for query "q", not "q2"/);
     const s1 = experimentalResolveRevisionHistory({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [], retractions: [] });
     const s3 = experimentalCheckAdmissibility({ s1, valueSet: PIN, expansion: { id: PIN, expansion: [], coveredSystems: [] }, admissible: { encounter: 'same', episode: 'same', assertionKinds: ['ClinicianDocumented'] }, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
     bad({ package: PKG, query: 'q', s4: experimentalSelect({ s3 }) }, /not bound to a query/);
-    const p = experimentalCompilePreview({ ...program(), nodes: [{ ...program().nodes[0], contract: { hole: { id: 'H', type: 'EvidenceSelectionContract<Boolean>', explains: 'x' } } }, program().nodes[1]] } as JsonValue);
+    const p = compileTextPreview(source({ undecided: [`undecided "H": Evidence explains 'x'`], statements: ['evidence "q": undecided "H"', 'define "pv": "q".value'] }), 'x.ppl');
     if (p.outcome !== 'PreviewPackage') throw new Error('preview');
     bad({ package: p.package, query: 'q', s4: sel([SUPPORTING]) }, /preview packages are not evaluated here/);
   });

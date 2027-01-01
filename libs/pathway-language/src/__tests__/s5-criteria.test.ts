@@ -10,8 +10,8 @@ import {
   SAME_ENCOUNTER_RULE,
   SAME_EPISODE_RULE,
   experimentalCheckAdmissibility,
-  experimentalCompile,
-  experimentalCompilePreview,
+  compileText,
+  compileTextPreview,
   experimentalEvaluateCriteria,
   experimentalResolveRevisionHistory,
   experimentalSelect,
@@ -26,6 +26,8 @@ import {
   type SelectionResult,
   type ValueSetExpansion,
 } from '../index';
+import { location } from './support/programs';
+import { pkg, query, source } from './support/s6-records';
 
 type J = { [k: string]: any };
 const ENV = { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] } as const;
@@ -35,42 +37,15 @@ const AMEND = { actor: 'u2', permissions: [DEMO_AMEND_PERMISSION] };
 const ADM = { encounter: SAME_ENCOUNTER_RULE, episode: SAME_EPISODE_RULE, assertionKind: { in: ['ClinicianDocumented'] } };
 /** The same three rules as the compiled settings that S3 reads (card P3.11). */
 const TYPED_ADM = { encounter: 'same', episode: 'same', assertionKinds: ['ClinicianDocumented'] } as const;
-const EST = '/nodes/0/contract/establishes';
-const REF = '/nodes/0/contract/refutes';
 
-const eq = (field: string, value: string) => ({ eq: [{ field: ['c', field] }, { enum: value }] });
-function program(establishes: J = eq('assertion', 'AssertionValue.Affirmed'), refutes: J = eq('assertion', 'AssertionValue.Denied'), pin = PIN): J {
-  return {
-    ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
-    package: { id: 'test.s5', state: 'Draft' },
-    references: [],
-    valueSets: { [pin]: { expansion: VS.expansion, coveredSystems: VS.coveredSystems } },
-    applicability: { id: 'scope', kind: 'Predicate', expr: { all: [] } },
-    nodes: [
-      {
-        id: 'q',
-        kind: 'EvidenceQuery',
-        subject: 'patient',
-        output: 'Evidence<Boolean>',
-        contract: {
-          retrieve: { type: ENV.recordType, sources: [...ENV.sources], valueSet: pin },
-          corrections: { authority: DEMO_AUTHORITY_RULE },
-          admissible: { episode: SAME_EPISODE_RULE, encounter: SAME_ENCOUNTER_RULE, assertionKind: { in: ['ClinicianDocumented'] } },
-          policy: 'explicit-assertion-v0',
-          establishes,
-          refutes,
-          obligations: [{ disjoint: ['establishes', 'refutes'] }],
-        },
-      },
-      { id: 'pv', kind: 'Predicate', expr: { evidenceValue: { ref: 'q' } } },
-    ],
-  };
-}
-function compiled(p: J = program()): CompiledPackage {
-  const r = experimentalCompile(p as JsonValue);
-  if (r.outcome !== 'Compiled') throw new Error(JSON.stringify(r.diagnostics));
-  return r.package;
-}
+/** A criterion as text writes it: `assertion = 'Affirmed'`. */
+const eq = (field: string, value: string) => `${field} = '${value.slice(value.indexOf('.') + 1)}'`;
+const program = (establishes = eq('assertion', 'AssertionValue.Affirmed'), refutes = eq('assertion', 'AssertionValue.Denied'), kinds?: string): string =>
+  source({ library: 'test.s5', statements: [query('q', 'pv', { established: establishes, refuted: refutes, kinds })] });
+const compiled = (text = program()): CompiledPackage => pkg(text);
+/** Where the two criteria are written in `program()`: the condition after `established when` and after `refuted when`. */
+const EST = location(program(), "assertion = 'Affirmed'");
+const REF = location(program(), "assertion = 'Denied'");
 const PKG = compiled();
 
 type Over = Record<string, JsonValue | undefined>;
@@ -210,10 +185,10 @@ describe('S5 criteria: contract §3.4 values', () => {
 
   it('all/any/not and call never reach S5: the compiler rejects them in criterion position (criterion holes are preview-only)', () => {
     const affirmed = eq('assertion', 'AssertionValue.Affirmed');
-    for (const establishes of [{ all: [affirmed] }, { any: [affirmed] }, { not: affirmed }, { all: [] }]) {
-      const r = experimentalCompile(program(establishes) as JsonValue);
+    for (const establishes of [`${affirmed} and ${affirmed}`, `${affirmed} or ${affirmed}`, `not ${affirmed}`, 'true']) {
+      const r = compileText(program(establishes), 'x.ppl');
       expect(r.outcome).toBe('CompileFailure');
-      expect(r.diagnostics.map((d) => [d.code, d.location])).toEqual([['UNSUPPORTED_CONSTRUCT', EST]]);
+      expect(r.diagnostics.map((d) => [d.code, d.span.start.line])).toEqual([['SYNTAX_ERROR', 16]]); // the line of 'established when'
     }
   });
 });
@@ -317,7 +292,7 @@ describe('S5 criteria: input boundary', () => {
   const reject = (input: unknown, message: RegExp) => expect(() => experimentalEvaluateCriteria(input as never)).toThrow(message);
 
   it('accepts only a CompiledPackage the compiler produced in this process', () => {
-    const preview = experimentalCompilePreview(program() as JsonValue);
+    const preview = compileTextPreview(program(), 'x.ppl');
     if (preview.outcome !== 'PreviewPackage') throw new Error('preview');
     expect(() => run(s4, p, preview.package as never)).toThrow(CriteriaConfigurationError);
     reject({ package: preview.package, query: 'q', s4, possibility: p }, /preview packages/);
@@ -352,19 +327,9 @@ describe('S5 criteria: input boundary', () => {
 
 describe('S5 criteria: query-to-evidence binding (contract §3.5)', () => {
   /** The same program, but the query allows no assertion kind (an explicit empty set allows none, §2.6). */
-  const strictProgram = () => {
-    const p = program();
-    p.nodes[0].contract.admissible.assertionKind = { in: [] };
-    return p;
-  };
-  const STRICT = compiled(strictProgram());
+  const STRICT = compiled(program(undefined, undefined, 'none'));
   /** One package with two queries: `q` (ClinicianDocumented allowed) and `q0` (none allowed). */
-  const TWO = (() => {
-    const p = program();
-    const q0 = strictProgram().nodes[0];
-    p.nodes.push({ ...q0, id: 'q0' }, { id: 'pv0', kind: 'Predicate', expr: { evidenceValue: { ref: 'q0' } } });
-    return compiled(p);
-  })();
+  const TWO = compiled(source({ library: 'test.s5', statements: [query(), query('q0', 'pv0', { kinds: 'none' })] }));
   const RECS = [rev('s1', 'r1', '1', { assertion: 'Affirmed', assertionKind: 'ClinicianDocumented' })];
   const notEvaluated = { outcome: 'NotEvaluated', reason: 'Inadmissible' };
 
@@ -475,7 +440,7 @@ describe('S5 criteria: query-to-evidence binding (contract §3.5)', () => {
   });
 
   it('the bound entry point accepts only an authentic package and an EvidenceQuery ID', () => {
-    const preview = experimentalCompilePreview(program() as JsonValue);
+    const preview = compileTextPreview(program(), 'x.ppl');
     if (preview.outcome !== 'PreviewPackage') throw new Error('preview');
     const call = (pkg: unknown, query: string) => () =>
       experimentalSelectForQuery({ package: pkg as CompiledPackage, query, subject: 'P1', revisions: RECS, retractions: [], contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });

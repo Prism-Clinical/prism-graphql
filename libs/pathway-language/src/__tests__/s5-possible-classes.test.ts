@@ -11,7 +11,6 @@ import {
   SAME_EPISODE_RULE,
   experimentalCheckAdmissibility,
   experimentalClassifyRecord,
-  experimentalCompile,
   experimentalPossibleClasses,
   experimentalResolveRevisionHistory,
   experimentalSelect,
@@ -22,6 +21,7 @@ import {
   type PossibleClassesResult,
   type SelectionResult,
 } from '../index';
+import { pkg, query, source } from './support/s6-records';
 
 const RT = 'demo-model/DemoAssessment@0.1';
 const PIN = 'demo-vs/item-x@1';
@@ -31,34 +31,7 @@ const ADM = { encounter: SAME_ENCOUNTER_RULE, episode: SAME_EPISODE_RULE, assert
 const TYPED_ADM = { encounter: 'same', episode: 'same', assertionKinds: ['ClinicianDocumented'] } as const;
 const AMEND = { actor: 'u2', permissions: [DEMO_AMEND_PERMISSION] };
 function compiled(id = 'test.s5p'): CompiledPackage {
-  const eq = (v: string) => ({ eq: [{ field: ['c', 'assertion'] }, { enum: `AssertionValue.${v}` }] });
-  const r = experimentalCompile({
-    ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
-    package: { id, state: 'Draft' },
-    references: [],
-    valueSets: { [PIN]: { expansion: EXP, coveredSystems: ['demo-cs'] } },
-    applicability: { id: 'scope', kind: 'Predicate', expr: { all: [] } },
-    nodes: [
-      {
-        id: 'q',
-        kind: 'EvidenceQuery',
-        subject: 'patient',
-        output: 'Evidence<Boolean>',
-        contract: {
-          retrieve: { type: RT, sources: ['s1', 's2'], valueSet: PIN },
-          corrections: { authority: DEMO_AUTHORITY_RULE },
-          admissible: ADM,
-          policy: 'explicit-assertion-v0',
-          establishes: eq('Affirmed'),
-          refutes: eq('Denied'),
-          obligations: [{ disjoint: ['establishes', 'refutes'] }],
-        },
-      },
-      { id: 'pv', kind: 'Predicate', expr: { evidenceValue: { ref: 'q' } } },
-    ],
-  } as JsonValue);
-  if (r.outcome !== 'Compiled') throw new Error(JSON.stringify(r.diagnostics));
-  return r.package;
+  return pkg(source({ library: id }));
 }
 const PKG = compiled();
 

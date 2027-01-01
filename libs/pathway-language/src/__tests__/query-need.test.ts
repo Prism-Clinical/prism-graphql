@@ -8,8 +8,7 @@
  * experimentalNeedIdentity's, whose own expectations are independent (identity.test.ts).
  */
 import {
-  experimentalCompile,
-  experimentalCompilePreview,
+  compileTextPreview,
   experimentalNeedIdentity,
   experimentalQueryNeed as qn,
   QueryNeedConfigurationError,
@@ -19,7 +18,7 @@ import {
   type QueryNeedInput,
   type QueryNeedResult,
 } from '../index';
-import { COMPLETE, CTX, PKG, fail as failure, program, rev, snap, type J } from './support/s6-records';
+import { COMPLETE, CTX, PKG, fail as failure, pkg, query, rev, snap, source, type J } from './support/s6-records';
 
 const SNAP1 = snap([]); // §6.3 row 1: no records, no coverage statement
 const SNAP2 = snap([], [failure('f1', { sources: ['s2'], appliesTo: { snapshot: 'snap-2' } })], 'snap-2'); // row 2: failure f1 on s2
@@ -45,16 +44,8 @@ const identity = (pkg: CompiledPackage, query: string, ctx: J = CTX): NeedKey =>
   if (!('encounter' in r.key)) throw new Error('expected a five-member key'); // R8a: narrows the widened key type
   return r.key;
 };
-function compiled(p: J): CompiledPackage {
-  const r = experimentalCompile(p as JsonValue);
-  if (r.outcome !== 'Compiled') throw new Error(JSON.stringify(r.diagnostics));
-  return r.package;
-}
-const withPackage = (id: string, p: J = program()) => ({ ...p, package: { ...p.package, id } });
-const withAssertionKinds = (kinds: string[], p: J = program()) => {
-  const q = p.nodes[0];
-  return { ...p, nodes: [{ ...q, contract: { ...q.contract, admissible: { ...q.contract.admissible, assertionKind: { in: kinds } } } }, ...p.nodes.slice(1)] };
-};
+const compiled = (text: string): CompiledPackage => pkg(text);
+const BOTH_KINDS = { kinds: "'ClinicianDocumented', 'PatientReport'" };
 
 describe('outcome table', () => {
   test('Known(true) and Known(false): no evidence Need', () => {
@@ -95,14 +86,14 @@ describe('outcome table', () => {
     const base = keyOf();
     const other = (k: NeedKey) => expect(k).not.toEqual(base);
     // Contract: another assertionKind set (§6.3 row 5 / case 115): new digest.
-    const ak = keyOf({ package: compiled(withAssertionKinds(['ClinicianDocumented', 'PatientReport'])) });
+    const ak = keyOf({ package: compiled(source({ statements: [query('q', 'pv', BOTH_KINDS)] })) });
     expect(ak.contractDigest).not.toEqual(base.contractDigest);
     // Namespace: same contract, new package: same digest, new key.
-    const ns = keyOf({ package: compiled(withPackage('test.other')) });
+    const ns = keyOf({ package: compiled(source({ library: 'test.other' })) });
     expect(ns.contractDigest).toEqual(base.contractDigest);
     expect(ns.query).toEqual({ package: 'test.other', id: 'q' });
     // Query ID.
-    const qid = keyOf({ package: compiled(program('q2')), query: 'q2' });
+    const qid = keyOf({ package: compiled(source({ statements: [query('q2')] })), query: 'q2' });
     expect(qid.query).toEqual({ package: 'test.s6a', id: 'q2' });
     expect(qid.contractDigest).toEqual(base.contractDigest);
     const subject = keyOf({ subject: 'P2' });
@@ -157,10 +148,10 @@ describe('configuration errors, never Needs or deferrals', () => {
     bad({ package: JSON.parse(JSON.stringify(PKG)) }, /CompiledPackage produced by experimentalCompile/);
     bad({ query: 'pv' }, /not an EvidenceQuery/);
     bad({ query: 'q2' }, /not an EvidenceQuery/); // a query of another package
-    const pv = experimentalCompilePreview({ ...program(), applicability: { id: 'scope', kind: 'Predicate', expr: { hole: { id: 'H-S', type: 'Decision', explains: 'x' } } } } as JsonValue);
+    const pv = compileTextPreview(source({ undecided: [`undecided "H-S": Boolean explains 'x'`], applicability: 'applicability "scope": undecided "H-S"' }), 'x.ppl');
     if (pv.outcome !== 'PreviewPackage') throw new Error('preview did not compile');
     bad({ package: pv.package }, /preview packages are rejected/);
-    const holed = experimentalCompilePreview({ ...program(), nodes: [{ ...program().nodes[0], contract: { ...program().nodes[0].contract, establishes: { hole: { id: 'H-E', type: 'Decision', explains: 'x' } } } }, ...program().nodes.slice(1)] } as JsonValue);
+    const holed = compileTextPreview(source({ undecided: [`undecided "H-E": Boolean explains 'x'`], statements: [query('q', 'pv', { established: 'undecided "H-E"' })] }), 'x.ppl');
     if (holed.outcome !== 'PreviewPackage') throw new Error('preview did not compile');
     bad({ package: holed.package }, /preview packages are rejected/);
   });
@@ -169,7 +160,7 @@ describe('configuration errors, never Needs or deferrals', () => {
 describe('one evaluation per call', () => {
   test('interleaved evaluations with identical query IDs stay isolated', () => {
     const A = PKG;
-    const B = compiled(withPackage('test.b', withAssertionKinds(['ClinicianDocumented', 'PatientReport'])));
+    const B = compiled(source({ library: 'test.b', statements: [query('q', 'pv', BOTH_KINDS)] }));
     const kA = identity(A, 'q');
     const kB = identity(B, 'q', { ...CTX, subject: 'P2' });
     const a1 = run({ package: A });
@@ -189,9 +180,7 @@ describe('one evaluation per call', () => {
   });
 
   test('two queries of one package each get their own key and evidence', () => {
-    const p = program();
-    const q2 = { ...p.nodes[0], id: 'q2', contract: { ...p.nodes[0].contract, retrieve: { ...p.nodes[0].contract.retrieve, sources: ['s1'] } } };
-    const pkg = compiled({ ...p, nodes: [...p.nodes, q2, { id: 'pv2', kind: 'Predicate', expr: { evidenceValue: { ref: 'q2' } } }] });
+    const pkg = compiled(source({ statements: [query(), query('q2', 'pv2').replace("sources 's1', 's2'", "sources 's1'")] }));
     const r1 = run({ package: pkg, query: 'q', revisions: [R1, R2], snapshot: SNAP3 });
     const r2 = run({ package: pkg, query: 'q2', revisions: [R1, R2], snapshot: SNAP3 });
     expect(evidenceNeed(r1)).toEqual({ kind: 'evidence', key: identity(pkg, 'q'), causes: ['Conflicting'] }); // s2/r2 is in q's sources

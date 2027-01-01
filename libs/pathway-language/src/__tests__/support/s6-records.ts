@@ -7,6 +7,7 @@ import {
   DEMO_AUTHORITY_RULE,
   SAME_ENCOUNTER_RULE,
   SAME_EPISODE_RULE,
+  compileText,
   experimentalCompile,
   experimentalSelectForQuery,
   type CompiledPackage,
@@ -53,7 +54,42 @@ export function compiled(p: J = program()): CompiledPackage {
   if (r.outcome !== 'Compiled') throw new Error(JSON.stringify(r.diagnostics));
   return r.package;
 }
-export const PKG = compiled();
+/** The demo query in text (P5.5), and the rule that reads it. `kinds` and `established` are written as given. */
+export const query = (id = 'q', define = 'pv', o: { kinds?: string; established?: string; refuted?: string } = {}): string =>
+  [
+    `evidence "${id}"`,
+    "  policy 'explicit-assertion' version '0'",
+    "  records 'demo-model/DemoAssessment' version '0.1'",
+    "  sources 's1', 's2'",
+    '  concept in "item-x"',
+    "  corrections 'demo-policy/same-source-amend' version '1'",
+    `  admit episode same, encounter same, kind ${o.kinds ?? "'ClinicianDocumented'"}`,
+    `  established when ${o.established ?? "assertion = 'Affirmed'"}`,
+    `  refuted when ${o.refuted ?? "assertion = 'Denied'"}`,
+    `define "${define}": "${id}".value`,
+  ].join('\n');
+/** The demo program in text: `program()` above, written out. Each part can be replaced. */
+export const source = (o: { library?: string; undecided?: string[]; applicability?: string; statements?: string[] } = {}): string =>
+  [
+    'ppl 2',
+    `library "${o.library ?? 'test.s6a'}" version '0'`,
+    'definitions {',
+    `  codesystem "demo-cs": 'demo-cs'`,
+    `  valueset "item-x": 'demo-vs/item-x' version '1'`,
+    `  expansion "item-x" covers "demo-cs" codes { 'item-x' from "demo-cs" }`,
+    '}',
+    ...(o.undecided ?? []),
+    o.applicability ?? 'applicability "scope": true',
+    ...(o.statements ?? [query()]),
+    '',
+  ].join('\n');
+/** The compiled package of a text program. */
+export function pkg(text = source()): CompiledPackage {
+  const r = compileText(text, 'x.ppl');
+  if (r.outcome !== 'Compiled') throw new Error(JSON.stringify(r.diagnostics));
+  return r.package;
+}
+export const PKG = pkg();
 
 export function rev(localId: string, over: J = {}, source = 's1'): J {
   const base: J = {

@@ -13,8 +13,8 @@ import canonicalize from 'canonicalize';
 import { contractDigestProjection } from '../identity';
 import {
   CONTRACT_DIGEST_SCHEME,
-  experimentalCompile,
-  experimentalCompilePreview,
+  compileText,
+  compileTextPreview,
   experimentalNeedIdentity as id,
   NeedIdentityConfigurationError,
   type CompiledPackage,
@@ -29,53 +29,69 @@ type J = { [k: string]: any };
 const T = 'demo-model/DemoAssessment@0.1';
 const PIN = 'demo-vs/item-x@1';
 
-/** The proposal's section 4 base: q.demo in package pkg.a. */
-function source(over: { pkg?: string; contract?: J; valueSets?: J; extra?: J[]; first?: J[]; state?: string; label?: string; qid?: string } = {}): J {
-  const qid = over.qid ?? 'q.demo';
-  return {
-    ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
-    package: { id: over.pkg ?? 'pkg.a', state: over.state ?? 'Draft' },
-    references: [],
-    valueSets: over.valueSets ?? { [PIN]: { expansion: [{ system: 'demo-cs', code: 'item-x' }], coveredSystems: ['demo-cs'] } },
-    applicability: { id: 'scope', kind: 'Predicate', expr: { all: [] } },
-    nodes: [
-      ...(over.first ?? []),
-      {
-        id: qid,
-        kind: 'EvidenceQuery',
-        subject: 'patient',
-        output: 'Evidence<Boolean>',
-        contract: {
-          retrieve: { type: T, sources: ['s1', 's2'], valueSet: PIN },
-          corrections: { authority: 'demo-policy/same-source-amend@1' },
-          admissible: {
-            episode: { eq: [{ field: ['c', 'episode'] }, { ref: 'ctx.episode' }] },
-            encounter: { eq: [{ field: ['c', 'encounter'] }, { ref: 'ctx.encounter' }] },
-            assertionKind: { in: ['ClinicianDocumented', 'PatientReport'] },
-          },
-          policy: 'explicit-assertion-v0',
-          establishes: { eq: [{ field: ['c', 'assertion'] }, { enum: 'AssertionValue.Affirmed' }] },
-          refutes: { eq: [{ field: ['c', 'assertion'] }, { enum: 'AssertionValue.Denied' }] },
-          obligations: [{ disjoint: ['establishes', 'refutes'] }],
-          ...over.contract,
-        },
-      },
-      { id: 'pv', kind: 'Predicate', expr: { evidenceValue: { ref: qid } } },
-      { id: 'f', kind: 'Finding', status: { all: [{ ref: 'pv' }] }, label: over.label ?? 'Schematic finding (nonclinical)' },
-      ...(over.extra ?? []),
-    ],
-  };
+/** The definitions of the base: one value set with one code. */
+const DEFINITIONS = [`codesystem "demo-cs": 'demo-cs'`, `valueset "item-x": 'demo-vs/item-x' version '1'`, `expansion "item-x" covers "demo-cs" codes { 'item-x' from "demo-cs" }`];
+/** The clauses of the base evidence, by name, as they are written. */
+const CLAUSES = {
+  policy: "policy 'explicit-assertion' version '0'",
+  records: "records 'demo-model/DemoAssessment' version '0.1'",
+  sources: "sources 's1', 's2'",
+  concept: 'concept in "item-x"',
+  corrections: "corrections 'demo-policy/same-source-amend' version '1'",
+  admit: "admit episode same, encounter same, kind 'ClinicianDocumented', 'PatientReport'",
+  established: "established when assertion = 'Affirmed'",
+  refuted: "refuted when assertion = 'Denied'",
+};
+type Clause = keyof typeof CLAUSES;
+interface Over {
+  pkg?: string;
+  qid?: string;
+  /** Clauses that replace those of the base. */
+  clauses?: Partial<Record<Clause, string>>;
+  /** The order in which the clauses are written. */
+  order?: readonly Clause[];
+  /** `evidence "q": undecided "H"`: the evidence has no clauses. */
+  wholeUndecided?: string;
+  definitions?: string[];
+  undecided?: string[];
+  applicability?: string;
+  first?: string[];
+  extra?: string[];
+  label?: string;
 }
-const RETRIEVE = (r: J) => ({ retrieve: { type: T, sources: ['s1', 's2'], valueSet: PIN, ...r } });
-const ADMISSIBLE = (a: J) => ({ admissible: { ...source().nodes[0].contract.admissible, ...a } });
+/** One evidence statement with the base clauses, or those given. */
+const evidence = (qid: string, clauses: Partial<Record<Clause, string>> = {}, order: readonly Clause[] = Object.keys(CLAUSES) as Clause[]): string[] => [
+  `evidence "${qid}"`,
+  ...order.map((name) => `  ${clauses[name] ?? CLAUSES[name]}`),
+];
+/** The proposal's section 4 base, as text (P5.5): q.demo in package pkg.a. */
+function source(over: Over = {}): string {
+  const qid = over.qid ?? 'q.demo';
+  return [
+    'ppl 2',
+    `library "${over.pkg ?? 'pkg.a'}" version '0'`,
+    'definitions {',
+    ...(over.definitions ?? DEFINITIONS),
+    '}',
+    ...(over.undecided ?? []),
+    over.applicability ?? 'applicability "scope": true',
+    ...(over.first ?? []),
+    ...(over.wholeUndecided ? [`evidence "${qid}": undecided "${over.wholeUndecided}"`] : evidence(qid, over.clauses, over.order)),
+    `define "pv": "${qid}".value`,
+    'finding "f": "pv"',
+    `  label '${over.label ?? 'Schematic finding (nonclinical)'}'`,
+    ...(over.extra ?? []),
+    '',
+  ].join('\n');
+}
 
-function compiled(p: J): CompiledPackage {
-  const r = experimentalCompile(p as JsonValue);
+function compiled(text: string): CompiledPackage {
+  const r = compileText(text, 'x.ppl');
   if (r.outcome !== 'Compiled') throw new Error(JSON.stringify(r.diagnostics));
   return r.package;
 }
-function preview(p: J): PreviewPackage {
-  const r = experimentalCompilePreview(p as JsonValue);
+function preview(text: string): PreviewPackage {
+  const r = compileTextPreview(text, 'x.ppl');
   if (r.outcome !== 'PreviewPackage') throw new Error(JSON.stringify(r.diagnostics));
   return r.package;
 }
@@ -90,7 +106,7 @@ const key = (...a: Parameters<typeof run>): NeedKey => {
   return r.key;
 };
 const bytes = (k: NeedKey) => canonicalize(k) as string;
-const digestOf = (p: J) => key(compiled(p)).contractDigest;
+const digestOf = (text: string) => key(compiled(text)).contractDigest;
 
 /** Proposal section 4, verbatim. */
 const BASE_BYTES =
@@ -116,28 +132,29 @@ describe('base projection and key (proposal sections 2–4)', () => {
 });
 
 describe('equivalences: same digest and key (X1–X6, X15, X19, X23)', () => {
-  const same = (p: J) => expect(key(compiled(p))).toEqual(key());
+  const same = (text: string) => expect(key(compiled(text))).toEqual(key());
 
-  test('X1 object-member order of retrieve and admissible', () => {
-    const p = source();
-    const c = p.nodes[0].contract;
-    c.retrieve = { valueSet: PIN, sources: ['s1', 's2'], type: T };
-    c.admissible = { assertionKind: c.admissible.assertionKind, encounter: c.admissible.encounter, episode: c.admissible.episode };
-    same(p);
+  test('X1 the order in which the clauses are written', () => {
+    same(source({ order: ['refuted', 'established', 'admit', 'corrections', 'concept', 'sources', 'records', 'policy'] }));
+    same(source({ clauses: { admit: "admit kind 'ClinicianDocumented', 'PatientReport', encounter same, episode same" } }));
   });
-  test('X2 sources reordered', () => same(source({ contract: RETRIEVE({ sources: ['s2', 's1'] }) })));
-  test('X3 assertionKind reordered and duplicated', () => same(source({ contract: ADMISSIBLE({ assertionKind: { in: ['PatientReport', 'ClinicianDocumented', 'PatientReport'] } }) })));
-  test('X4 expansion duplicated and reordered; coveredSystems reordered and duplicated', () => {
-    const vs = (expansion: J[], coveredSystems: string[]) => ({ [PIN]: { expansion, coveredSystems } });
-    const two = [{ system: 'demo-cs', code: 'item-x' }, { system: 'b-cs', code: 'z' }];
-    const a = digestOf(source({ valueSets: vs(two, ['demo-cs', 'b-cs']) }));
-    expect(digestOf(source({ valueSets: vs([two[1]!, two[0]!, two[0]!], ['b-cs', 'demo-cs', 'b-cs']) }))).toEqual(a);
-    expect(digestOf(source({ valueSets: vs([{ code: 'item-x', system: 'demo-cs' }, { system: 'demo-cs', code: 'item-x' }], ['demo-cs']) }))).toEqual(BASE_DIGEST);
+  test('X2 sources reordered', () => same(source({ clauses: { sources: "sources 's2', 's1'" } })));
+  // The JSON test also repeated a kind. Text refuses a repeated kind where it is written (see s3-assertion-kind.test.ts).
+  test('X3 assertionKind reordered', () => same(source({ clauses: { admit: "admit episode same, encounter same, kind 'PatientReport', 'ClinicianDocumented'" } })));
+  test('X4 expansion reordered; coveredSystems reordered', () => {
+    const vs = (codes: string, covers: string) => [`codesystem "demo-cs": 'demo-cs'`, `codesystem "b-cs": 'b-cs'`, `valueset "item-x": 'demo-vs/item-x' version '1'`, `expansion "item-x" covers ${covers} codes { ${codes} }`];
+    const a = digestOf(source({ definitions: vs(`'item-x' from "demo-cs", 'z' from "b-cs"`, '"demo-cs", "b-cs"') }));
+    expect(a).not.toEqual(BASE_DIGEST);
+    expect(digestOf(source({ definitions: vs(`'z' from "b-cs", 'item-x' from "demo-cs"`, '"b-cs", "demo-cs"') }))).toEqual(a);
+    // The JSON test also repeated a code and a covered system. Text refuses both where they are written.
+    for (const [codes, covers] of [[`'z' from "b-cs", 'z' from "b-cs"`, '"b-cs"'], [`'z' from "b-cs"`, '"b-cs", "b-cs"']] as const) {
+      expect(compileText(source({ definitions: vs(codes, covers) }), 'x.ppl').outcome).toBe('CompileFailure');
+    }
   });
-  test('X5 label, package state and node position (every location changes)', () => {
+  // The JSON test also changed the package state. Text has no package state.
+  test('X5 label and statement position (every location changes)', () => {
     same(source({ label: 'Another label' }));
-    same(source({ state: 'Review' }));
-    same(source({ first: [{ id: 'p0', kind: 'Predicate', expr: { all: [] } }] }));
+    same(source({ first: ['define "p0": true'] }));
   });
   test('X5 cites and locations are excluded by construction (projection helper)', () => {
     const decl = BASE.declarations.find((d) => d.id === 'q.demo')! as J;
@@ -145,35 +162,34 @@ describe('equivalences: same digest and key (X1–X6, X15, X19, X23)', () => {
     expect(canonicalize(contractDigestProjection(BASE, moved as never))).toBe(BASE_BYTES);
   });
   test('X6 another query, predicate and an unpinned value set added', () => {
-    const extraQuery = { ...source().nodes[0], id: 'q.other', contract: { ...source().nodes[0].contract, ...RETRIEVE({ sources: ['s9'] }) } };
-    const p = source({ extra: [extraQuery, { id: 'p9', kind: 'Predicate', expr: { evidenceValue: { ref: 'q.other' } } }] });
-    p.valueSets['demo-vs/unused@1'] = { expansion: [{ system: 'u', code: 'u' }], coveredSystems: ['u'] };
-    same(p);
+    same(
+      source({
+        definitions: [...DEFINITIONS, `codesystem "u": 'u'`, `valueset "unused": 'demo-vs/unused' version '1'`, `expansion "unused" covers "u" codes { 'u' from "u" }`],
+        extra: [...evidence('q.other', { sources: "sources 's9'" }), 'define "p9": "q.other".value'],
+      }),
+    );
   });
   test('X23 a revised package with the same namespace and contract keeps the key (X15/X19: the API takes no snapshot or build input)', () => {
-    same(source({ label: 'revised', extra: [{ id: 'p9', kind: 'Predicate', expr: { all: [] } }] }));
+    same(source({ label: 'revised', extra: ['define "p9": true'] }));
   });
 });
 
 describe('executable changes: digest and key differ (X7–X12)', () => {
-  const differs = (p: J) => {
-    const k = key(compiled(p));
+  const differs = (text: string) => {
+    const k = key(compiled(text));
     expect(k.contractDigest.sha256).not.toBe(BASE_SHA);
     expect(bytes(k)).not.toBe(bytes(key()));
   };
-  test('X7 establishes value', () => differs(source({ contract: { establishes: { eq: [{ field: ['c', 'assertion'] }, { enum: 'AssertionValue.Indeterminate' }] } } })));
-  test('refutes value', () => differs(source({ contract: { refutes: { eq: [{ field: ['c', 'assertion'] }, { enum: 'AssertionValue.Indeterminate' }] } } })));
-  test('X8 assertionKind subset (d-ak1)', () => differs(source({ contract: ADMISSIBLE({ assertionKind: { in: ['ClinicianDocumented'] } }) })));
-  test('X10 same value-set ID, added code (Rule V)', () =>
-    differs(source({ valueSets: { [PIN]: { expansion: [{ system: 'demo-cs', code: 'item-x' }, { system: 'demo-cs', code: 'item-y' }], coveredSystems: ['demo-cs'] } } })));
-  test('same value-set ID, other covered systems (Rule V)', () =>
-    differs(source({ valueSets: { [PIN]: { expansion: [{ system: 'demo-cs', code: 'item-x' }], coveredSystems: ['demo-cs', 'other-cs'] } } })));
-  test('X11 same expansion under another value-set ID', () => {
-    const p = source({ contract: RETRIEVE({ valueSet: 'demo-vs/item-x@2' }) });
-    p.valueSets = { 'demo-vs/item-x@2': source().valueSets[PIN] };
-    differs(p);
-  });
-  test('X12 another source', () => differs(source({ contract: RETRIEVE({ sources: ['s1', 's2', 's3'] }) })));
+  const vs = (version: string, codes: string, covers = '"demo-cs"') => [`codesystem "demo-cs": 'demo-cs'`, `codesystem "other-cs": 'other-cs'`, `valueset "item-x": 'demo-vs/item-x' version '${version}'`, `expansion "item-x" covers ${covers} codes { ${codes} }`];
+  const ITEM_X = `'item-x' from "demo-cs"`;
+  test('the extra code system of these definitions changes nothing', () => expect(digestOf(source({ definitions: vs('1', ITEM_X) }))).toEqual(BASE_DIGEST));
+  test('X7 establishes value', () => differs(source({ clauses: { established: "established when assertion = 'Indeterminate'" } })));
+  test('refutes value', () => differs(source({ clauses: { refuted: "refuted when assertion = 'Indeterminate'" } })));
+  test('X8 assertionKind subset (d-ak1)', () => differs(source({ clauses: { admit: "admit episode same, encounter same, kind 'ClinicianDocumented'" } })));
+  test('X10 same value-set ID, added code (Rule V)', () => differs(source({ definitions: vs('1', `${ITEM_X}, 'item-y' from "demo-cs"`) })));
+  test('same value-set ID, other covered systems (Rule V)', () => differs(source({ definitions: vs('1', ITEM_X, '"demo-cs", "other-cs"') })));
+  test('X11 same expansion under another value-set ID', () => differs(source({ definitions: vs('2', ITEM_X) })));
+  test('X12 another source', () => differs(source({ clauses: { sources: "sources 's1', 's2', 's3'" } })));
 
   // Settings this compiler subset admits only one value for (X9, X21, record type, policy, versions,
   // declaration signature, admissible rules): tested on the projection helper with internal fixtures.
@@ -229,22 +245,30 @@ describe('key components (X13, X14, X16, X22)', () => {
 });
 
 describe('preview packages and holes (X18, proposal 2.4)', () => {
-  const SCOPE_HOLE = { id: 'scope', kind: 'Predicate', expr: { hole: { id: 'H-S', type: 'Decision', explains: 'scope undecided' } } };
-  const hole = (h: string) => ({ hole: { id: h, type: 'Decision', explains: `${h} undecided` } });
-  const withHoles = (contract: J) => preview({ ...source({ contract }), applicability: SCOPE_HOLE });
+  const SCOPE_HOLE = { undecided: [`undecided "H-S": Boolean explains 'scope undecided'`], applicability: 'applicability "scope": undecided "H-S"' };
+  const item = (h: string, type = 'Boolean') => `undecided "${h}": ${type} explains '${h} undecided'`;
+  /** The base with an undecided scope, and each named criterion undecided. */
+  const withHoles = (holes: Partial<Record<'established' | 'refuted', string>>) =>
+    preview(
+      source({
+        ...SCOPE_HOLE,
+        undecided: [...SCOPE_HOLE.undecided, ...Object.values(holes).map((h) => item(h))],
+        clauses: Object.fromEntries(Object.entries(holes).map(([clause, h]) => [clause, `${clause} when undecided "${h}"`])),
+      }),
+    );
 
   test('a complete query in a PreviewPackage has the same digest and key as when compiled normally', () => {
-    expect(run(preview({ ...source(), applicability: SCOPE_HOLE }))).toEqual(run());
+    expect(run(preview(source(SCOPE_HOLE)))).toEqual(run());
   });
   test('criterion holes in each combination, and a whole-contract hole, give noContractIdentity', () => {
-    expect(run(withHoles({ establishes: hole('H-E') }))).toEqual({ noContractIdentity: { holes: ['H-E'] } });
-    expect(run(withHoles({ refutes: hole('H-R') }))).toEqual({ noContractIdentity: { holes: ['H-R'] } });
-    expect(run(withHoles({ establishes: hole('H-E'), refutes: hole('H-R') }))).toEqual({ noContractIdentity: { holes: ['H-E', 'H-R'] } });
-    const whole = preview({ ...source(), nodes: [{ ...source().nodes[0], contract: { hole: { id: 'H-C', type: 'EvidenceSelectionContract<Boolean>', explains: 'x' } } }, ...source().nodes.slice(1)] });
+    expect(run(withHoles({ established: 'H-E' }))).toEqual({ noContractIdentity: { holes: ['H-E'] } });
+    expect(run(withHoles({ refuted: 'H-R' }))).toEqual({ noContractIdentity: { holes: ['H-R'] } });
+    expect(run(withHoles({ established: 'H-E', refuted: 'H-R' }))).toEqual({ noContractIdentity: { holes: ['H-E', 'H-R'] } });
+    const whole = preview(source({ undecided: [item('H-C', 'Evidence')], wholeUndecided: 'H-C' }));
     expect(run(whole)).toEqual({ noContractIdentity: { holes: ['H-C'] } });
   });
   test('a hole takes precedence over unknown bindings (proposal 1: unresolvedBindings needs a complete contract)', () => {
-    expect(run(withHoles({ establishes: hole('H-E') }), { contextEpisode: { unknown: ['Missing'] } })).toEqual({ noContractIdentity: { holes: ['H-E'] } });
+    expect(run(withHoles({ established: 'H-E' }), { contextEpisode: { unknown: ['Missing'] } })).toEqual({ noContractIdentity: { holes: ['H-E'] } });
   });
 });
 
@@ -294,26 +318,15 @@ describe('configuration errors', () => {
     bad({ ...ok, subject: '\uD800' }, /lone surrogate/);
   });
 
-  test('compiled identity components and digest projection must be RFC 8785-representable (review P2)', () => {
+  // P5.5: the JSON test put a lone surrogate in the package name, the query name, a code, a covered system and a
+  // source, and expected the identity to refuse each. Text cannot hold a lone surrogate: the compiler refuses the
+  // whole text first (SOURCE_ENCODING), so no compiled package can carry one to the identity.
+  test('a lone surrogate never reaches the identity from text; a valid surrogate pair is ordinary data (review P2)', () => {
     const LONE = '\uD800';
-    const vs = (code: string, extraCovered: string[] = []) => ({ [PIN]: { expansion: [{ system: 'demo-cs', code }], coveredSystems: ['demo-cs', ...extraCovered] } });
-    const cases: [CompiledPackage, string, RegExp][] = [
-      [compiled(source({ pkg: `pkg.${LONE}` })), 'q.demo', /^query\.package: lone surrogate/],
-      [compiled(source({ qid: `q.${LONE}` })), `q.${LONE}`, /^query\.id: lone surrogate/],
-      [compiled(source({ valueSets: vs(`item-${LONE}`) })), 'q.demo', /^projection\.retrieve\.valueSet\.expansion\[0\]\.code: lone surrogate/],
-      [compiled(source({ valueSets: vs('item-x', [`cs-${LONE}`]) })), 'q.demo', /^projection\.retrieve\.valueSet\.coveredSystems\[0\]: lone surrogate/],
-      [compiled(source({ contract: RETRIEVE({ sources: ['s1', `s${LONE}`] }) })), 'q.demo', /^projection\.retrieve\.sources\[1\]: lone surrogate/],
-    ];
-    for (const [pkg, q, msg] of cases) {
-      expect(() => run(pkg, {}, q)).toThrow(NeedIdentityConfigurationError);
-      expect(() => run(pkg, {}, q)).toThrow(msg);
-      // Never masked by a binding outcome.
-      expect(() => run(pkg, { contextEpisode: { unknown: ['Missing'] } }, q)).toThrow(msg);
+    for (const text of [source({ pkg: `pkg.${LONE}` }), source({ qid: `q.${LONE}` }), source({ clauses: { sources: `sources 's1', 's${LONE}'` } })]) {
+      const r = compileText(text, 'x.ppl');
+      expect([r.outcome, r.diagnostics[0]!.code]).toEqual(['CompileFailure', 'SOURCE_ENCODING']);
     }
-    // The namespace is checked even when the query has a hole.
-    const holed = preview({ ...source({ pkg: `pkg.${LONE}`, contract: { establishes: { hole: { id: 'H-E', type: 'Decision', explains: 'x' } } } }) });
-    expect(() => run(holed)).toThrow(/^query\.package: lone surrogate/);
-    // A valid surrogate pair is ordinary data.
     expect(key(compiled(source({ pkg: 'pkg.😀' }))).query.package).toBe('pkg.😀');
   });
 
@@ -334,7 +347,7 @@ describe('configuration errors', () => {
   });
 
   test('configuration errors precede every outcome: malformed binding with a hole or an unknown binding still throws', () => {
-    const holed = preview({ ...source({ contract: { establishes: { hole: { id: 'H-E', type: 'Decision', explains: 'x' } } } }), applicability: { id: 'scope', kind: 'Predicate', expr: { all: [] } } });
+    const holed = preview(source({ undecided: [`undecided "H-E": Boolean explains 'x'`], clauses: { established: 'established when undecided "H-E"' } }));
     bad({ ...ok, package: holed, contextEncounter: { known: '' } }, /contextEncounter/);
     bad({ ...ok, contextEpisode: { unknown: ['Missing'] }, contextEncounter: { known: '' } }, /contextEncounter/);
   });

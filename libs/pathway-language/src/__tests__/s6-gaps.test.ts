@@ -12,8 +12,7 @@ import {
   QuerySelectionConfigurationError,
   SAME_ENCOUNTER_RULE,
   SAME_EPISODE_RULE,
-  experimentalCompile,
-  experimentalCompilePreview,
+  compileTextPreview,
   experimentalEvaluatePreviewQuery,
   experimentalGapRelevance,
   experimentalResolveRevisionHistory,
@@ -33,44 +32,14 @@ import {
   present,
 } from '../index';
 import { canonicalJson, oldStatement } from '../s1/payload';
+import { pkg, query, source } from './support/s6-records';
 
 type J = { [k: string]: any };
 const T = 'demo-model/DemoAssessment@0.1';
 const PIN = 'demo-vs/item-x@1';
 const AMEND = { actor: 'u2', permissions: [DEMO_AMEND_PERMISSION] };
 
-function program(id = 'q'): J {
-  return {
-    ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
-    package: { id: 'test.s6', state: 'Draft' },
-    references: [],
-    valueSets: { [PIN]: { expansion: [{ system: 'demo-cs', code: 'item-x' }], coveredSystems: ['demo-cs'] } },
-    applicability: { id: 'scope', kind: 'Predicate', expr: { all: [] } },
-    nodes: [
-      {
-        id,
-        kind: 'EvidenceQuery',
-        subject: 'patient',
-        output: 'Evidence<Boolean>',
-        contract: {
-          retrieve: { type: T, sources: ['s1', 's2'], valueSet: PIN },
-          corrections: { authority: DEMO_AUTHORITY_RULE },
-          admissible: { episode: SAME_EPISODE_RULE, encounter: SAME_ENCOUNTER_RULE, assertionKind: { in: ['ClinicianDocumented'] } },
-          policy: 'explicit-assertion-v0',
-          establishes: { eq: [{ field: ['c', 'assertion'] }, { enum: 'AssertionValue.Affirmed' }] },
-          refutes: { eq: [{ field: ['c', 'assertion'] }, { enum: 'AssertionValue.Denied' }] },
-          obligations: [{ disjoint: ['establishes', 'refutes'] }],
-        },
-      },
-      { id: 'pv', kind: 'Predicate', expr: { evidenceValue: { ref: id } } },
-    ],
-  };
-}
-function compiled(p: J = program()): CompiledPackage {
-  const r = experimentalCompile(p as JsonValue);
-  if (r.outcome !== 'Compiled') throw new Error(JSON.stringify(r.diagnostics));
-  return r.package;
-}
+const compiled = (text = source({ library: 'test.s6' })): CompiledPackage => pkg(text);
 const PKG = compiled();
 
 function rev(localId: string, over: J = {}): J {
@@ -387,7 +356,7 @@ describe('S6 gap relevance: ownership of the evaluation', () => {
   });
 
   it('another query of the same package, or a standalone selection, is rejected', () => {
-    const two = compiled({ ...program(), nodes: [...program().nodes, ...program('q2').nodes.map((n: J) => (n.id === 'pv' ? { ...n, id: 'pv2' } : n))] });
+    const two = compiled(source({ library: 'test.s6', statements: [query(), query('q2', 'pv2')] }));
     const s4 = experimentalSelectForQuery({ package: two, query: 'q', revisions: [], retractions: [], ...CTX, snapshot: snap() });
     bad({ package: two, query: 'q2', s4 }, /selected for query "q", not "q2"/);
     const s1 = experimentalResolveRevisionHistory({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [], retractions: [] });
@@ -396,7 +365,7 @@ describe('S6 gap relevance: ownership of the evaluation', () => {
   });
 
   it('preview packages are outside this slice, and preview evaluation takes no snapshot', () => {
-    const p = experimentalCompilePreview({ ...program(), nodes: [{ ...program().nodes[0], contract: { hole: { id: 'H', type: 'EvidenceSelectionContract<Boolean>', explains: 'x' } } }, program().nodes[1]] } as JsonValue);
+    const p = compileTextPreview(source({ library: 'test.s6', undecided: [`undecided "H": Evidence explains 'x'`], statements: ['evidence "q": undecided "H"', 'define "pv": "q".value'] }), 'x.ppl');
     if (p.outcome !== 'PreviewPackage') throw new Error('preview');
     bad({ package: p.package, query: 'q', s4: sel(snap()) }, /preview packages are not evaluated here/);
     expect(() => experimentalEvaluatePreviewQuery({ package: p.package, query: 'q', revisions: [], retractions: [], ...CTX, snapshot: snap() } as never)).toThrow(PreviewEvaluationConfigurationError);
