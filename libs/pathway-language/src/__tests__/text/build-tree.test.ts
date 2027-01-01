@@ -19,11 +19,22 @@ const lines = (startLine: number, startColumn: number, endLine: number, endColum
   end: { line: endLine, column: endColumn },
 });
 
-const parse = (body: string) => parseProgram(HEADER + body, 'x.ppl');
+const parse = (body: string, header = HEADER) => parseProgram(header + body, 'x.ppl');
 /** Diagnostics of a program body as `CODE line:column message`, lines counted from the body's first line. */
-const errors = (body: string) =>
-  parse(body).diagnostics.map((d) => `${d.code} ${d.span.start.line - 2}:${d.span.start.column} ${d.message}`);
-const first = <T>(body: string) => parse(body).tree!.statements[0] as unknown as T;
+const errors = (body: string, header = HEADER) =>
+  parse(body, header).diagnostics.map((d) => `${d.code} ${d.span.start.line - 2}:${d.span.start.column} ${d.message}`);
+const first = <T>(body: string, header = HEADER) => parse(body, header).tree!.statements[0] as unknown as T;
+/**
+ * The same three for a body that holds only definitions. The body is read inside the definitions section, which opens
+ * at the end of the library line and closes at the end of the body's last line, so every place in the body stays.
+ */
+const OPEN = `${HEADER.trimEnd()} definitions {\n`;
+const closed = (body: string) => body.replace(/\n?$/u, ' }\n');
+const inSection = {
+  parse: (body: string) => parse(closed(body), OPEN),
+  errors: (body: string) => errors(closed(body), OPEN),
+  first: <T>(body: string) => first<T>(closed(body), OPEN),
+};
 
 describe('the tree of the spec example', () => {
   const { tree, diagnostics } = parseProgram(spec, 'x.ppl');
@@ -41,7 +52,7 @@ describe('the tree of the spec example', () => {
       nonclinical: { span: span(3, 1, 12) },
       rationale: null,
     });
-    expect(tree!.span).toEqual(lines(1, 1, 53, 23));
+    expect(tree!.span).toEqual(lines(1, 1, 55, 23));
   });
 
   it('holds every statement, in source order', () => {
@@ -51,19 +62,19 @@ describe('the tree of the spec example', () => {
   it('has the code system and value sets, with exact spans', () => {
     expect(tree!.statements[0]).toEqual({
       kind: 'codesystem',
-      span: span(5, 1, 29),
-      name: { span: span(5, 12, 18), value: 'Demo' },
-      id: { span: span(5, 20, 29), value: 'demo-cs' },
+      span: span(6, 3, 31),
+      name: { span: span(6, 14, 20), value: 'Demo' },
+      id: { span: span(6, 22, 31), value: 'demo-cs' },
       version: null,
       rationale: null,
       cites: [],
     });
     expect(tree!.statements[1]).toEqual({
       kind: 'valueset',
-      span: span(6, 1, 69),
-      name: { span: span(6, 10, 31), value: 'Reported GERD codes' },
-      id: { span: span(6, 33, 57), value: 'trial-vs/gerd-reported' },
-      version: { span: span(6, 66, 69), value: '0' },
+      span: span(7, 3, 71),
+      name: { span: span(7, 12, 33), value: 'Reported GERD codes' },
+      id: { span: span(7, 35, 59), value: 'trial-vs/gerd-reported' },
+      version: { span: span(7, 68, 71), value: '0' },
       rationale: null,
       cites: [],
     });
@@ -72,14 +83,14 @@ describe('the tree of the spec example', () => {
   it('has the expansions, with exact spans', () => {
     expect(tree!.statements[3]).toEqual({
       kind: 'expansion',
-      span: span(9, 1, 84),
-      valueset: { span: span(9, 11, 32), value: 'Reported GERD codes' },
-      covers: [{ span: span(9, 40, 46), value: 'Demo' }],
+      span: span(10, 3, 86),
+      valueset: { span: span(10, 13, 34), value: 'Reported GERD codes' },
+      covers: [{ span: span(10, 42, 48), value: 'Demo' }],
       codes: [
         {
-          span: span(9, 55, 82),
-          code: { span: span(9, 55, 70), value: 'gerd-reported' },
-          system: { span: span(9, 76, 82), value: 'Demo' },
+          span: span(10, 57, 84),
+          code: { span: span(10, 57, 72), value: 'gerd-reported' },
+          system: { span: span(10, 78, 84), value: 'Demo' },
         },
       ],
       rationale: null,
@@ -90,16 +101,16 @@ describe('the tree of the spec example', () => {
   it('has the citation, with exact spans', () => {
     expect(tree!.statements[5]).toEqual({
       kind: 'citation',
-      span: lines(12, 1, 14, 52),
-      name: { span: span(12, 10, 24), value: 'GERD 104-110' },
-      file: { span: span(13, 8, 17), value: 'gerd.md' },
-      sha256: { span: span(13, 25, 46), value: '<64 hex characters>' },
-      lines: { span: span(13, 47, 63), from: { span: span(13, 53, 56), value: 104 }, to: { span: span(13, 60, 63), value: 110 } },
+      span: lines(13, 3, 15, 54),
+      name: { span: span(13, 12, 26), value: 'GERD 104-110' },
+      file: { span: span(14, 10, 19), value: 'gerd.md' },
+      sha256: { span: span(14, 27, 48), value: '<64 hex characters>' },
+      lines: { span: span(14, 49, 65), from: { span: span(14, 55, 58), value: 104 }, to: { span: span(14, 62, 65), value: 110 } },
       quotes: [
         {
-          span: span(14, 3, 52),
-          line: { span: span(14, 14, 17), value: 104 },
-          text: { span: span(14, 18, 52), value: 'Eat smaller, more frequent meals' },
+          span: span(15, 5, 54),
+          line: { span: span(15, 16, 19), value: 104 },
+          text: { span: span(15, 20, 54), value: 'Eat smaller, more frequent meals' },
         },
       ],
       rationale: null,
@@ -151,16 +162,17 @@ describe('the library', () => {
   });
 
   it('takes nonclinical and its rationale only directly after the library line [PSC A10]', () => {
-    expect(errors("codesystem \"D\": 'd'\nnonclinical\n")).toEqual([
+    expect(errors("codesystem \"D\": 'd' }\nnonclinical\n", OPEN)).toEqual([
       "SYNTAX_ERROR 2:1 Expected a new statement after 'd', but found 'nonclinical'.",
     ]);
-    const { tree } = parseProgram("ppl 2\nlibrary X version '1'\nrationale 'the library'\nvalueset \"V\": 'v'\nrationale 'the value set'\n", 'x.ppl');
+    const { tree } = parseProgram("ppl 2\nlibrary X version '1'\nrationale 'the library'\ndefinitions { valueset \"V\": 'v'\nrationale 'the value set' }\n", 'x.ppl');
     expect(tree!.library.rationale!.value).toBe('the library');
     expect((tree!.statements[0] as ValuesetNode).rationale!.value).toBe('the value set');
   });
 });
 
 describe('code systems and value sets', () => {
+  const { parse, errors, first } = inSection;
   it('needs no version on a codesystem, and keeps one that is written [PSC A2, A18]', () => {
     expect(errors("codesystem \"D\": 'd'\n")).toEqual([]);
     expect(first<CodesystemNode>("codesystem \"D\": 'd' version '2024'\n").version).toEqual({ span: span(3, 29, 35), value: '2024' });
@@ -203,6 +215,7 @@ describe('code systems and value sets', () => {
 });
 
 describe('expansions', () => {
+  const { parse, errors, first } = inSection;
   it('reads codes none as an empty expansion [PSC A11]', () => {
     const body = 'expansion "V" covers "D", "E" codes none\n';
     expect(parse(body).diagnostics).toEqual([]);
@@ -217,6 +230,7 @@ describe('expansions', () => {
 });
 
 describe('citations', () => {
+  const { parse, errors, first } = inSection;
   const citation = (clauses: string) => `citation "C"\n  ${clauses}\n`;
   const full = "file 'f.md' sha256 'abc' lines 1 to 2";
 
@@ -301,7 +315,8 @@ describe('covers', () => {
   });
 
   it('does not take the covers of an expansion for a new statement', () => {
-    expect(errors("expansion \"V\" covers \"D\" codes none\ncovers 'f' lines 1 to 2\nexpansion \"W\" covers \"D\" codes none\n")).toEqual([]);
+    expect(errors("definitions { expansion \"V\" covers \"D\" codes none\nexpansion \"W\" covers \"D\" codes none }\ncovers 'f' lines 1 to 2\n")).toEqual([]);
+    expect(errors("covers 'f' lines 1 to 2\ndefinitions { expansion \"W\" covers \"D\" codes none }\ncovers 'g' lines 1 to 2\n")).toEqual([]);
   });
 
   it('rejects a line range that runs backwards, and a not a rule with no reason', () => {
@@ -309,13 +324,14 @@ describe('covers', () => {
     expect(errors("covers 'f' lines 1 to 9 not a rule lines 4 to 3 'x'\n")).toEqual([
       "SYNTAX_ERROR 1:36 The lines run backwards: 4 is after 3. Write 'lines 3 to 4'.",
     ]);
-    expect(errors("covers 'f' lines 1 to 9\n  not a rule lines 3 to 4\ncodesystem \"D\": 'd'\n")).toEqual([
+    expect(errors("covers 'f' lines 1 to 9\n  not a rule lines 3 to 4\ndefinitions { codesystem \"D\": 'd' }\n")).toEqual([
       "SYNTAX_ERROR 2:26 Expected text in single quotes after '4', but the statement ends here.",
     ]);
   });
 });
 
 describe('escapes in text and quoted names', () => {
+  const { parse, errors, first } = inSection;
   const idOf = (text: string) => first<CodesystemNode>(`codesystem "D": ${text}\n`).id.value;
 
   it("match CQL's rules", () => {
@@ -354,7 +370,8 @@ describe('escapes in text and quoted names', () => {
   });
 
   it('rejects a quoted name with a raw line break at its opening quote [PSC A15]', () => {
-    const { tree, diagnostics } = parse('codesystem "D\n": \'d\'\n');
+    // The closing brace is on its own line here, because the unclosed name takes the rest of its line.
+    const { tree, diagnostics } = parseProgram(`${OPEN}codesystem "D\n": 'd'\n}\n`, 'x.ppl');
     expect(tree).toBeNull();
     expect(diagnostics[0]).toMatchObject({ code: 'SYNTAX_ERROR', span: span(3, 12, 13), message: expect.stringContaining('not closed') });
   });
@@ -363,11 +380,11 @@ describe('escapes in text and quoted names', () => {
 describe('parseProgram and the tree', () => {
   it('gives no tree when there is a syntax error, and a tree when only clauses are wrong', () => {
     expect(parse('define "A": and\n').tree).toBeNull();
-    expect(parse('citation "C" file \'f\'\n').tree).not.toBeNull();
+    expect(inSection.parse('citation "C" file \'f\'\n').tree).not.toBeNull();
   });
 
   it('keeps the statements in the order they were written', () => {
-    const { tree, diagnostics } = parse('define "A": "B"\ncodesystem "D": \'d\'\napplicability "In scope": true\n');
+    const { tree, diagnostics } = parse('define "A": "B" definitions {\ncodesystem "D": \'d\' }\napplicability "In scope": true\n');
     expect(diagnostics).toEqual([]);
     expect(tree!.statements.map((s) => s.kind)).toEqual(['define', 'codesystem', 'applicability']);
   });

@@ -21,7 +21,7 @@ To change the text, edit the part, then run `python3 docs/superpowers/tools/spli
 | [4.6 Keeping it out](2026-12-24-ppl-text-cql-foundation-design/4.6-keeping-it-out.md) | R-GUARD-1, R-GUARD-2 |
 | [5. The language](2026-12-24-ppl-text-cql-foundation-design/5-the-language.md) |  |
 | [5.1 One program](2026-12-24-ppl-text-cql-foundation-design/5.1-one-program.md) |  |
-| [5.2 Which part is whose](2026-12-24-ppl-text-cql-foundation-design/5.2-which-part-is-whose.md) | R-LANG-1, R-LANG-2, R-LANG-3, R-LANG-4, R-LANG-5, R-LANG-6, R-LANG-8, R-LANG-9, R-LANG-10, R-LANG-11, R-LANG-16, R-LANG-17, R-LANG-12, R-LANG-13, R-LANG-14, R-LANG-15, R-LANG-7 |
+| [5.2 Which part is whose](2026-12-24-ppl-text-cql-foundation-design/5.2-which-part-is-whose.md) | R-LANG-1, R-LANG-2, R-LANG-3, R-LANG-4, R-LANG-5, R-LANG-6, R-LANG-8, R-LANG-9, R-LANG-10, R-LANG-11, R-LANG-18, R-LANG-16, R-LANG-17, R-LANG-12, R-LANG-13, R-LANG-14, R-LANG-15, R-LANG-7 |
 | [5.3 Undecided items](2026-12-24-ppl-text-cql-foundation-design/5.3-undecided-items.md) | R-UND-5, R-UND-7, R-UND-8, R-UND-9, R-UND-6, R-UND-1, R-UND-2, R-UND-3, R-UND-4 |
 | [5.4 Findings](2026-12-24-ppl-text-cql-foundation-design/5.4-findings.md) |  |
 | [6. What comes from CQL](2026-12-24-ppl-text-cql-foundation-design/6-what-comes-from-cql.md) | R-CQL-1, R-CQL-2, R-CQL-3, R-CQL-4 |

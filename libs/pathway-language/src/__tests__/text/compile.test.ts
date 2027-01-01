@@ -36,11 +36,14 @@ const shuffled = <T>(list: readonly T[], next: () => number): T[] => {
   return out;
 };
 /** The header of a program, and each statement as its own piece of text, cut where the parser says it starts. */
-function pieces(source: string): { header: string; statements: string[] } {
+function pieces(source: string): { header: string; definitions: string[]; statements: string[] } {
   const { tree } = parseProgram(source, 'x.ppl');
   const lines = source.split('\n');
   const starts = tree!.statements.map((s) => s.span.start.line - 1);
-  return { header: lines.slice(0, starts[0]).join('\n'), statements: starts.map((start, i) => lines.slice(start, starts[i + 1] ?? lines.length).join('\n')) };
+  // The section's own two lines are left out here, and written again around the shuffled definitions.
+  const all = starts.map((start, i) => lines.slice(start, starts[i + 1] ?? lines.length).filter((line) => line !== '}').join('\n'));
+  const inSection = (text: string) => /^ +(codesystem|valueset|expansion|citation)\b/u.test(text);
+  return { header: lines.slice(0, starts[0]! - 1).join('\n'), definitions: all.filter(inSection), statements: all.filter((text) => !inSection(text)) };
 }
 const engineInput = (s: any) => ({
   subject: s.context.subject,
@@ -85,15 +88,17 @@ describe('P2.8 the schematic program runs end to end from text', () => {
   it('T7: two overrides of one recommendation and three value sets, written in any order, give one package, character for character (R-DL-4)', () => {
     const valueSet = (n: number) => `valueset "VS${n}": 'vs/${n}' version '1'\nexpansion "VS${n}" covers "CS" codes { 'c${n}' from "CS" }\n`;
     const flat = (name: string, when: string, overrides?: string) => recommendation(name, { indicated: `indicated when ${when}`, ...(overrides ? { overrides: `overrides "${overrides}"` } : {}) });
-    const statements = [valueSet(1), valueSet(2), valueSet(3), fact('A'), fact('B'), flat('X', 'true'), flat('Y', '"A holds"', 'X'), flat('Z', '"B holds"', 'X')];
-    const head = `${HEADER}${VALUE_SET}applicability "In scope": true\n`;
+    const definitions = [`codesystem "CS": 'cs'\n`, valueSet(0).replace(/VS0/gu, 'VS'), valueSet(1), valueSet(2), valueSet(3)];
+    const statements = [fact('A'), fact('B'), flat('X', 'true'), flat('Y', '"A holds"', 'X'), flat('Z', '"B holds"', 'X')];
+    // The definitions are shuffled inside their section, and the other statements after it.
+    const program = (defs: readonly string[], rest: readonly string[]) => `${HEADER}definitions {\n${defs.join('')}}\napplicability "In scope": true\n${rest.join('')}`;
     const text = (pkg: unknown) => JSON.stringify(withoutLocations(pkg));
-    const first = compileText(`${head}${statements.join('')}`, 'x.ppl');
+    const first = compileText(program(definitions, statements), 'x.ppl');
     expect(first.diagnostics).toEqual([]);
     const next = random(11);
     const seen = new Set<string>();
     for (let i = 0; i < 60; i += 1) {
-      const mixed = compileText(`${head}${shuffled(statements, next).join('')}`, 'x.ppl');
+      const mixed = compileText(program(shuffled(definitions, next), shuffled(statements, next)), 'x.ppl');
       expect(mixed.outcome).toBe('Compiled');
       seen.add(text(mixed.outcome === 'Compiled' && mixed.package));
     }
@@ -101,13 +106,13 @@ describe('P2.8 the schematic program runs end to end from text', () => {
   });
   it('T7: 300 shuffles of the statements and of the records give identical packages and outputs (R-DL-4)', () => {
     const source = read('src/__tests__/programs/schematic.ppl');
-    const { header, statements } = pieces(source);
-    expect(statements.length).toBeGreaterThanOrEqual(6);
+    const { header, definitions, statements } = pieces(source);
+    expect(definitions.length + statements.length).toBeGreaterThanOrEqual(6);
     const next = random(11);
     const expected = SCENARIOS.map((file) => withoutLocations(experimentalExecuteFromRawRecords(text.package, engineInput(scenario(file)) as never)));
     const texts = new Set<string>();
     for (let i = 0; i < 300; i += 1) {
-      const mixed = `${header}\n${shuffled(statements, next).join('\n')}\n`;
+      const mixed = `${header}\ndefinitions {\n${shuffled(definitions, next).join('\n')}\n}\n${shuffled(statements, next).join('\n')}\n`;
       texts.add(mixed);
       const compiled = compileText(mixed, 'schematic.ppl');
       if (compiled.outcome !== 'Compiled') throw new Error(compiled.diagnostics.map(show).join('\n'));
@@ -118,7 +123,8 @@ describe('P2.8 the schematic program runs end to end from text', () => {
         expect(withoutLocations(experimentalExecuteFromRawRecords(compiled.package, input))).toEqual(expected[n]);
       });
     }
-    expect(texts.size).toBeGreaterThan(250);
+    // Three definitions and four other statements can be written in 6 x 24 = 144 orders.
+    expect(texts.size).toBeGreaterThan(100);
   });
 });
 

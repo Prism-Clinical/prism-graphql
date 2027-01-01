@@ -4,29 +4,25 @@
  * Expected records are written out from B2b §3 (field values, published G/H `localId`s), not taken
  * from converter output. Every acceptance is a genuine one, produced by B4's public validator.
  * Converter only: no snapshot, coverage, registration or evaluation is exercised (B6/B7).
+ *
+ * The two programs are compiled from text since P5.7: `try/gerd/synthetic.ppl` and its UTI twin. No test changed.
  */
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import {
   AssessmentConversionConfigurationError,
   AssessmentValidationConfigurationError,
-  experimentalCompile as compile,
+  compileText,
   experimentalConvertAcceptedAssessment as convert,
   experimentalValidateAssessmentResponse as validate,
   type AssessmentValidationInput,
   type CompiledPackage,
 } from '../index';
+import { gerd, uti } from './support/programs';
 
-const ROOT = join(__dirname, '../..');
-const FILES = {
-  G: join(ROOT, 'try/gerd/synthetic.ppl.json'),
-  H: join(ROOT, '../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/A1/uti-synthetic.ppl.json'),
-};
+const TEXT = { G: gerd, H: uti };
 type P = 'G' | 'H';
-const source = (p: P) => JSON.parse(readFileSync(FILES[p], 'utf8'));
 function compiled(p: P): CompiledPackage {
-  const r = compile(source(p));
+  const r = compileText(TEXT[p](), `${p}.ppl`);
   if (r.outcome !== 'Compiled') throw new Error(JSON.stringify(r.diagnostics));
   return r.package;
 }

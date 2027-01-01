@@ -2,16 +2,18 @@ ppl 2
 library GerdAdvice version '0.1.0'
 nonclinical
 
-codesystem "Demo": 'demo-cs'
-valueset "Reported GERD codes": 'trial-vs/gerd-reported' version '0'
-valueset "Alarm codes": 'trial-vs/gerd-alarm' version '0'
+definitions {
+  codesystem "Demo": 'demo-cs'
+  valueset "Reported GERD codes": 'trial-vs/gerd-reported' version '0'
+  valueset "Alarm codes": 'trial-vs/gerd-alarm' version '0'
 
-expansion "Reported GERD codes" covers "Demo" codes { 'gerd-reported' from "Demo" }
-expansion "Alarm codes" covers "Demo" codes { 'dysphagia' from "Demo" }
+  expansion "Reported GERD codes" covers "Demo" codes { 'gerd-reported' from "Demo" }
+  expansion "Alarm codes" covers "Demo" codes { 'dysphagia' from "Demo" }
 
-citation "GERD 104-110"
-  file 'gerd.md' sha256 '<64 hex characters>' lines 104 to 110
-  quote line 104 'Eat smaller, more frequent meals'
+  citation "GERD 104-110"
+    file 'gerd.md' sha256 '<64 hex characters>' lines 104 to 110
+    quote line 104 'Eat smaller, more frequent meals'
+}
 
 evidence "Reported GERD"
   policy 'explicit-assertion' version '1'

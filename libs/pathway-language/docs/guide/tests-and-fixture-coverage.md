@@ -1,6 +1,6 @@
 ## Tests and fixture coverage
 
-- **`src/__tests__/compile.test.ts`** has 64 independent I1 tests (counting each parameterized case). Programs are built in the test with their own identifiers, and expected codes and pointers are derived from contract §5. They cover:
+- **`src/__tests__/compile.test.ts`** has 60 independent I1 tests (counting each parameterized case). Since P5.2 they compile text: each test changes one part of a short complete program from `support/programs.ts`, and a place is `line:column`, found by the text written there. The codes are the text compiler's, so a structural mistake is `SYNTAX_ERROR`, `MISSING_CLAUSE` or `NOT_AVAILABLE_YET`, and an undecided item is `UNDECIDED_ITEM`. Five JSON tests had no text form and are listed at the end of the file (a changed source object, the reserved `ctx.` prefix, obligations). They cover:
   - every diagnostic code;
   - changed identifiers and declaration order, and forward references;
   - edge deduplication with every location kept, and no edges from citations or context bindings;

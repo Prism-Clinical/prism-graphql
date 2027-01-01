@@ -7,16 +7,16 @@
  *   values B2a/B2b quote (descriptor, contract, snapshot content);
  * - payload digests are recomputed with an independent sorted-key serializer (equal to RFC 8785 for
  *   these ASCII-only values).
- * Validation only: no conversion (B5) or snapshot construction (B6) is exercised.
+ * Validation only: no conversion (B5) or snapshot construction (B6) is exercised. *
+ * The two programs are compiled from text since P5.7 (`try/gerd/synthetic.ppl` and its UTI twin), and each
+ * program change is a change to that text. No test was dropped.
  */
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { boundAcceptance } from '../assessment';
 import {
   AssessmentValidationConfigurationError,
-  experimentalCompile as compile,
-  experimentalCompilePreview as compilePreview,
+  compileText,
+  compileTextPreview,
   experimentalQueryNeed,
   experimentalValidateAssessmentResponse as validate,
   QueryNeedConfigurationError,
@@ -24,15 +24,10 @@ import {
   type AssessmentValidationResult,
   type CompiledPackage,
 } from '../index';
+import { gerd, uti } from './support/programs';
 
-const ROOT = join(__dirname, '../..');
-const read = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
-const FILES = {
-  G: join(ROOT, 'try/gerd/synthetic.ppl.json'),
-  H: join(ROOT, '../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/A1/uti-synthetic.ppl.json'),
-};
 type P = 'G' | 'H';
-const source = (p: P) => read(FILES[p]);
+const source = (p: P): string => (p === 'G' ? gerd() : uti());
 
 // ---------- independent expected values
 
@@ -116,8 +111,8 @@ const payloadDigest = (e: ReturnType<typeof envelope>, actorId = ACTOR) => sha({
 const actor = (subject = 'P1', action = 'respond-assessment') => ({ actorId: ACTOR, grants: [{ action, subject }] });
 
 const packages = new Map<string, CompiledPackage>();
-function compiled(src: unknown): CompiledPackage {
-  const r = compile(src);
+function compiled(src: string): CompiledPackage {
+  const r = compileText(src, 'x.ppl');
   if (r.outcome !== 'Compiled') throw new Error(JSON.stringify(r.diagnostics));
   return r.package;
 }
@@ -261,56 +256,39 @@ describe('request and binding (steps 3, 6, 7; PA-009/010/012)', () => {
 });
 
 describe('program changes after issue (steps 8–10; PA-014)', () => {
-  const variant = (p: P, f: (src: { nodes: { id: string; kind?: string; [k: string]: unknown }[] }) => void) => {
-    const s = source(p);
-    f(s);
-    return compiled(s);
+  const variant = (p: P, f: (text: string) => string) => {
+    const changed = f(source(p));
+    if (changed === source(p)) throw new Error('the change did not change the program');
+    return compiled(changed);
   };
-  const changes: [string, (s: { nodes: { id: string; [k: string]: unknown }[] }) => void][] = [
+  /** The program with its evidence statement replaced by `to`. */
+  const withoutEvidence = (text: string, to: string) => `${text.slice(0, text.indexOf('evidence "q.demo"'))}${to}${text.slice(text.indexOf('define "p.demo"'))}`;
+  const changes: [string, (text: string) => string][] = [
     // Dependents updated so the program still compiles (B2a review O3).
-    ['removed', (s) => {
-      s.nodes = s.nodes.filter((n) => n.id !== 'q.demo');
-      s.nodes.find((n) => n.id === 'p.demo')!.expr = { all: [] };
-    }],
-    ['renamed', (s) => {
-      s.nodes.find((n) => n.id === 'q.demo')!.id = 'q.demo2';
-      s.nodes.find((n) => n.id === 'p.demo')!.expr = { evidenceValue: { ref: 'q.demo2' } };
-    }],
-    ['re-kinded to a Predicate', (s) => {
-      const i = s.nodes.findIndex((n) => n.id === 'q.demo');
-      s.nodes[i] = { id: 'q.demo', kind: 'Predicate', expr: { all: [] } };
-      s.nodes.find((n) => n.id === 'p.demo')!.expr = { ref: 'q.demo' };
-    }],
+    ['removed', (text) => withoutEvidence(text, '').replace('define "p.demo": "q.demo".value', 'define "p.demo": true')],
+    ['renamed', (text) => text.replaceAll('"q.demo"', '"q.demo2"')],
+    ['re-kinded to a Predicate', (text) => withoutEvidence(text, 'define "q.demo": true\n\n').replace('define "p.demo": "q.demo".value', 'define "p.demo": "q.demo"')],
   ];
   it.each(PROGRAMS.flatMap((p) => changes.map(([name, f]) => [p, name, f] as const)))('%s, query %s → QueryNotInProgram (example 17)', (p, _name, f) => {
     expect(run(p, { package: variant(p, f) })).toEqual(rejected('QueryNotInProgram'));
   });
   it.each(PROGRAMS)('%s: criteria swapped → StaleContract (PA-014c, example 5)', (p) => {
-    const pkg = variant(p, (s) => {
-      const c = s.nodes[0]!.contract as { establishes: unknown; refutes: unknown };
-      [c.establishes, c.refutes] = [c.refutes, c.establishes];
-    });
+    const pkg = variant(p, (text) => text.replace(/(established|refuted) when assertion = '(Affirmed|Denied)'/gu, (_, clause, value) => `${clause} when assertion = '${value === 'Affirmed' ? 'Denied' : 'Affirmed'}'`));
     expect(run(p, { package: pkg })).toEqual(rejected('StaleContract'));
   });
   it.each(PROGRAMS)('%s: a source added → StaleContract', (p) => {
-    const pkg = variant(p, (s) => {
-      (s.nodes[0]!.contract as { retrieve: { sources: string[] } }).retrieve.sources.push('s3');
-    });
+    const pkg = variant(p, (text) => text.replace("'s-assess'", "'s-assess', 's3'"));
     expect(run(p, { package: pkg })).toEqual(rejected('StaleContract'));
   });
   it.each(PROGRAMS)('%s: prompt-only edit → StaleDescriptor while the Need key is unchanged (PA-014q, example 6)', (p) => {
-    const pkg = variant(p, (s) => {
-      (s.nodes[0]!.assessment as { prompt: string }).prompt += ' ';
-    });
+    const pkg = variant(p, (text) => text.replace(/(ask clinician '[^']*)'/u, "$1 '"));
     const { requests, registry, actor: _a, submission, ...need } = input(p, { package: pkg });
     void requests, registry, _a, submission;
     expect(experimentalQueryNeed({ ...need, query: 'q.demo' }).need).toMatchObject({ kind: 'evidence', key: needKey(p) });
     expect(run(p, { package: pkg })).toEqual(rejected('StaleDescriptor'));
   });
   it.each(PROGRAMS)('%s: descriptor removed → StaleDescriptor (example 18)', (p) => {
-    const pkg = variant(p, (s) => {
-      delete s.nodes[0]!.assessment;
-    });
+    const pkg = variant(p, (text) => text.replace(/ {2}ask clinician '[^']*'\n {4}answers 'Affirmed', 'Denied'\n/u, ''));
     expect(run(p, { package: pkg })).toEqual(rejected('StaleDescriptor'));
   });
 });
@@ -469,7 +447,7 @@ describe('configuration errors (step 1 and query-dependent operations)', () => {
   const a = () => afterAnswer('G');
   const triple = (requestId: string, responseId: string, digest = 'a'.repeat(64)) => ({ requestId, responseId, payloadDigest: digest });
   it.each<[string, () => Over, RegExp]>([
-    ['preview package (PA-022)', () => ({ package: (compilePreview(source('G')) as { package: unknown }).package }), /preview/],
+    ['preview package (PA-022)', () => ({ package: (compileTextPreview(source('G'), 'x.ppl') as { package: unknown }).package }), /preview/],
     ['copied package', () => ({ package: { ...pkgOf('G') } }), /CompiledPackage/],
     ['extra input field', () => ({ query: 'q.demo' }), /unexpected input field query/],
     ['duplicate request IDs', () => ({ requests: [request('G'), request('G')] }), /duplicate requestId/],

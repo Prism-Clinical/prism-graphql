@@ -4,6 +4,10 @@
  * committed before implementation: record IDs and payload digests are hand-derived there from B2b §3
  * and B2a-P5, never taken from engine output. Every acceptance is a genuine public-validator result
  * on an authentic compiled package; no ownership is bypassed.
+ *
+ * The programs are compiled from text since P5.7: the R6 GERD companion (`programs/r6-gerd-education-companion.ppl`)
+ * and changes to its text. The command line tests at the end still write a JSON program, because `try:ppl` reads
+ * JSON until card P3.17. No test was dropped.
  */
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -14,7 +18,7 @@ import {
   AssessmentReevaluationConfigurationError,
   AssessmentSnapshotConfigurationError,
   AssessmentValidationConfigurationError,
-  experimentalCompile,
+  compileText,
   experimentalConvertAcceptedAssessment,
   experimentalNextAssessmentInput,
   experimentalQueryNeed,
@@ -22,7 +26,6 @@ import {
   experimentalSelectForQuery,
   experimentalValidateAssessmentResponse,
   type CompiledPackage,
-  type JsonValue,
 } from '../index';
 import { descriptorDigest } from '../assessment';
 import { assessmentRequestRecord } from '../try/try-assess';
@@ -44,35 +47,31 @@ const errorOf = (f: () => unknown): Error | null => {
     return e as Error;
   }
 };
-function compiled(p: J): CompiledPackage {
-  const r = experimentalCompile(p as JsonValue);
+function compiled(p: string): CompiledPackage {
+  const r = compileText(p, 'x.ppl');
   if (r.outcome !== 'Compiled') throw new Error(JSON.stringify(r.diagnostics));
   return r.package;
 }
 
 // ---------- programs (artifacts/R8b.md §3 base)
-const COMPANION_PATH = join(R6, 'gerd-education.companion.ppl.json');
 const Q = 'q.gerd.clinician-reported';
 const QE = 'q.gerd.clinician-reported-eo';
 const PKG_ID = 'trial.r6.gerd.education-companion';
-const companionSource = read(COMPANION_PATH);
-const withEncounter = (s: J, rule: unknown, i = 0) => {
-  const t = copy(s);
-  t.nodes[i].contract.admissible.encounter = rule;
-  return t;
+const companionSource = readFileSync(join(ROOT, 'src', '__tests__', 'programs', 'r6-gerd-education-companion.ppl'), 'utf8');
+/** `text` with `from` replaced by `to`. `from` must be written. */
+const swap = (text: string, from: string, to: string): string => {
+  if (!text.includes(from)) throw new Error(`${JSON.stringify(from)} is not written in the program`);
+  return text.replace(from, to);
 };
-const EO_RULE = { anyInEpisode: true };
-const eoSource = withEncounter(companionSource, EO_RULE);
+/** Records from any encounter of the episode count. */
+const episodeOnly = (text: string) => swap(text, 'admit episode same, encounter same', 'admit episode same, encounter any');
+const eoSource = episodeOnly(companionSource);
 const C = compiled(companionSource);
 const EO = compiled(eoSource);
 /** One package holding both forms: the companion query and an episode-only twin under another ID. */
 const MIX = compiled((() => {
-  const s = copy(companionSource);
-  const twin = copy(s.nodes[0]);
-  twin.id = QE;
-  twin.contract.admissible.encounter = EO_RULE;
-  s.nodes.splice(1, 0, twin);
-  return s;
+  const evidence = companionSource.slice(companionSource.indexOf(`evidence "${Q}"`), companionSource.indexOf('define "p.gerd.clinician-reported"'));
+  return swap(companionSource, evidence, `${evidence}${episodeOnly(evidence).replace(`evidence "${Q}"`, `evidence "${QE}"`)}`);
 })());
 
 // ---------- hand-derived expectations (artifacts/R8b.md §3)
@@ -483,40 +482,38 @@ describe('R8b case 159: answered at N1, reused at N2 by an ordinary evaluation',
     expect(errorOf(() => reeval(EO, Q, k.t, N2))).toBeInstanceOf(AssessmentReevaluationConfigurationError);
   });
   it('159c(i): the companion without s-assess in its sources cannot see the answer', () => {
-    const s = copy(companionSource);
-    s.package.id = 'trial.r7.gerd.undeclared-s-assess-control';
-    s.nodes[0].contract.retrieve.sources = ['s1', 's2'];
+    const s = swap(swap(companionSource, `library "${PKG_ID}"`, 'library "trial.r7.gerd.undeclared-s-assess-control"'), "sources 's1', 's2', 's-assess'", "sources 's1', 's2'");
     const n = need(compiled(s), Q, k.child, N1);
     expect([ev(n).status, ev(n).causes, ev(n).candidateEvidenceIds, n.need.kind, n.need.causes]).toEqual(['Unresolved', ['Missing'], [], 'evidence', ['Missing']]);
   });
   it('159c(ii): the demo twin d-eo (other value set, sources s1/s2) has no candidate', () => {
     // The R8a d-eo program (episode-scope.test.ts), verbatim: other value set, sources s1/s2.
-    const demo = compiled({
-      ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
-      package: { id: 'pkg.a', state: 'Draft' },
-      references: [],
-      valueSets: { 'demo-vs/item-x@1': { expansion: [{ system: 'demo-cs', code: 'item-x' }], coveredSystems: ['demo-cs'] } },
-      applicability: { id: 'scope', kind: 'Predicate', expr: { all: [] } },
-      nodes: [
-        {
-          id: 'q.demo',
-          kind: 'EvidenceQuery',
-          subject: 'patient',
-          output: 'Evidence<Boolean>',
-          contract: {
-            retrieve: { type: 'demo-model/DemoAssessment@0.1', sources: ['s1', 's2'], valueSet: 'demo-vs/item-x@1' },
-            corrections: { authority: 'demo-policy/same-source-amend@1' },
-            admissible: { episode: { eq: [{ field: ['c', 'episode'] }, { ref: 'ctx.episode' }] }, encounter: EO_RULE, assertionKind: { in: ['ClinicianDocumented', 'PatientReport'] } },
-            policy: 'explicit-assertion-v0',
-            establishes: { eq: [{ field: ['c', 'assertion'] }, { enum: 'AssertionValue.Affirmed' }] },
-            refutes: { eq: [{ field: ['c', 'assertion'] }, { enum: 'AssertionValue.Denied' }] },
-            obligations: [{ disjoint: ['establishes', 'refutes'] }],
-          },
-        },
-        { id: 'pv', kind: 'Predicate', expr: { evidenceValue: { ref: 'q.demo' } } },
-        { id: 'f', kind: 'Finding', status: { all: [{ ref: 'pv' }] }, label: 'Schematic finding (nonclinical)' },
-      ],
-    });
+    const demo = compiled(`ppl 2
+library "pkg.a" version '0'
+
+definitions {
+  codesystem "demo-cs": 'demo-cs'
+  valueset "demo-vs/item-x": 'demo-vs/item-x' version '1'
+  expansion "demo-vs/item-x" covers "demo-cs" codes { 'item-x' from "demo-cs" }
+}
+
+applicability "scope": true
+
+evidence "q.demo"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "demo-vs/item-x"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter any, kind 'ClinicianDocumented', 'PatientReport'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+
+define "pv": "q.demo".value
+
+finding "f": "pv"
+  label 'Schematic finding (nonclinical)'
+`);
     const n = need(demo, 'q.demo', k.child, N1);
     expect([ev(n).status, ev(n).causes, ev(n).candidateEvidenceIds]).toEqual(['Unresolved', ['Missing'], []]);
   });
@@ -546,7 +543,10 @@ describe('R8b CLI (try:ppl request|respond)', () => {
   beforeAll(() => {
     dir = mkdtempSync(join(tmpdir(), 'r8b-cli-'));
     program = join(dir, 'gerd-eo.ppl.json');
-    writeFileSync(program, JSON.stringify(eoSource));
+    // `try:ppl` reads JSON until card P3.17, so this is the JSON companion with the same one change.
+    const json = read(join(R6, 'gerd-education.companion.ppl.json'));
+    json.nodes[0].contract.admissible.encounter = { anyInEpisode: true };
+    writeFileSync(program, JSON.stringify(json));
   });
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
   const cli = (...args: string[]): { code: number; stdout: string; stderr: string } => runCli(args, ROOT) as never;

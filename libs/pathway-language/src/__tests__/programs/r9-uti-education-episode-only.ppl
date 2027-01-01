@@ -3,31 +3,33 @@ library "trial.r9.uti.education-episode-only" version '0'
 nonclinical
 rationale 'R6 EXPERIMENTAL COMPANION, NONCLINICAL. A labelled runnable copy of the UTI education example for an engineering trial only. It is NOT the source model: the accepted source sketch is artifacts/R1/uti-education.sketch.ppl.json, unchanged, whose five holes stay open. The action text and its citation come from the source; every executable condition below is an experimental assumption listed in artifacts/R6/mapping.md (A-SCOPE, A-IND, A-ADM, A-SRC, A-PRE, A-EXC, A-SAFE). None is a clinical rule, an eligibility determination or an answer to a sketch hole.'
 
-codesystem "trial-r6-cs": 'trial-r6-cs'
+definitions {
+  codesystem "trial-r6-cs": 'trial-r6-cs'
 
-valueset "trial-vs/r6-uti-clinician-reported": 'trial-vs/r6-uti-clinician-reported' version '0'
-expansion "trial-vs/r6-uti-clinician-reported" covers "trial-r6-cs" codes { 'uti-clinician-reported' from "trial-r6-cs" }
+  valueset "trial-vs/r6-uti-clinician-reported": 'trial-vs/r6-uti-clinician-reported' version '0'
+  expansion "trial-vs/r6-uti-clinician-reported" covers "trial-r6-cs" codes { 'uti-clinician-reported' from "trial-r6-cs" }
 
-citation "src.uti.l148-155"
-  file '../../../corpus/UTI_Pregnancy_Care_Pathway.txt'
-  sha256 'f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188'
-  lines 148 to 155
-  quote line 148 'Mitigation Strategies'
-  quote line 149 '- Universal screening at first prenatal visit'
-  quote line 150 '- Prompt treatment of asymptomatic bacteriuria'
-  quote line 151 '- Test of cure after treatment'
-  quote line 152 '- Suppressive therapy for recurrent infections'
-  quote line 153 '- Patient education on adequate hydration'
-  quote line 154 '- Counseling on proper perineal hygiene'
-  quote line 155 '- Prompt evaluation of any urinary symptoms'
+  citation "src.uti.l148-155"
+    file '../../../corpus/UTI_Pregnancy_Care_Pathway.txt'
+    sha256 'f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188'
+    lines 148 to 155
+    quote line 148 'Mitigation Strategies'
+    quote line 149 '- Universal screening at first prenatal visit'
+    quote line 150 '- Prompt treatment of asymptomatic bacteriuria'
+    quote line 151 '- Test of cure after treatment'
+    quote line 152 '- Suppressive therapy for recurrent infections'
+    quote line 153 '- Patient education on adequate hydration'
+    quote line 154 '- Counseling on proper perineal hygiene'
+    quote line 155 '- Prompt evaluation of any urinary symptoms'
 
-citation "src.uti.l140-146"
-  file '../../../corpus/UTI_Pregnancy_Care_Pathway.txt'
-  sha256 'f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188'
-  lines 140 to 146
-  quote line 140 'Risk Stratification for Progression'
-  quote line 141 'Without treatment of ASB:'
-  quote line 145 'With acute cystitis:'
+  citation "src.uti.l140-146"
+    file '../../../corpus/UTI_Pregnancy_Care_Pathway.txt'
+    sha256 'f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188'
+    lines 140 to 146
+    quote line 140 'Risk Stratification for Progression'
+    quote line 141 'Without treatment of ASB:'
+    quote line 145 'With acute cystitis:'
+}
 
 applicability "applicability": true
   rationale 'A-SCOPE (experimental assumption): unconditional trial scope, written explicitly as the empty conjunction. Not an answer to the sketch\'s H-SCOPE.'

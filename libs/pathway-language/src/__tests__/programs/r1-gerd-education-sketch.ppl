@@ -2,16 +2,18 @@ ppl 2
 library "gerd-pregnancy.education.small-frequent-meals" version '0'
 rationale 'R1 PROPOSED syntax sketch (awaiting owner decisions D-R1-1..7). Not compilable by the current compiler: Recommendation is outside the implemented subset. Every hole is an undecided clinical question; no clinical question is answered and nothing here states that this education action is safe or indicated for any patient.'
 
-citation "src.gerd.l104-110"
-  file '../../../corpus/GERD-Pregnancy-Care-Pathway.txt'
-  sha256 '937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032'
-  lines 104 to 110
-  quote line 104 'FIRST-LINE: LIFESTYLE AND DIETARY MODIFICATIONS (Grade B-C Evidence)'
-  quote line 106 'Dietary Recommendations:'
-  quote line 107 '• Avoid fatty/fried foods, spicy foods, citrus, tomatoes, chocolate, peppermint, caffeine'
-  quote line 108 '• Eliminate alcohol consumption'
-  quote line 109 '• Eat smaller, more frequent meals (4-6 small meals vs 3 large meals)'
-  quote line 110 '• Avoid eating within 3 hours of bedtime (critical modification)'
+definitions {
+  citation "src.gerd.l104-110"
+    file '../../../corpus/GERD-Pregnancy-Care-Pathway.txt'
+    sha256 '937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032'
+    lines 104 to 110
+    quote line 104 'FIRST-LINE: LIFESTYLE AND DIETARY MODIFICATIONS (Grade B-C Evidence)'
+    quote line 106 'Dietary Recommendations:'
+    quote line 107 '• Avoid fatty/fried foods, spicy foods, citrus, tomatoes, chocolate, peppermint, caffeine'
+    quote line 108 '• Eliminate alcohol consumption'
+    quote line 109 '• Eat smaller, more frequent meals (4-6 small meals vs 3 large meals)'
+    quote line 110 '• Avoid eating within 3 hours of bedtime (critical modification)'
+}
 
 undecided "H-SCOPE": Boolean
   explains 'Population and encounter scope in which this pathway proposes new recommendations (the existing GERD H-SCOPE question; Q14). Not decided.'
