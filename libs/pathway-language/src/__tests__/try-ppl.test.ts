@@ -436,3 +436,117 @@ describe('try:ppl prints what blocks publication (card P6.16)', () => {
     expect(tryPpl('--program', 'try/programs/schematic.ppl', '--scenario', CASE, '--json').stdout).not.toContain('Publication:');
   });
 });
+
+describe('try:ppl prints every record of each evidence item, and --full the chain behind a result (card P6.2)', () => {
+  const record = (source: string, id: string, assertion: string, code = 'item-x') =>
+    `  record Tuple { source: '${source}', localId: '${id}', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', ` +
+    `concept: Tuple { system: '${code === 'item-x' ? 'demo-cs' : 'trial-r6-cs'}', code: '${code}' }, assertion: '${assertion}', assertionKind: 'ClinicianDocumented', ` +
+    `author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: '${source}:${id}:1' } }\n`;
+  const head = (library: string, sources: string) =>
+    `case "C"\n  program ${library} version '0'\n  subject 'P1' episode 'E1' encounter 'N1'\n  snapshot 'snap-1'\n  failures none retractions none rejected none\n` +
+    `  coverage Tuple { id: 'cov-all', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { ${sources} }, status: 'Complete', attestedBy: 'demo-adapter@1' }\n`;
+  const section = (stdout: string, title: string) => stdout.slice(stdout.indexOf(title)).split('\n\n')[0]!.split('\n').slice(1);
+
+  it('Denied with Indeterminate prints the Indeterminate record, and a record sent twice says so', () => {
+    const file = write('c.pplcase', head('"schematic.demo-finding"', "'s1', 's2'") + record('s1', 'r1', 'Denied') + record('s2', 'r2', 'Indeterminate') + record('s2', 'r2', 'Indeterminate') + record('s9', 'r3', 'Affirmed'));
+    const r = tryPpl('--program', PROGRAM, '--scenario', file);
+    expect(r.code).toBe(EXIT.evaluated);
+    expect(r.stdout).toContain('f.demo  False');
+    expect(section(r.stdout, 'Records, for each evidence item')).toEqual([
+      '  q.demo',
+      '    used: s1/r1@1',
+      '    set aside, source not declared: s9/r3@1',
+      '    set aside, indeterminate: s2/r2@1 (sent 2 times)',
+    ]);
+  });
+
+  it('a record with no readable revision is listed by its place, and no record at all is said', () => {
+    const none = tryPpl('--program', PROGRAM, '--scenario', scenario('missing'));
+    expect(section(none.stdout, 'Records, for each evidence item')).toEqual(['  q.demo', '    no record was sent']);
+  });
+
+  it('--full for a proposed recommendation names its citation, with the rules, evidence and records it rests on', () => {
+    const program = 'src/__tests__/programs/r6-gerd-education-companion.ppl';
+    const file = write('r.pplcase', head('"trial.r6.gerd.education-companion"', "'s1', 's2', 's-assess'") + record('s1', 'r1', 'Affirmed', 'gerd-clinician-reported'));
+    const plain = tryPpl('--program', program, '--scenario', file);
+    expect(plain.stdout).toContain('r.gerd.small-frequent-meals  Proposed / ELIGIBLE');
+    expect(plain.stdout).not.toContain('Chains (');
+    const full = tryPpl('--program', program, '--scenario', file, '--full');
+    const chain = section(full.stdout, 'Chains (');
+    const own = chain.slice(chain.indexOf('  r.gerd.small-frequent-meals') + 1).filter((line, i, all) => all.slice(0, i + 1).every((l) => l.startsWith('    ')));
+    expect(own.find((l) => l.startsWith('    citations: '))).toMatch(/src\.gerd\.l\d+-\d+ \(.+, lines \d+-\d+\)/);
+    expect(own.some((l) => l.startsWith('    rules: ') && l !== '    rules: none')).toBe(true);
+    expect(own.some((l) => /^    records of .+: used: s1\/r1@1$/.test(l))).toBe(true);
+  });
+  const ROUTED = [
+    'ppl 2',
+    "library X version '1'",
+    'nonclinical',
+    'definitions {',
+    `  codesystem "demo-cs": 'demo-cs'`,
+    `  valueset "VS": 'vs/x' version '1'`,
+    `  expansion "VS" covers "demo-cs" codes { 'item-x' from "demo-cs" }`,
+    '  citation "c.step"',
+    "    file 'guide.txt'",
+    "    sha256 '937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032'",
+    '    lines 3 to 4',
+    "    quote line 3 'Offer the leaflet.'",
+    '}',
+    'applicability "In scope": true',
+    'evidence "Fact A"',
+    "  policy 'explicit-assertion' version '0'",
+    "  records 'demo-model/DemoAssessment' version '0.1'",
+    "  sources 's1'",
+    '  concept in "VS"',
+    "  corrections 'demo-policy/same-source-amend' version '1'",
+    "  admit episode same, encounter same, kind 'ClinicianDocumented'",
+    "  established when assertion = 'Affirmed'",
+    "  refuted when assertion = 'Denied'",
+    'define "A holds": "Fact A".value',
+    `recommendation "X" action education 'X text' direction for strength none indicated by routes requires none excluded when none safety 'nonclinical-no-safety-checks' version '0' review clinician`,
+    'root "Route R" when "A holds" {',
+    '  step "Step S" when "A holds"',
+    "    rationale 'why this step is here'",
+    '    cites "c.step"',
+    '  { recommend "X" }',
+    '}',
+    '',
+  ].join('\n');
+
+  it("--full prints a step's rationale and citation with the step, in the chain route, node, rules; a citation only on a step is named", () => {
+    const program = write('routed.ppl', ROUTED);
+    const file = write('routed.pplcase', head("X", "'s1'").replace("version '0'", "version '1'") + record('s1', 'r1', 'Affirmed'));
+    const full = tryPpl('--program', program, '--scenario', file, '--full');
+    expect(full.code).toBe(EXIT.evaluated);
+    expect(section(full.stdout, 'Chains (')).toEqual([
+      '  X',
+      '    route: root "Route R" > step "Step S"',
+      '    step "Step S": rationale "why this step is here"; cites c.step (guide.txt, lines 3-4)',
+      '    rules: In scope, A holds',
+      '    evidence: Fact A',
+      '    records of Fact A: used: s1/r1@1',
+      '    citations: c.step (guide.txt, lines 3-4)',
+    ]);
+    // No compiler-made name is shown (R-SHAPE-29): the rules of the two nodes are the nodes.
+    expect(section(full.stdout, 'Chains (').join('\n')).not.toMatch(/rules: .*(Route R|Step S)/);
+  });
+
+  it('--full shows the three dates of a record apart: its own date, or "no date" whatever else it has', () => {
+    const dated = (id: string, dates: string) => record('s1', id, 'Affirmed').replace(' }\n', `, ${dates} }\n`);
+    const file = write(
+      'dates.pplcase',
+      head('"schematic.demo-finding"', "'s1', 's2'").replace("  snapshot 'snap-1'\n", "  snapshot 'snap-1'\n  zone 'America/New_York'\n") +
+        record('s1', 'r0', 'Affirmed') +
+        dated('r1', 'observed: @2026-12-27, recorded: @2026-12') +
+        dated('r2', 'recorded: @2026-07-04T09:30:00.000-04:00, storedAt: @2026-12-27T20:00:05.250-05:00'),
+    );
+    const full = tryPpl('--program', PROGRAM, '--scenario', file, '--full');
+    expect(full.code).toBe(EXIT.evaluated);
+    expect(section(full.stdout, 'Record dates (')).toEqual([
+      '  s1/r0@1  no date',
+      '  s1/r1@1  2026-12-27; entered in the source 2026-12',
+      '  s1/r2@1  no date; entered in the source 2026-07-04 (2026-07-04T13:30:00.000Z UTC, zone America/New_York); stored by Prism 2026-12-28T01:00:05.250Z',
+    ]);
+    expect(tryPpl('--program', PROGRAM, '--scenario', file).stdout).not.toContain('Record dates');
+  });
+});
