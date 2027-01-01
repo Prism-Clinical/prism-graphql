@@ -154,6 +154,8 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P2.11 | Cross-checks against official CQL, kept as a separate package | P2.10 | | locked |
 | P3.1 | Typed record types. It no longer waits for the P0.10 report: the owner lifted that hold on 2027-01-01 ("Um, let's lift the hold."). See the note under this table | P2.11 | R | locked |
 | P3.2 | Typed engine entry point over the old internals | P3.1 | | locked |
+| P3.2a | A readable value cannot be stated as malformed | P3.2, P3.11b | R | built 2027-01-01 on `feat/ppl-review-fixes` (9f69bb14) |
+| P3.2b | A field that was read and is not trusted | P3.2a | R | not built; its design needs the owner's approval first |
 | P3.3 | Case files: context and records | P3.1 | | locked |
 | P3.4 | Case files: coverage, failures, rejections, retractions | P3.3 | | locked |
 | P3.5 | Case files: expected results and runner | P3.2, P3.4 | | locked |
@@ -183,7 +185,8 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P5.5 | Stage tests S4 to S7 and identity tests moved | P5.4 | | locked |
 | P5.6 | Execution and preview tests moved | P5.5 | | locked |
 | P5.7 | Assessment tests moved | P5.5 | | locked |
-| P5.8 | Old record entry points and bridge removed | P5.3, P5.6, P5.7 | | locked |
+| P5.8 | Old record entry points and bridge removed | P5.3, P5.6, P5.7 | | built 2027-01-01 on `feat/ppl-remove-json` (03b8f694) |
+| P5.8b | Stage tests on typed records, then the stages stop reading JSON | P5.8 | | first half built on `feat/ppl-stage-tests-typed-records` (98d31b36); second half in progress |
 | P5.9 | JSON compiler deleted | P5.1, P5.2, P5.8 | R | locked |
 | P5.10 | JSON files, dependency and CI steps removed | P5.9 | | locked |
 | P5.11 | Check that keeps JSON out; owner accepts | P5.10 | R | locked |
@@ -200,7 +203,7 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P6.8 | Programs moved to version 1; version 0 removed | P6.7a, P6.7c | | locked |
 | P6.9 | One function decides what matters | P6.8 | R | locked |
 | P6.10 | Undecided shown only where it matters | P6.9 | R | locked |
-| P6.11 | Questions asked only where they matter | P6.9 | | locked |
+| P6.11 | Questions asked only where they matter | P6.9 | | built 2027-01-01 on `feat/ppl-questions-where-they-matter` (c9c81f2a), off until P6.8; the disagreement tests by kind wait for P6.7 |
 | P6.12 | Recommendations that can never be proposed | P6.8 | R | locked |
 | P6.13 | Evidence that can never match | P6.12 | | locked |
 | P6.14 | Warnings: constant, no effect, unused, limit | P6.13 | | locked |

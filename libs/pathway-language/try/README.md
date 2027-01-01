@@ -36,6 +36,14 @@ The program and the patient are text (cards P3.17 and P5.8): `schematic.ppl` is 
 - After the results, the command says how many of the case's `expect` lines the program gave, and shows each one that differs with its line. This does not change the exit code. A case with no `expect` line is run and nothing is compared.
 - `--full` also prints the program trace.
 - An error in either file is printed as `file:line:column CODE message`, with the source line under it. Files are read as UTF-8, and a file that is not UTF-8 is an input error.
+- Above the results, the command prints what blocks publication of the program (card P6.16): `Publication: blocked by N item(s)` with each error, undecided item and unchecked citation, or a line saying the list is empty. An empty list is not an approval. It is not printed with `--json`.
+- `--documents <folder>` checks the program's citations against the files directly in that folder, each under its file name (card P6.15). A citation that fails refuses the program (exit 1). Warnings are printed above the results and the program still runs. Without it no citation is checked, and each is named on the publication list as not checked.
+
+```bash
+npm run -s try:ppl -- --program try/programs/schematic.ppl --scenario try/scenarios/refuted.pplcase --documents try/programs
+```
+
+Every diagnostic code is listed in the [library README](../README.md#diagnostic-codes).
 
 A `.json` scenario is no longer read. A `.ppl.json` program is still compiled until card P5.9, but no case runs against one, because it states no version. The `.json` files beside the text ones and `--json` go away with card P5.10.
 

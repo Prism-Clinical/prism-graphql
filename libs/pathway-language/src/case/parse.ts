@@ -22,12 +22,13 @@ import {
   malformed,
   present,
   quantityOf,
+  allowedValue,
   readStructure,
   recordShapes,
   unrecognized,
   type Shape,
 } from '../record/build';
-import type { AcquisitionFailure, CoverageStatement, EvaluationContext, EvidenceRecord, Field, RejectedItem, Retraction, Unrecognized } from '../record/types';
+import type { AcquisitionFailure, CoverageStatement, EvaluationContext, EvidenceRecord, Field, MalformedKind, RejectedItem, Retraction, Unrecognized } from '../record/types';
 import { readNumber } from '../number';
 import { quote as quoted } from '../quote';
 // A case file is a source of records, so its reader is the one place outside the time module that asks the clinic's clock (owner, 2027-01-01).
@@ -272,14 +273,9 @@ class Reader {
 
   /** Whether a malformed value is one the field allows, which is an error (R-CASE-1). */
   allowed(field: { kind: string; text: string }, shape: Shape): boolean {
-    if (field.kind === 'structure') {
-      const read = shape.is === 'texts' ? readStructure(field.text) : null;
-      // ponytail: a malformed structure that a Tuple field would allow is not found; compare members if a case needs it.
-      return Array.isArray(read) && read.every((item) => typeof item === 'string');
-    }
+    // What the builder refuses (card P3.2a), said here with the place in the file.
+    if (allowedValue(field.kind as MalformedKind, field.text, shape)) return true;
     if (field.kind !== 'text') return false;
-    if (shape.is === 'text') return true;
-    if (shape.is === 'choice') return shape.allowed.includes(field.text);
     if (shape.is === 'date') return !isRefused(readDate(field.text)) || !isRefused(readPartialDate(field.text));
     return shape.is === 'moment' && !isRefused(readMoment(field.text));
   }

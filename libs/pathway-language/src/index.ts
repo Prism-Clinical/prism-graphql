@@ -221,7 +221,8 @@ export type { AssessmentEvaluation, AssessmentReevaluation, AssessmentReevaluati
 export { compile as experimentalCompile, compilePreview as experimentalCompilePreview } from './compile/compile';
 // The text compiler (P2.8). After phase 5 it is the only public compiler.
 export { compileText, compileTextPreview } from './text/compile';
-export type { TextCompileResult, TextPreviewResult } from './text/compile';
+export type { TextCompileOptions, TextCompileResult, TextPreviewResult } from './text/compile';
+export { publicationBlockers } from './publication';
 export type { PplCode, PplDiagnostic } from './text/diagnostic';
 export type { Position, Span } from './text/span';
 export type {

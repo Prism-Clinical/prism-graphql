@@ -33,6 +33,12 @@ export type PplCode =
   | 'CONDITION_CONSTANT'
   | 'CLAUSE_NO_EFFECT'
   | 'UNUSED_DECLARATION'
+  | 'CITATION_HASH'
+  | 'CITATION_LINES'
+  | 'CITATION_QUOTE'
+  | 'CITATION_NOT_CHECKED'
+  | 'CITATION_MISSING'
+  | 'LABEL_NOT_QUOTED'
   | 'ANALYSIS_LIMIT';
 
 export interface PplDiagnostic {
