@@ -43,9 +43,9 @@ export interface AssessmentReevaluationInput {
 /** One side of the comparison: the existing engine's results, unchanged. */
 export interface AssessmentEvaluation {
   readonly snapshot: string;
-  /** experimentalExecuteFromRawRecords: outputs (Findings, Decisions, query evidence) and program trace. */
+  /** The engine's run (`executeFromRawRecords`): outputs (Findings, Decisions, query evidence) and program trace. */
   readonly execution: RawExecutionResult;
-  /** experimentalQueryNeed for the selected query: its evidence, S6 trace and current Need. */
+  /** The Need of the selected query (`queryNeed`): its evidence, S6 trace and current Need. */
   readonly need: QueryNeedResult;
 }
 

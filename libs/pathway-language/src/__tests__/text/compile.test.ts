@@ -7,15 +7,16 @@ import {
   compileTextPreview,
   experimentalCompile,
   experimentalCompilePreview,
-  experimentalExecuteFromRawRecords,
-  experimentalQueryNeed,
   experimentalValidateAssessmentResponse,
   type JsonValue,
   type PplDiagnostic,
 } from '../../index';
+// The engine's own functions, which are no longer part of the public API (card P5.8).
+import { queryNeed } from '../../need';
 import { parseProgram } from '../../text/parse';
 import { asPpl2 } from '../support/convert/compare';
 import { fact, HEADER, recommendation, VALUE_SET } from './support';
+import { executeTyped } from '../support/typed-records';
 
 const LIB = join(__dirname, '../../..');
 const read = (path: string) => readFileSync(join(LIB, path), 'utf8');
@@ -77,12 +78,12 @@ describe('P2.8 the schematic program runs end to end from text', () => {
   it('there are four scenarios', () => expect(SCENARIOS).toEqual(['conflicting.json', 'established.json', 'missing.json', 'refuted.json']));
   it.each(SCENARIOS)('%s: records in, the same result out as from the JSON program', (file) => {
     const input = engineInput(scenario(file)) as never;
-    const fromText = experimentalExecuteFromRawRecords(text.package, input);
-    expect(withoutLocations(fromText)).toEqual(asPpl2(json.package)(withoutLocations(experimentalExecuteFromRawRecords(json.package, input))));
+    const fromText = executeTyped(text.package, input);
+    expect(withoutLocations(fromText)).toEqual(asPpl2(json.package)(withoutLocations(executeTyped(json.package, input))));
     expect(JSON.stringify(fromText)).toContain('f.demo');
   });
   it('the four scenarios give four different results, so the comparison is not empty', () => {
-    const results = SCENARIOS.map((file) => JSON.stringify(withoutLocations(experimentalExecuteFromRawRecords(text.package, engineInput(scenario(file)) as never))));
+    const results = SCENARIOS.map((file) => JSON.stringify(withoutLocations(executeTyped(text.package, engineInput(scenario(file)) as never))));
     expect(new Set(results).size).toBe(4);
   });
 
@@ -110,7 +111,7 @@ describe('P2.8 the schematic program runs end to end from text', () => {
     const { header, definitions, statements } = pieces(source);
     expect(definitions.length + statements.length).toBeGreaterThanOrEqual(6);
     const next = random(11);
-    const expected = SCENARIOS.map((file) => withoutLocations(experimentalExecuteFromRawRecords(text.package, engineInput(scenario(file)) as never)));
+    const expected = SCENARIOS.map((file) => withoutLocations(executeTyped(text.package, engineInput(scenario(file)) as never)));
     const texts = new Set<string>();
     for (let i = 0; i < 300; i += 1) {
       const mixed = `${header}\ndefinitions {\n${shuffled(definitions, next).join('\n')}\n}\n${shuffled(statements, next).join('\n')}\n`;
@@ -121,7 +122,7 @@ describe('P2.8 the schematic program runs end to end from text', () => {
       SCENARIOS.forEach((file, n) => {
         const s = scenario(file);
         const input = engineInput({ ...s, records: shuffled(s.records, next), retractions: shuffled(s.retractions, next) }) as never;
-        expect(withoutLocations(experimentalExecuteFromRawRecords(compiled.package, input))).toEqual(expected[n]);
+        expect(withoutLocations(executeTyped(compiled.package, input))).toEqual(expected[n]);
       });
     }
     // Three definitions and four other statements can be written in 6 x 24 = 144 orders.
@@ -208,7 +209,7 @@ describe('P2.8 undecided items block normal compilation and only that (R-UND-2)'
     const preview = compileTextPreview(body(''), 'x.ppl');
     if (preview.outcome !== 'PreviewPackage') throw new Error('expected a preview');
     const input = { subject: 's', revisions: [], retractions: [], contextEncounter: 'e', contextEpisode: 'ep', snapshot: 'snap' };
-    expect(() => experimentalQueryNeed({ package: preview.package, query: 'Fact A', ...input } as never)).toThrow(/preview packages are rejected/);
+    expect(() => queryNeed({ package: preview.package, query: 'Fact A', ...input } as never)).toThrow(/preview packages are rejected/);
     let message = '';
     try {
       experimentalValidateAssessmentResponse({ package: preview.package } as never);

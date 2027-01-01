@@ -361,7 +361,7 @@ export type ContentList = keyof typeof CONTENT_KINDS;
 /**
  * One list of snapshot content (card P3.15). A value made by the record builder is kept as it is, because a copy
  * of it would no longer be built; it must be of the list's kind. Its content is `snapshotContent`. Anything
- * else is a strict plain-data copy, as before (TEMPORARY P5.8), and is its own content. The list is read once.
+ * else is a strict plain-data copy, as before (TEMPORARY (P5.8b)), and is its own content. The list is read once.
  * What comes back is the list to pass on; a value that is no list comes back as its strict copy, and the
  * caller's own check reports it.
  */

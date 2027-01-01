@@ -7,8 +7,9 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
-import { compileText, compileTextPreview, experimentalExecuteFromRawRecords, experimentalExecutePreviewFromRawRecords } from '../index';
-import { scenarioInput } from '../try/try-ppl';
+import { compileText, compileTextPreview } from '../index';
+import { scenarioInput } from './support/scenario';
+import { executeTyped, previewTyped } from './support/typed-records';
 const ROOT = join(__dirname, '../..');
 const DIR = 'try/gerd';
 const SOURCE = `${DIR}/source-preview.ppl`;
@@ -21,7 +22,7 @@ function execute(program: string, name: string, preview = false): any {
   const input = scenarioInput(JSON.parse(load(`${DIR}/scenarios/${name}.json`))).input;
   const r = preview ? compileTextPreview(program, 'x.ppl') : compileText(program, 'x.ppl');
   if (r.outcome === 'CompileFailure') throw new Error(JSON.stringify(r.diagnostics));
-  return r.outcome === 'Compiled' ? experimentalExecuteFromRawRecords(r.package, input) : experimentalExecutePreviewFromRawRecords(r.package, input);
+  return r.outcome === 'Compiled' ? executeTyped(r.package, input) : previewTyped(r.package, input);
 }
 function status(program: string, name: string) {
   const s = execute(program, name).outputs['f.demo'].status;

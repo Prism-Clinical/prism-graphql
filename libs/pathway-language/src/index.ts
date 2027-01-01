@@ -175,7 +175,7 @@ export { evaluatePreviewQuery as experimentalEvaluatePreviewQuery, PreviewEvalua
 export type { CriterionMarker, PreviewCriterion, PreviewKey, PreviewQueryInput, PreviewQueryResult, PreviewRecord } from './preview';
 export { needIdentity as experimentalNeedIdentity, NeedIdentityConfigurationError, CONTRACT_DIGEST_SCHEME } from './identity';
 export type { ContractDigest, EpisodeOnlyNeedKey, NeedIdentityInput, NeedIdentityResult, NeedKey, UnresolvedBinding } from './identity';
-export { queryNeed as experimentalQueryNeed, QueryNeedConfigurationError } from './need';
+export { QueryNeedConfigurationError } from './need';
 export type { QueryNeed, QueryNeedInput, QueryNeedResult } from './need';
 export {
   validateAssessmentResponse as experimentalValidateAssessmentResponse,
@@ -253,13 +253,18 @@ export {
   executePreviewWithSuppliedQueryResults as experimentalExecutePreviewWithSuppliedQueryResults,
 } from './execute/execute';
 export {
-  executeFromRawRecords as experimentalExecuteFromRawRecords,
-  executePreviewFromRawRecords as experimentalExecutePreviewFromRawRecords,
   RawExecutionConfigurationError,
   RawPreviewConfigurationError,
 } from './execute/raw';
-export { executeFromRecords as experimentalExecuteFromRecords, executePreviewFromRecords as experimentalExecutePreviewFromRecords, type ZoneFallback } from './execute/from-records';
-export { RecordBridgeError, type RecordInput } from './record/bridge';
+export { ACCOUNT_REASONS, type AccountEntry, type AccountReason, type ItemAccounting } from './account';
+export {
+  executeFromRecords as experimentalExecuteFromRecords,
+  executePreviewFromRecords as experimentalExecutePreviewFromRecords,
+  queryNeedFromRecords as experimentalQueryNeedFromRecords,
+  type ZoneFallback,
+} from './execute/from-records';
+export { RecordBridgeError } from './s1/payload';
+export type { RecordInput } from './execute/from-records';
 export {
   absent,
   buildContext,

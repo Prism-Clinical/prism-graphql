@@ -11,8 +11,6 @@ import { join } from 'node:path';
 import {
   compileText as compile,
   compileTextPreview as compilePreview,
-  experimentalExecuteFromRawRecords as executeRaw,
-  experimentalExecutePreviewFromRawRecords as previewRaw,
   experimentalExecutePreviewWithSuppliedQueryResults as previewSupplied,
   experimentalExecuteWithSuppliedQueryResults as executeSupplied,
   RawExecutionConfigurationError,
@@ -24,9 +22,12 @@ import {
   type RawExecutionResult,
   type SuppliedEvidence,
 } from '../index';
-import { scenarioInput } from '../try/try-ppl';
+// The engine's own functions, which are no longer part of the public API (card P5.8).
+import { executeFromRawRecords as executeRaw } from '../execute/raw';
+import { scenarioInput } from './support/scenario';
 import { after, demo, demoParts, location, gerd, rDemo, uti, writtenDemo, type Clauses, type Demo } from './support/programs';
 import { CTX, evidence, rev, snap, source as text, type J, type Rule } from './support/s6-records';
+import { executeTyped, previewTyped } from './support/typed-records';
 
 const ROOT = join(__dirname, '../..');
 const PA = join(ROOT, '../../docs/superpowers/records/pathway-language/provider-assessment-loop');
@@ -63,7 +64,7 @@ function normal(src: string): CompiledPackage {
 }
 const SCENARIOS = ['affirmed', 'conflicting', 'corrected', 'denied', 'missing', 'other-encounter', 'other-episode', 'patient-report', 'retracted'];
 const scenario = (name: string) => scenarioInput(read(join(ROOT, `try/gerd/scenarios/${name}.json`))).input;
-const raw = (src: string, name: string) => executeRaw(normal(src), scenario(name));
+const raw = (src: string, name: string) => executeTyped(normal(src), scenario(name));
 
 // ---------- expected-value notation (R1 IDs `s1/r1@1`)
 
@@ -351,7 +352,7 @@ const multi = (o: { a?: Rule; b?: Rule; applicability?: string; recs?: string[] 
       ...(o.recs ?? []),
     ],
   });
-const runMulti = (src: string, revisions: J[]) => executeRaw(normal(src), { ...CTX, revisions: revisions as JsonValue[], retractions: [], snapshot: snap() });
+const runMulti = (src: string, revisions: J[]) => executeTyped(normal(src), { ...CTX, revisions: revisions as JsonValue[], retractions: [], snapshot: snap() });
 const node = (localId: string, revision = '1', source = 's1'): NodeRef => ({ revision: { source, localId, revision } });
 const S1_ONLY = contract({ sources: ['s1'] });
 const S2_ONLY = contract({ sources: ['s2'] });
@@ -422,7 +423,7 @@ describe('boundaries kept', () => {
     const r = previewSupplied(p.package as PreviewPackage, new Map([['q.demo', SUPPLIED['affirmed']!]]));
     expect(r.outcome).toBe('Executed');
     expect(json((r as { outputs: Src }).outputs['r.demo'])).toStrictEqual(json((supplied(S(), 'affirmed') as { outputs: Src }).outputs['r.demo']));
-    expect(json(previewRaw(p.package as PreviewPackage, scenario('affirmed')).outputs['r.demo'])).toStrictEqual(json(raw(S(), 'affirmed').outputs['r.demo']));
+    expect(json(previewTyped(p.package as PreviewPackage, scenario('affirmed')).outputs['r.demo'])).toStrictEqual(json(raw(S(), 'affirmed').outputs['r.demo']));
   });
 
   test('zero-query raw execution stays rejected, Recommendation or not', () => {
@@ -445,7 +446,7 @@ describe('boundaries kept', () => {
     const pkgBefore = JSON.stringify(pkg);
     const input = scenario('conflicting');
     const inputBefore = JSON.stringify(input);
-    const r = executeRaw(pkg, input);
+    const r = executeTyped(pkg, input);
     expect(deepFrozen(r)).toBe(true);
     expect(JSON.stringify(pkg)).toBe(pkgBefore);
     expect(JSON.stringify(input)).toBe(inputBefore);

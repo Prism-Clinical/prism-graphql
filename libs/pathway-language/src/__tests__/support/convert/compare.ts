@@ -12,11 +12,11 @@ import {
   compileTextPreview,
   experimentalCompile,
   experimentalCompilePreview,
-  experimentalExecuteFromRawRecords,
-  experimentalExecutePreviewFromRawRecords,
   experimentalNeedIdentity,
   type JsonValue,
 } from '../../../index';
+// The engine's own functions, which are no longer part of the public API (card P5.8).
+import { executeFromRawRecords, executePreviewFromRawRecords } from '../../../execute/raw';
 import type { CompiledProgram } from '../../../compile/types';
 import { contractDigest, contractDigestProjection } from '../../../identity';
 
@@ -108,10 +108,10 @@ export function compareProgram(json: object, text: string, scenarios: readonly o
     const s = scenario as Record<string, any>;
     const input = { subject: s['context']?.subject, revisions: s['records'], retractions: s['retractions'], contextEncounter: s['context']?.encounter, contextEpisode: s['context']?.episode, snapshot: { id: s['snapshot'], coverage: s['coverage'], failures: s['failures'], rejectedItems: s['rejectedItems'] } } as never;
     if ('package' in jsonNormal && 'package' in textNormal) {
-      differences(asPpl2(jsonNormal.package)(attempt(() => experimentalExecuteFromRawRecords(jsonNormal.package, input))), attempt(() => experimentalExecuteFromRawRecords(textNormal.package, input)), `scenario ${n + 1}, normal`, out);
+      differences(asPpl2(jsonNormal.package)(attempt(() => executeFromRawRecords(jsonNormal.package, input))), attempt(() => executeFromRawRecords(textNormal.package, input)), `scenario ${n + 1}, normal`, out);
     }
     if ('package' in jsonPreview && 'package' in textPreview) {
-      differences(asPpl2(jsonPreview.package)(attempt(() => experimentalExecutePreviewFromRawRecords(jsonPreview.package, input))), attempt(() => experimentalExecutePreviewFromRawRecords(textPreview.package, input)), `scenario ${n + 1}, preview`, out);
+      differences(asPpl2(jsonPreview.package)(attempt(() => executePreviewFromRawRecords(jsonPreview.package, input))), attempt(() => executePreviewFromRawRecords(textPreview.package, input)), `scenario ${n + 1}, preview`, out);
     }
   });
   return out;

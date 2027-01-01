@@ -4,7 +4,9 @@ import { contractHoles } from '../../compile/markers';
 import { register } from '../../compile/registry';
 import type { CompiledProgram, PreviewPackage } from '../../compile/types';
 import { evaluateProgram, STRING_REFS } from '../../execute/execute';
-import { experimentalCompilePreview, experimentalQueryNeed, type JsonValue } from '../../index';
+import { experimentalCompilePreview, type JsonValue } from '../../index';
+// The engine's own functions, which are no longer part of the public API (card P5.8).
+import { queryNeed } from '../../need';
 import { lowerDeclarations } from '../../text/lower-declarations';
 import { resolveNames } from '../../text/names';
 import { parseProgram } from '../../text/parse';
@@ -212,6 +214,6 @@ describe('P2.7 an undecided item never asks about a patient (R-UND-3, R-UND-6)',
     const { pkg, errors } = preview(`${HEADER}${item('Boolean')}applicability "A": true\n${EVIDENCE('undecided "U"')}define "D": "E".value\n`);
     expect(errors).toEqual([]);
     expect(run(pkg)).toMatchObject({ E: { marker: { holes: ['U'] } }, D: { marker: { holes: ['U'] } } });
-    expect(() => experimentalQueryNeed({ package: pkg, query: 'E', subject: 's', revisions: [], retractions: [], contextEncounter: 'e', contextEpisode: 'ep', snapshot: 'snap' } as never)).toThrow(/preview packages are rejected: authoring holes never produce Needs/);
+    expect(() => queryNeed({ package: pkg, query: 'E', subject: 's', revisions: [], retractions: [], contextEncounter: 'e', contextEpisode: 'ep', snapshot: 'snap' } as never)).toThrow(/preview packages are rejected: authoring holes never produce Needs/);
   });
 });

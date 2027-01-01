@@ -1,5 +1,7 @@
 ## I6 slice: raw-input preview
 
+> **Since card P5.8** this function is the engine's own and is no longer exported. The public functions take typed records: `experimentalExecuteFromRecords`, `experimentalExecutePreviewFromRecords` and `experimentalQueryNeedFromRecords` (`src/execute/from-records.ts`). What this page says about evaluation is unchanged.
+
 `experimentalExecutePreviewFromRawRecords` previews a program with one or more EvidenceQueries, each holed or complete, from raw records (first-program contract §8, “Raw-input preview boundary”). It is part of I6 (program execution and preview, complete as an experimental increment).
 
 ```ts

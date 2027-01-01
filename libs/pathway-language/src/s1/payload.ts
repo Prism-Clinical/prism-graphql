@@ -459,7 +459,7 @@ export function oldRetraction(given: Retraction): Payload {
 
 /**
  * A value kept as it was received, because no typed form holds it: provenance, or a member that could not be read.
- * TEMPORARY P5.8: results show it as received until the result types are rebuilt.
+ * TEMPORARY (P5.8b): results show it as received until the result types are rebuilt.
  */
 export type Received = JsonValue;
 /** A snapshot statement in the old JSON form, as results show it. Its digest is made of `oldStatement`, whose numbers are exact. */
@@ -506,7 +506,7 @@ function dated(old: JsonObject, dates: { readonly [name: string]: JsonValue | un
  * again under its ID with another date is other content, and is refused. A service saves the dates with the
  * snapshot and sends them back as saved; a re-import or a migration makes a new snapshot.
  *
- * A value that is not typed is its own content, as it always was (TEMPORARY P5.8).
+ * A value that is not typed is its own content, as it always was (TEMPORARY (P5.8b)).
  */
 export function snapshotContent(given: unknown): JsonValue {
   const kind = builtKind(given);
@@ -530,8 +530,9 @@ export function contentRecord(content: JsonValue): JsonValue {
 }
 
 /**
- * A value with every typed item in it replaced by its old form, without its dates. What the JSON trial runner
- * writes to its files and what tests compare (TEMPORARY P5.8). Never a digest input: that is `snapshotContent`.
+ * A value with every typed item in it replaced by its old form, without its dates. What the trial runner reads
+ * of an answer record and of the chart's statements, and what tests compare. Never a digest input: that is
+ * `snapshotContent`.
  */
 export function oldForm(v: unknown): unknown {
   if (builtKind(v) !== null) return shown(contentRecord(snapshotContent(v)));

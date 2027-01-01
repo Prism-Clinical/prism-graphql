@@ -1,5 +1,7 @@
 ## I6 slice: raw-input execution of a program with one or more queries
 
+> **Since card P5.8** this function is the engine's own and is no longer exported. The public functions take typed records: `experimentalExecuteFromRecords`, `experimentalExecutePreviewFromRecords` and `experimentalQueryNeedFromRecords` (`src/execute/from-records.ts`). What this page says about evaluation is unchanged.
+
 `experimentalExecuteFromRawRecords` executes a compiled program over the evidence of its EvidenceQueries, each computed from the same raw records (first-program contract §8, “Raw-input execution boundary”). It is part of I6 (program execution and preview, complete as an experimental increment). A one-query program returns the shape below, unchanged; a program with several queries returns the multi-query shape further down.
 
 ```ts

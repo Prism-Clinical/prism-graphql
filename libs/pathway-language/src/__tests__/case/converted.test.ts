@@ -11,10 +11,10 @@ import { parseCases } from '../../case/parse';
 import { expectLines, runCase, runPatient } from '../../case/run';
 import type { CaseNode } from '../../case/tree';
 import type { CompiledPackage, PreviewPackage } from '../../compile/types';
-import { executeFromRawRecords, executePreviewFromRawRecords } from '../../execute/raw';
 import { compileText, compileTextPreview } from '../../text/compile';
 import { undecidedOnlyWhereItMatters } from '../../execute/execute';
 import { scenarioToCase } from '../support/convert/scenario-to-case';
+import { executeTyped, previewTyped } from '../support/typed-records';
 
 const LIB = join(__dirname, '..', '..', '..');
 const read = (path: string) => readFileSync(join(LIB, path), 'utf8');
@@ -32,7 +32,7 @@ function packageOf(path: string): Package {
 /** What today's engine gives for the JSON scenario, as a source would send it. */
 function fromJson(pkg: Package, s: Json) {
   const input = { subject: s['context'].subject, revisions: s['records'], retractions: s['retractions'], contextEncounter: s['context'].encounter, contextEpisode: s['context'].episode, snapshot: { id: s['snapshot'], coverage: s['coverage'], failures: s['failures'], rejectedItems: s['rejectedItems'] } } as never;
-  return pkg.kind === 'CompiledPackage' ? executeFromRawRecords(pkg, input) : executePreviewFromRawRecords(pkg, input);
+  return pkg.kind === 'CompiledPackage' ? executeTyped(pkg, input) : previewTyped(pkg, input);
 }
 const caseText = (pkg: Package, name: string, scenario: Json): string => scenarioToCase(scenario, { name, library: pkg.packageId, version: pkg.libraryVersion!, expects: expectLines(pkg, fromJson(pkg, scenario)) });
 /** Reads a case file with no error. */
@@ -69,7 +69,8 @@ describe('the 13 trial scenarios', () => {
   it('are 13, and each has its case file and no other', () => {
     expect(all).toHaveLength(13);
     for (const { folder, count } of FOLDERS) {
-      const files = readdirSync(join(LIB, folder));
+      // The two preview cases (card P5.8) were written as cases and have no JSON scenario.
+      const files = Array.from(readdirSync(join(LIB, folder))).filter((file) => !file.startsWith('preview-'));
       expect(files.filter((file) => file.endsWith('.pplcase')).sort()).toEqual(files.filter((file) => file.endsWith('.json')).map((file) => file.replace(/\.json$/, '.pplcase')).sort());
       expect(files.filter((file) => file.endsWith('.pplcase'))).toHaveLength(count);
     }

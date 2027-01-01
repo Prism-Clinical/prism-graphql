@@ -1,0 +1,13 @@
+// NONCLINICAL synthetic start for the provider-assessment loop: no records, chart coverage (demo-adapter@1) and
+// the empty answer channel (assessment-harness@1) complete for snap-1. For the UTI synthetic companion.
+// The actor is synthetic and is not authenticated.
+case "start"
+  program "trial.uti.synthetic-symptom-absence" version '0'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+  retractions none
+  coverage Tuple { id: 'cov-all', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'demo-adapter@1' }
+  coverage Tuple { id: 'cov-assess', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's-assess' }, status: 'Complete', attestedBy: 'assessment-harness@1' }
+  failures none
+  rejected none
+  actor Tuple { actorId: 'synthetic-provider-1', grants: { Tuple { action: 'respond-assessment', subject: 'P1' } } }

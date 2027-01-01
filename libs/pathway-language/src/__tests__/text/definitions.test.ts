@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { compileText, experimentalExecuteFromRawRecords, experimentalNeedIdentity } from '../../index';
+import { compileText, experimentalNeedIdentity } from '../../index';
 import { parseProgram } from '../../text/parse';
+import { executeTyped } from '../support/typed-records';
 
 // P2.12: the one section for the definitions (R-DEF-1, R-DEF-2, R-DEF-6).
 
@@ -203,7 +204,7 @@ describe('order never matters (R-DL-4)', () => {
       identities: queries.map((query: string) => experimentalNeedIdentity({ package: pkg, query, subject: 'p1', contextEpisode: { known: 'E1' }, contextEncounter: { known: 'N1' } } as never)),
       results: scenarios.map((s) =>
         plain(
-          experimentalExecuteFromRawRecords(pkg, {
+          executeTyped(pkg, {
             subject: s.context.subject,
             revisions: s.records,
             retractions: s.retractions,

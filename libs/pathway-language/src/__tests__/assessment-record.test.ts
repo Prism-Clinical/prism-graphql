@@ -20,6 +20,7 @@ import { gerd, uti } from './support/programs';
 import type { AssessmentEvidenceRecord } from '../assessment-record';
 import { builtKind } from '../record/build';
 import { contentRecord, snapshotContent } from '../s1/payload';
+import { withTypedContent } from './support/typed-records';
 import { sha } from './support/digest';
 
 /** The conversion returns a typed record (card P3.14). These tests read its old form: what is in snapshot content and in every digest. */
@@ -76,7 +77,7 @@ function validation(p: P, answer: string, ids: Ids = {}, over: Partial<Assessmen
   } as AssessmentValidationInput;
 }
 function accept(p: P, answer: string, ids: Ids = {}) {
-  const r = validate(validation(p, answer, ids));
+  const r = validate(withTypedContent(validation(p, answer, ids)));
   if (r.outcome !== 'accepted') throw new Error(JSON.stringify(r));
   return r;
 }
@@ -198,8 +199,8 @@ describe('ownership (PA-032): configuration errors, never evidence', () => {
       ],
       snapshot: { ...JSON.parse(JSON.stringify(snapshot)), id: 'snap-2', coverage: snapshot.coverage.map((c) => ({ ...c, id: c.id.replace('snap-1', 'snap-2'), appliesTo: { snapshot: 'snap-2' } })) },
     });
-    const rejected = validate(validation('G', 'yes'));
-    const malformed = validate({ ...v, submission: { ...(v.submission as object), role: 'provider' } });
+    const rejected = validate(withTypedContent(validation('G', 'yes')));
+    const malformed = validate(withTypedContent({ ...v, submission: { ...(v.submission as object), role: 'provider' } }));
     expect([duplicate.outcome, rejected.outcome, malformed.outcome]).toStrictEqual(['duplicate', 'rejected', 'malformed']);
     for (const r of [duplicate, rejected, malformed]) rejects({ package: PKG.G, query: 'q.demo', accepted: r }, /copied or fabricated/);
     // A success-shaped edit of a non-accepted outcome is still not accepted.

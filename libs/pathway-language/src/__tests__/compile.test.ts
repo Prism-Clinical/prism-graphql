@@ -19,7 +19,7 @@ import {
   type IncompleteExplicitAssertionContract,
   type PreviewPackage,
 } from '../index';
-import { rawInput } from '../record/bridge';
+import { engineInput } from '../execute/from-records';
 import { previewFixture } from './conformance';
 import { location, parts, place, problems, program, statements, undecided, written, type Parts } from './support/programs';
 
@@ -632,7 +632,7 @@ describe('Case 52 (EA-052a) as a compiler regression input', () => {
   it('normal execution entry points reject its preview package; a complete twin is accepted', () => {
     const twin = compiled(fixtureProgram(FIXTURE_EVIDENCE("assertion = 'Affirmed'")));
     const pre = previewed(wrap()) as never as CompiledPackage;
-    const ctx = { subject: 'P1', revisions: rawInput(fx.input).revisions, retractions: [], contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } };
+    const ctx = { subject: 'P1', revisions: engineInput(fx.input).revisions, retractions: [], contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } };
     const s4 = experimentalSelectForQuery({ package: twin, query: 'q.demo', ...ctx });
     const key = s4.keys[0]!;
     const possibility = key.possibilities[0]!;

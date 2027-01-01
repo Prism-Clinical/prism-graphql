@@ -23,7 +23,10 @@
  */
 import { isDeepStrictEqual } from 'node:util';
 import type { RawExecutionInput } from '../../execute/raw';
-import { rawInput } from '../../record/bridge';
+import { engineInput } from '../../execute/from-records';
+import { accountFor } from '../../account';
+import { selectionEvaluation } from '../../bound';
+import { t12Problems } from './accounting';
 import { EVIDENCE_FIXTURES } from '../conformance';
 import type { EvidenceFixture, ExpectedCause, ExpectedEvidence, ExpectedNeeds, Expected, Fact, FactOf, FixtureQuery } from '../conformance/model';
 import {
@@ -41,7 +44,6 @@ import {
   experimentalCauseAttribution,
   type CauseAttributionResult,
   experimentalQueryDecision,
-  experimentalQueryNeed,
   experimentalQueryEvidence,
   type QueryEvidenceResult,
   experimentalGapRelevance,
@@ -73,6 +75,7 @@ import {
   type PossibleCurrent,
   type S1Result,
   type S2Result,
+  experimentalQueryNeedFromRecords,
 } from '../../index';
 
 /** Trace facts that S1 decides (README "Trace-assertion vocabulary"). */
@@ -438,8 +441,8 @@ export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXT
     const contract = query.query.contract;
     const exp: AnyExpected = fx.expected;
     const facts = exp.traceAssertions ?? [];
-    // TEMPORARY P5.8: the stages called here still read today's JSON records, as the bridge writes them.
-    const raw = rawInput(fx.input);
+    // The stages are called here one by one, with the typed input as the typed entry points hand it on.
+    const raw = engineInput(fx.input);
     // Preview fixtures run through query-bound preview evaluation, from the fixture query as written.
     const pv = fx.kind === 'preview' ? previewFixtureQuery(query, raw) : null;
     const previewFields = pv ? checkPreviewExpectations(fx.expected as Expected['preview'], pv, report) : 0;
@@ -537,6 +540,11 @@ export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXT
     const causeRes: CauseAttributionResult | null = bound && typeof compiledQuery !== 'string' ? experimentalCauseAttribution({ package: compiledQuery, query: query.query.id, s4: bound }) : null;
     // The final Evidence<Boolean> over the same bound evaluation (§5.1): no decision, Needs or execution.
     const evRes: QueryEvidenceResult | null = bound && typeof compiledQuery !== 'string' ? experimentalQueryEvidence({ package: compiledQuery, query: query.query.id, s4: bound }) : null;
+    // T12 (card P6.1): for every fixture that reaches evidence, every record given is accounted for once.
+    if (bound && evRes) {
+      const evaluation = selectionEvaluation(bound)!;
+      for (const problem of t12Problems(raw.revisions, accountFor(evaluation.settings.sources, evaluation.s1, bound, evRes))) report.failures.push(`T12: ${problem}`);
+    }
     const boundKeys = new Map<string, KeySelection>((bound?.keys ?? []).map((k) => [`${k.key.source}/${k.key.localId}`, k] as const));
     const boundNodes = new Map<string, Extract<PossibleSelection, { kind: 'node' }>>();
     for (const k of bound?.keys ?? []) for (const p of k.possibilities) if (p.kind === 'node') boundNodes.set(showRev(p.node.revision) + (p.node.digest ? `#${p.node.digest}` : ''), p);
@@ -849,11 +857,7 @@ export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXT
     if (exp.needs && evRes && fx.kind === 'evaluation') {
       report.needApplicable += 1;
       report.obligationsUnchecked += exp.needs.obligations.length;
-      const r = experimentalQueryNeed({
-        package: compiledQuery as CompiledPackage,
-        query: query.query.id,
-        ...raw,
-      });
+      const r = experimentalQueryNeedFromRecords({ package: compiledQuery as CompiledPackage, query: query.query.id, ...fx.input });
       const problems: string[] = [];
       if (!isDeepStrictEqual(r.queryEvidence, evRes)) problems.push('Need evaluation differs from the query-bound evaluation');
       const want = exp.needs.evidence;

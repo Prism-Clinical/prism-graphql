@@ -10,7 +10,6 @@
 import {
   compileTextPreview,
   experimentalNeedIdentity,
-  experimentalQueryNeed as qn,
   QueryNeedConfigurationError,
   type CompiledPackage,
   type JsonValue,
@@ -19,6 +18,9 @@ import {
   type QueryNeedResult,
 } from '../index';
 import { COMPLETE, CTX, PKG, fail as failure, pkg, query, rev, snap, source, type J } from './support/s6-records';
+// The engine's own functions, which are no longer part of the public API (card P5.8).
+import { queryNeed as qn } from '../need';
+import { needTyped } from './support/typed-records';
 
 const SNAP1 = snap([]); // §6.3 row 1: no records, no coverage statement
 const SNAP2 = snap([], [failure('f1', { sources: ['s2'], appliesTo: { snapshot: 'snap-2' } })], 'snap-2'); // row 2: failure f1 on s2
@@ -28,7 +30,9 @@ const SNAP3 = { ...snap([{ ...COMPLETE, appliesTo: { snapshot: 'snap-3' } }], []
 
 type Over = Partial<Record<keyof QueryNeedInput, unknown>>;
 const input = (over: Over = {}): QueryNeedInput => ({ package: PKG, query: 'q', revisions: [], retractions: [], snapshot: SNAP1, ...CTX, ...over } as QueryNeedInput);
-const run = (over: Over = {}) => qn(input(over));
+/** P5.7b: well-formed input goes through the typed entry point; `qn` stays for input that is bad JSON. */
+const typedRun = (inp: QueryNeedInput) => needTyped(inp.package, inp.query, inp);
+const run = (over: Over = {}) => typedRun(input(over));
 const evidenceNeed = (r: QueryNeedResult) => {
   if (r.need.kind !== 'evidence') throw new Error(`expected an evidence Need, got ${JSON.stringify(r.need)}`);
   return r.need;

@@ -256,7 +256,7 @@ export interface CompiledProgram<C extends QueryContract = QueryContract> {
    * program, which has none. A case's `program` line is checked against it (R-CASE-8).
    */
   readonly libraryVersion?: string;
-  /** `ppl-2` for a text program (card P4.6). `ppl-1` for a JSON one (TEMPORARY P5.8). Part of the identity of an evidence rule. */
+  /** `ppl-2` for a text program (card P4.6). `ppl-1` for a JSON one (TEMPORARY P5.9). Part of the identity of an evidence rule. */
   readonly languageVersion: 'ppl-1' | 'ppl-2';
   readonly capabilityProfileVersion: 'ppl-core-v0';
   readonly applicabilityId: string;

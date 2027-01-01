@@ -19,6 +19,7 @@ import {
 } from '../index';
 import { gerd, uti } from './support/programs';
 import { oldForm } from '../s1/payload';
+import { typedContent, typedStatements, withTypedContent, withTypedParent } from './support/typed-records';
 import { sha } from './support/digest';
 
 const TEXT = { G: gerd, H: uti };
@@ -97,7 +98,7 @@ const base = (requests: unknown[]): State => ({ content: N, requests, registry: 
 /** A genuine B4 result for request `requestId` (found in state.requests) at state.content. */
 function validation(pkg: CompiledPackage, s: State, requestId: string, responseId: string, answer: string, subject = 'P1') {
   const req = (s.requests as { requestId: string }[]).find((r) => r.requestId === requestId) as unknown as { requestId: string } & ReturnType<typeof binding>;
-  return validate({
+  return validate(withTypedContent({
     package: pkg,
     subject,
     contextEpisode: { known: 'E1' },
@@ -109,7 +110,7 @@ function validation(pkg: CompiledPackage, s: State, requestId: string, responseI
     registry: json(s.registry),
     actor: { actorId: ACTOR, grants: ['P1', 'P2', 'P3', ''].map((x) => ({ action: 'respond-assessment', subject: x })) },
     submission: { envelope: 'ppl-assessment-response/1', requestId, responseId, binding: { needKey: req.needKey, descriptorDigest: req.descriptorDigest, originSnapshot: req.originSnapshot }, answer },
-  } as AssessmentValidationInput);
+  } as AssessmentValidationInput));
 }
 function accept(pkg: CompiledPackage, s: State, requestId: string, responseId: string, answer: string, subject = 'P1') {
   const r = validation(pkg, s, requestId, responseId, answer, subject);
@@ -117,7 +118,7 @@ function accept(pkg: CompiledPackage, s: State, requestId: string, responseId: s
   return r;
 }
 const run = (pkg: CompiledPackage, s: State, accepted: unknown[], next: unknown = statements('snap-2'), over: object = {}) =>
-  nextInput({ package: pkg, parent: json(s.content), requests: json(s.requests), registry: json(s.registry), accepted, next, ...over } as never);
+  nextInput(withTypedParent({ package: pkg, parent: json(s.content), requests: json(s.requests), registry: json(s.registry), accepted, next, ...over }) as never);
 const rejects = (f: () => unknown, message: RegExp) => {
   expect(f).toThrow(AssessmentSnapshotConfigurationError);
   expect(f).toThrow(message);
@@ -359,6 +360,13 @@ describe('strict input, atomicity, immutability', () => {
   it('-0 is rejected before fingerprinting, in new statements and in parent content', () => {
     rejects(() => run(PKG.G, SG, [a], { ...statements('snap-2'), failures: [{ id: 'f', attempt: -0, appliesTo: { snapshot: 'snap-2' }, outcome: 'Failed' }] }), /-0/);
     rejects(() => run(PKG.G, SG, [a], statements('snap-2'), { parent: { ...json(N), revisions: [{ x: -0 }] } }), /-0/);
+  });
+  it('-0 in a typed statement is not refused: a value that cannot be read is kept as malformed, which is unknown', () => {
+    const failure = { id: 'f', attempt: -0, appliesTo: { snapshot: 'snap-2' }, outcome: 'Failed' };
+    const next = typedStatements({ ...statements('snap-2'), failures: [failure] });
+    expect((next.failures[0] as unknown as { attempt: unknown }).attempt).toEqual({ state: 'malformed', kind: 'number', text: '0' });
+    const out = nextInput({ package: PKG.G, parent: typedContent(json(N)), requests: json(SG.requests), registry: json(SG.registry), accepted: [a], next } as never);
+    expect(out.snapshot.id).toBe('snap-2');
   });
   it('a failing batch leaves caller data unchanged and unfrozen; a success is deep-frozen and detached', () => {
     const input = { package: PKG.G, parent: json(N), requests: json(SG.requests), registry: json(SG.registry), accepted: [a, { ...a }], next: statements('snap-2') };

@@ -15,8 +15,6 @@ import {
   compileTextPreview,
   experimentalEvaluateCriteria,
   experimentalEvaluatePreviewQuery,
-  experimentalExecuteFromRawRecords,
-  experimentalExecutePreviewFromRawRecords as previewFromRaw,
   type RawPreviewSingleQueryResult,
   experimentalExecutePreviewWithSuppliedQueryResults,
   experimentalGapRelevance,
@@ -31,15 +29,20 @@ import {
   type RawPreviewResult,
   type SuppliedEvidence,
 } from '../index';
+// The engine's own functions, which are no longer part of the public API (card P5.8).
+import { executeFromRawRecords as experimentalExecuteFromRawRecords, executePreviewFromRawRecords as previewFromRaw } from '../execute/raw';
 import { PROGRAM_DIR } from './support/program-runner';
 import { COMPLETE, CTX, REFUTING, SUPPORTING, T, evidence as rule, fail, pkg as compiled, rev, show, snap, source as text, type J } from './support/s6-records';
+import { executeTyped, previewTyped } from './support/typed-records';
 
 /** This file covers one-query previews: the result narrowed to the one-query shape (multi-query: raw-multi-query-preview.test.ts). */
-const experimentalExecutePreviewFromRawRecords = (pkg: PreviewPackage, inp: Parameters<typeof previewFromRaw>[1]): RawPreviewSingleQueryResult => {
-  const r = previewFromRaw(pkg, inp);
+const one = (r: ReturnType<typeof previewFromRaw>): RawPreviewSingleQueryResult => {
   if (r.scope !== 'one-query-program-preview-from-raw-records') throw new Error(`expected the one-query shape, got ${r.scope}`);
   return r;
 };
+/** Only for input that is bad JSON (card P5.8b removes this way in). */
+const experimentalExecutePreviewFromRawRecords = (pkg: PreviewPackage, inp: Parameters<typeof previewFromRaw>[1]): RawPreviewSingleQueryResult => one(previewFromRaw(pkg, inp));
+const previewOne = (pkg: PreviewPackage, inp: J): RawPreviewSingleQueryResult => one(previewTyped(pkg, inp));
 
 // P5.6: the programs are text. Each statement is written out; `source` adds one `undecided` statement for each item named.
 const TYPES: Record<string, string> = { 'H-C': 'Evidence', 'H-U': 'Urgency' };
@@ -82,7 +85,9 @@ const complete = (r: RawPreviewSingleQueryResult): RawPreviewCompleteResult => {
   if (r.queryAuthoring !== 'Complete') throw new Error(`expected the complete-query branch, got ${r.queryAuthoring}`);
   return r;
 };
-const run = (revisions: J[], snapshot?: EvaluationSnapshot, pkg: PreviewPackage = PKG) => complete(experimentalExecutePreviewFromRawRecords(pkg, input(revisions, snapshot)));
+const run = (revisions: J[], snapshot?: EvaluationSnapshot, pkg: PreviewPackage = PKG) => complete(previewOne(pkg, input(revisions, snapshot)));
+/** For records that are bad JSON, which no typed record can hold. */
+const runRaw = (revisions: J[], snapshot?: EvaluationSnapshot, pkg: PreviewPackage = PKG) => complete(experimentalExecutePreviewFromRawRecords(pkg, input(revisions, snapshot)));
 
 const node = (localId: string, revision = '1', digest?: string): NodeRef => ({ revision: { source: 's1', localId, revision }, ...(digest ? { digest } : {}) });
 const marker = (...holes: string[]) => ({ marker: { holes } });
@@ -157,7 +162,7 @@ describe('raw-input preview, complete query: patient evidence beside unrelated a
       expect([r.markers, r.inspectable]).toEqual([PKG.markers, PKG.inspectable]);
     }
     // Unresolved patient evidence is the Complete branch; an authoring hole is the Incomplete branch.
-    const holed = experimentalExecutePreviewFromRawRecords(EST_HOLE, input([]));
+    const holed = previewOne(EST_HOLE, input([]));
     expect([holed.queryAuthoring, holed.snapshotStatements, holed.publication]).toEqual(['Incomplete', 'ValidatedNotRead', 'Blocked']);
     expect(holed.outputs['q']).toEqual({ ...marker('H-E'), stagesRun: ['S1', 'S2', 'S3', 'S4', 'S5'] });
     expect(traceOf(run([]), 'q').result).toBe('Unresolved{Missing}');
@@ -169,7 +174,7 @@ describe('raw-input preview, complete query: patient evidence beside unrelated a
     const cases: [J[], EvaluationSnapshot?][] = [[[SUPPORTING]], [[REFUTING]], [[]], [[REFUTING, SUPPORTING]], [[SUPPORTING], snap([COMPLETE], [fail('f1')])], [[SUPPORTING, rev('r4', { assertion: 'Denied', encounter: undefined })]]];
     for (const [records, sn] of cases) {
       const p = run(records, sn);
-      const n = experimentalExecuteFromRawRecords(EQUIVALENT, input(records, sn));
+      const n = executeTyped(EQUIVALENT, input(records, sn));
       if (n.scope !== 'one-query-program-from-raw-records') throw new Error(n.scope);
       expect(p.queryEvidence).toEqual(n.queryEvidence);
       for (const k of ['q', 'pv', 'p2']) expect(p.outputs[k]).toEqual(n.outputs[k]);
@@ -208,7 +213,7 @@ describe('raw-input preview, complete query: patient evidence beside unrelated a
   it('13. interleaved normal and preview evaluations with identical IDs keep their own evidence', () => {
     const denied = [rev('r1', { assertion: 'Denied' })];
     const a = run([SUPPORTING]);
-    const n = experimentalExecuteFromRawRecords(EQUIVALENT, input(denied));
+    const n = executeTyped(EQUIVALENT, input(denied));
     const b = run([SUPPORTING], snap([COMPLETE], [fail('f1')]));
     const a2 = run([SUPPORTING]);
     expect(view(a)['f']).toEqual([TRUE, ['s1/r1@1']]);
@@ -236,7 +241,7 @@ describe('raw-input preview, complete query: patient evidence beside unrelated a
     (records[1]!['key'] as J)['localId'] = 'changed';
     (sn.coverage as J[]).length = 0;
     expect(JSON.stringify(r)).toBe(before);
-    expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'inspectable', 'markers', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'publication', 'query', 'queryAuthoring', 'queryEvidence', 'remainingScope', 'scope', 'snapshot', 'snapshotStatements', 'stagesRun', 'trace'].sort());
+    expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'inspectable', 'markers', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'publication', 'query', 'queryAuthoring', 'queryEvidence', 'recordAccounting', 'remainingScope', 'scope', 'snapshot', 'snapshotStatements', 'stagesRun', 'trace'].sort());
     expect(r.remainingScope).toMatch(/Programs with zero queries, Needs and acquisition are not executed/);
     expect(JSON.stringify(r)).not.toMatch(/"previewQuery"|"needs"|"acquisition"/);
   });
@@ -257,7 +262,7 @@ describe('raw-input preview, complete query: ownership of the preview selection'
     bad(JSON.parse(JSON.stringify(PKG)), ok, /produced by experimentalCompilePreview/);
     bad({ ...PKG }, ok, /produced by experimentalCompilePreview/);
     bad({ ...PKG, kind: 'CompiledPackage' }, ok, /produced by experimentalCompilePreview/);
-    bad(EQUIVALENT, ok, /a CompiledPackage is executed by experimentalExecuteFromRawRecords/);
+    bad(EQUIVALENT, ok, /a CompiledPackage is executed by experimentalExecuteFromRecords/);
     expect(() => experimentalExecuteFromRawRecords({ ...PKG, kind: 'CompiledPackage' } as never, ok)).toThrow(RawExecutionConfigurationError);
     expect(() => experimentalExecuteFromRawRecords(PKG as never, ok)).toThrow(/preview packages are not executed here/);
     // The public query-bound stages keep rejecting a PreviewPackage, even with a complete query.
@@ -300,7 +305,7 @@ describe('raw-input preview, complete query: ownership of the preview selection'
     throws(() => sel(EST_HOLE), /has an authoring hole; only a complete query is evaluated/);
     throws(() => sel(WHOLE), /has an authoring hole; only a complete query is evaluated/);
     throws(() => sel(PKG, 'pv'), /is not an EvidenceQuery/);
-    for (const pkg of [EST_HOLE, WHOLE]) expect(experimentalExecutePreviewFromRawRecords(pkg, ok).queryAuthoring).toBe('Incomplete');
+    for (const pkg of [EST_HOLE, WHOLE]) expect(previewOne(pkg, ok).queryAuthoring).toBe('Incomplete');
   });
 
   it('17. caller-supplied results, markers, stage outputs and authored-setting overrides remain rejected', () => {
@@ -316,9 +321,9 @@ describe('raw-input preview, complete query: ownership of the preview selection'
 
   it('10, 20. holed preview, normal raw execution, isolated execution and PPL-04 are unchanged', () => {
     // Holed queries: unchanged partial path, snapshot statements not read (a failure changes nothing).
-    const w = experimentalExecutePreviewFromRawRecords(WHOLE, input([SUPPORTING], snap([COMPLETE], [fail('f1')])));
+    const w = previewOne(WHOLE, input([SUPPORTING], snap([COMPLETE], [fail('f1')])));
     expect([w.queryAuthoring, w.stagesRun, w.outputs['q'], w.outputs['f'], w.outputs['ph']]).toEqual(['Incomplete', [], { ...marker('H-C'), stagesRun: [] }, { status: marker('H-C'), urgency: marker('H-U') }, marker('H-C', 'H-S')]);
-    expect(experimentalExecutePreviewFromRawRecords(EST_HOLE, input([SUPPORTING], snap([COMPLETE], [fail('f1')])))).toEqual(experimentalExecutePreviewFromRawRecords(EST_HOLE, input([SUPPORTING])));
+    expect(previewOne(EST_HOLE, input([SUPPORTING], snap([COMPLETE], [fail('f1')])))).toEqual(previewOne(EST_HOLE, input([SUPPORTING])));
     // Isolated preview of the same package with the computed evidence supplied: same program values.
     const r = run([REFUTING, SUPPORTING]);
     const e = r.queryEvidence.evidence;
@@ -334,12 +339,12 @@ describe('raw-input preview, complete query: ownership of the preview selection'
     }
     expect(r.trace.filter((t) => t.output !== 'q')).toEqual(iso.trace.filter((t) => t.output !== 'q'));
     // Normal raw execution of a compiled program is unchanged.
-    expect((experimentalExecuteFromRawRecords(EQUIVALENT, input([SUPPORTING])).outputs['f'] as J).status).toEqual(TRUE);
+    expect((executeTyped(EQUIVALENT, input([SUPPORTING])).outputs['f'] as J).status).toEqual(TRUE);
     expect(compileText(source(), 'x.ppl').outcome).toBe('CompileFailure');
     // PPL-04 (whole-contract hole) still previews on the incomplete branch.
     const ex = JSON.parse(readFileSync(join(PROGRAM_DIR, 'examples', 'PPL-04.json'), 'utf8')) as J;
     const i = ex.input;
-    const p4 = experimentalExecutePreviewFromRawRecords(preview(readFileSync(join(__dirname, 'programs', 'examples', 'PPL-04.ppl'), 'utf8')), {
+    const p4 = previewOne(preview(readFileSync(join(__dirname, 'programs', 'examples', 'PPL-04.ppl'), 'utf8')), {
       subject: i.context.subject, revisions: i.records, retractions: i.retractions, contextEncounter: i.context.encounter, contextEpisode: i.context.episode,
       snapshot: { id: i.snapshot, coverage: i.coverage, failures: i.failures, rejectedItems: i.rejectedItems },
     });
@@ -385,7 +390,7 @@ describe('raw-input preview: one stable evaluation input, shared with normal exe
         },
       });
     };
-    const r = run([flipping()]);
+    const r = runRaw([flipping()]);
     expect(descriptorReads).toBe(1);
     expect(r.queryEvidence.evidence).toEqual(run([rev('r1')]).queryEvidence.evidence);
     const h = experimentalExecutePreviewFromRawRecords(EST_HOLE, input([flipping()]));
@@ -413,7 +418,7 @@ describe('raw-input preview: one stable evaluation input, shared with normal exe
     expect(h.previewQuery).toEqual(experimentalEvaluatePreviewQuery({ ...CTX, revisions: records as JsonValue[], retractions: [], package: EST_HOLE, query: 'q' }));
 
     // Complete query: evidence equals the bound stages run directly over the originals.
-    const c = run(records);
+    const c = runRaw(records);
     expect(c.queryEvidence).toEqual(experimentalQueryEvidence({ package: PKG as never, query: 'q', s4: selectForPreviewCompleteQuery(PKG, 'q', input(records), thrower) }));
 
     // Caller-owned objects are neither frozen nor changed.

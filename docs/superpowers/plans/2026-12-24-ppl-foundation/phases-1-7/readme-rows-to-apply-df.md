@@ -9,3 +9,4 @@ Only the coordinator edits the README table. These are the rows it needs for the
 | P6.7t | Results in words, in a care plan, without the provider's answers | P6.7m, P6.7s | R | locked |
 | P6.7u | The provider answers with a value of an enum | P6.5, P6.7, P6.7t | R | locked |
 | P6.7v | A result that is not final is a question for the provider, by default | P6.7m, P6.7u, P6.11 | R | locked |
+

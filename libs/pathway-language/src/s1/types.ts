@@ -57,9 +57,9 @@ export interface S1Input {
   /** Only the schematic nonclinical rule of contract §1.3 is supported. */
   readonly authorityRule: typeof DEMO_AUTHORITY_RULE;
   /**
-   * Typed records (card P3.10), which S1 reads itself. TEMPORARY P5.8: a JSON value is still taken as a raw
-   * occurrence, because the entry points that are not typed yet (assessment, Needs, the raw-record functions)
-   * pass JSON. Never mutated.
+   * Typed records (card P3.10), which S1 reads itself. TEMPORARY (P5.8b): a JSON value is still taken as a raw
+   * occurrence, because the stage tests pass JSON. The entry points of the public API pass typed records only
+   * (card P5.8). Never mutated.
    */
   readonly revisions: readonly (AnyRecord | JsonValue)[];
   readonly retractions: readonly (Retraction | JsonValue)[];

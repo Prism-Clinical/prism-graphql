@@ -18,10 +18,9 @@ import {
   DEMO_AUTHORITY_RULE,
   experimentalCompile,
   experimentalCompilePreview,
-  experimentalExecuteFromRawRecords,
   experimentalExecuteFromRecords,
-  experimentalExecutePreviewFromRawRecords,
   experimentalExecutePreviewFromRecords,
+  experimentalQueryNeedFromRecords,
   experimentalResolveRevisionHistory,
   malformed,
   present,
@@ -33,8 +32,11 @@ import {
   type RecordInput,
   type UnreadValue,
 } from '../../index';
+// The engine's own functions, which are no longer part of the public API (card P5.8).
+import { executeFromRawRecords, executePreviewFromRawRecords } from '../../execute/raw';
+import { queryNeed } from '../../need';
 import { idHash } from '../../identity/encode';
-import { rawInput } from '../../record/bridge';
+import { engineInput } from '../../execute/from-records';
 import { detach } from '../../compile/registry';
 import { canonicalJson, oldRecord, oldStatement, payloadIdentity, readChoice, readCodes, retainedPayload } from '../../s1/payload';
 import { recordDate, type RecordDate } from '../../time';
@@ -123,17 +125,41 @@ describe('the 13 scenarios: the typed entry points give the raw-record results',
   it.each(SCENARIOS)('%s, %s, %s', (program, previewProgram, scenario) => {
     const s = load(scenario);
     const result = experimentalExecuteFromRecords({ package: compiled(program), ...typed(s) });
-    expect(result).toEqual(experimentalExecuteFromRawRecords(compiled(program), raw(s)));
+    expect(result).toEqual(executeFromRawRecords(compiled(program), raw(s)));
     expect(result.outcome).toBe('Executed');
     const shown = experimentalExecutePreviewFromRecords({ package: preview(previewProgram), ...typed(s) });
-    expect(shown).toEqual(experimentalExecutePreviewFromRawRecords(preview(previewProgram), raw(s)));
+    expect(shown).toEqual(executePreviewFromRawRecords(preview(previewProgram), raw(s)));
+  });
+});
+
+describe('P5.7b: the typed entry point for the Need of one query gives the raw-record result', () => {
+  const queries = (pkg: { declarations: readonly { kind: string; id: string }[] }) => pkg.declarations.filter((d) => d.kind === 'EvidenceQuery').map((d) => d.id);
+  it.each(SCENARIOS)('%s, %s, %s', (program, _preview, scenario) => {
+    const s = load(scenario);
+    const pkg = compiled(program);
+    expect(queries(pkg).length).toBeGreaterThan(0);
+    for (const query of queries(pkg)) {
+      const need = experimentalQueryNeedFromRecords({ package: pkg, query, ...typed(s) });
+      expect(need).toEqual(queryNeed({ package: pkg, query, ...(raw(s) as object) } as never));
+    }
+  });
+  it('both kinds of Need are among them', () => {
+    const kinds = SCENARIOS.flatMap(([program, , scenario]) => queries(compiled(program)).map((query) => experimentalQueryNeedFromRecords({ package: compiled(program), query, ...typed(load(scenario)) }).need.kind));
+    expect([...new Set(kinds)].sort()).toEqual(['evidence', 'none']);
+  });
+  it('a field it does not take is refused and named; a preview package is refused as by the raw function', () => {
+    const s = load('try/scenarios/established.json');
+    const pkg = compiled(PROGRAM);
+    expect(() => experimentalQueryNeedFromRecords({ package: pkg, query: queries(pkg)[0]!, ...typed(s), revisions: [] } as never)).toThrow(RecordBridgeError);
+    expect(() => experimentalQueryNeedFromRecords({ package: pkg, query: queries(pkg)[0]!, ...typed(s), revisions: [] } as never)).toThrow(/unexpected input field\(s\) revisions; the typed entry point takes package, context, records, retractions, snapshot, query/);
+    expect(() => experimentalQueryNeedFromRecords({ package: preview('try/programs/schematic-preview.ppl.json') as never, query: 'q', ...typed(s) })).toThrow(/preview packages are rejected/);
   });
 });
 
 const PROGRAM = 'try/programs/schematic.ppl.json';
 const ESTABLISHED = load('try/scenarios/established.json');
 const runTyped = (records: EvidenceRecord[], s: Json = ESTABLISHED) => experimentalExecuteFromRecords({ package: compiled(PROGRAM), ...typed(s, records) }) as Json;
-const runRaw = (records: Json[], s: Json = ESTABLISHED) => experimentalExecuteFromRawRecords(compiled(PROGRAM), raw({ ...s, records })) as Json;
+const runRaw = (records: Json[], s: Json = ESTABLISHED) => executeFromRawRecords(compiled(PROGRAM), raw({ ...s, records })) as Json;
 const status = (result: Json) => result.outputs['f.demo'].status;
 const BASE: Json = ESTABLISHED.records[0];
 
@@ -161,10 +187,15 @@ describe('T8: a field that is absent or malformed never gives yes or no when the
       const { [name]: _, ...without } = BASE;
       check(absent, without);
     });
-    it.each(KINDS)('malformed %s', (_kind, given, sent) => check(malformed(given), { ...BASE, [name]: sent }));
+    // Any text is a value that a text field allows, so it cannot be stated as malformed (card P3.2a).
+    const anyText = ['recordType', 'subject', 'episode', 'encounter'].includes(name);
+    it.each(KINDS)('malformed %s', (kind, given, sent) => {
+      if (kind === 'text' && anyText) expect(() => runTyped([{ ...typedRecord(BASE), [name]: malformed(given) }])).toThrow(/is stated as malformed, and it holds a value that the field allows: Maybe/);
+      else check(malformed(given), { ...BASE, [name]: sent });
+    });
   });
 
-  it.each(KINDS)('a malformed %s part of a code', (_kind, given, sent) => {
+  it.each(KINDS.filter(([kind]) => kind !== 'text'))('a malformed %s part of a code', (_kind, given, sent) => {
     const result = runTyped([{ ...typedRecord(BASE), concept: present([{ system: present('demo-cs'), code: malformed(given) }]) }]);
     expect(result).toEqual(runRaw([{ ...BASE, concept: { system: 'demo-cs', code: sent } }]));
     expect(status(result).value).toBe('Unknown');
@@ -191,7 +222,8 @@ describe('structures and numbers', () => {
   });
   it('names and texts that need quotes, an empty tuple and an empty list come back as they were', () => {
     const odd = { 'a b': "it's", '__proto__': '\n\u0001\\', c: {}, d: [], e: [[false]], f: -0.5 };
-    const given: UnreadValue = { members: { 'a b': "it's", '__proto__': '\n\u0001\\', c: { members: {} }, d: [], e: [[false]], f: { number: '-0.5' } } };
+    // `__proto__` in an object literal sets the prototype and makes no member, so the member is made by JSON.parse, as for the raw record below.
+    const given: UnreadValue = { members: { ...JSON.parse('{"__proto__":"\\n\\u0001\\\\"}'), 'a b': "it's", c: { members: {} }, d: [], e: [[false]], f: { number: '-0.5' } } };
     expect(withAuthor(given)).toEqual(runRaw([{ ...BASE, author: JSON.parse(JSON.stringify(odd).replace('{', '{"__proto__":"\\n\\u0001\\\\",')) }]));
   });
   const s1Of = (...revisions: EvidenceRecord[]) =>
@@ -226,7 +258,9 @@ describe('structures and numbers', () => {
     const reasons = (change: Partial<EvidenceRecord>) =>
       JSON.stringify(s1Of(buildRecord(typedRecord(BASE)), buildRecord({ ...typedRecord(BASE), revision: '2', ...change })).keys[0]!.activeDefects);
     expect(reasons({ supersedes: number })).toEqual(reasons({ supersedes: malformed([]) }));
-    expect(reasons({ supersedes: number })).not.toEqual(reasons({ supersedes: malformed({ members: {} }) }));
+    // An object without members is what a present reference with every part absent is, so it is not malformed (card P3.2a).
+    expect(reasons({ supersedes: number })).not.toEqual(reasons({ supersedes: present({ source: absent, localId: absent, revision: absent }) }));
+    expect(() => reasons({ supersedes: malformed({ members: {} }) })).toThrow(/holds a value that the field allows/);
   });
   it.each([['1e21', 1e21], ['0.0000001', 1e-7]] as const)('a JSON record and a typed one that hold %s are one record, and its text has the normal form', (number, json) => {
     const typedOne = buildRecord({ ...typedRecord(BASE), assertion: malformed({ number }) });
@@ -445,7 +479,7 @@ describe('only what the builder made is accepted', () => {
 
 describe('identity (card P3.1, through the bridge)', () => {
   const copy = (extra: Partial<EvidenceRecord>): EvidenceRecord => ({ ...typedRecord(BASE), ...extra });
-  const bridged = (record: EvidenceRecord) => oldRecord(rawInput(typed(ESTABLISHED, [record])).revisions[0] as EvidenceRecord).old as Json;
+  const bridged = (record: EvidenceRecord) => oldRecord(engineInput(typed(ESTABLISHED, [record])).revisions[0] as EvidenceRecord).old as Json;
   const identity = (record: EvidenceRecord) => payloadIdentity(bridged(record), 'revision').digest;
   it('two records that differ only in unrecognized text have the same identity', () => {
     const first = copy({ unrecognized: [unrecognized('note', 'first')] });
@@ -463,7 +497,7 @@ describe('identity (card P3.1, through the bridge)', () => {
   it('two coverage statements that differ only in unrecognized text are different', () => {
     const coverage = (text: string) => buildCoverage({ ...(statement(ESTABLISHED.coverage[0], [...STATEMENT, 'status', 'attestedBy']) as any), unrecognized: [unrecognized('note', text)] });
     const good = typed(ESTABLISHED);
-    const [first, again, second] = rawInput({ ...good, snapshot: buildSnapshot({ ...good.snapshot, coverage: ['first', 'first', 'second'].map(coverage) }) }).snapshot!.coverage.map((s) => oldStatement(s as never));
+    const [first, again, second] = engineInput({ ...good, snapshot: buildSnapshot({ ...good.snapshot, coverage: ['first', 'first', 'second'].map(coverage) }) }).snapshot!.coverage.map((s) => oldStatement(s as never));
     expect(canonicalJson(first!)).toBe(canonicalJson(again!));
     expect(canonicalJson(first!)).not.toBe(canonicalJson(second!));
     expect(first).toEqual({ ...ESTABLISHED.coverage[0], note: 'first' });

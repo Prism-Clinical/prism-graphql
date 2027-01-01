@@ -26,7 +26,7 @@ import {
   type PreviewQueryResult,
   type PreviewRecord,
 } from '../index';
-import { rawInput } from '../record/bridge';
+import { engineInput } from '../execute/from-records';
 import { previewFixture } from './conformance';
 import { location } from './support/programs';
 import { evidence, source as text } from './support/s6-records';
@@ -124,7 +124,7 @@ function fixture(id: string) {
   const fx = previewFixture(id);
   const inline = fx.query;
   const pkg = preview(FIXTURE[id]!);
-  const { snapshot: _unread, ...raw } = rawInput(fx.input);
+  const { snapshot: _unread, ...raw } = engineInput(fx.input);
   const result = experimentalEvaluatePreviewQuery({ package: pkg, query: inline.query.id, ...raw });
   return { fx, pkg, result, stagesRun: fx.expected.traceAssertions.flatMap((t) => (t.fact === 'stagesRun' ? [t.value] : []))[0] };
 }

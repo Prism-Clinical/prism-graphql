@@ -1,32 +1,33 @@
 /**
  * EXPERIMENTAL, NONCLINICAL. The raw-execution configuration-error boundary: expected input failures
- * from any stage leave `experimentalExecuteFromRawRecords` as RawExecutionConfigurationError and
- * `experimentalExecutePreviewFromRawRecords` as RawPreviewConfigurationError, with the stage error kept
+ * from any stage leave `executeFromRawRecords` as RawExecutionConfigurationError and
+ * `executePreviewFromRawRecords` as RawPreviewConfigurationError, with the stage error kept
  * as `cause`. Errors already of the boundary type and unexpected defects propagate as the same object.
  * Core regressions use real malformed context bindings; fault injection only where noted.
  */
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as boundModule from '../bound';
 import * as evidenceModule from '../s6/evidence';
+import * as fromRecords from '../execute/from-records';
 import {
   EncounterCheckConfigurationError,
   EpisodeCheckConfigurationError,
   compileText,
   compileTextPreview,
-  experimentalExecuteFromRawRecords,
-  experimentalExecutePreviewFromRawRecords,
   RawExecutionConfigurationError,
   RawPreviewConfigurationError,
   SelectionConfigurationError,
 } from '../index';
+// The engine's own functions, which are no longer part of the public API (card P5.8).
+import { executeFromRawRecords, executePreviewFromRawRecords } from '../execute/raw';
 import { EXIT, run } from '../try/try-ppl';
+import { executeTyped, previewTyped } from './support/typed-records';
 
 const ROOT = join(__dirname, '..', '..');
 type Json = { [k: string]: any }; // test documents are untyped JSON
 const load = (p: string): Json => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
-// P5.6: the programs are the text files beside the JSON ones. The command-line tests below still name the JSON files (the command moves at P5.8).
+// P5.6: the programs are the text files beside the JSON ones.
 const text = (p: string): string => readFileSync(join(ROOT, p), 'utf8');
 const SCHEMATIC = text('try/programs/schematic.ppl');
 const MIXED = text('try/programs/schematic-preview.ppl');
@@ -93,7 +94,7 @@ describe('malformed context bindings leave through the entry point own boundary 
   for (const m of MALFORMED) {
     for (const [what, pkg] of normal) {
       it(`normal, ${what}: malformed ${m.name} → RawExecutionConfigurationError, stage error as cause`, () => {
-        const e = thrown(() => experimentalExecuteFromRawRecords(pkg(), input(m.ctx))) as Error;
+        const e = thrown(() => executeFromRawRecords(pkg(), input(m.ctx))) as Error;
         expect(e).toBeInstanceOf(RawExecutionConfigurationError);
         expect(e.message).toBe(m.message);
         expect(e.cause).toBeInstanceOf(m.stage);
@@ -102,7 +103,7 @@ describe('malformed context bindings leave through the entry point own boundary 
     }
     for (const [what, pkg] of previews) {
       it(`preview, ${what}: malformed ${m.name} → RawPreviewConfigurationError, stage error as cause`, () => {
-        const e = thrown(() => experimentalExecutePreviewFromRawRecords(pkg(), input(m.ctx))) as Error;
+        const e = thrown(() => executePreviewFromRawRecords(pkg(), input(m.ctx))) as Error;
         expect(e).toBeInstanceOf(RawPreviewConfigurationError);
         expect(e.message).toBe(m.message);
         expect(e.cause).toBeInstanceOf(m.stage);
@@ -111,15 +112,15 @@ describe('malformed context bindings leave through the entry point own boundary 
   }
 
   it('valid input still evaluates in every one of these shapes', () => {
-    expect(experimentalExecuteFromRawRecords(compiled(SCHEMATIC), input()).outputs['f.demo']).toMatchObject({ status: { value: 'True' } });
-    expect(experimentalExecuteFromRawRecords(compiled(TWO_COMPLETE), input()).outputs['f.both']).toMatchObject({ status: { value: 'True' } });
-    expect(experimentalExecutePreviewFromRawRecords(preview(SCHEMATIC), input()).outputs['f.demo']).toMatchObject({ status: { value: 'True' } });
-    expect(experimentalExecutePreviewFromRawRecords(preview(REFUTES_HOLE), input()).outputs['f.demo']).toMatchObject({ status: { marker: { holes: ['H-REFUTES'] } } });
-    expect(experimentalExecutePreviewFromRawRecords(preview(MIXED), input()).outputs['f.demo']).toMatchObject({ status: { value: 'True' } });
+    expect(executeTyped(compiled(SCHEMATIC), input()).outputs['f.demo']).toMatchObject({ status: { value: 'True' } });
+    expect(executeTyped(compiled(TWO_COMPLETE), input()).outputs['f.both']).toMatchObject({ status: { value: 'True' } });
+    expect(previewTyped(preview(SCHEMATIC), input()).outputs['f.demo']).toMatchObject({ status: { value: 'True' } });
+    expect(previewTyped(preview(REFUTES_HOLE), input()).outputs['f.demo']).toMatchObject({ status: { marker: { holes: ['H-REFUTES'] } } });
+    expect(previewTyped(preview(MIXED), input()).outputs['f.demo']).toMatchObject({ status: { value: 'True' } });
   });
 
   it('whole-contract hole: still no stage runs, so a malformed binding is not read (unchanged)', () => {
-    const r = experimentalExecutePreviewFromRawRecords(preview(WHOLE_HOLE), input({ episode: { known: 5 } })) as Json;
+    const r = executePreviewFromRawRecords(preview(WHOLE_HOLE), input({ episode: { known: 5 } })) as Json;
     expect(r.queryAuthoring).toBe('Incomplete');
     expect(r.previewQuery).toMatchObject({ contract: 'WholeContractHole', stagesRun: [] });
     expect(r.stagesRun).toEqual([]);
@@ -137,7 +138,7 @@ describe('a multi-query failure fails the whole call (fault injection)', () => {
       return real(i);
     });
     const ev = jest.spyOn(evidenceModule, 'queryEvidence');
-    const e = thrown(() => experimentalExecuteFromRawRecords(compiled(TWO_COMPLETE), input())) as Error;
+    const e = thrown(() => executeFromRawRecords(compiled(TWO_COMPLETE), input())) as Error;
     expect(calls).toBe(2);
     expect(ev).toHaveBeenCalledTimes(1);
     expect(e).toBeInstanceOf(RawExecutionConfigurationError);
@@ -149,10 +150,10 @@ describe('a multi-query failure fails the whole call (fault injection)', () => {
 describe('boundary errors are not wrapped again; defects propagate as the same object', () => {
   it('a boundary error raised by the entry point itself has no cause', () => {
     const extra = { ...(input() as Json), query: 'q.demo' };
-    const n = thrown(() => experimentalExecuteFromRawRecords(compiled(SCHEMATIC), extra as never)) as Error;
+    const n = thrown(() => executeFromRawRecords(compiled(SCHEMATIC), extra as never)) as Error;
     expect(n).toBeInstanceOf(RawExecutionConfigurationError);
     expect(n.cause).toBeUndefined();
-    const p = thrown(() => experimentalExecutePreviewFromRawRecords(preview(SCHEMATIC), extra as never)) as Error;
+    const p = thrown(() => executePreviewFromRawRecords(preview(SCHEMATIC), extra as never)) as Error;
     expect(p).toBeInstanceOf(RawPreviewConfigurationError);
     expect(p.cause).toBeUndefined();
   });
@@ -162,12 +163,12 @@ describe('boundary errors are not wrapped again; defects propagate as the same o
     jest.spyOn(boundModule, 'selectForQuery').mockImplementation(() => {
       throw n;
     });
-    expect(thrown(() => experimentalExecuteFromRawRecords(compiled(SCHEMATIC), input()))).toBe(n);
+    expect(thrown(() => executeFromRawRecords(compiled(SCHEMATIC), input()))).toBe(n);
     const p = new RawPreviewConfigurationError('already at the boundary');
     jest.spyOn(boundModule, 'selectForPreviewCompleteQuery').mockImplementation(() => {
       throw p;
     });
-    expect(thrown(() => experimentalExecutePreviewFromRawRecords(preview(SCHEMATIC), input()))).toBe(p);
+    expect(thrown(() => executePreviewFromRawRecords(preview(SCHEMATIC), input()))).toBe(p);
   });
 
   // A stage configuration error that only engine-built input could cause (here S4's) is a defect, not caller input.
@@ -180,33 +181,32 @@ describe('boundary errors are not wrapped again; defects propagate as the same o
       jest.spyOn(evidenceModule, 'queryEvidence').mockImplementation(() => {
         throw err;
       });
-      expect(thrown(() => experimentalExecuteFromRawRecords(compiled(SCHEMATIC), input()))).toBe(err);
-      expect(thrown(() => experimentalExecutePreviewFromRawRecords(preview(SCHEMATIC), input()))).toBe(err);
+      expect(thrown(() => executeFromRawRecords(compiled(SCHEMATIC), input()))).toBe(err);
+      expect(thrown(() => executePreviewFromRawRecords(preview(SCHEMATIC), input()))).toBe(err);
     });
   }
 });
 
 describe('try:ppl maps only the two boundary errors to exit 3', () => {
-  let dir: string;
-  beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'raw-config-'));
-  });
-  afterEach(() => rmSync(dir, { recursive: true, force: true }));
-  const scenarioWith = (ctx: Json) => {
-    const p = join(dir, 's.json');
-    writeFileSync(p, JSON.stringify({ ...ESTABLISHED, context: { ...ESTABLISHED.context, ...ctx } }));
-    return p;
-  };
+  // No case that the reader accepts has a context of the wrong shape, so the engine's refusal is put in its place
+  // (card P5.8; the JSON scenarios that reached it are gone).
+  const SCENARIO = 'try/scenarios/established.pplcase';
+  afterEach(() => jest.restoreAllMocks());
 
   it('normal → RawExecutionConfigurationError, preview → RawPreviewConfigurationError, exit 3', () => {
-    const file = scenarioWith({ episode: { known: 5 } });
-    const n = run(['--program', 'try/programs/schematic.ppl.json', '--scenario', file], ROOT);
+    jest.spyOn(fromRecords, 'executeFromRecords').mockImplementation(() => {
+      throw new RawExecutionConfigurationError('malformed evaluation episode {"known":5}');
+    });
+    const n = run(['--program', 'try/programs/schematic.ppl', '--scenario', SCENARIO], ROOT);
     expect(n.code).toBe(EXIT.configuration);
     expect(n.stdout).toBe('');
-    expect(n.stderr).toBe('configuration error (RawExecutionConfigurationError: the engine rejected this input; no evaluation happened): malformed evaluation episode {"known":5}\n');
-    const p = run(['--program', 'try/programs/schematic-preview.ppl.json', '--scenario', file, '--preview'], ROOT);
+    expect(n.stderr).toBe('configuration error (the engine rejected this input; no evaluation happened): malformed evaluation episode {"known":5}\n');
+    jest.spyOn(fromRecords, 'executePreviewFromRecords').mockImplementation(() => {
+      throw new RawPreviewConfigurationError('malformed evaluation episode {"known":5}');
+    });
+    const p = run(['--program', 'try/programs/schematic.ppl', '--scenario', SCENARIO, '--preview'], ROOT);
     expect(p.code).toBe(EXIT.configuration);
-    expect(p.stderr).toMatch(/^configuration error \(RawPreviewConfigurationError: .*malformed evaluation episode/);
+    expect(p.stderr).toMatch(/^configuration error \(.*malformed evaluation episode/);
   });
 
   it('any other error, a stage configuration error included, is not exit 3: run() rethrows it (main exits 70)', () => {
@@ -214,7 +214,7 @@ describe('try:ppl maps only the two boundary errors to exit 3', () => {
       jest.spyOn(evidenceModule, 'queryEvidence').mockImplementation(() => {
         throw err;
       });
-      expect(thrown(() => run(['--program', 'try/programs/schematic.ppl.json', '--scenario', 'try/scenarios/established.json'], ROOT))).toBe(err);
+      expect(thrown(() => run(['--program', 'try/programs/schematic.ppl', '--scenario', SCENARIO], ROOT))).toBe(err);
       jest.restoreAllMocks();
     }
   });
