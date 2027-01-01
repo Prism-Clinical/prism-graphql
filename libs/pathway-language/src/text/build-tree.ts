@@ -1,4 +1,5 @@
 import type { ParserRuleContext, TerminalNode, Token } from 'antlr4ng';
+import { quote } from '../quote';
 import { buildCondition, limitsIn } from './conditions';
 import type { PplCode, PplDiagnostic } from './diagnostic';
 import { buildEvidence } from './evidence';
@@ -293,7 +294,7 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
       };
       reportRepeats(asNames(node.covers), 'covers', report);
       // An item is its code-system name and its code together (R-LANG-17).
-      const items = node.codes.map(({ span: at, code, system }) => ({ span: at, key: JSON.stringify([system.value, code.value]), shown: `'${code.value}' from "${system.value}"` }));
+      const items = node.codes.map(({ span: at, code, system }) => ({ span: at, key: JSON.stringify([system.value, code.value]), shown: `${quote(code.value, "'")} from "${system.value}"` }));
       reportRepeats(items, 'codes', report);
       return node;
     }

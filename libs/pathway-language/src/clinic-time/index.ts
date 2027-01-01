@@ -3,8 +3,9 @@
  *
  * This is the only place where a UTC time becomes a clinic date. It never reads the clock, picks no zone by itself
  * and never uses the machine's own zone. The zone rules are the platform's, through `Intl.DateTimeFormat` given a
- * count of milliseconds. It imports part A and nothing else, and nothing in `src/` outside this folder imports it.
+ * count of milliseconds. It imports part A and `quote` for its message, and nothing in `src/` outside this folder imports it.
  */
+import { quote } from '../quote';
 import { daysBetween, FALLBACK_ZONE, isRefused, readDate, readOffsetTime, readPartialDate, recordDate } from '../time';
 import type { CalendarDate, Moment, PartialDate, RecordDate, Refused } from '../time';
 
@@ -19,7 +20,7 @@ const formats = new Map<string, Intl.DateTimeFormat>();
 export function checkZone(name: string): void {
   if (formats.has(name)) return;
   if (name !== FALLBACK_ZONE && (typeof name !== 'string' || !name.includes('/') || name.startsWith('Etc/'))) {
-    throw new RangeError(`A clinic's time zone is a region name such as America/New_York. ${JSON.stringify(name)} is not one.`);
+    throw new RangeError(`A clinic's time zone is a region name such as America/New_York. ${quote(name)} is not one.`);
   }
   // The platform throws a RangeError of its own for a name it does not know.
   const format = new Intl.DateTimeFormat('en-US', {

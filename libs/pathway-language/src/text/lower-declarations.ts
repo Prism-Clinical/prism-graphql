@@ -1,5 +1,6 @@
 import { NO_SAFETY_CHECKS } from '../compile/catalogue';
 import type { CompiledDeclaration, CompiledReference, Expr, QueryContract, RecommendationGroup, RecommendationSafety } from '../compile/types';
+import { quote } from '../quote';
 import { compareCodePoints } from '../s1/resolve';
 import type { ValueSetExpansion } from '../s2/types';
 import type { PplCode, PplDiagnostic } from './diagnostic';
@@ -91,7 +92,7 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
       const id = systemId(system);
       if (id === null) continue;
       if (!covered.includes(id)) {
-        report('SYNTAX_ERROR', system.span, `The code '${code.value}' is from "${system.value}", which this expansion does not cover. Add "${system.value}" after 'covers'.`);
+        report('SYNTAX_ERROR', system.span, `The code ${quote(code.value, "'")} is from "${system.value}", which this expansion does not cover. Add "${system.value}" after 'covers'.`);
         continue;
       }
       // R-LANG-17: one code written through two names for one code system is one code listed twice.
@@ -100,7 +101,7 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
       if (earlier === undefined) {
         seen.set(key, code);
         codes.push({ system: id, code: code.value });
-      } else report('SYNTAX_ERROR', code.span, `The code '${code.value}' of the code system '${id}' is listed twice in 'codes', through two names for that code system.`, earlier.span);
+      } else report('SYNTAX_ERROR', code.span, `The code ${quote(code.value, "'")} of the code system ${quote(id, "'")} is listed twice in 'codes', through two names for that code system.`, earlier.span);
     }
     if (pin === null || covered.includes(null)) {
       failed = true;
@@ -108,7 +109,7 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
     }
     const first = expansions.get(pin);
     if (first !== undefined) {
-      report('DUPLICATE_NAME', node.valueset.span, `The value set '${pin}' already has an expansion on line ${first.node.span.start.line}. A value set has one expansion.`, first.node.valueset.span);
+      report('DUPLICATE_NAME', node.valueset.span, `The value set ${quote(pin, "'")} already has an expansion on line ${first.node.span.start.line}. A value set has one expansion.`, first.node.valueset.span);
       return;
     }
     expansions.set(pin, { node, expansion: { id: pin, expansion: codes, coveredSystems: covered as string[] } });

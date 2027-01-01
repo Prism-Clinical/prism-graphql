@@ -7,6 +7,7 @@
  * are those of snapshot statements and every comparison of two values (P4.6).
  */
 import { createHash } from 'node:crypto';
+import { quote } from '../quote';
 
 /** What an identity may hold (R-ID-2): text, booleans, null, arrays and text-keyed maps. No numbers. */
 export type IdValue = string | boolean | null | readonly IdValue[] | { readonly [key: string]: IdValue };
@@ -51,7 +52,7 @@ function encode(value: unknown, path: string, inside: ReadonlySet<object>): Buff
   const prototype = Object.getPrototypeOf(value) as unknown;
   if (prototype !== Object.prototype && prototype !== null) throw new IdEncodingError(`${path}: only a plain map has an identity, and this is another kind of object.`);
   if (Object.getOwnPropertySymbols(value).length > 0) throw new IdEncodingError(`${path}: a map's keys are text, and this one has a symbol key.`);
-  const entries = Object.entries(value).map(([key, item]) => ({ key: text(key, `${path} key ${JSON.stringify(key)}`), item: encode(item, `${path}.${key}`, within) }));
+  const entries = Object.entries(value).map(([key, item]) => ({ key: text(key, `${path} key ${quote(key)}`), item: encode(item, `${path}.${key}`, within) }));
   // Keys in the order of their encoded bytes, so the order of writing never matters.
   entries.sort((a, b) => Buffer.compare(a.key, b.key));
   return Buffer.concat([head(5, entries.length), ...entries.flatMap(({ key, item }) => [key, item])]);

@@ -8,6 +8,7 @@
  */
 import { detach } from '../compile/compile';
 import { bindEvidence, boundEvidence, EvidenceHandoffError } from '../handoff';
+import { quote } from '../quote';
 import type { Payload } from '../s1/payload';
 import { compareCodePoints } from '../s1/resolve';
 import { admissibilityEvidence, isAdmissibilityResult } from '../s3/admissibility';
@@ -55,7 +56,7 @@ function selectKey(k: KeyAdmissibility): KeySelection {
   let status: SelectionStatus;
   let unresolvedBy: UnresolvedBy[] = [];
   if (k.s1Status === 'Retracted' || k.s1Status === 'NoRecord') {
-    if (possibilities.length > 0) throw new Error(`invariant: ${k.s1Status} key ${JSON.stringify(k.key)} has possibilities`);
+    if (possibilities.length > 0) throw new Error(`invariant: ${k.s1Status} key ${quote(k.key)} has possibilities`);
     status = k.s1Status;
   } else if (historyUnresolved) {
     // Whatever its possibilities' outcomes: an admissible one does not resolve history, and all of
@@ -65,7 +66,7 @@ function selectKey(k: KeyAdmissibility): KeySelection {
   } else {
     const p = possibilities[0];
     if (possibilities.length !== 1 || !p || p.kind !== 'node' || p.node.digest !== undefined) {
-      throw new Error(`invariant: Current key ${JSON.stringify(k.key)} must have exactly one undigested revision`);
+      throw new Error(`invariant: Current key ${quote(k.key)} must have exactly one undigested revision`);
     }
     const b = p.selection.disposition === 'Selected' ? [] : p.selection.blockers;
     unresolvedBy = b.filter((x): x is UnresolvedBy => x === 'AdmissibilityUnresolved' || x === 'CandidacyUnresolved');

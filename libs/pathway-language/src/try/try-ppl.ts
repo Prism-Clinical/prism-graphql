@@ -32,6 +32,7 @@ import { parseCases } from '../case/parse';
 import { CaseRunError, programMismatch, runCase, runPatient } from '../case/run';
 import type { CompiledPackage, PreviewPackage } from '../compile/types';
 import type { RawPreviewQueryResult } from '../execute/raw';
+import { quote } from '../quote';
 import { compileText, compileTextPreview } from '../text/compile';
 import type { PplDiagnostic } from '../text/diagnostic';
 import { ASSESS_USAGE, runAssess } from './try-assess';
@@ -224,8 +225,8 @@ function render(programPath: string, scenarioPath: string, description: string |
     out.push(`  ${d.id}  ${show(v)}: ${meaning(v)}`);
     const attrs = r.findingAttributes[d.id];
     if (attrs) {
-      out.push(`    label: ${JSON.stringify(attrs.label)}`);
-      if (attrs.heading !== null) out.push(`    heading: ${JSON.stringify(attrs.heading)}`);
+      out.push(`    label: ${quote(attrs.label)}`);
+      if (attrs.heading !== null) out.push(`    heading: ${quote(attrs.heading)}`);
       if (attrs.cites.length > 0) out.push(`    cites: ${attrs.cites.join(', ')}`);
     }
     const rl = refLine(o);
@@ -244,7 +245,7 @@ function render(programPath: string, scenarioPath: string, description: string |
       out.push('marker' in disp
         ? `  ${d.id}  ${show(disp as Value)}: authoring incomplete, no disposition rule ran (not patient uncertainty)`
         : `  ${d.id}  ${disp.value} / ${disp.reason}${disp.qualifications.length > 0 ? ` [${disp.qualifications.join(', ')}]` : ''}`);
-      out.push(`    action (Education, verbatim): ${JSON.stringify((o.action as { text: string }).text)}`);
+      out.push(`    action (Education, verbatim): ${quote((o.action as { text: string }).text)}`);
       out.push(`    I ${c(o.indication as Json)}, P ${c(o.prerequisites as Json)}, X ${c(o.exclusions as Json)}, base ${show(o.baseEligibility as Value)}`);
       const safety = o.safety as Json;
       out.push(`    safety: ${'marker' in safety ? `${show(safety as Value)} (no safety requirement authored; not NoChecksDeclared)` : `${safety.status as string} under ${safety.policy as string}`}; review: ${o.reviewRequirement as string}; finalization: ${o.finalization as string}`);
@@ -341,9 +342,9 @@ function runText(a: Args, cwd: string): RunOutput {
     const refused = (diagnostics: readonly PplDiagnostic[]) => done(EXIT.input, '', `input error: the case file ${a.scenario} has ${diagnostics.length} error(s); nothing was executed\n${diagnosticLines(diagnostics, sources).join('\n')}\n`);
     const errors = parsed.diagnostics.filter((d) => d.severity === 'error');
     if (parsed.tree === null || errors.length > 0) return refused(errors);
-    const names = parsed.tree.cases.map((c) => JSON.stringify(c.name.value)).join(', ');
+    const names = parsed.tree.cases.map((c) => quote(c.name.value)).join(', ');
     const node = a.case === null ? (parsed.tree.cases.length === 1 ? parsed.tree.cases[0] : undefined) : parsed.tree.cases.find((c) => c.name.value === a.case);
-    if (node === undefined) throw new InputError(a.case === null ? `${a.scenario} holds more than one case; name one with --case: ${names}` : `${a.scenario} has no case named ${JSON.stringify(a.case)}; it has ${names}`);
+    if (node === undefined) throw new InputError(a.case === null ? `${a.scenario} holds more than one case; name one with --case: ${names}` : `${a.scenario} has no case named ${quote(a.case)}; it has ${names}`);
     // A case is a case of one program (R-CASE-8). A mismatch is an error, not a run.
     const mismatch = programMismatch(node, pkg);
     if (mismatch.length > 0) return refused(mismatch);
@@ -357,14 +358,14 @@ function runText(a: Args, cwd: string): RunOutput {
       throw e;
     }
     if (a.json) return done(EXIT.evaluated, json(result));
-    const out = [render(a.program, `${a.scenario}  (case ${JSON.stringify(node.name.value)})`, null, pkg, result, a.full).trimEnd()];
+    const out = [render(a.program, `${a.scenario}  (case ${quote(node.name.value)})`, null, pkg, result, a.full).trimEnd()];
     if (expects.length > 0) {
       // The comparison with the case's expect lines. It is shown, and does not change the exit code.
       const compared = runCase(node, pkg);
       if (compared.errors.length > 0) out.push(`\nExpected results: not compared, the expect lines have ${compared.errors.length} error(s)`, ...diagnosticLines(compared.errors, sources));
       else {
         out.push(`\nExpected results: ${expects.length - compared.differences.length} of ${expects.length} as the case expects`);
-        for (const d of compared.differences) out.push(`  ${d.span.file}:${d.span.start.line}:${d.span.start.column} ${JSON.stringify(d.output)}: expected ${d.expected}, the program gave ${d.actual}`);
+        for (const d of compared.differences) out.push(`  ${d.span.file}:${d.span.start.line}:${d.span.start.column} ${quote(d.output)}: expected ${d.expected}, the program gave ${d.actual}`);
         if (compared.notChecked.length > 0) out.push(`  not checked: ${compared.notChecked.join(', ')}`);
       }
     }

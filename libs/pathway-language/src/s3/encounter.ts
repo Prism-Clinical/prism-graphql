@@ -5,6 +5,7 @@
  * (so the two always come from one snapshot) and reads the payloads S1 retained. Never rebuilds history, never picks among possible currents, applies no other
  * admissibility rule and no S4–S6 selection, criteria or materiality.
  */
+import { quote } from '../quote';
 import type { Payload } from '../s1/payload';
 import { readText } from '../s1/payload';
 import { CONTEXT_CAUSES, checkScopeInput, exactRule, scopeKeys } from './scope';
@@ -32,7 +33,7 @@ const encounterRef = (v: unknown): v is string => typeof v === 'string' && /\P{W
 /** INTERNAL, shared with Need identity: throws EncounterCheckConfigurationError unless `b` is a well-formed context encounter. */
 export function checkContext(b: EncounterBinding): void {
   const fail = () => {
-    throw new EncounterCheckConfigurationError(`malformed evaluation encounter ${JSON.stringify(b)}`);
+    throw new EncounterCheckConfigurationError(`malformed evaluation encounter ${quote(b)}`);
   };
   if (b === null || typeof b !== 'object' || Object.keys(b).length !== 1) fail();
   if ('known' in b) {

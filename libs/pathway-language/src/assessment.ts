@@ -19,6 +19,7 @@ import type { AssessmentDescriptor, CompiledDeclaration, CompiledPackage, Explic
 import { captureInput, type RawExecutionInput } from './execute/raw';
 import { contractDigest, contractDigestProjection, readFields, type ContractDigest, type EpisodeOnlyNeedKey, type NeedKey, type UnresolvedBinding } from './identity';
 import { queryNeed } from './need';
+import { quote } from './quote';
 import { checkContext } from './s3/encounter';
 import type { EncounterBinding } from './s3/types';
 import { jsonValueProblem, MAX_JSON_DEPTH, snapshotContent, unread, valueKey, type Held } from './s1/payload';
@@ -337,7 +338,7 @@ export function boundAcceptance(value: unknown, pkg: object, query: string): Acc
   const b = value !== null && typeof value === 'object' ? acceptances.get(value) : undefined;
   if (!b) throw new AssessmentValidationConfigurationError('not an accepted result of the assessment validator in this process (copied or fabricated values are never accepted)');
   if (b.package !== pkg) throw new AssessmentValidationConfigurationError('this accepted result belongs to another package object');
-  if (b.query !== query) throw new AssessmentValidationConfigurationError(`this accepted result belongs to query ${JSON.stringify(b.query)}, not ${JSON.stringify(query)}`);
+  if (b.query !== query) throw new AssessmentValidationConfigurationError(`this accepted result belongs to query ${quote(b.query)}, not ${quote(query)}`);
   return value as AcceptedAssessment;
 }
 
@@ -482,7 +483,7 @@ export function checkRegistry(raw: JsonValue, requests: ReadonlyMap<string, Asse
     const entry = e as unknown as SnapshotRegistryEntry;
     const prev = entries.get(entry.snapshotId);
     // Same ID twice: deduplicated only if digest, parent and acceptance set are all equal.
-    if (prev && acceptanceForm(prev) !== acceptanceForm(entry)) fail(`registry: two different entries for snapshot ${JSON.stringify(entry.snapshotId)}`);
+    if (prev && acceptanceForm(prev) !== acceptanceForm(entry)) fail(`registry: two different entries for snapshot ${quote(entry.snapshotId)}`);
     if (!prev) entries.set(entry.snapshotId, entry);
   });
 
@@ -493,7 +494,7 @@ export function checkRegistry(raw: JsonValue, requests: ReadonlyMap<string, Asse
       const k = pairKey(a.requestId, a.responseId);
       if (ledger.has(k)) fail(`registry: acceptance (${a.requestId}, ${a.responseId}) is introduced by more than one snapshot`);
       const r = requests.get(a.requestId);
-      if (!r) fail(`registry: acceptance names request ${JSON.stringify(a.requestId)}, which is not in the request set`);
+      if (!r) fail(`registry: acceptance names request ${quote(a.requestId)}, which is not in the request set`);
       if (r!.originSnapshot !== e.parent) fail(`registry: acceptance of ${a.requestId} is in ${e.snapshotId}, whose parent is not the request's origin snapshot ${r!.originSnapshot}`);
       const other = answered.get(a.requestId);
       if (other !== undefined && other !== a.responseId) fail(`registry: request ${a.requestId} has two accepted responses`);
@@ -508,7 +509,7 @@ export function checkRegistry(raw: JsonValue, requests: ReadonlyMap<string, Asse
   const children = new Map<string, string>();
   for (const e of entries.values()) {
     if (e.parent === null) continue;
-    if (!entries.has(e.parent)) fail(`registry: parent ${JSON.stringify(e.parent)} of ${e.snapshotId} is not registered`);
+    if (!entries.has(e.parent)) fail(`registry: parent ${quote(e.parent)} of ${e.snapshotId} is not registered`);
     if (children.has(e.parent)) fail(`registry: snapshot ${e.parent} has two children`);
     children.set(e.parent, e.snapshotId);
   }
@@ -536,10 +537,10 @@ export function parseRequests(raw: JsonValue, fail: (m: string) => never): Map<s
       try {
         checkContext(r[ORIGIN] as unknown as EncounterBinding);
       } catch {
-        fail(`requests/${i}/${ORIGIN}: ${JSON.stringify(r[ORIGIN])} is not a well-formed encounter binding ({"known": EncounterRef} or {"unknown": [causes]})`);
+        fail(`requests/${i}/${ORIGIN}: ${quote(r[ORIGIN])} is not a well-formed encounter binding ({"known": EncounterRef} or {"unknown": [causes]})`);
       }
     }
-    if (requests.has(id)) fail(`requests: duplicate requestId ${JSON.stringify(id)}`);
+    if (requests.has(id)) fail(`requests: duplicate requestId ${quote(id)}`);
     requests.set(id, r as unknown as AssessmentRequest);
   });
   return requests;
@@ -596,7 +597,7 @@ export function validateAssessmentResponse(input: AssessmentValidationInput): As
   const requests = parseRequests(strict(f.get('requests'), 'requests', fail), fail);
 
   const registry = checkRegistry(strict(f.get('registry'), 'registry', fail), requests, fail);
-  for (const r of requests.values()) if (!registry.entries.has(r.originSnapshot)) fail(`requests: origin snapshot ${JSON.stringify(r.originSnapshot)} of ${r.requestId} is not registered`);
+  for (const r of requests.values()) if (!registry.entries.has(r.originSnapshot)) fail(`requests: origin snapshot ${quote(r.originSnapshot)} of ${r.requestId} is not registered`);
 
   const actBad: Bad = (path, problem) => fail(`actor${path}: ${problem}`);
   const a = members(strict(f.get('actor'), 'actor', fail), '', ['actorId', 'grants'], actBad);
@@ -609,8 +610,8 @@ export function validateAssessmentResponse(input: AssessmentValidationInput): As
   // Snapshot-content binding (B2b-P7): the current content must equal what its ID was registered with.
   const contentDigest = contentDigestOf({ revisions: run.revisions, retractions: run.retractions, ...run.snapshot }, 'snapshot content', fail);
   const registered = registry.entries.get(run.snapshot.id);
-  if (!registered) fail(`snapshot ${JSON.stringify(run.snapshot.id)} is not registered`);
-  if (!same(registered!.contentDigest, contentDigest)) fail(`snapshot ${JSON.stringify(run.snapshot.id)} content differs from the content registered under that ID${DATES_NOTE}`);
+  if (!registered) fail(`snapshot ${quote(run.snapshot.id)} is not registered`);
+  if (!same(registered!.contentDigest, contentDigest)) fail(`snapshot ${quote(run.snapshot.id)} content differs from the content registered under that ID${DATES_NOTE}`);
 
   // 2. Structure.
   let env: Envelope;

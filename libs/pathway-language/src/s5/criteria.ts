@@ -11,6 +11,7 @@
 import { queryContract, selectionQuery } from '../bound';
 import { ENUMS, detach } from '../compile/compile';
 import type { EnumCriterion, ExplicitAssertionContract } from '../compile/types';
+import { quote } from '../quote';
 import type { Payload } from '../s1/payload';
 import { readChoice } from '../s1/payload';
 import type { NodeRef } from '../s1/types';
@@ -57,7 +58,7 @@ export function boundContract(input: { readonly package: unknown; readonly query
   const bound = selectionQuery(input.s4);
   if (!bound) fail('s4 is not bound to a query: only experimentalSelectForQuery results are evaluated');
   if (bound!.package !== input.package) fail('s4 was selected for another compiled package');
-  if (bound!.query !== input.query) fail(`s4 was selected for query ${JSON.stringify(bound!.query)}, not ${JSON.stringify(input.query)}`);
+  if (bound!.query !== input.query) fail(`s4 was selected for query ${quote(bound!.query)}, not ${quote(input.query)}`);
   return contract;
 }
 

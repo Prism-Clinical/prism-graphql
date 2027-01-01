@@ -5,6 +5,7 @@
  * static part of §7. Pure: no I/O, no clock, no input mutation. Takes an already-parsed JSON value.
  * It evaluates nothing, verifies no citation file and confers no clinical approval.
  */
+import { quote } from '../quote';
 import { ENUMS, MODEL_FIELDS, NO_SAFETY_CHECKS, POLICY, RECORD_TYPE } from './catalogue';
 import { contractHoles, inspectable, markers } from './markers';
 import { compiledKind, detach, register } from './registry';
@@ -408,7 +409,7 @@ function explicitContract(
         else {
           list.forEach((x, i) => {
             if (typeof x !== 'string' || !ENUMS.get('AssertionKind')!.includes(x)) {
-              a.add('TYPE_MISMATCH', at(at(akp, 'in'), i), `${JSON.stringify(x)} is not an AssertionKind value`);
+              a.add('TYPE_MISMATCH', at(at(akp, 'in'), i), `${quote(x)} is not an AssertionKind value`);
             }
           });
           assertionKinds = list as string[];

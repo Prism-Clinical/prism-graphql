@@ -1,5 +1,6 @@
 import { inspectable, markers } from '../compile/markers';
 import type { CompiledProgram, HoleInfo, PreviewPackage } from '../compile/types';
+import { quote } from '../quote';
 import { compareCodePoints } from '../s1/resolve';
 import type { PplDiagnostic } from './diagnostic';
 import type { NameTable } from './names';
@@ -60,7 +61,7 @@ export function undecidedItems(tree: ProgramNode, names: NameTable): UndecidedIt
       severity: 'error',
       span: item.name.span,
       rule: item.name.value,
-      message: `"${item.name.value}" is undecided.${explains(item) === '' ? '' : ` Its note: '${explains(item)}'`} A program with an undecided item compiles only as a preview and cannot be published.`,
+      message: `"${item.name.value}" is undecided.${explains(item) === '' ? '' : ` Its note: ${quote(explains(item), "'")}`} A program with an undecided item compiles only as a preview and cannot be published.`,
     })),
   };
 }

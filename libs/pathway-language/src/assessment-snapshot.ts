@@ -39,6 +39,7 @@ import {
 import { compiledKind, detach } from './compile/compile';
 import type { CompiledPackage } from './compile/types';
 import { readFields } from './identity';
+import { quote } from './quote';
 import type { EvidenceRecord } from './record/types';
 import { contentRecord, snapshotContent } from './s1/payload';
 import type { JsonValue } from './s1/types';
@@ -155,14 +156,14 @@ function matchChannel(records: readonly JsonValue[], ledger: readonly Acceptance
   for (const r of records) {
     const key = (r as Obj).key as Obj;
     const a = typeof key.localId === 'string' ? expected.get(key.localId) : undefined;
-    if (!a) fail(`${what}: s-assess record ${JSON.stringify(key.localId)} matches no accepted response in the ledger`);
-    if (seen.has(key.localId as string)) fail(`${what}: s-assess record ${JSON.stringify(key.localId)} appears more than once`);
-    if (!same((r as Obj).provenance, { acquisition: a!.requestId, sourceRecordRef: a!.responseId })) fail(`${what}: s-assess record ${JSON.stringify(key.localId)} does not carry the provenance of (${a!.requestId}, ${a!.responseId})`);
+    if (!a) fail(`${what}: s-assess record ${quote(key.localId)} matches no accepted response in the ledger`);
+    if (seen.has(key.localId as string)) fail(`${what}: s-assess record ${quote(key.localId)} appears more than once`);
+    if (!same((r as Obj).provenance, { acquisition: a!.requestId, sourceRecordRef: a!.responseId })) fail(`${what}: s-assess record ${quote(key.localId)} does not carry the provenance of (${a!.requestId}, ${a!.responseId})`);
     // Every answer record, new or inherited, carries exactly the encounter derived from its request (R7 §3.5).
     const want = recordEncounter(requests.get(a!.requestId)!);
     const present = Object.prototype.hasOwnProperty.call(r, 'encounter');
     if (want === undefined ? present : (r as Obj).encounter !== want) {
-      fail(`${what}: s-assess record ${JSON.stringify(key.localId)} has encounter ${present ? JSON.stringify((r as Obj).encounter) : '(absent)'}, but request ${JSON.stringify(a!.requestId)} requires ${want === undefined ? 'none (unknown origin)' : JSON.stringify(want)}`);
+      fail(`${what}: s-assess record ${quote(key.localId)} has encounter ${present ? quote((r as Obj).encounter) : '(absent)'}, but request ${quote(a!.requestId)} requires ${want === undefined ? 'none (unknown origin)' : quote(want)}`);
     }
     seen.add(key.localId as string);
   }
@@ -188,7 +189,7 @@ export function checkStatements(next: Obj, id: string, fail: (m: string) => neve
       const st = s as Obj;
       // Never carried or re-targeted: a statement naming another snapshot is not this snapshot's statement.
       if (isObj(st.appliesTo) && typeof st.appliesTo.snapshot === 'string' && st.appliesTo.snapshot !== id) {
-        fail(`${at}: statement ${JSON.stringify(st.id)} applies to ${JSON.stringify(st.appliesTo.snapshot)}, not the new snapshot ${JSON.stringify(id)}`);
+        fail(`${at}: statement ${quote(st.id)} applies to ${quote(st.appliesTo.snapshot)}, not the new snapshot ${quote(id)}`);
       }
       if (name !== 'coverage') continue;
       const names = Array.isArray(st.sources) && st.sources.includes(RESPONSE_SOURCE);
@@ -204,7 +205,7 @@ export function checkStatements(next: Obj, id: string, fail: (m: string) => neve
         typeof st.recordType === 'string' && st.recordType.length > 0 &&
         typeof st.subject === 'string' &&
         st.status === 'Complete';
-      if (!valid) fail(`${at}: answer-channel statement ${JSON.stringify(st.id)} must be a well-formed Complete statement for the new snapshot with a stated recordType and string subject (B2b-P4)`);
+      if (!valid) fail(`${at}: answer-channel statement ${quote(st.id)} must be a well-formed Complete statement for the new snapshot with a stated recordType and string subject (B2b-P4)`);
       cells.add(cell(st.recordType, st.subject));
     }
   }
@@ -229,7 +230,7 @@ export function nextAssessmentInput(input: NextAssessmentInputInput): NextAssess
   const requests = parseRequests(strict(f.get('requests'), 'requests', fail), fail);
   const registryCopy = list(strict(f.get('registry'), 'registry', fail), '', (p, problem) => fail(`registry${p}: ${problem}`));
   const registry = checkRegistry(registryCopy as JsonValue, requests, fail);
-  for (const r of requests.values()) if (!registry.entries.has(r.originSnapshot)) fail(`requests: origin snapshot ${JSON.stringify(r.originSnapshot)} of ${r.requestId} is not registered`);
+  for (const r of requests.values()) if (!registry.entries.has(r.originSnapshot)) fail(`requests: origin snapshot ${quote(r.originSnapshot)} of ${r.requestId} is not registered`);
 
   // Parent: content must equal what its ID was registered with; history stays linear.
   const pBad: Bad = (p, problem) => fail(`parent${p}: ${problem}`);
@@ -244,16 +245,16 @@ export function nextAssessmentInput(input: NextAssessmentInputInput): NextAssess
   const lists = (s: Obj, what: string) => Object.fromEntries(STATEMENT_LISTS.map((l) => [l, list(s[l], `/${l}`, (p, problem) => fail(`${what}${p}: ${problem}`))])) as { [K in (typeof STATEMENT_LISTS)[number]]: readonly JsonValue[] };
   const digestOf = (rev: readonly unknown[], s: Obj, what: string, where: string) => contentDigestOf({ revisions: rev, retractions, ...lists(s, where) }, what, fail);
   const parentEntry = registry.entries.get(parentId);
-  if (!parentEntry) fail(`parent snapshot ${JSON.stringify(parentId)} is not registered`);
-  if (!same(parentEntry!.contentDigest, digestOf(revisions, ps, 'parent content', 'parent/snapshot'))) fail(`parent snapshot ${JSON.stringify(parentId)} content differs from the content registered under that ID${DATES_NOTE}`);
+  if (!parentEntry) fail(`parent snapshot ${quote(parentId)} is not registered`);
+  if (!same(parentEntry!.contentDigest, digestOf(revisions, ps, 'parent content', 'parent/snapshot'))) fail(`parent snapshot ${quote(parentId)} content differs from the content registered under that ID${DATES_NOTE}`);
   const child = [...registry.entries.values()].find((e) => e.parent === parentId);
-  if (child) fail(`parent snapshot ${JSON.stringify(parentId)} already has child ${JSON.stringify(child.snapshotId)}; history is linear`);
+  if (child) fail(`parent snapshot ${quote(parentId)} already has child ${quote(child.snapshotId)}; history is linear`);
 
   // New ID and statements.
   const nBad: Bad = (p, problem) => fail(`next${p}: ${problem}`);
   const next = members(strictSnapshot(f.get('next'), 'next', fail) as JsonValue, '', ['id', ...STATEMENT_LISTS], nBad);
   const nextId = nonEmpty(next.id!, '/id', nBad);
-  if (registry.entries.has(nextId)) fail(`next snapshot ID ${JSON.stringify(nextId)} is already registered`);
+  if (registry.entries.has(nextId)) fail(`next snapshot ID ${quote(nextId)} is already registered`);
   const harnessCells = checkStatements(next, nextId, fail);
 
   // Batch: every member genuine for this package object and its own query (B5), then the B2b-P6 rules.
@@ -276,14 +277,14 @@ export function nextAssessmentInput(input: NextAssessmentInputInput): NextAssess
     const label = `(${a.requestId}, ${a.responseId})`;
     const r = requests.get(a.requestId);
     if (!r || !same(requestFields(r), requestFields(a))) {
-      fail(`accepted ${label}: does not match the trusted request record ${JSON.stringify(a.requestId)}`);
+      fail(`accepted ${label}: does not match the trusted request record ${quote(a.requestId)}`);
     }
     const k = pairKey(a.requestId, a.responseId);
     if (pairs.has(k)) fail(`accepted ${label}: appears twice in the batch`);
-    if (byRequest.has(a.requestId)) fail(`accepted ${label}: request ${JSON.stringify(a.requestId)} has two responses in the batch`);
+    if (byRequest.has(a.requestId)) fail(`accepted ${label}: request ${quote(a.requestId)} has two responses in the batch`);
     if (registry.ledger.has(k)) fail(`accepted ${label}: already in the ledger (exact replay is B4's duplicate outcome, never a second record)`);
-    if (registry.answered.has(a.requestId)) fail(`accepted ${label}: request ${JSON.stringify(a.requestId)} already has an accepted response in the ledger`);
-    if (a.originSnapshot !== parentId) fail(`accepted ${label}: origin snapshot ${JSON.stringify(a.originSnapshot)} is not the parent ${JSON.stringify(parentId)}`);
+    if (registry.answered.has(a.requestId)) fail(`accepted ${label}: request ${quote(a.requestId)} already has an accepted response in the ledger`);
+    if (a.originSnapshot !== parentId) fail(`accepted ${label}: origin snapshot ${quote(a.originSnapshot)} is not the parent ${quote(parentId)}`);
     if (parentKeys.has(record.key.localId)) fail(`accepted ${label}: generated key ${record.key.localId} already exists in the parent`);
     pairs.add(k);
     byRequest.add(a.requestId);
@@ -304,7 +305,7 @@ export function nextAssessmentInput(input: NextAssessmentInputInput): NextAssess
   // in the child must be covered. Chart coverage stays optional.
   for (const r of [...inherited, ...newRecords.map(old)] as Obj[]) {
     if (!harnessCells.has(cell(r.recordType, r.subject))) {
-      fail(`next: no ${HARNESS_ATTESTOR} Complete coverage for answer-channel cell (${JSON.stringify(r.recordType)}, ${JSON.stringify(r.subject)})`);
+      fail(`next: no ${HARNESS_ATTESTOR} Complete coverage for answer-channel cell (${quote(r.recordType)}, ${quote(r.subject)})`);
     }
   }
 

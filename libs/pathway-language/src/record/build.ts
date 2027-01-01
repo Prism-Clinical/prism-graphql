@@ -8,6 +8,7 @@
  * checked by the time module and numbers by the number module: there is no date or number code here.
  */
 import { readNumber, writeNumber } from '../number';
+import { quote } from '../quote';
 import { isRefused, readDate, readMoment, readPartialDate, recordDate } from '../time';
 import type {
   AcquisitionFailure,
@@ -89,7 +90,7 @@ const byCodePoint = (a: string, b: string): number => {
 /** Number text in its normal form, or its exact text past the ceiling. */
 function numberText(value: unknown, path: string): string {
   const read = readNumber(text(value, path));
-  if (read.state === 'not-a-number') return fail(`${path} is given as a number, and ${JSON.stringify(value)} is not number text. Give it as text.`);
+  if (read.state === 'not-a-number') return fail(`${path} is given as a number, and ${quote(value)} is not number text. Give it as text.`);
   return read.state === 'exact' ? writeNumber(read.number) : read.text;
 }
 
@@ -139,7 +140,7 @@ export function unrecognized(name: string, value: UnreadValue): Unrecognized {
  */
 export function quantityOf(number: string, unit: string): Quantity {
   const read = readNumber(text(number, 'The number of a quantity'));
-  if (read.state === 'not-a-number') return fail(`${JSON.stringify(number)} is not a number. State the field as malformed, with the text.`);
+  if (read.state === 'not-a-number') return fail(`${quote(number)} is not a number. State the field as malformed, with the text.`);
   if (read.state === 'past-ceiling') {
     return fail(`The number ${read.text} has more than 20 digits before the point or more than 8 after it, so it cannot be a present quantity. State the field as malformed, with malformed({ number: text }).`);
   }
@@ -188,13 +189,13 @@ export const SHAPES: { readonly [K in Exclude<BuiltKind, 'EvaluationContext' | '
 function date(value: unknown, path: string): unknown {
   if (typeof value === 'string') {
     const partial = readPartialDate(value);
-    if (isRefused(partial)) return fail(`${path} must be a date made by the time module, and ${JSON.stringify(value)} is not a year or a year and a month. State the field as malformed, with the text.`);
+    if (isRefused(partial)) return fail(`${path} must be a date made by the time module, and ${quote(value)} is not a year or a year and a month. State the field as malformed, with the text.`);
     return partial;
   }
   const given = members(value, ['date', 'time'], path);
   const time = given['time'] === null ? null : members(given['time'], ['utc', 'zone'], `${path}.time`);
   const made = recordDate(given['date'] as string, time as null | { utc: string; zone: string });
-  if (isRefused(made)) return fail(`${path} is not a date that the time module makes (${made.refused}: ${JSON.stringify(made.text)}). State the field as malformed, with the text as it arrived.`);
+  if (isRefused(made)) return fail(`${path} is not a date that the time module makes (${made.refused}: ${quote(made.text)}). State the field as malformed, with the text as it arrived.`);
   return made;
 }
 
@@ -205,7 +206,7 @@ function value(given: unknown, shape: Shape, path: string): unknown {
       return text(given, path);
     case 'choice': {
       const chosen = text(given, path);
-      return shape.allowed.includes(chosen) ? chosen : fail(`${path} may be ${shape.allowed.join(', ')}. ${JSON.stringify(chosen)} is none of them: state the field as malformed, with the text.`);
+      return shape.allowed.includes(chosen) ? chosen : fail(`${path} may be ${shape.allowed.join(', ')}. ${quote(chosen)} is none of them: state the field as malformed, with the text.`);
     }
     case 'texts':
       if (!isList(given)) return fail(`${path} must be a list of texts. State the field as malformed otherwise.`);
@@ -218,7 +219,7 @@ function value(given: unknown, shape: Shape, path: string): unknown {
       return date(given, path);
     case 'moment': {
       const moment = readMoment(text(given, path));
-      return isRefused(moment) ? fail(`${path} must be a UTC time in the one form of the time module, and ${JSON.stringify(given)} is not (${moment.refused}). State the field as malformed, with the text.`) : moment;
+      return isRefused(moment) ? fail(`${path} must be a UTC time in the one form of the time module, and ${quote(given)} is not (${moment.refused}). State the field as malformed, with the text.`) : moment;
     }
     case 'members':
       return fields(members(given, Object.keys(shape.members), path), shape.members, path);
@@ -236,9 +237,9 @@ function field(given: unknown, shape: Shape, path: string): Field<unknown> {
   }
   if (given['state'] === 'present') return present(value(members(given, ['state', 'value'], path)['value'], shape, path));
   const { kind, text: kept } = members(given, ['state', 'kind', 'text'], path) as { kind: MalformedKind; text: unknown };
-  if (!KINDS.includes(kind)) return fail(`${path} is malformed with the kind ${JSON.stringify(kind)}. The kinds are ${KINDS.join(', ')}.`);
+  if (!KINDS.includes(kind)) return fail(`${path} is malformed with the kind ${quote(kind)}. The kinds are ${KINDS.join(', ')}.`);
   const written = text(kept, path);
-  if (!normalForm(kind, written)) return fail(`${path} is malformed with kind '${kind}', and ${JSON.stringify(written)} is not the text of that kind. Make the field with malformed(value).`);
+  if (!normalForm(kind, written)) return fail(`${path} is malformed with kind '${kind}', and ${quote(written)} is not the text of that kind. Make the field with malformed(value).`);
   return frozenField({ state: 'malformed', kind, text: written });
 }
 
@@ -432,12 +433,12 @@ export function buildContext(given: EvaluationContext): EvaluationContext {
     encounter: binding(given.encounter, "A context's encounter"),
   };
   if (given.runDate !== undefined) {
-    if (typeof given.runDate === 'string') fail(`A context's run date must be a full date. ${JSON.stringify(given.runDate)} is not one.`);
+    if (typeof given.runDate === 'string') fail(`A context's run date must be a full date. ${quote(given.runDate)} is not one.`);
     out['runDate'] = date(given.runDate, "A context's run date");
   }
   if (given.episodeStarted !== undefined) {
     const started = readDate(given.episodeStarted);
-    out['episodeStarted'] = isRefused(started) ? fail(`A context's episode start must be a full date, and ${JSON.stringify(given.episodeStarted)} is not (${started.refused}).`) : started;
+    out['episodeStarted'] = isRefused(started) ? fail(`A context's episode start must be a full date, and ${quote(given.episodeStarted)} is not (${started.refused}).`) : started;
   }
   Object.freeze(out);
   built.set(out, 'EvaluationContext');

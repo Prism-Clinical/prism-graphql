@@ -8,6 +8,7 @@
  */
 import { detach } from '../compile/compile';
 import { bindEvidence, boundEvidence, EvidenceHandoffError } from '../handoff';
+import { quote } from '../quote';
 import { retainedPayload } from '../s1/payload';
 import type { Payload } from '../s1/payload';
 import { compareCodePoints } from '../s1/resolve';
@@ -111,7 +112,7 @@ export function checkAdmissibility(input: AdmissibilityCheckInput): Admissibilit
     const ep = byNode(kp.possibilities);
     const kn = byNode(kk.possibilities);
     const k1 = s1Keys.get(JSON.stringify([ke.key.source, ke.key.localId]));
-    if (!k1) throw new EvidenceHandoffError(`key ${JSON.stringify(ke.key)} is not in the S1 result`);
+    if (!k1) throw new EvidenceHandoffError(`key ${quote(ke.key)} is not in the S1 result`);
     const keyEvidence: (Payload | undefined)[] = [];
     evidence.push(keyEvidence);
     const possibilities = ke.possibilities.map((p): PossibleAdmissibility => {

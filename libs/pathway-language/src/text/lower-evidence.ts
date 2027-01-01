@@ -1,5 +1,6 @@
 import { ENUMS, MODEL_FIELDS, POLICY, RECORD_TYPE } from '../compile/catalogue';
 import type { AssessmentDescriptor, CriterionSlot, EnumCriterion, ExplicitAssertionSettings, QueryContract } from '../compile/types';
+import { quote } from '../quote';
 import { DEMO_AUTHORITY_RULE } from '../s1/types';
 import { locationOf } from './lower-conditions';
 import type { NameTable } from './names';
@@ -20,7 +21,7 @@ const POLICY_VERSION = '0';
 export function pinnedId(id: TextNode, version: TextNode | null, report: Report = () => undefined): string | null {
   if (version === null) return id.value;
   if (id.value.includes('@')) {
-    report('SYNTAX_ERROR', id.span, `'${id.value}' is written with a separate version, so it must not contain '@'. Write the version only after the word 'version'.`);
+    report('SYNTAX_ERROR', id.span, `${quote(id.value, "'")} is written with a separate version, so it must not contain '@'. Write the version only after the word 'version'.`);
     return null;
   }
   return `${id.value}@${version.value}`;
@@ -53,7 +54,7 @@ export function lowerEvidence(node: EvidenceNode, names: NameTable, report: Repo
     const pinned = pinnedId(clause.id, clause.version, refuse);
     if (pinned !== null && pinned !== expected) {
       const [id, version] = expected.split('@');
-      refuse('NOT_AVAILABLE_YET', clause.span, `Only ${what} '${id}' version '${version}' is available so far, and this is '${clause.id.value}' version '${clause.version.value}'.`);
+      refuse('NOT_AVAILABLE_YET', clause.span, `Only ${what} '${id}' version '${version}' is available so far, and this is ${quote(clause.id.value, "'")} version ${quote(clause.version.value, "'")}.`);
     }
     return pinned === expected ? pinned : null;
   };
@@ -71,7 +72,7 @@ export function lowerEvidence(node: EvidenceNode, names: NameTable, report: Repo
   const policy = node.policy && pinnedId(node.policy.id, node.policy.version, refuse);
   if (node.policy && policy !== null && policy !== `${POLICY_ID}@${POLICY_VERSION}`) {
     if (node.policy.id.value === POLICY_ID && node.policy.version.value === '1') unavailable('policy version 1', node.policy.span);
-    else refuse('NOT_AVAILABLE_YET', node.policy.span, `Only policy '${POLICY_ID}' version '${POLICY_VERSION}' is available so far, and this is '${node.policy.id.value}' version '${node.policy.version.value}'.`);
+    else refuse('NOT_AVAILABLE_YET', node.policy.span, `Only policy '${POLICY_ID}' version '${POLICY_VERSION}' is available so far, and this is ${quote(node.policy.id.value, "'")} version ${quote(node.policy.version.value, "'")}.`);
   }
   const recordType = only(node.records, RECORD_TYPE, 'the record type');
   const authorityRule = only(node.corrections, DEMO_AUTHORITY_RULE, 'the corrections rule');
@@ -82,7 +83,7 @@ export function lowerEvidence(node: EvidenceNode, names: NameTable, report: Repo
   const kinds = node.admit?.kinds ?? null;
   for (const kind of kinds?.values ?? []) {
     if (!ENUMS.get('AssertionKind')!.includes(kind.value)) {
-      refuse('TYPE_MISMATCH', kind.span, `'${kind.value}' is not a kind of record. The kinds are ${ENUMS.get('AssertionKind')!.map((k) => `'${k}'`).join(' and ')}.`);
+      refuse('TYPE_MISMATCH', kind.span, `${quote(kind.value, "'")} is not a kind of record. The kinds are ${ENUMS.get('AssertionKind')!.map((k) => `'${k}'`).join(' and ')}.`);
     }
   }
   const encounter = node.admit?.encounter ?? null;
@@ -102,7 +103,7 @@ export function lowerEvidence(node: EvidenceNode, names: NameTable, report: Repo
     }
     const enumType = MODEL_FIELDS.get(field)!;
     if (!ENUMS.get(enumType)!.includes(c.value.value)) {
-      refuse('UNDEFINED_REFERENCE', c.value.span, `'${c.value.value}' is not a value of '${field}'. The values are ${ENUMS.get(enumType)!.map((v) => `'${v}'`).join(', ')}.`);
+      refuse('UNDEFINED_REFERENCE', c.value.span, `${quote(c.value.value, "'")} is not a value of '${field}'. The values are ${ENUMS.get(enumType)!.map((v) => `'${v}'`).join(', ')}.`);
       return null;
     }
     return { kind: 'complete', criterion: { field, enumType, value: c.value.value, location: locationOf(c.span) } };
@@ -112,7 +113,7 @@ export function lowerEvidence(node: EvidenceNode, names: NameTable, report: Repo
   if (establishes?.kind === 'complete' && refutes?.kind === 'complete' && establishes.criterion.value === refutes.criterion.value) {
     // The one obligation of this policy: no record may satisfy both criteria.
     const value = establishes.criterion.value;
-    refuse('EXCLUSIVE_BRANCH_OVERLAP', node.refuted!.span, `A record with assertion = '${value}' would be both established and refuted. The two must name different values.`, node.established!.span);
+    refuse('EXCLUSIVE_BRANCH_OVERLAP', node.refuted!.span, `A record with assertion = ${quote(value, "'")} would be both established and refuted. The two must name different values.`, node.established!.span);
   }
 
   if (!ok || policy === null || recordType === null || authorityRule === null || pin === null || node.sources === null || kinds === null || encounter === null || episode === null || establishes === null || refutes === null) {
@@ -154,7 +155,7 @@ export function lowerAsk(node: EvidenceNode, report: Report = () => undefined): 
   if (ask === null) return null;
   const written = ask.answers.map((answer) => answer.value);
   if (written.length !== ANSWERS.length || !ANSWERS.every((answer) => written.includes(answer))) {
-    report('NOT_AVAILABLE_YET', ask.answers[0]?.span ?? ask.span, `Only the answers 'Affirmed' and 'Denied' are available so far, and this question lists ${written.map((a) => `'${a}'`).join(', ')}.`);
+    report('NOT_AVAILABLE_YET', ask.answers[0]?.span ?? ask.span, `Only the answers 'Affirmed' and 'Denied' are available so far, and this question lists ${written.map((a) => quote(a, "'")).join(', ')}.`);
     return null;
   }
   return {

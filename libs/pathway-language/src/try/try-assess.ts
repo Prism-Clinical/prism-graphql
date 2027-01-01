@@ -58,6 +58,7 @@ import { parseCases } from '../case/parse';
 import { patientInput, programMismatch } from '../case/run';
 import type { CaseNode } from '../case/tree';
 import { writeCase } from '../case/write';
+import { quote } from '../quote';
 import { rawInput, RecordBridgeError } from '../record/bridge';
 import type { JsonValue } from '../s1/types';
 import { compileText } from '../text/compile';
@@ -141,7 +142,7 @@ type Value = { value: 'True' | 'False' } | { value: 'Unknown'; causes: readonly 
 const show = (v: Value) => (v.value === 'Unknown' ? `Unknown(${v.causes.join(', ')})` : v.value);
 const evidenceText = (e: { status: string; value?: boolean; causes?: readonly string[] }) => (e.status === 'Known' ? `Known(${e.value})` : `Unresolved(${(e.causes ?? []).join(', ')})`);
 const needText = (n: { kind: string; causes?: readonly string[]; unresolvedBindings?: readonly unknown[] }) =>
-  n.kind === 'evidence' ? `evidence Need [${(n.causes ?? []).join(', ')}]` : n.kind === 'deferred' ? `deferred (unresolved binding: ${JSON.stringify(n.unresolvedBindings)})` : 'none (current)';
+  n.kind === 'evidence' ? `evidence Need [${(n.causes ?? []).join(', ')}]` : n.kind === 'deferred' ? `deferred (unresolved binding: ${quote(n.unresolvedBindings)})` : 'none (current)';
 function refsOf(o: Json): string {
   const ids = (o.supportingEvidenceIds ?? o.candidateEvidenceIds) as NodeRef[] | undefined;
   if (!ids) return '';
@@ -314,7 +315,7 @@ function request(argv: readonly string[], cwd: string): Out {
   const harnessCells = checkStatements(statements, snapshotId as string, fail);
   const recordType = (pkg.declarations.find((d) => d.id === queryId) as { contract?: { recordType?: unknown } } | undefined)?.contract?.recordType;
   if (typeof recordType === 'string' && !harnessCells.has(JSON.stringify([recordType, input.subject]))) {
-    fail(`the root snapshot ${JSON.stringify(snapshotId)} needs ${HARNESS_ATTESTOR} Complete coverage of s-assess for (${JSON.stringify(recordType)}, ${JSON.stringify(input.subject)}): B2b §4, every snapshot including the root`);
+    fail(`the root snapshot ${quote(snapshotId)} needs ${HARNESS_ATTESTOR} Complete coverage of s-assess for (${quote(recordType)}, ${quote(input.subject)}): B2b §4, every snapshot including the root`);
   }
   const contentDigest =
     start === null
@@ -378,15 +379,15 @@ function request(argv: readonly string[], cwd: string): Out {
   const written = texts !== null ? { snapshot: cf.snapshot(snapshotId as string), response: cf.response } : { registry: f.registry, requests: f.requests, snapshot: f.snapshot(snapshotId as string), response: f.response };
   if (a.json) return { code: ASSESS_EXIT.done, stdout: json({ runner: 'nonclinical-ppl-try-assess-v0', command: 'request', exitCode: ASSESS_EXIT.done, outcome: 'requested', request: req, question: { prompt: decl!.assessment!.prompt, answers }, need, execution, files: written }), stderr: '' };
   const k = key as { query: { package: string; id: string }; contractDigest: { sha256: string }; subject: string; episode: string; encounter?: string };
-  const where = 'encounter' in k ? JSON.stringify(k.encounter) : `(episode-only; origin encounter ${JSON.stringify(req.originEncounter)})`;
+  const where = 'encounter' in k ? quote(k.encounter) : `(episode-only; origin encounter ${quote(req.originEncounter)})`;
   return {
     code: ASSESS_EXIT.done,
     stdout: [
       ...head,
       '',
-      `Question: ${JSON.stringify(decl!.assessment!.prompt)}`,
+      `Question: ${quote(decl!.assessment!.prompt)}`,
       `Answers:  ${answers.join(' | ')}  (exact tokens; nothing else is accepted)`,
-      `Request:  ${requestId}  for ${k.query.package} / ${k.query.id}, contract ${k.contractDigest.sha256.slice(0, 12)}…, ${JSON.stringify(k.subject)} ${JSON.stringify(k.episode)} ${where}, origin snapshot ${snapshotId}`,
+      `Request:  ${requestId}  for ${k.query.package} / ${k.query.id}, contract ${k.contractDigest.sha256.slice(0, 12)}…, ${quote(k.subject)} ${quote(k.episode)} ${where}, origin snapshot ${snapshotId}`,
       '',
       'Wrote a new trial state:',
       ...('registry' in written
@@ -434,8 +435,8 @@ function respond(argv: readonly string[], cwd: string): Out {
     if (response.records.length + response.retractions.length + response.requests.length + response.registry.length > 0 || response.actor !== null) {
       throw new AssessInputError(`${shown}: a response case states the next snapshot, the chart's coverage, failure and rejected statements and the answer. Records, retractions, requests, the registry and the actor come from the trial state`);
     }
-    if (JSON.stringify(response.context) !== JSON.stringify(headCase.context)) throw new AssessInputError(`${shown}: a response case states the subject, episode, encounter, zone and run date of the trial exactly as the current snapshot ${JSON.stringify(headId)} does`);
-    if (headCase.actor === null) fail(`the case of snapshot ${JSON.stringify(headId)} states no actor`);
+    if (JSON.stringify(response.context) !== JSON.stringify(headCase.context)) throw new AssessInputError(`${shown}: a response case states the subject, episode, encounter, zone and run date of the trial exactly as the current snapshot ${quote(headId)} does`);
+    if (headCase.actor === null) fail(`the case of snapshot ${quote(headId)} states no actor`);
   }
   const parentFile = text ? null : readJson(f.snapshot(headId), `snapshot ${headId}`);
   const fromJson = text ? null : scenarioInput(parentFile);
@@ -448,7 +449,7 @@ function respond(argv: readonly string[], cwd: string): Out {
   // The answer channel is stated by the harness only (B2b-P4); the adapter file never states it.
   for (const s of (oldForm([chart.coverage, chart.failures, chart.rejectedItems]) as unknown[][]).flat()) {
     if (isObject(s) && (s.attestedBy === HARNESS_ATTESTOR || (Array.isArray(s.sources) && s.sources.includes(RESPONSE_SOURCE)))) {
-      throw new AssessInputError(`chart statement ${JSON.stringify(s.id)} names the answer channel; the runner (harness) states it after the integrity check`);
+      throw new AssessInputError(`chart statement ${quote(s.id)} names the answer channel; the runner (harness) states it after the integrity check`);
     }
   }
   const compiled = compileOnce(a.get('--program'), cwd);
@@ -478,7 +479,7 @@ function respond(argv: readonly string[], cwd: string): Out {
   // Only an accepted response writes, so only it can collide with an existing file (a duplicate or
   // rejection writes nothing and is reported whatever --next-snapshot names).
   const childPath = text ? cf.snapshot(nextId) : f.snapshot(nextId);
-  if (existsSync(childPath)) throw new AssessInputError(`a snapshot file for ${JSON.stringify(nextId)} already exists; existing snapshots are never overwritten`);
+  if (existsSync(childPath)) throw new AssessInputError(`a snapshot file for ${quote(nextId)} already exists; existing snapshots are never overwritten`);
 
   // Accepted. The harness's answer-channel statements, one per (recordType, subject) cell of the
   // child's s-assess records; B6 relies on them only after its answer-channel check (B2b-P4).

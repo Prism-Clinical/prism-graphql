@@ -26,6 +26,7 @@ import type {
   TermContext,
 } from './grammar/generated/PplParser';
 import { compareNumbers, readNumber } from '../number';
+import { quote } from '../quote';
 import { lengthWord } from '../time';
 import { refusal } from './cql-ledger';
 import type { LedgerRowName } from './cql-ledger';
@@ -161,7 +162,7 @@ export function buildCondition(ctx: ExpressionContext, file: string, report: Rep
   // A number or unit of any length is legal, so what a message quotes is cut short.
   const short = (text: string): string => ([...text].length > 40 ? `${[...text].slice(0, 40).join('')}…` : text);
   const written = (q: QuantityNode): string =>
-    `${short(q.value)}${q.unit === null ? '' : q.unit.quoted ? ` '${short(q.unit.value)}'` : ` ${q.unit.value}`}`;
+    `${short(q.value)}${q.unit === null ? '' : q.unit.quoted ? ` ${quote(short(q.unit.value), "'")}` : ` ${q.unit.value}`}`;
   const needsUnit = (q: QuantityNode): void => {
     if (q.unit === null) refused(q.span, 'bareNumber', `The bare number ${short(q.value)}`);
   };
