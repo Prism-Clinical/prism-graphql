@@ -129,9 +129,10 @@ export function accountFor(sources: readonly string[], s1: S1Result, s4: Selecti
     }
   }
   // Never evaluated: a source the item does not declare, or a key that no record of this type and patient has.
-  for (const outside of s1.outsideEnvelope) {
-    if (outside.kind === 'revision') entries.push(setAside({ revision: outside.ref }, sources.includes(outside.ref.source) ? 'otherTypeOrPatient' : 'sourceNotDeclared'));
-  }
+  // S1 lists one occurrence for each copy sent from an undeclared source, and it reads none of them, so no
+  // digest tells copies apart. One entry for a reference accounts for every copy sent under it.
+  const outside = new Map(s1.outsideEnvelope.flatMap((o) => (o.kind === 'revision' ? [[id({ revision: o.ref }), o.ref] as const] : [])));
+  for (const ref of outside.values()) entries.push(setAside({ revision: ref }, sources.includes(ref.source) ? 'otherTypeOrPatient' : 'sourceNotDeclared'));
   entries.sort((a, b) => compareNodes(a.record, b.record));
   const twice = entries.find((e, i) => i > 0 && id(entries[i - 1]!.record) === id(e.record));
   if (twice) throw new Error(`invariant: the record ${id(twice.record)} is accounted for twice`);
