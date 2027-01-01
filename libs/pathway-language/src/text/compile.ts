@@ -3,10 +3,10 @@ import type { CompiledDeclaration, CompiledPackage, CompiledProgram, DependencyE
 import { quote } from '../quote';
 import { compareCodePoints } from '../s1/resolve';
 import { checkCitations } from './citations';
-import type { PplDiagnostic } from './diagnostic';
+import { inOrder, type PplDiagnostic } from './diagnostic';
+import { readPlan, type SourceFile } from './files';
 import { lowerDeclarations } from './lower-declarations';
 import { resolveNames, type NameTable } from './names';
-import { parseProgram } from './parse';
 import type { Span } from './span';
 import { previewParts, undecidedItems } from './undecided';
 
@@ -22,11 +22,14 @@ export type TextCompileResult =
   | { readonly outcome: 'Compiled'; readonly diagnostics: readonly PplDiagnostic[]; readonly package: CompiledPackage }
   | { readonly outcome: 'CompileFailure'; readonly diagnostics: readonly PplDiagnostic[] };
 export type TextPreviewResult =
-  | { readonly outcome: 'PreviewPackage'; readonly diagnostics: readonly PplDiagnostic[]; readonly package: PreviewPackage }
+  | {
+      readonly outcome: 'PreviewPackage';
+      readonly diagnostics: readonly PplDiagnostic[];
+      readonly package: PreviewPackage;
+      /** The names of the plan's files in the order of messages (R-FILE-7). Only there for a plan in several files. */
+      readonly fileNames?: readonly string[];
+    }
   | { readonly outcome: 'CompileFailure'; readonly diagnostics: readonly PplDiagnostic[] };
-
-const inOrder = (diagnostics: readonly PplDiagnostic[]): PplDiagnostic[] =>
-  [...diagnostics].sort((a, b) => a.span.start.line - b.span.start.line || a.span.start.column - b.span.start.column || compareCodePoints(a.code, b.code) || compareCodePoints(a.message, b.message));
 
 /** reader → read → where each reference is written. A recommendation also reads the applicability, bound by the compiler. */
 function references(declarations: readonly CompiledDeclaration[], applicabilityId: string | null): Map<string, Map<string, string[]>> {
@@ -101,25 +104,27 @@ function loops(refs: ReadonlyMap<string, ReadonlyMap<string, readonly string[]>>
 /**
  * `documents`: the cited documents as text, each under the name a citation's `file` gives. The name is a key, never
  * a path; this library opens no file. Without `documents` no citation is checked (R-FIX-7).
+ *
+ * `files`: the other files of a plan in several files, in any order (P6.27). The source text is the plan's main file.
  */
 export interface TextCompileOptions {
   readonly documents?: ReadonlyMap<string, string>;
+  readonly files?: readonly SourceFile[];
 }
 
-type Analysis = { readonly program: CompiledProgram | null; readonly diagnostics: readonly PplDiagnostic[]; readonly undecided: readonly PplDiagnostic[] };
+type Analysis = { readonly program: CompiledProgram | null; readonly diagnostics: readonly PplDiagnostic[]; readonly undecided: readonly PplDiagnostic[]; readonly fileNames: readonly string[] };
 
 function analyze(sourceText: string, fileName: string, options: TextCompileOptions = {}): Analysis {
-  const parsed = parseProgram(sourceText, fileName);
-  if (parsed.tree === null || parsed.diagnostics.some((d) => d.severity === 'error')) return { program: null, diagnostics: inOrder(parsed.diagnostics), undecided: [] };
-  const tree = parsed.tree;
+  const { tree, diagnostics: read, fileNames } = readPlan(sourceText, fileName, options.files);
+  if (tree === null) return { program: null, diagnostics: read, undecided: [], fileNames };
   const { names, diagnostics: nameErrors } = resolveNames(tree);
   const lowered = lowerDeclarations(tree, names);
   const items = undecidedItems(tree, names);
   const refs = references(lowered.declarations, lowered.applicabilityId);
   // Citations are checked only when the caller supplies documents, so that no result of today changes (P6.15; P6.8 connects it).
   const citations = options.documents === undefined ? [] : checkCitations(tree, options.documents);
-  const diagnostics = inOrder([...parsed.diagnostics, ...nameErrors, ...lowered.diagnostics, ...loops(refs, names), ...citations]);
-  if (diagnostics.some((d) => d.severity === 'error') || lowered.applicabilityId === null) return { program: null, diagnostics, undecided: [] };
+  const diagnostics = inOrder([...read, ...nameErrors, ...lowered.diagnostics, ...loops(refs, names), ...citations], fileNames);
+  if (diagnostics.some((d) => d.severity === 'error') || lowered.applicabilityId === null) return { program: null, diagnostics, undecided: [], fileNames };
 
   // With no error, every statement that makes a declaration has made one, and every reference has its target.
   // Checked, not assumed: a statement that silently made nothing would otherwise be a rule that silently never runs.
@@ -159,14 +164,15 @@ function analyze(sourceText: string, fileName: string, options: TextCompileOptio
     },
     diagnostics,
     undecided: items.diagnostics,
+    fileNames,
   };
 }
 
 /** Normal compilation: a complete program only. Each undecided item is an error here (R-UND-2). Warnings do not stop it. */
 export function compileText(sourceText: string, fileName: string, options?: TextCompileOptions): TextCompileResult {
-  const { program, diagnostics, undecided } = analyze(sourceText, fileName, options);
+  const { program, diagnostics, undecided, fileNames } = analyze(sourceText, fileName, options);
   if (program === null) return detach({ outcome: 'CompileFailure', diagnostics });
-  if (undecided.length > 0) return detach({ outcome: 'CompileFailure', diagnostics: inOrder([...diagnostics, ...undecided]) });
+  if (undecided.length > 0) return detach({ outcome: 'CompileFailure', diagnostics: inOrder([...diagnostics, ...undecided], fileNames) });
   // No undecided item means every evidence rule is complete. Checked before the type says so.
   if (program.holes.length > 0 || program.declarations.some((d) => d.kind === 'EvidenceQuery' && d.contract.kind !== 'explicit-assertion-v0')) {
     throw new Error('invariant: a program with no undecided item has an incomplete evidence rule');
@@ -177,10 +183,10 @@ export function compileText(sourceText: string, fileName: string, options?: Text
 
 /** Preview compilation: undecided items are accepted and marked. A preview is never publishable and never asks about a patient. */
 export function compileTextPreview(sourceText: string, fileName: string, options?: TextCompileOptions): TextPreviewResult {
-  const { program, diagnostics } = analyze(sourceText, fileName, options);
+  const { program, diagnostics, fileNames } = analyze(sourceText, fileName, options);
   if (program === null) return detach({ outcome: 'CompileFailure', diagnostics });
   return register(
-    detach({ outcome: 'PreviewPackage', diagnostics, package: { ...program, kind: 'PreviewPackage', experimental: 'nonclinical-ppl-compile-v0', ...previewParts(program) } }) as TextPreviewResult & { package?: object },
+    detach({ outcome: 'PreviewPackage', diagnostics, package: { ...program, kind: 'PreviewPackage', experimental: 'nonclinical-ppl-compile-v0', ...previewParts(program) }, ...(fileNames.length === 1 ? {} : { fileNames }) }) as TextPreviewResult & { package?: object },
     'PreviewPackage',
   );
 }

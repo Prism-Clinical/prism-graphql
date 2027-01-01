@@ -13,10 +13,11 @@ import type { PplCode, PplDiagnostic } from './diagnostic';
 import { PplLexer } from './grammar/generated/PplLexer';
 import { PplParser } from './grammar/generated/PplParser';
 import type { ProgramContext } from './grammar/generated/PplParser';
-import { scanSource, type Unclosed } from './source';
-import type { Position } from './span';
-import { belongsInMainFile } from './text';
-import type { ProgramNode } from './tree';
+import { isInvisible, scanSource, type Unclosed } from './source';
+import type { Position, Span } from './span';
+import { belongsInMainFile, decodeText, spanBetween } from './text';
+import type { ShortNames } from './conditions';
+import type { ProgramNode, TextNode } from './tree';
 
 const literal = (word: string): number => {
   const type = PplParser.literalNames.indexOf(`'${word}'`);
@@ -259,6 +260,52 @@ function readPiece(tokens: readonly Token[], header: boolean, following: Token |
   return { at, end, message: `Expected ${describe(expected)}${where}, but ${found}.`, stray: offending.type === CLOSE_BRACE && balance <= 0 };
 }
 
+/**
+ * The first lines of a file: the library it is or is a part of, and in a part its name. Nothing after the header is read
+ * but one token, so a file that is no part of a plan costs little.
+ *
+ * Null when the header is not sound as it stands. Then `parseProgram` has an error for the file. So a file is never
+ * taken for a part of another plan because something in its library's name could not be read: a hidden character, a
+ * letter that needs quotes, or a dash as in `of UTI-X`.
+ */
+export function readHeader(sourceText: string, fileName: string): { readonly library: string; readonly part: TextNode | null } | null {
+  let sound = true;
+  const lexer = new PplLexer(CharStream.fromString(sourceText.replace(/^\uFEFF/u, '')));
+  lexer.removeErrorListeners();
+  lexer.addErrorListener(
+    new (class extends BaseErrorListener {
+      override syntaxError(): void {
+        sound = false;
+      }
+    })(),
+  );
+  const tokens: Token[] = [];
+  const next = (): Token => {
+    let token = lexer.nextToken();
+    while (token.channel !== Token.DEFAULT_CHANNEL) token = lexer.nextToken();
+    if (token.type !== Token.EOF) tokens.push(token);
+    return token;
+  };
+  const name = (token: Token): TextNode | null => {
+    if (!isName(token)) return null;
+    if ([...token.text!].some(isInvisible)) sound = false;
+    return decodeText(token, fileName, () => void (sound = false));
+  };
+  if (next().type !== PPL || next().text !== SUPPORTED_LANGUAGE_VERSION) return null;
+  const word = next().text;
+  const part = word === 'part' ? name(next()) : null;
+  if (word === 'part' ? part === null || next().text !== 'of' : word !== 'library') return null;
+  const library: string[] = [];
+  do {
+    const found = name(next());
+    if (found === null) return null;
+    library.push(found.value);
+  } while (next().text === '.');
+  // The last token read is the first after the name. The grammar says whether it may stand there.
+  const header = parsePiece(tokens, true);
+  return sound && !('at' in header && !header.atEnd) ? { library: library.join('.'), part } : null;
+}
+
 const MAX_DIAGNOSTICS = 100;
 
 /**
@@ -321,11 +368,15 @@ export function readTokens(sourceText: string, unclosed: readonly Unclosed[]): {
  * The text is cut into the header and the statements, at each word that can only begin a statement, and each
  * piece is parsed on its own. So one mistake gives one diagnostic, the next statement is always read normally,
  * and a statement that ends too early is reported at its own end (R-FIX-8).
+ *
+ * `shortNames` is for a part: the short names that its main file's includes give (R-FILE-2). Left out, a part is read
+ * as if any name before a dot were one. `definitions` is where the definitions section begins, if there is one.
  */
 export function parseProgram(
   sourceText: string,
   fileName: string,
-): { readonly tree: ProgramNode | null; readonly diagnostics: readonly PplDiagnostic[] } {
+  shortNames?: ShortNames,
+): { readonly tree: ProgramNode | null; readonly diagnostics: readonly PplDiagnostic[]; readonly definitions?: Span } {
   const scan = scanSource(sourceText, fileName);
   if (scan.diagnostics.length > 0) return { tree: null, diagnostics: scan.diagnostics };
 
@@ -396,6 +447,7 @@ export function parseProgram(
     sections.push({ word, from: i + 1, to: close });
     // The search goes on inside the section, so that a section written inside it is reported as a second one.
   }
+  const definitions = sections[0] && { definitions: spanBetween(fileName, sections[0].word, sections[0].word) };
   const place = new Map(all.map((token, i) => [token, i]));
   const tokens = all.filter((token) => !outside.has(token));
   /** A statement on the wrong side of the section's braces, by its first word. Null while a section is open to the end. */
@@ -532,9 +584,9 @@ export function parseProgram(
   const whole = found.length === 0 ? parsePiece(all, true) : null;
   if (whole !== null && 'at' in whole) found.push(whole);
   if (whole !== null && !('at' in whole)) {
-    const built = buildTree(whole, fileName);
+    const built = buildTree(whole, fileName, shortNames);
     const order = (a: PplDiagnostic, b: PplDiagnostic) => (before(a.span.start, b.span.start) ? -1 : before(b.span.start, a.span.start) ? 1 : 0);
-    return { tree: built.tree, diagnostics: capped([...built.diagnostics].sort(order)) };
+    return { tree: built.tree, diagnostics: capped([...built.diagnostics].sort(order)), ...definitions };
   }
 
   found.sort((a, b) => (before(a.at, b.at) ? -1 : before(b.at, a.at) ? 1 : 0));
@@ -553,5 +605,5 @@ export function parseProgram(
     return { code: code ?? 'SYNTAX_ERROR', severity: 'error', span: { file: fileName, start: at, end }, rule, message, ...(related === undefined ? {} : { related: { file: fileName, ...related } }) };
   });
 
-  return { tree: null, diagnostics: capped(diagnostics) };
+  return { tree: null, diagnostics: capped(diagnostics), ...definitions };
 }

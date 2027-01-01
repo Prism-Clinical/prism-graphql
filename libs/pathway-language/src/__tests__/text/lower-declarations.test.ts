@@ -209,7 +209,7 @@ describe('P2.6 forms that are read but not available yet: one refusal test for e
   const PERIOD = `period "P" starts on "Ev" lasts at most 2 weeks\n`;
   /** BASE with other lines at its top. */
   const headed = (top: string) => BASE.replace(HEADER.trimEnd(), top);
-  const WHOLE: readonly NotAvailableForm[] = ['codesystem version', 'period', 'parts', 'part', 'include', 'shared name'];
+  const WHOLE: readonly NotAvailableForm[] = ['codesystem version', 'period', 'include', 'shared name'];
   /** One program for each form. A form that starts to work is removed from the list, and then from here. */
   const SAMPLES: Record<NotAvailableForm, string> = {
     limit: `reading "Rd": "E" at "Ev"\ndefine "L": "Rd".quantity >= 38 weeks\n`,
@@ -235,8 +235,6 @@ describe('P2.6 forms that are read but not available yet: one refusal test for e
     covers: `covers 'f.md' lines 1 to 9\n`,
     sequence: `sequence "S": "Ev" after "Ev2"\n`,
     'one of': `root "Rt" when "D" { choice "Ch" one of { option "O1" when "D" { } option "O2" when "D" { } } }\n`,
-    parts: headed(`${HEADER.trimEnd()} parts "Facts"`),
-    part: headed('ppl 2\npart "Facts" of X'),
     include: headed(`${HEADER.trimEnd()} include Shared version '1'`),
     'shared name': `${headed(`${HEADER.trimEnd()} include Shared version '1'`)}define "S": Shared."A"\n`,
   };

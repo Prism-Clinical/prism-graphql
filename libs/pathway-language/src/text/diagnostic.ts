@@ -1,8 +1,13 @@
+import { quote } from '../quote';
+import { compareCodePoints } from '../s1/resolve';
 import type { Span } from './span';
 
 /** Closed union of diagnostic codes. Each slice adds the codes it reports. */
 export type PplCode =
   | 'SOURCE_TOO_LARGE'
+  | 'PART_NOT_SUPPLIED'
+  | 'PART_NOT_LISTED'
+  | 'FILE_CONFLICT'
   | 'SOURCE_ENCODING'
   | 'HIDDEN_CHARACTER'
   | 'NESTING_TOO_DEEP'
@@ -52,3 +57,17 @@ export interface PplDiagnostic {
   /** The second position, when two lines conflict. */
   readonly related?: Span;
 }
+
+/** `line 12`, or `line 12 of 'facts.ppl'` in a message that stands in another file (R-FILE-7). */
+export const lineOf = (span: Span, from: Span): string => `line ${span.start.line}${span.file === from.file ? '' : ` of ${quote(span.file, "'")}`}`;
+
+/** The order of every list of diagnostics: by file, in the order of `files` (R-FILE-7), then by place, code and message. */
+export const inOrder = (diagnostics: readonly PplDiagnostic[], files: readonly string[]): PplDiagnostic[] =>
+  [...diagnostics].sort(
+    (a, b) =>
+      files.indexOf(a.span.file) - files.indexOf(b.span.file) ||
+      a.span.start.line - b.span.start.line ||
+      a.span.start.column - b.span.start.column ||
+      compareCodePoints(a.code, b.code) ||
+      compareCodePoints(a.message, b.message),
+  );

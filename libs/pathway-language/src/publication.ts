@@ -1,9 +1,9 @@
-import type { PplDiagnostic } from './text/diagnostic';
+import { inOrder, type PplDiagnostic } from './text/diagnostic';
 import type { TextCompileResult, TextPreviewResult } from './text/compile';
 
 /**
  * EXPERIMENTAL, NONCLINICAL. What blocks the publication of a text program (card P6.16; R-UND-2, R-FIX-7): every
- * error, every undecided item and every citation that was not checked, in one list in source order. An empty list
+ * error, every undecided item and every citation that was not checked, in one list in the order of R-FILE-7. An empty list
  * says only that nothing on this list was found. It says nothing of whether the program is clinically right.
  *
  * The list is read from the compile result alone. A citation is checked only when the compiler was given the
@@ -31,5 +31,6 @@ export function publicationBlockers(result: TextCompileResult | TextPreviewResul
               message: `"${hole.id}" is undecided.${hole.explains === '' ? '' : ` Its note: '${hole.explains}'`} A program with an undecided item cannot be published.`,
             };
           });
-  return [...blocking, ...undecided].sort((a, b) => a.span.start.line - b.span.start.line || a.span.start.column - b.span.start.column || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0));
+  // The blockers of any other result are in order already. A plan in one file has no `fileNames`, and needs none.
+  return result.outcome === 'PreviewPackage' ? inOrder([...blocking, ...undecided], result.fileNames ?? []) : blocking;
 }

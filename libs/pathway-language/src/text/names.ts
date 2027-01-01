@@ -1,5 +1,5 @@
 import { quote } from '../quote';
-import type { PplCode, PplDiagnostic } from './diagnostic';
+import { lineOf, type PplCode, type PplDiagnostic } from './diagnostic';
 import type { Span } from './span';
 import { notAvailableYet } from './not-available';
 import { misfit } from './undecided';
@@ -56,9 +56,6 @@ const CONDITION_KINDS: readonly NameKind[] = ['define', 'applicability', 'known'
 /** Whether a looked-up name may stand alone as a condition. */
 export const isConditionName = (entry: NameEntry | undefined): boolean => entry !== undefined && CONDITION_KINDS.includes(entry.kind);
 
-/** Whether the plan has other files, which may hold what this one lacks. Nothing reads them yet (P6.27). */
-export const inSeveralFiles = (tree: ProgramNode): boolean => tree.part !== undefined || tree.parts !== undefined;
-
 export function resolveNames(tree: ProgramNode): { readonly names: NameTable; readonly diagnostics: readonly PplDiagnostic[] } {
   const names = new Map<string, NameEntry>();
   const diagnostics: PplDiagnostic[] = [];
@@ -73,7 +70,7 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
     const { value, span } = node.name;
     const earlier = names.get(value);
     if (earlier === undefined) names.set(value, { name: value, kind: node.kind, span, node });
-    else report('DUPLICATE_NAME', span, `"${value}" is already the name of ${WHAT[earlier.kind]} on line ${earlier.span.start.line}. Each name has one definition, whatever kind of thing it names.`, earlier.span);
+    else report('DUPLICATE_NAME', span, `"${value}" is already the name of ${WHAT[earlier.kind]} on ${lineOf(earlier.span, span)}. Each name has one definition, whatever kind of thing it names.`, earlier.span);
   };
   const defineNodes = (node: RouteNode): void => {
     define(node);
@@ -93,9 +90,10 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
   const shared = (ref: NameRef): boolean => {
     if (ref.from === undefined) return false;
     const { shortName } = ref.from;
-    // The main file holds the includes of a part, so a part's short names are not checked here.
-    if (shortNames.has(shortName.value) || tree.part !== undefined) report('NOT_AVAILABLE_YET', ref.span, notAvailableYet('shared name'));
-    else report('UNDEFINED_REFERENCE', shortName.span, `No 'include' of this file gives the short name "${shortName.value}". Add one at the top of the file: include <library> version '…', and called "${shortName.value}" if that is not the last part of the library's name.`);
+    // The main file holds the includes of the whole plan (R-FILE-2), so from a part the message sends the author there.
+    const [holder, place] = ref.span.file === tree.span.file ? ['this file', 'the file'] : ['the plan', `its main file, ${quote(tree.span.file, "'")}`];
+    if (shortNames.has(shortName.value)) report('NOT_AVAILABLE_YET', ref.span, notAvailableYet('shared name'));
+    else report('UNDEFINED_REFERENCE', shortName.span, `No 'include' of ${holder} gives the short name "${shortName.value}". Add one at the top of ${place}: include <library> version '…', and called "${shortName.value}" if that is not the last part of the library's name.`);
     return true;
   };
   /** The entry a reference names when it is one of `kinds`; otherwise null, with the error reported. */
@@ -107,8 +105,6 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
         report('UNDEFINED_REFERENCE', ref.span, `"${ref.value}" is the short name of a shared file. To use something from that file, write its name after a dot, as in "${ref.value}"."Name".`);
         return null;
       }
-      // It may stand in another file of the plan, and this file is refused all the same.
-      if (inSeveralFiles(tree)) return null;
       report('UNDEFINED_REFERENCE', ref.span, `Nothing is named "${ref.value}". A name must match exactly, letter for letter and space for space.`);
       return null;
     }

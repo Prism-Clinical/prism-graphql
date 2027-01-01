@@ -15,7 +15,7 @@ Sessions working here: read [`CLAUDE.md`](CLAUDE.md) first.
 
 Experimental and nonclinical, like the rest of the package: **not for patient care**. A program that compiles is not a program that is clinically right.
 
-**A program** is one text file. It starts with `ppl 2`, names its library, and then holds statements in any order; order never changes the meaning. What gives a name its meaning (code systems, value sets, expansions, citations) stands in one `definitions { … }` section. The shortest complete example is [`try/programs/schematic.ppl`](try/programs/schematic.ppl):
+**A program** is a text file, or several (see below). It starts with `ppl 2`, names its library, and then holds statements in any order; order never changes the meaning. What gives a name its meaning (code systems, value sets, expansions, citations) stands in one `definitions { … }` section. The shortest complete example is [`try/programs/schematic.ppl`](try/programs/schematic.ppl):
 
 ```text
 ppl 2
@@ -48,6 +48,8 @@ finding "f.demo": "applicability" and "p.demo"
 
 Names are in double quotes and text values in single quotes. `evidence` says which records count and what they establish or refute; `define` names a condition; `finding` and `recommendation` are what a run reports. An `undecided` item marks a decision the author has not made: the program then compiles only as a preview and cannot be published. The grammar, [`src/text/grammar/Ppl.g4`](src/text/grammar/Ppl.g4), is the authority for what is read. It reads more than the compiler accepts today; a statement that is read and not yet built is refused with `NOT_AVAILABLE_YET`. A larger synthetic example is [`try/gerd/synthetic.ppl`](try/gerd/synthetic.ppl).
 
+**A plan in several files.** The main file lists its parts after its `library` lines, as `parts "Facts", "Drug choices"`. Each part is a file that begins with `ppl 2` and `part "Facts" of <library>`, and holds any statement. Together they are one plan: names are shared, there is one `definitions` section in all, and it makes no difference which file a statement is in. The caller supplies the parts as text, `compileText(main, 'main.ppl', { files: [{ name: 'facts.ppl', text }] })`, in any order. A part that is listed and not supplied is an error, and so is one that is supplied and not listed. `try:ppl` does not take several files yet (card P6.30), and files shared by several plans (`include`) are card P6.28.
+
 **A case** (`*.pplcase`) states one patient's records, what the sources covered, and the results the author expects, for example [`try/scenarios/refuted.pplcase`](try/scenarios/refuted.pplcase). Expected results are compared after the run and never change it.
 
 **Running it.** From the library: `compileText(sourceText, fileName, options?)` gives a package or diagnostics, `compileTextPreview` accepts undecided items, and `publicationBlockers(result)` lists what blocks publication. The library opens no file. From the command line, in `libs/pathway-language`:
@@ -71,7 +73,10 @@ Every diagnostic has a code, a place in the source (`file:line:column`), and a p
 
 | Code | Kind | Meaning |
 |---|---|---|
-| `SOURCE_TOO_LARGE` | error | The file is larger than 131,072 bytes |
+| `SOURCE_TOO_LARGE` | error | The file is larger than 131,072 bytes, or the plan has more than 64 files or 1,048,576 bytes in all |
+| `PART_NOT_SUPPLIED` | error | The main file lists a part, and its file was not supplied |
+| `PART_NOT_LISTED` | error | A part of this plan was supplied, and the main file does not list it |
+| `FILE_CONFLICT` | error | One part was supplied with two texts, or two files of the plan have one name |
 | `SOURCE_ENCODING` | error | The file is not valid Unicode text |
 | `HIDDEN_CHARACTER` | error | A character that cannot be seen, or that changes how the text is shown, is in the file |
 | `NESTING_TOO_DEEP` | error | Parentheses, brackets, braces and `not` are nested more than 64 deep |
@@ -188,6 +193,7 @@ The local commands and what each CI job runs: [docs/guide/testing-and-ci.md](doc
 | `src/compile/`, `src/s1/` to `src/s7/`, `src/execute/` | What a compiled package holds, the evidence pipeline and execution |
 | `src/text/` | The text parser: source checks, syntax errors and the tree |
 | `src/text/analyze.ts` | Finds recommendations that can never be proposed (card P6.12) evidence that no record can match (card P6.13) and, as warnings, what is written and changes nothing (card P6.14), before any patient is seen. Not connected to the compiler until phase 6 |
+| `src/text/files.ts` | Puts the files of one plan together (card P6.27): tells them apart by their first lines, checks that every listed part is there and no other, and gives the rest of the compiler one tree |
 | `src/text/citations.ts` | Checks each citation against the document it names: hash, lines and quotes (card P6.15). The caller supplies the documents as text; the library opens no file. Runs only when `compileText` is given `documents` |
 | `src/publication.ts` | `publicationBlockers`: one list of what blocks the publication of a text program: errors, undecided items and unchecked citations (card P6.16). `try:ppl` prints it above the result for a `.ppl` program. An empty list is no approval |
 | `src/text/grammar/Ppl.g4` | The grammar. Edit this file, then run `npm run gen:grammar` |

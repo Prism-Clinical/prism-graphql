@@ -15,6 +15,8 @@ const p = compileTextPreview(text, 'schematic.ppl'); // accepts undecided items
 if (p.outcome === 'PreviewPackage') p.package.markers; // [{ output: 'f.alarm.status', holes: [...] }]
 ```
 
+A plan in several files is compiled from its main file, with its parts as `files`: `compileText(main, 'main.ppl', { files })`. See [The text language](../../README.md#the-text-language).
+
 | Entry point | Complete program | Undecided items, no error | Any error |
 |---|---|---|---|
 | `compileText` | `Compiled` + `CompiledPackage` | `CompileFailure`, one `UNDECIDED_ITEM` per undecided item | `CompileFailure` with every error found |

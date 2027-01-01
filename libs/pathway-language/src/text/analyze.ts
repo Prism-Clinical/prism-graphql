@@ -1,7 +1,7 @@
 import type { CompiledDeclaration, CompiledProgram, ExplicitAssertionContract, Expr } from '../compile/types';
 import { contractDigest, contractDigestProjection } from '../identity';
 import { quote } from '../quote';
-import type { PplDiagnostic } from './diagnostic';
+import { lineOf, type PplDiagnostic } from './diagnostic';
 import { locationOf } from './lower-conditions';
 import { pinnedId } from './lower-evidence';
 import type { Span } from './span';
@@ -35,8 +35,8 @@ interface Clause {
   /** What `expr` must be: false for an exclusion. */
   readonly must: boolean;
   readonly span: Span;
-  /** The clause and the value it must have, as a message says it. */
-  readonly says: string;
+  /** The clause and the value it must have, as a message that stands at `from` says it. */
+  readonly says: (from: Span) => string;
   /** True for a condition of a `requires` or `excluded when` list, and for one that an override added. */
   readonly listed?: true;
 }
@@ -66,7 +66,7 @@ export function analyzeProgram(tree: ProgramNode, program: CompiledProgram): Ppl
     const conflict = conflictOf(clauses, items);
     if (conflict === null) continue;
     const last = conflict[conflict.length - 1]!;
-    const says = conflict.map((clause) => clause.says).join('; ');
+    const says = conflict.map((clause) => clause.says(last.span)).join('; ');
     found.push({
       code: 'RECOMMENDATION_NEVER_PROPOSED',
       severity: 'error',
@@ -94,7 +94,7 @@ function neverMatches(tree: ProgramNode, node: EvidenceNode, program: CompiledPr
     // One value set may have two names, so its expansion is found by the value set and not by the name.
     const named = new Set(tree.statements.flatMap((s) => (s.kind === 'valueset' && pinnedId(s.id, s.version) === contract.valueSet ? [s.name.value] : [])));
     const expansion = tree.statements.find((s) => s.kind === 'expansion' && named.has(s.valueset.value))!;
-    add(node.concept!.span, `the value set "${node.concept!.value}" has no codes. Its expansion on line ${expansion.span.start.line} says 'codes none'. Add the codes there, or name another value set here.`, expansion.span);
+    add(node.concept!.span, `the value set "${node.concept!.value}" has no codes. Its expansion on ${lineOf(expansion.span, node.concept!.span)} says 'codes none'. Add the codes there, or name another value set here.`, expansion.span);
   }
   if (contract.admissible.assertionKinds.length === 0) add(node.admit!.kinds!.span, "it admits no kind of record. Write the kinds that count in place of 'kind none'.");
   return found;
@@ -104,14 +104,14 @@ function neverMatches(tree: ProgramNode, node: EvidenceNode, program: CompiledPr
 function clausesOf(tree: ProgramNode, node: RecommendationNode, compiled: Recommendation, applicabilityId: string): Clause[] {
   const applicability = tree.statements.find((s) => s.kind === 'applicability');
   if (applicability?.kind !== 'applicability' || node.indicated === null) throw new Error('invariant: a program with a missing clause was compiled');
-  const on = (span: Span): string => `on line ${span.start.line}`;
+  const on = (span: Span, from: Span): string => `on ${lineOf(span, from)}`;
   const clauses: Clause[] = [
-    { expr: { form: 'ref', target: applicabilityId, location: compiled.location }, must: true, span: applicability.name.span, says: `the applicability "${applicabilityId}" ${on(applicability.name.span)} is true` },
+    { expr: { form: 'ref', target: applicabilityId, location: compiled.location }, must: true, span: applicability.name.span, says: (from) => `the applicability "${applicabilityId}" ${on(applicability.name.span, from)} is true` },
     {
       expr: compiled.indication,
       must: true,
       span: node.indicated.span,
-      says: node.indicated.kind === 'routes' ? `a route of 'indicated by routes' ${on(node.indicated.span)} is open` : `'indicated when' ${on(node.indicated.span)} is true`,
+      says: (from) => node.indicated!.kind === 'routes' ? `a route of 'indicated by routes' ${on(node.indicated!.span, from)} is open` : `'indicated when' ${on(node.indicated!.span, from)} is true`,
     },
   ];
   const named = (condition: ConditionNode): string => (condition.kind === 'reference' ? `"${condition.name.value}"` : 'the condition');
@@ -121,13 +121,13 @@ function clausesOf(tree: ProgramNode, node: RecommendationNode, compiled: Recomm
     const written = list?.kind === 'conditions' ? list.conditions : [];
     group.elements.forEach((expr, i) => {
       const condition = written[i];
-      if (condition) return void clauses.push({ expr, must, span: condition.span, listed: true, says: `${named(condition)} after '${word}' ${on(condition.span)} is ${must}` });
+      if (condition) return void clauses.push({ expr, must, span: condition.span, listed: true, says: (from) => `${named(condition)} after '${word}' ${on(condition.span, from)} is ${must}` });
       // After the written exclusions come those that overrides added (`lowerOverrides`), each at the place of its override.
       const override = tree.statements
         .flatMap((s) => (s.kind === 'recommendation' ? (s.overrides ?? []).map((target) => ({ by: s.name.value, span: target.span })) : []))
         .find(({ span }) => locationOf(span) === expr.location);
       if (override === undefined) throw new Error(`invariant: a condition of ${quote(compiled.id)} at ${expr.location} was not written`);
-      clauses.push({ expr, must, span: override.span, listed: true, says: `"${override.by}", which overrides it ${on(override.span)}, does not apply` });
+      clauses.push({ expr, must, span: override.span, listed: true, says: (from) => `"${override.by}", which overrides it ${on(override.span, from)}, does not apply` });
     });
   };
   add(compiled.prerequisites, node.requires, 'requires', true);
@@ -299,7 +299,7 @@ export function analyzeWarnings(tree: ProgramNode, program: CompiledProgram): Pp
     if (node.kind === 'define') {
       const compiled = declarations.get(node.name.value);
       if (compiled?.kind !== 'Predicate') throw new Error(`invariant: the define ${quote(node.name.value)} was not compiled`);
-      const items = itemsOf([{ expr: compiled.expr, must: true, span: node.span, says: '' }], program, declarations);
+      const items = itemsOf([{ expr: compiled.expr, must: true, span: node.span, says: () => '' }], program, declarations);
       // A define that reads no evidence, such as `true`, is constant on purpose. One too large to check says nothing:
       // ANALYSIS_LIMIT is for results, and the recommendation that reads this define gives it.
       if (items.evidence === 0 || items.count > ITEM_LIMIT) continue;
@@ -328,7 +328,7 @@ export function analyzeWarnings(tree: ProgramNode, program: CompiledProgram): Pp
       if (without.some((word, i) => word !== proposed[i])) continue;
       // "Not known" is an answer too: a condition such as `"A" or not "A"` holds the recommendation back until A is known.
       if (items.waits(held.filter((other) => other !== one).map(({ expr }) => expr), one.expr)) continue;
-      const what = one.clause.says.replace(/ is (true|false)$|, does not apply$/u, '');
+      const what = one.clause.says(one.clause.span).replace(/ is (true|false)$|, does not apply$/u, '');
       warn('CLAUSE_NO_EFFECT', one.clause.span, name, `${what[0]!.toUpperCase()}${what.slice(1)} never changes whether "${name}" is proposed: the other conditions already decide it. Take it out, or change it.`);
     }
   }

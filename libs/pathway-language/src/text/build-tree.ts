@@ -156,7 +156,7 @@ export const CLAUSES: readonly ClauseRule[] = [
 ];
 
 /** Builds the typed tree from a parse that had no syntax error. Never throws on what the parser accepts. */
-export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNode; diagnostics: readonly PplDiagnostic[] } {
+export function buildTree(ctx: ProgramContext, file: string, ofMainFile: ShortNames = 'any'): { tree: ProgramNode; diagnostics: readonly PplDiagnostic[] } {
   const diagnostics: PplDiagnostic[] = [];
   /** The name of the declaration being built, for `rule`. */
   let declaration: string | null = null;
@@ -500,7 +500,7 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
       shortName: called === null ? decodeText(nameToken(include.qualifiedIdentifier().identifier()), file, () => {}) : name(called.identifier()),
     };
   });
-  const shortNames: ShortNames = partCtx !== null ? 'any' : new Set(includes.map((include) => include.shortName.value));
+  const shortNames: ShortNames = partCtx !== null ? ofMainFile : new Set(includes.map((include) => include.shortName.value));
 
   const statements: StatementNode[] = [];
   // One list, in the order written: the definitions section adds no level to the tree (R-DEF-1).

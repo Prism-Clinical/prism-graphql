@@ -5,8 +5,8 @@ import { parseProgram } from '../../text/parse';
 import type { ProgramNode } from '../../text/tree';
 
 /**
- * A plan in several files (P6.26; FILES R-FILE-1, R-FILE-2, R-FILE-9, R-FILE-10): the words are read, and each form
- * is refused until P6.27 and P6.28 give it its effect.
+ * A plan in several files (P6.26; FILES R-FILE-1, R-FILE-2, R-FILE-9, R-FILE-10): the words are read. What the
+ * files of a plan do together is in files.test.ts (P6.27). A shared file is refused until P6.28 gives it its effect.
  */
 
 const LIBRARY = "ppl 2\nlibrary X version '1'\n";
@@ -109,15 +109,12 @@ define "Never": false
     expect(errors(`ppl 2\npart "P" of UTI\n${SCOPE}${OB}`)).toEqual([`SYNTAX_ERROR 4:1-31 [null] ${main("'include'")}`]);
   });
 
-  it('is refused, without a word about what another file may hold', () => {
-    const source = `ppl 2\npart "P" of UTI\ndefine "A": "In the main file" and Obstetrics."At term" and Obstetrics."Reached".value\n`;
-    expect(compiled(source)).toEqual({
+  it('does not compile on its own, and says what to compile', () => {
+    expect(compiled(`ppl 2\npart "P" of UTI\ndefine "A": "In the main file"\n`)).toEqual({
       outcome: 'CompileFailure',
       preview: 'CompileFailure',
       errors: [
-        `NOT_AVAILABLE_YET 2:1-16 [null] ${NOT_YET('A part of a plan in several files')}`,
-        `NOT_AVAILABLE_YET 3:36-56 [A] ${NOT_YET('A name from a shared file')}`,
-        `NOT_AVAILABLE_YET 3:61-81 [A] ${NOT_YET('A name from a shared file')}`,
+        "MISSING_CLAUSE 2:1-16 [null] This file is a part of the plan UTI, so it does not compile on its own. Compile the plan's main file, the one that begins with 'library', and supply this file with it.",
       ],
     });
   });
@@ -318,22 +315,10 @@ describe('a name from a shared file (R-FILE-10)', () => {
   });
 });
 
-describe('no program that has one of the forms compiles', () => {
-  it('refuses each of them at its place, and a complete plan otherwise compiles', () => {
+describe('a shared file', () => {
+  it('is refused at its include, and a complete plan otherwise compiles', () => {
     expect(compiled(LIBRARY + SCOPE)).toEqual({ outcome: 'Compiled', preview: 'PreviewPackage', errors: [] });
-    expect(compiled(`${LIBRARY}parts "P"\n${OB}${SCOPE}`)).toEqual({
-      outcome: 'CompileFailure',
-      preview: 'CompileFailure',
-      errors: [`NOT_AVAILABLE_YET 3:1-10 [null] ${NOT_YET("'parts'")}`, `NOT_AVAILABLE_YET 4:1-31 [null] ${NOT_YET("'include'")}`],
-    });
-  });
-
-  it('does not ask a main file with parts for what a part may hold', () => {
-    expect(compiled(`${LIBRARY}parts "P"\ndefine "A": "In a part"\n`).errors).toEqual([`NOT_AVAILABLE_YET 3:1-10 [null] ${NOT_YET("'parts'")}`]);
-    // The route to a recommendation may be in another file.
-    const recommendation = REC('').replace('indicated when true', 'indicated by routes');
-    expect(compiled(`${LIBRARY}parts "P"\n${recommendation}\n`).errors).toEqual([`NOT_AVAILABLE_YET 3:1-10 [null] ${NOT_YET("'parts'")}`]);
-    expect(compiled(`ppl 2\npart "P" of X\n${recommendation}\n`).errors).toEqual([`NOT_AVAILABLE_YET 2:1-14 [null] ${NOT_YET('A part of a plan in several files')}`]);
+    expect(compiled(LIBRARY + OB + SCOPE)).toEqual({ outcome: 'CompileFailure', preview: 'CompileFailure', errors: [`NOT_AVAILABLE_YET 3:1-31 [null] ${NOT_YET("'include'")}`] });
   });
 });
 

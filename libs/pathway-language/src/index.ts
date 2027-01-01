@@ -219,6 +219,7 @@ export {
 export type { AssessmentEvaluation, AssessmentReevaluation, AssessmentReevaluationInput, AssessmentReevaluationResponse } from './assessment-reevaluation';
 export { compileText, compileTextPreview } from './text/compile';
 export type { TextCompileOptions, TextCompileResult, TextPreviewResult } from './text/compile';
+export type { SourceFile } from './text/files';
 export { publicationBlockers } from './publication';
 export type { PplCode, PplDiagnostic } from './text/diagnostic';
 export type { Position, Span } from './text/span';
