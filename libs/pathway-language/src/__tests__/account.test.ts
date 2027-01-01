@@ -181,7 +181,6 @@ describe('every record is used, contributed to unknown, or set aside with a reas
 
 describe('T12 over the trial scenarios', () => {
   const LIB = join(__dirname, '..', '..');
-  const load = (path: string) => JSON.parse(readFileSync(join(LIB, path), 'utf8'));
   it.each([
     ['try/scenarios', 'try/programs/schematic.ppl'],
     ['try/gerd/scenarios', 'try/gerd/synthetic.ppl'],

@@ -27,8 +27,6 @@
  *   query's `causeAttribution` and `state`, from the same entry point over one shared snapshot.
  * Everything else (Needs, multi-query preview) stays outside scope.
  */
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import {
   compileText,
@@ -42,9 +40,9 @@ import {
   type SuppliedEvidence,
 } from '../../index';
 import type { RawPreviewSingleQueryResult } from '../../index';
+import { PROGRAM_EXAMPLES } from './history';
 import { executeTyped, previewTyped } from './typed-records';
 
-export const PROGRAM_DIR = join(__dirname, '..', '..', '..', '..', '..', 'docs', 'superpowers', 'records', 'pathway-language', 'programs');
 
 type Json = { [k: string]: any }; // example documents are untyped JSON
 
@@ -309,8 +307,7 @@ function fromText(text: string, file: string, preview: boolean): Compiled {
 export function runProgramExamples(text: (id: string) => { text: string; file: string } | null): ExampleReport[] {
   const reports: ExampleReport[] = [];
   const diagKey = (d: Json) => JSON.stringify([d.code, d.hole ?? null]);
-  for (const name of readdirSync(join(PROGRAM_DIR, 'examples')).sort()) {
-    const ex = JSON.parse(readFileSync(join(PROGRAM_DIR, 'examples', name), 'utf8')) as Json;
+  for (const ex of PROGRAM_EXAMPLES as readonly Json[]) {
     const written = text(ex.id);
     if (written === null) continue;
     const report: ExampleReport = { id: ex.id, checked: 0, executionChecked: 0, previewChecked: 0, rawChecked: 0, rawPreviewChecked: 0, partialStageChecked: 0, completePreviewChecked: 0, multiRawChecked: 0, multiPreviewChecked: 0, failures: [], outOfScope: [] };

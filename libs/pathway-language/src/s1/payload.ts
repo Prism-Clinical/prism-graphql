@@ -160,13 +160,59 @@ export function payloadText(payload: Held): string {
 }
 /** A number's normal form (R-REC-2), from any way of writing it. */
 const numberText = (written: string): string => (malformed({ number: written }) as Extract<Field<never>, { state: 'malformed' }>).text;
-/** The payload of such a text, with every number in its normal form. `JSON.parse` alone would round its numbers. */
-const readPayload = (written: string): Payload =>
-  JSON.parse(
-    written.replace(/"[^"\\]*(?:\\.[^"\\]*)*"|-?[0-9][0-9.e+-]*/g, (token) =>
-      token.startsWith('"') ? token : `{"\\ud800":"${numberText(token)}"}`,
-    ),
-  ) as Payload;
+const UNESCAPES: { readonly [character: string]: string } = { '"': '"', '\\': '\\', '/': '/', b: '\b', f: '\f', n: '\n', r: '\r', t: '\t' };
+/**
+ * The payload of a text that `payloadText` wrote, with every number in its normal form and never through a 64-bit
+ * number. It reads that one form and nothing else: anything it does not expect is an error of this library.
+ */
+function readPayload(written: string): Payload {
+  let at = 0;
+  const wrong = (): never => {
+    throw new Error(`invariant: the retained payload text cannot be read at ${at}`);
+  };
+  const take = (text: string): void => void (written.startsWith(text, at) ? (at += text.length) : wrong());
+  const text = (): string => {
+    take('"');
+    let out = '';
+    for (;;) {
+      const c = written[at++] ?? wrong();
+      if (c === '"') return out;
+      if (c !== '\\') out += c;
+      else if (written[at] === 'u') {
+        out += String.fromCharCode(parseInt(written.slice(at + 1, at + 5), 16));
+        at += 5;
+      } else out += UNESCAPES[written[at++] ?? wrong()] ?? wrong();
+    }
+  };
+  const list = <T>(close: string, item: () => T): T[] => {
+    const out: T[] = [];
+    at += 1;
+    while (written[at] !== close) {
+      if (out.length > 0) take(',');
+      out.push(item());
+    }
+    at += 1;
+    return out;
+  };
+  const value = (): Held => {
+    const c = written[at] ?? wrong();
+    if (c === '"') return text();
+    if (c === '[') return list(']', value);
+    if (c === '{') {
+      // Made member by member, so that a member named `__proto__` is a member.
+      const out: { [name: string]: Held } = {};
+      for (const [name, held] of list('}', (): [string, Held] => [text(), (take(':'), value())])) Object.defineProperty(out, name, { value: held, enumerable: true, writable: true, configurable: true });
+      return out;
+    }
+    for (const [word, held] of [['true', true], ['false', false], ['null', null]] as const) if (written.startsWith(word, at)) return (at += word.length), held;
+    const number = /^-?[0-9][0-9.e+-]*/i.exec(written.slice(at))?.[0] ?? wrong();
+    at += number.length;
+    return { [NUMBER_MARK]: numberText(number) } as unknown as Held;
+  };
+  const out = value();
+  if (at !== written.length) wrong();
+  return out as Payload;
+}
 
 export interface PayloadIdentity {
   /** `payloadText` of the payload. */

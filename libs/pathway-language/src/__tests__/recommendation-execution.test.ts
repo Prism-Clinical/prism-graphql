@@ -6,7 +6,6 @@
  * the existing synthetic programs (accepted program files and fixtures are not changed). Schematic,
  * not clinically validated; a Proposed disposition is never approval, an order or an action taken.
  */
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   compileText as compile,
@@ -30,8 +29,6 @@ import { CTX, evidence, rev, snap, source as text, type J, type Rule } from './s
 import { executeTyped, previewTyped } from './support/typed-records';
 
 const ROOT = join(__dirname, '../..');
-const PA = join(ROOT, '../../docs/superpowers/records/pathway-language/provider-assessment-loop');
-const read = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
 const json = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 type Src = { [k: string]: any };
 

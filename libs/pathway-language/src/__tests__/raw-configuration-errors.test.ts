@@ -27,7 +27,6 @@ import { executeTyped, previewTyped } from './support/typed-records';
 
 const ROOT = join(__dirname, '..', '..');
 type Json = { [k: string]: any }; // test documents are untyped JSON
-const load = (p: string): Json => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 // P5.6: the programs are the text files beside the JSON ones.
 const text = (p: string): string => readFileSync(join(ROOT, p), 'utf8');
 const SCHEMATIC = text('try/programs/schematic.ppl');

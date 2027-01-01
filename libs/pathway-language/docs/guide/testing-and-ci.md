@@ -30,3 +30,5 @@ node --test .github/scripts/ppl-ci-helpers.test.cjs                             
 
 **Canonicalization.** The library no longer uses `canonicalize` (card P5.9), and the dependency and its cross-version check left CI with card P5.10. The script and its record stay under `docs/` as history: [conformance README §Canonicalization checks](../../../../docs/superpowers/records/pathway-language/conformance/explicit-assertion-v0/README.md#canonicalization-checks).
 
+**JSON stays out.** `src/__tests__/no-json.test.ts` (card P5.11) fails when JSON comes back: a `.json` file, `JSON.parse`, `JSON.stringify`, a JSON import or the removed names in the library's code or `try/`, apart from the printed `--json` output; and in the tests a `.json` file, a JSON import or a read of a `.json` file. Tests may still use `JSON.parse` and `JSON.stringify` on values in memory. Test data that once came from the historical JSON under `docs/` is in `src/__tests__/support/history.ts`.
+

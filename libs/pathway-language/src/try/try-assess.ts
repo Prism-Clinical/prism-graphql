@@ -410,7 +410,7 @@ function respond(argv: readonly string[], cwd: string): Out {
   // By the typed records themselves (card P5.8b): the statement states each cell's fields as the record states them.
   const cells = new Map<string, Pick<AnyRecord, 'recordType' | 'subject'>>();
   for (const r of [...(input.revisions as readonly AnyRecord[]), answer as unknown as AnyRecord]) {
-    if (r.key.source === RESPONSE_SOURCE) cells.set(JSON.stringify(oldForm([r.recordType, r.subject])), { recordType: r.recordType, subject: r.subject });
+    if (r.key.source === RESPONSE_SOURCE) cells.set(quote(oldForm([r.recordType, r.subject])), { recordType: r.recordType, subject: r.subject });
   }
   const harness = [...cells.values()].map((c, i) =>
     buildCoverage({ id: `cov-assess-${nextId}${i === 0 ? '' : `-${i}`}`, appliesTo: present(nextId), recordType: c.recordType, subject: c.subject, sources: present([RESPONSE_SOURCE]), status: present('Complete'), attestedBy: present(HARNESS_ATTESTOR), unrecognized: [] }),

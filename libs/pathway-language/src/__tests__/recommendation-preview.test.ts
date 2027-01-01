@@ -24,14 +24,13 @@ import {
 // The engine's own functions, which are no longer part of the public API (card P5.8).
 import { executeRawTyped as executeRaw, previewRawTyped as previewRaw } from './support/typed-records';
 import { run as tryPpl, EXIT } from '../try/try-ppl';
+import { R1_SKETCHES } from './support/history';
 import { caseScenario, scenarioInput } from './support/scenario';
 import { after, demo, location, rDemo, undecided, type Clauses, type Demo } from './support/programs';
 import { CTX, evidence, rev, snap, source as text, type J, type Rule } from './support/s6-records';
 import { executeTyped, previewTyped } from './support/typed-records';
 
 const ROOT = join(__dirname, '../..');
-const PA = join(ROOT, '../../docs/superpowers/records/pathway-language/provider-assessment-loop');
-const read = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
 const json = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 type Src = { [k: string]: any };
 const TEXT = 'Synthetic education action: NOT clinical advice';
@@ -298,19 +297,18 @@ describe('complete Recommendations inside a PreviewPackage equal normal mode', (
 
 describe('R1 §5 source sketches (supplied-results preview; zero queries)', () => {
   /** The sketch in text. The JSON record of the same sketch is read only for what the result is expected to say. */
-  const SKETCH = (f: string) => readFileSync(join(__dirname, 'programs', `r1-${f.replace('.sketch.ppl.json', '-sketch.ppl')}`), 'utf8');
-  const RECORD = (f: string) => read(join(PA, 'artifacts/R1', f));
+  const SKETCH = (f: string) => readFileSync(join(__dirname, 'programs', `r1-${f}-sketch.ppl`), 'utf8');
   test.each([
-    ['gerd-education.sketch.ppl.json', 'r.gerd.small-frequent-meals'],
-    ['uti-education.sketch.ppl.json', 'r.uti.hydration-education'],
+    ['gerd-education', 'r.gerd.small-frequent-meals'],
+    ['uti-education', 'r.uti.hydration-education'],
   ])('%s: every component marked with the exact §5 sets; action verbatim', (file, id) => {
-    const src = RECORD(file);
+    const src = R1_SKETCHES[file]!;
     const r = previewSupplied(preview(SKETCH(file)), new Map());
     if (r.outcome !== 'Executed') throw new Error(JSON.stringify(r));
     const o = json(r.outputs[id]) as Src;
-    const action = src['nodes'].find((x: Src) => x['id'] === id)['action'];
+    const action = src['action'];
     expect(o).toStrictEqual({
-      identity: { package: src['package']['id'], recommendation: id },
+      identity: { package: src['package'], recommendation: id },
       action: { kind: 'Education', text: action['text'], cites: action['cites'] },
       applicability: marker('H-SCOPE'),
       indicationLocal: marker('H-EDU-INDICATION'),
@@ -327,12 +325,12 @@ describe('R1 §5 source sketches (supplied-results preview; zero queries)', () =
     });
   });
   test('raw preview of a sketch stays rejected (zero queries, R1-G2)', () => {
-    const pkg = preview(SKETCH('gerd-education.sketch.ppl.json'));
+    const pkg = preview(SKETCH('gerd-education'));
     expect(() => previewRaw(pkg, scenario('affirmed'))).toThrow(RawPreviewConfigurationError);
     expect(() => previewRaw(pkg, scenario('affirmed'))).toThrow(/the package has 0/);
   });
   test('normal compilation still rejects the sketches with five authoring holes', () => {
-    const c = compile(SKETCH('gerd-education.sketch.ppl.json'), 'x.ppl');
+    const c = compile(SKETCH('gerd-education'), 'x.ppl');
     expect(c.outcome).toBe('CompileFailure');
     expect((c.diagnostics as readonly { code: string }[]).map((d) => d.code)).toStrictEqual(Array(5).fill('UNDECIDED_ITEM'));
   });

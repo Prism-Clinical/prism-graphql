@@ -31,7 +31,7 @@ import {
 } from '../index';
 // The engine's own functions, which are no longer part of the public API (card P5.8).
 import { typedQuery, executeRawTyped as experimentalExecuteFromRawRecords, previewRawTyped as previewFromRaw } from './support/typed-records';
-import { PROGRAM_DIR } from './support/program-runner';
+import { PROGRAM_EXAMPLES } from './support/history';
 import { COMPLETE, CTX, REFUTING, SUPPORTING, T, evidence as rule, fail, pkg as compiled, rev, show, snap, source as text, type J } from './support/s6-records';
 import { executeTyped, previewTyped } from './support/typed-records';
 import { evaluatePreviewQueryTyped, resolveTyped, selectForQueryTyped } from './support/typed-records';
@@ -346,7 +346,7 @@ describe('raw-input preview, complete query: ownership of the preview selection'
     expect((executeTyped(EQUIVALENT, input([SUPPORTING])).outputs['f'] as J).status).toEqual(TRUE);
     expect(compileText(source(), 'x.ppl').outcome).toBe('CompileFailure');
     // PPL-04 (whole-contract hole) still previews on the incomplete branch.
-    const ex = JSON.parse(readFileSync(join(PROGRAM_DIR, 'examples', 'PPL-04.json'), 'utf8')) as J;
+    const ex = PROGRAM_EXAMPLES.find((e) => e.id === 'PPL-04') as J;
     const i = ex.input;
     const p4 = previewOne(preview(readFileSync(join(__dirname, 'programs', 'examples', 'PPL-04.ppl'), 'utf8')), {
       subject: i.context.subject, revisions: i.records, retractions: i.retractions, contextEncounter: i.context.encounter, contextEpisode: i.context.episode,

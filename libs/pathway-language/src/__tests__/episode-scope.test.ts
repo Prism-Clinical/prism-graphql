@@ -40,8 +40,6 @@ type J = { [k: string]: any };
 /** P5.7b: the Need of one query through the typed entry point, on the test's JSON records. */
 const needOf = (i: J) => needTyped(i.package, i.query, i);
 const ROOT = join(__dirname, '..', '..');
-const DOCS = join(ROOT, '..', '..', 'docs', 'superpowers', 'records', 'pathway-language');
-const read = (p: string): J => JSON.parse(readFileSync(p, 'utf8'));
 const errorOf = (f: () => unknown): Error | null => {
   try {
     f();

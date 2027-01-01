@@ -15,7 +15,8 @@ import { join } from 'node:path';
 import { parseCases } from '../case/parse';
 import { runCase, runPatient } from '../case/run';
 import { compileText, compileTextPreview } from '../text/compile';
-import { PROGRAM_DIR, runProgramExamples } from './support/program-runner';
+import { PROGRAM_EXAMPLES } from './support/history';
+import { runProgramExamples } from './support/program-runner';
 import { executeTyped, previewTyped } from './support/typed-records';
 
 type Json = { [key: string]: any }; // example documents are untyped JSON
@@ -28,10 +29,7 @@ describe('the 16 program examples', () => {
       "Its mistake is an enum value (AssertionValue.Affirmed) as an operand of 'all'. Text has no enum values outside an evidence criterion, " +
       "so the operand cannot be written: a text value after 'and' is a syntax error, not a wrong type. A name of the wrong type as an operand is tested in compile.test.ts.",
   };
-  const examples = readdirSync(join(PROGRAM_DIR, 'examples'))
-    .filter((file) => file.endsWith('.json'))
-    .sort()
-    .map((file) => JSON.parse(readFileSync(join(PROGRAM_DIR, 'examples', file), 'utf8')) as Json);
+  const examples: readonly Json[] = PROGRAM_EXAMPLES;
   const converted = examples.filter((ex) => !(ex['id'] in NOT_CONVERTED));
   const read = (file: string) => readFileSync(join(TEXTS, file), 'utf8');
   /** The example's patient as the engine reads it, or null when it has none. */

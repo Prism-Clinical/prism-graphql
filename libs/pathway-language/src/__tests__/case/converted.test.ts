@@ -14,6 +14,7 @@ import type { CaseNode } from '../../case/tree';
 import type { CompiledPackage, PreviewPackage } from '../../compile/types';
 import { compileText, compileTextPreview } from '../../text/compile';
 import { undecidedOnlyWhereItMatters } from '../../execute/execute';
+import { UTI_PATIENTS, UTI_SCENARIOS } from '../support/history';
 import { executeTyped, previewTyped } from '../support/typed-records';
 
 const LIB = join(__dirname, '..', '..', '..');
@@ -82,18 +83,11 @@ describe('the 13 trial scenarios', () => {
 });
 
 describe('the 16 UTI patients', () => {
-  const FOLDER = '../../docs/superpowers/records/pathway-language/gap-analysis/uti-treatment';
   const PATH = 'src/__tests__/programs/uti.pplcase';
   const pkg = packageOf('src/__tests__/programs/uti-treatment.ppl');
-  const patients = JSON.parse(read(`${FOLDER}/expected.json`)).patients as Json[];
-  /** Each patient's records as `run.js` builds them. `run.js` needs a built library to load, so its `scen` is taken from its text. */
-  const scen = (() => {
-    const script = read(`${FOLDER}/run.js`);
-    const [from, to] = [script.indexOf('const scen=p=>{'), script.indexOf('const OF=')];
-    if (from < 0 || to < from) throw new Error('run.js no longer holds scen');
-    return new Function(`${script.slice(from, to)}; return scen;`)() as (patient: Json) => Json;
-  })();
-  const scenarios = patients.map((p) => ({ ...scen(p), description: `NONCLINICAL. ${p['id']}: ${p['text']}` }));
+  // The patients of the gap analysis and the records its script built for each, copied into test support (card P5.11).
+  const patients: readonly Json[] = UTI_PATIENTS;
+  const scenarios = patients.map((p, i) => ({ ...UTI_SCENARIOS[i], description: `NONCLINICAL. ${p['id']}: ${p['text']}` }));
 
   it('are 16 cases in one file, one for each patient', () => {
     expect(patients).toHaveLength(16);

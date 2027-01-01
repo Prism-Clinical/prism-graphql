@@ -63,7 +63,7 @@ it('RFC 8785 text is written only for the text S1 retains and to order results, 
   const naming = (word: RegExp) => files.filter((f) => word.test(code(f))).sort();
   // `payloadText` writes that text, and orders results whose own fields are equal. It is never hashed.
   expect(naming(/payloadText/)).toEqual(['s1/payload.ts', 's1/resolve.ts', 's6/causes.ts', 's6/gaps.ts']);
-  expect(naming(/from 'canonicalize'|JsonValue|canonicalJson|jsonValueProblem/)).toEqual([]);
+  expect(naming(/canonicalJson|jsonValueProblem/)).toEqual([]); // the other removed names are refused by no-json.test.ts
   // `text/citations.ts` hashes no identity: it checks the SHA-256 of a cited document's own text, as the author wrote it (R-FIX-7).
   expect(naming(/createHash/)).toEqual(['identity/encode.ts', 'text/citations.ts']);
 });

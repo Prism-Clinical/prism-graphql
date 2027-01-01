@@ -44,7 +44,6 @@ import { resolveTyped } from '../support/typed-records';
 
 const ROOT = join(__dirname, '..', '..', '..');
 type Json = { [k: string]: any }; // test documents are untyped JSON
-const load = (p: string): Json => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 
 // The scenario files are well formed, so a member is present or it is not there.
 const field = (v: unknown): Field<any> => (v === undefined ? absent : present(v));

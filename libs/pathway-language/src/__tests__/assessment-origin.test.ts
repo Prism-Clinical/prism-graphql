@@ -35,7 +35,6 @@ import { selectForQueryTyped } from './support/typed-records';
 
 type J = { [k: string]: any };
 const ROOT = join(__dirname, '..', '..');
-const read = (p: string): J => JSON.parse(readFileSync(p, 'utf8'));
 const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 const errorOf = (f: () => unknown): Error | null => {
   try {

@@ -26,7 +26,7 @@ import {
 } from '../index';
 // The engine's own functions, which are no longer part of the public API (card P5.8).
 import { executeRawTyped as experimentalExecuteFromRawRecords, previewRawTyped as previewFromRaw } from './support/typed-records';
-import { PROGRAM_DIR } from './support/program-runner';
+import { PROGRAM_EXAMPLES } from './support/history';
 import { location } from './support/programs';
 import { COMPLETE, CTX, REFUTING, SUPPORTING, T, evidence, pkg as compiled, rev, snap, source as text, type J, type Rule } from './support/s6-records';
 import { executeTyped, previewTyped } from './support/typed-records';
@@ -120,7 +120,7 @@ const traceOf = (r: RawPreviewResult, o: string) => r.trace.find((t) => t.output
 
 describe('raw-input preview: PPL-04 and the supported hole shapes', () => {
   it('1. PPL-04 from its own raw inputs: every expected output and trace result', () => {
-    const ex = JSON.parse(readFileSync(join(PROGRAM_DIR, 'examples', 'PPL-04.json'), 'utf8')) as J;
+    const ex = PROGRAM_EXAMPLES.find((e) => e.id === 'PPL-04') as J;
     // The program of the example as text (card P3.7): the same program, made by the converter.
     const pkg = preview(readFileSync(join(__dirname, 'programs', 'examples', 'PPL-04.ppl'), 'utf8'));
     const i = ex.input;

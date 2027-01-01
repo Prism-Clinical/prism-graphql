@@ -189,11 +189,12 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P5.8 | Old record entry points and bridge removed | P5.3, P5.6, P5.7 | | built 2027-01-01 on `feat/ppl-remove-json` (03b8f694) |
 | P5.8b | Stage tests on typed records, then the stages stop reading JSON | P5.8 | | built: first half on `feat/ppl-stage-tests-typed-records` (98d31b36), second half on `feat/ppl-stages-typed-only` |
 | P5.9 | JSON compiler deleted | P5.1, P5.2, P5.8 | R | locked |
-| P5.10 | JSON files, dependency and CI steps removed | P5.9 | | built 2027-01-01 on `feat/ppl-remove-json-files`; `--json` output waits for a decision |
-| P5.11 | Check that keeps JSON out; owner accepts | P5.10 | R | locked |
+| P5.10 | JSON files, dependency and CI steps removed | P5.9 | | built 2027-01-01 on `feat/ppl-remove-json-files`; `--json` is kept as printed output only |
+| P5.11 | Check that keeps JSON out; owner accepts | P5.10 | R | built 2027-01-01 on `feat/ppl-remove-json-files`; waits for the owner to accept. Tests may still use JSON in memory; the stricter form can be asked for |
 | P6.1 | Every record accounted for | P5.11 | R | locked |
 | P6.2 | Set-aside records printed | P6.1 | | built 2027-01-01 on `feat/ppl-accounting-shown` (59a08e7c); rejected items printed too on `feat/ppl-text-only` |
-| P6.3 | Policy version 1: records that disagree | P6.1 | R | locked |
+| P6.2a | Gaps in the accounting | P6.2 | | card written on `feat/ppl-accounting-gaps`; code not built |
+| P6.3 | Policy version 1: records that disagree | P6.1 | R | built 2027-01-01 on `feat/ppl-disagree-v1` (94f34ec1); off until P6.8 |
 | P6.4 | `settles` clause compiled | P6.3 | | locked |
 | P6.5 | Ask when an answer can settle it; always ask when records disagree | P6.4 | R | locked |
 | P6.6 | Answer carries the records it settles | P6.5 | | locked |
