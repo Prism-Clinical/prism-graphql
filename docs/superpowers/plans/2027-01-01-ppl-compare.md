@@ -6,13 +6,13 @@
 
 **Spec:** [SUBMIT](../specs/2027-01-01-ppl-submit-and-test-design.md) 5.6 (R-SUB-16) and R-SUB-15.
 
-**Not in this plan: marking a version finished (R-SUB-5, R-SUB-6).** Nobody signs in, so anyone could mark another author's version. Wyeth was asked on 2027-01-01 whether it may wait for a sign-in. Nothing below depends on the answer.
+**Not in this plan: marking a version finished (R-SUB-5, R-SUB-6).** It was left out because nobody signs in. Wyeth said on 2027-01-01 that this is no reason, so it comes back as slice 5a. Nothing below depends on it.
 
 **Branches:** `feat/ppl-compare` (prism-graphql), from `feat/ppl-test-patients`. `feat/care-plan-changes` (prism-admin-dashboard), from `feat/care-plan-tests`.
 
 ## Decisions made here
 
-1. **The author chooses what to compare with and whose tests to take.** R-SUB-15 says that tests are carried over when the version is raised. Anyone can submit under any name, so "the version before" may be a stranger's. Nothing is taken over by itself.
+1. **The author chooses what to compare with and whose tests to take.** R-SUB-15 says that tests are carried over when the version is raised. Anyone can submit under any name, so "the version before" may be a stranger's. Nothing is taken over by itself. *(Changed on 2027-01-01: slice 5c carries them over.)*
 2. **Only submissions with the same plan name** are compared.
 3. **The same patients run against both plans**: the tests of both submissions, each once. In memory, the version in the `program` line is replaced, in place, so that a test of 0.2 can run on 0.3. The stored file does not change.
 4. **Results are compared, not expectations.** A rule whose result differs is listed with both results, also when no test checks it. A rule that only one plan has is listed as such.

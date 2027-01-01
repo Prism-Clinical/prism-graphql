@@ -149,10 +149,15 @@ Each slice is usable by itself. Build steps: [the plan](../plans/2027-01-01-ppl-
 | 3 | Case files: run, Tests page | 1, 2, the exports |
 | 4 | Changes page; versions; carrying tests over | 3 |
 | 5 | Try a patient on a form | 3, records that meet a fact |
+| 5a | Marking a version finished (R-SUB-5; R-SUB-6 once slice 6 exists) | 4 |
+| 5b | Removing a test patient (`removeTest`) | 3 |
+| 5c | Carrying tests over by itself when the version is raised (R-SUB-15). Slice 4 makes the author choose | 4 |
 | 6 | Plans in several files, shared files | 2, P6.26 to P6.30 |
 | 7 | The plan in words | The review model |
 | 8 | All combinations | 5 |
 | | **Stage 2: the builder** | 1 to 5, and section 10 |
+
+Slices 5a to 5c were left out of slices 3 and 4 only because nobody signs in. The owner said on 2027-01-01 that this is no reason, so they are back. They come after the review findings on slices 4 and 5.
 
 Slices 1 and 2 already replace the command line for an author. After slice 5, two or three real authors should try it before the builder is designed. No study was found that says which way of testing works best for clinicians.
 
@@ -181,6 +186,7 @@ Fixed now, so that stage 1 does not stand in its way:
 - **R-SUB-21** The builder opens a submission and saves a submission. The PPL file is the only thing stored. There is no second format, so an author can go back and forth between the builder and their own editor.
 - **R-SUB-22** What the builder has no form for is shown in place as PPL text and can be edited there.
 - **R-SUB-23** An edit in the builder leaves the rest of the file exactly as it was, comments included. *(For quoted text this was tried: 931 of 931 edits. Adding, removing and moving rules was not tried.)*
+- **R-SUB-28** An unfinished plan is a **draft**, saved on the server and open from any computer. It is PPL text like any other, and it may still have errors, which R-SUB-3 does not allow for a submission. Submitting it makes an ordinary submission.
 
 **Choices put to the owner, one at a time.** The full design is written when they are answered, and nothing is built before.
 
@@ -188,7 +194,8 @@ Fixed now, so that stage 1 does not stand in its way:
 |---|---|---|
 | 1 | Outline or drawn diagram | **Outline**, 2027-01-01. It follows the routes of the plan. Choosing a line opens a short form beside its source text. A diagram may come later, for viewing only |
 | 2 | Must a new fact have its codes at once, or may they be left undecided | **May be left**, 2027-01-01, as `undecided` with a reason. Saving and testing the rest works, publication does not |
-| 3 | Where an unfinished plan is kept before it is submitted | Asked 2027-01-01. Recommended: in the author's own browser, with a file to download. Nobody signs in yet, so a draft on the site would be open to anyone. Drafts may move to the site once people sign in |
+| 3 | Where an unfinished plan is kept before it is submitted | **On the server**, 2027-01-01. The owner added that a missing sign-in is no reason to shape a feature. See R-SUB-28 |
+| 4 | Forms for every part of the language at once, or for the common parts first | Asked 2027-01-01. Recommended: the common parts first. The rest is shown and edited in place as PPL text (R-SUB-22) |
 
 It needs four additions to the library: small edits that do not rewrite the file; comments tied to rules; a partial tree after a syntax error, where today there is none; and a check that fails when the language has something that the builder does not show. They wait for the builder's own design.
 

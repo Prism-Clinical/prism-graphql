@@ -15,7 +15,7 @@
 3. **A case file with a reading error is not saved**, like a plan with errors. A case that can be read and does not run (written for another version, or naming a rule the plan lacks) is saved and shown as "not run", with the reason. It is never counted as passed.
 4. **A failed test does not prevent saving the plan.** It is what the author wants to see.
 5. **A submission never changes, so tests are in a table of their own.** The same file is kept once for a submission. Adding tests runs all tests together first, so a saved set can always be run.
-6. **No removal of tests yet.** Anyone can submit, so anyone could remove another author's tests. A new submission starts a new set. An operator can remove a text as before.
+6. **No removal of tests yet.** *(Changed on 2027-01-01: it comes back as slice 5b.)* Anyone can submit, so anyone could remove another author's tests. A new submission starts a new set. An operator can remove a text as before.
 7. The results use the words of the engine, because the words of REVIEW section 4 are not in the library yet.
 
 ## Task 1: The library gives the outcome of each rule
