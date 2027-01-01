@@ -10,9 +10,9 @@
  */
 import type { CompiledPackage, PreviewPackage } from '../compile/types';
 import type { EvaluationSnapshot } from '../bound';
-import type { EvaluationContext, AnyRecord, Retraction, Snapshot } from '../record/types';
+import type { EvaluationContext, AnyRecord, Field, PartialDate, RecordDate, Retraction, Snapshot } from '../record/types';
 import { made, RecordBridgeError } from '../s1/payload';
-import { builtKind } from '../record/build';
+import { builtKind, modelOf } from '../record/build';
 import { queryNeed, type QueryNeedResult } from '../need';
 import { FALLBACK_ZONE } from '../time';
 import { executeFromRawRecords, executePreviewFromRawRecords, type RawExecutionInput, type RawExecutionResult, type RawPreviewResult } from './raw';
@@ -66,8 +66,8 @@ export type ZoneFallback = { readonly zoneFallbackUsed?: true };
 
 /**
  * The one zone of the run, or null when nothing in it has a time. The zone is that of the run date and of each
- * record's `observed`, as written: two spellings of one zone are two zones. `recorded` takes no part, because
- * no rule reads it. A run with two zones is refused, and both are named.
+ * record's `observed` and of each date of its own type, as written: two spellings of one zone are two zones.
+ * `recorded` takes no part, because no rule reads it. A run with two zones is refused, and both are named.
  */
 function zoneOfRun(input: RecordInput): string | null {
   let first: { readonly zone: string; readonly where: string } | null = null;
@@ -83,6 +83,12 @@ function zoneOfRun(input: RecordInput): string | null {
     if (builtKind(record) !== 'EvidenceRecord') continue; // `engineInput` refuses it
     const { observed, key, revision } = record;
     if (observed.state === 'present' && typeof observed.value !== 'string') see(observed.value.time?.zone, `The record ${key.source}:${key.localId}:${revision}`);
+    // The type's own dates too, such as when a problem was resolved (found by review).
+    const own = modelOf(record.recordType.state === 'present' ? record.recordType.value : null).fields;
+    for (const [name, field] of Object.entries(own)) {
+      const stated = (record as unknown as { readonly [name: string]: Field<RecordDate | PartialDate> })[name];
+      if (field.is === 'date' && stated?.state === 'present' && typeof stated.value !== 'string') see(stated.value.time?.zone, `The field '${name}' of the record ${key.source}:${key.localId}:${revision}`);
+    }
   }
   return first === null ? null : (first as { zone: string }).zone;
 }
