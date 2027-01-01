@@ -1,6 +1,6 @@
 # Reading full Epic records into the pathway language
 
-Date: 2026-12-31. Status: **proposed. Waits for the owner's approval; nothing is built.** Branch `docs/ppl-epic-full-records`, from `docs/ppl-clinic-date-cards` at f5489a2c. Short name: EPIC. Rules: R-EPIC.
+Date: 2026-12-31. Status: **approved by the owner 2027-01-01, all five decisions as recommended. Nothing is built.** Branch `docs/ppl-epic-full-records`, from `docs/ppl-clinic-date-cards` at f5489a2c. Short name: EPIC. Rules: R-EPIC.
 
 **Verified** means run or read for this design. **Judgement** means my view.
 
@@ -12,9 +12,9 @@ Date: 2026-12-31. Status: **proposed. Waits for the owner's approval; nothing is
 - A care plan is given only what Epic says now. Earlier versions stay in Prism's store.
 - A reading that is not complete is marked so. It never looks like "nothing found".
 
-No decision already made by the owner has to change. One approved card does: P3.1 gives a record one code, and Epic sends up to 43 for one fact (section 6).
+No earlier decision of the owner changes. One approved card does: P3.1 gave a record one code, and Epic sends up to 43 for one fact (section 6).
 
-Five decisions are for the owner (section 10).
+The owner approved the five decisions of section 10 on 2027-01-01. The cards are listed in section 11.
 
 ## 2. What Epic sends
 
@@ -166,7 +166,7 @@ Later: medication orders, whose drug code is in a second Epic record that must b
 | Three times kept apart | Kept. Section 5 supplies the missing first-stored time |
 | The Epic reader is one of four contained modules | Kept. The store and the reply reader sit beside it in the service |
 | A record needs a readable revision (R-REC-5) | Kept, but Prism works it out, because Epic sends none |
-| P3.1: a record has one code | **Changes** to a list, if decision 3 is approved |
+| P3.1: a record has one code | **Changed** to a list (decision 3; SPEC R-REC-7) |
 | Kinds of statement, and reasons for setting a record aside (R-FIX-3) | Adds one kind (R-EPIC-19) and two reasons (R-EPIC-24). Nothing existing changes |
 
 ## 9. What this does not solve
@@ -183,7 +183,9 @@ Later: medication orders, whose drug code is in a second Epic record that must b
 - Only the first page of a reply is read.
 - The date a problem was recorded is passed on as its onset (`patient-clinical-mappers.ts:115`).
 
-## 10. Decisions for the owner
+## 10. Decisions, approved by the owner on 2027-01-01
+
+The owner answered "yes to all" to these five, each as recommended.
 
 1. **Keep each Epic record whole?** Recommended: yes, encrypted. The other choice keeps only the fields in use, and cannot recover the rest later.
 2. **Give a care plan only Epic's current version of a record?** Recommended: yes, with earlier versions kept in the store. Prism makes the version number itself.
@@ -191,18 +193,24 @@ Later: medication orders, whose drug code is in a second Epic record that must b
 4. **Leave a lab result sent as text, such as "13.9" with no unit, unread, and ask the provider?** Recommended: yes. It was half the lab results in the test data, so it means more questions. The other choice is to borrow a unit from elsewhere in the record, which is a guess.
 5. **Start with measurements, blood pressure, problems and allergies?** Recommended: yes, with medication orders next.
 
-## 11. If approved
+## 11. Build cards
 
-Four cards, in this order. None is written yet.
+Written on 2027-01-01 in phase 3 of the [foundation plan](../plans/2026-12-24-ppl-foundation/phases-1-7.md). All are locked. Nothing is built.
 
 | Card | Delivers | Needs |
 |---|---|---|
-| Codes as a list | The change to P3.1 and to matching | Decision 3, before P3.1 is built |
-| Reply reader | Node 24, numbers as text, pages, warnings, the fingerprint | Nothing |
-| Record store | The two tables, encryption, first-stored time | Reply reader |
-| Epic record types | The field lists in the library, and the function in P3.1b that builds a whole record | P3.1, P3.1b, codes as a list |
+| P3.1, changed | A record has a list of codes | As before |
+| P3.1c Epic reply reader | Node 24, numbers as text, pages, warnings, the fingerprint | Nothing |
+| P3.1d Epic record store | The two tables, encryption, first-stored time | P3.1c |
+| P3.11a A record with several codes | The engine carries and matches them all | P3.11 |
+| P3.11b Epic record types | The lists of fields, in the library | P3.1, P3.11a |
+| P3.1e Epic records built | Whole records from a stored read, in the Epic service | P3.1b, P3.1d, P3.11b |
 
-Each is tested first with invented replies. The reply reader's main test is that every number's text in a saved reply comes out unchanged.
+The fourth card first planned here became two, P3.11b and P3.1e, because the library is moving to a repository of its own and the Epic service is not.
+
+**What is still missing after them.** Epic records reach the engine, but no care plan can use one. That needs `admit episode any`, comparing a status field, a corrections rule for Epic, and readings with limits. Phase 2 reads these forms and refuses them, and no card gives them their effect yet (P3.11b, "Open").
+
+**Noted and left out.** Pregnancy (section 9) needs its own design. The failed allergy request (section 9) waits for the rebuild of the Epic service.
 
 ## Sources
 
