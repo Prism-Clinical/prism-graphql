@@ -4,8 +4,6 @@
  * and §2.6, cases 114–118) and from S1/S2 behaviour fixed by their own tests; none is copied from
  * output. Allowed sets are built in each test, never taken from the demo query.
  */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import {
   AssertionKindCheckConfigurationError,
   DEMO_AMEND_PERMISSION,
@@ -13,7 +11,7 @@ import {
   S2ConfigurationError,
   SAME_ENCOUNTER_RULE,
   experimentalCheckAssertionKind,
-  experimentalCompile,
+  compileText,
   experimentalIdentifyCandidates,
   experimentalResolveRevisionHistory,
   type AssertionKindCheckResult,
@@ -24,7 +22,7 @@ import {
   type ValueSetExpansion,
 } from '../index';
 import { DEMO } from './conformance/queries';
-import { PROGRAM_DIR } from './support/program-runner';
+import { program } from './support/programs';
 
 const ENV = { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] } as const;
 const PIN = 'demo-vs/item-x@1';
@@ -148,20 +146,21 @@ describe('assertionKind check: one current revision', () => {
     expect(check([rev('s1', 'r1', '1')], [CD, CD]).allowedKinds).toEqual([CD, CD]);
   });
 
-  it('the compiler accepts the same empty and repeated sets, so the check and compiler agree', () => {
-    const program = JSON.parse(readFileSync(join(PROGRAM_DIR, 'schematic-demo-finding.ppl.json'), 'utf8'));
-    const q = program.nodes.find((d: { kind: string }) => d.kind === 'EvidenceQuery');
-    for (const set of [[], [CD, CD]]) {
-      q.contract.admissible.assertionKind = { in: set };
-      const r = experimentalCompile(program);
-      expect(r.outcome).toBe('Compiled');
-      if (r.outcome === 'Compiled') {
-        const c = r.package.declarations.find((d) => d.kind === 'EvidenceQuery');
-        const authored = c && c.kind === 'EvidenceQuery' && c.contract.kind === 'explicit-assertion-v0' ? c.contract.admissible.assertionKinds : null;
-        expect(authored).toEqual(set);
-        expect(() => checkS1(s1Of([rev('s1', 'r1', '1')]), authored!)).not.toThrow();
-      }
+  // P5.4: on text. The JSON compiler also accepted a repeated kind; text refuses it where it is written, so only
+  // the check itself (the test above) still meets a repeated set.
+  it('the compiler accepts the same empty set, so the check and compiler agree; text refuses a repeated kind', () => {
+    const admit = (kinds: string) => compileText(program((p) => (p.evidence.admit = `admit episode same, encounter same, kind ${kinds}`)), 'x.ppl');
+    const r = admit('none');
+    expect(r.outcome).toBe('Compiled');
+    if (r.outcome === 'Compiled') {
+      const c = r.package.declarations.find((d) => d.kind === 'EvidenceQuery');
+      const authored = c && c.kind === 'EvidenceQuery' && c.contract.kind === 'explicit-assertion-v0' ? c.contract.admissible.assertionKinds : null;
+      expect(authored).toEqual([]);
+      expect(() => checkS1(s1Of([rev('s1', 'r1', '1')]), authored!)).not.toThrow();
     }
+    const twice = admit(`'${CD}', '${CD}'`);
+    expect(twice.outcome).toBe('CompileFailure');
+    expect(twice.diagnostics.map((d) => [d.code, d.message])).toEqual([['SYNTAX_ERROR', `'${CD}' is listed twice in 'kind'.`]]);
     expect(DEMO.query.contract).toMatchObject({ admissible: { assertionKind: { in: BOTH } } });
   });
 });
