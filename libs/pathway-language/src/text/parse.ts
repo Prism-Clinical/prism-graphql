@@ -112,7 +112,7 @@ export const lex = (text: string, listener?: BaseErrorListener): Token[] => {
 const HEADER = lex('ppl 2 library X');
 
 /** `stray` marks a closing brace that closes nothing. */
-export type Problem = { at: Position; end: Position; message: string; code?: PplCode; stray?: boolean; related?: { start: Position; end: Position } };
+export type Problem = { at: Position; end: Position; message: string; code?: PplCode; stray?: boolean; related?: { start: Position; end: Position }; /** About the definitions section itself, so inside no statement. */ noRule?: boolean };
 /**
  * Where a piece broke: at its end, at a place where a name fits (a condition can begin with one), and directly
  * after its first word. Together they tell a statement word that was written as a name from two broken statements.
@@ -330,7 +330,7 @@ export function parseProgram(
       // needs quotes, and the statement it is in says so.
       if (i > 0 && all[i - 1]!.line < word.line && brace?.type !== COLON) {
         outside.add(word);
-        found.push({ at: startOf(word), end: endOf(word), message: "Expected '{' after 'definitions'. The section is written definitions { … }." });
+        found.push({ noRule: true, at: startOf(word), end: endOf(word), message: "Expected '{' after 'definitions'. The section is written definitions { … }." });
       }
       continue;
     }
@@ -343,7 +343,7 @@ export function parseProgram(
     outside.add(word).add(brace);
     const first = sections[0]?.word;
     if (first !== undefined) {
-      found.push({
+      found.push({ noRule: true,
         at: startOf(word),
         end: endOf(word),
         code: 'REPEATED_CLAUSE',
@@ -353,12 +353,12 @@ export function parseProgram(
     }
     if (close < 0) {
       neverClosed = true;
-      found.push({ at: startOf(brace), end: endOf(brace), message: "This definitions section is never closed. Close it with '}' after its last definition." });
+      found.push({ noRule: true, at: startOf(brace), end: endOf(brace), message: "This definitions section is never closed. Close it with '}' after its last definition." });
       i += 1;
       continue;
     }
     if (close === i + 2) {
-      found.push({ at: startOf(word), end: endOf(all[close]!), message: "This definitions section is empty. A program that defines nothing leaves the section out." });
+      found.push({ noRule: true, at: startOf(word), end: endOf(all[close]!), message: "This definitions section is empty. A program that defines nothing leaves the section out." });
     }
     outside.add(all[close]!);
     sections.push({ word, from: i + 1, to: close });
@@ -505,11 +505,11 @@ export function parseProgram(
   // at or before it.
   // ponytail: the name is the raw text between its quotes, escapes not decoded; P1.4's tree has the decoded name.
   let piece = 0;
-  const diagnostics = found.map(({ at, end, message, code, related }): PplDiagnostic => {
+  const diagnostics = found.map(({ at, end, message, code, related, noRule }): PplDiagnostic => {
     while (piece + 1 < pieces.length && !before(at, startOf(pieces[piece + 1]![0]!))) piece += 1;
     // `only one "Name"` has two words before its name.
     const name = piece > 0 ? pieces[piece]![pieces[piece]![0]!.text === 'only' ? 2 : 1] : undefined;
-    const rule = !isName(name) ? null : name!.type === PplParser.IDENTIFIER ? name!.text! : name!.text!.slice(1, -1);
+    const rule = noRule === true || !isName(name) ? null : name!.type === PplParser.IDENTIFIER ? name!.text! : name!.text!.slice(1, -1);
     return { code: code ?? 'SYNTAX_ERROR', severity: 'error', span: { file: fileName, start: at, end }, rule, message, ...(related === undefined ? {} : { related: { file: fileName, ...related } }) };
   });
 

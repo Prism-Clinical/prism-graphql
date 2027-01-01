@@ -316,6 +316,7 @@ describe('covers', () => {
 
   it('does not take the covers of an expansion for a new statement', () => {
     expect(errors("definitions { expansion \"V\" covers \"D\" codes none\nexpansion \"W\" covers \"D\" codes none }\ncovers 'f' lines 1 to 2\n")).toEqual([]);
+    expect(errors("covers 'f' lines 1 to 2\ndefinitions { expansion \"W\" covers \"D\" codes none }\ncovers 'g' lines 1 to 2\n")).toEqual([]);
   });
 
   it('rejects a line range that runs backwards, and a not a rule with no reason', () => {

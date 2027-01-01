@@ -114,7 +114,8 @@ describe('the section itself', () => {
     const body = `definitions { codesystem "D": 'd' }\ndefine "A": true\ndefinitions { valueset "V": 'v' }\n`;
     expect(errors(body)).toEqual(['REPEATED_CLAUSE 5:1 (first 3:1) A program has one definitions section, and this is a second. The first is on line 3. Move what is here into it.']);
     const [diagnostic] = parseProgram(HEADER + body, 'x.ppl').diagnostics;
-    expect(diagnostic).toMatchObject({ span: span(5, 1, 12), related: span(3, 1, 12) });
+    // The section is inside no statement, so the diagnostic names none.
+    expect(diagnostic).toMatchObject({ span: span(5, 1, 12), related: span(3, 1, 12), rule: null });
   });
 
   it('a section written inside the section is a second one too', () => {
