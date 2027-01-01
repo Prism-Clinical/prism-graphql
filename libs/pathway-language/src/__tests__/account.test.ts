@@ -125,7 +125,7 @@ describe('every record is used, contributed to unknown, or set aside with a reas
     // Nothing that arrived may go missing (card P5.8b): the item is listed with the gaps that do not matter to this evidence.
     const s = snap() as unknown as { id: string };
     const rejected = { id: 'rej-other', appliesTo: { snapshot: s.id }, reason: 'UnparseableItem', sources: ['s-elsewhere'] };
-    const input = (rejectedItems: J[]) => ({ ...CTX, revisions: [SUPPORTING] as JsonValue[], retractions: [], snapshot: { ...s, rejectedItems } as never });
+    const input = (rejectedItems: J[]) => ({ ...CTX, revisions: [SUPPORTING] as Held[], retractions: [], snapshot: { ...s, rejectedItems } as never });
     const result = experimentalExecuteFromRawRecords(PKG, input([rejected])) as unknown as { outputs: unknown; recordAccounting: unknown; queryEvidence: { trace: { stepB: { stepA: { irrelevantGaps: { label: string; identity: unknown }[]; relevantGaps: unknown[] } } } } };
     const without = experimentalExecuteFromRawRecords(PKG, input([])) as unknown as typeof result;
     expect(result.outputs).toBeDefined();
