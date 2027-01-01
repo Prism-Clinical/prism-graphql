@@ -88,9 +88,10 @@ type EvidenceQueryDeclaration = Extract<CompiledDeclaration<ExplicitAssertionCon
 
 /** UTF-16 code-unit order (proposal 2.3), never locale-sensitive. */
 const byCodeUnits = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
-const sortedSet = (xs: readonly string[]) => [...new Set(xs)].sort(byCodeUnits);
-/** Exact duplicates removed, then sorted by system, then code. */
-function normalizedExpansion(xs: readonly Code[]): Code[] {
+/** INTERNAL (P6.7n). */
+export const sortedSet = (xs: readonly string[]) => [...new Set(xs)].sort(byCodeUnits);
+/** INTERNAL (P6.7n). Exact duplicates removed, then sorted by system, then code. */
+export function normalizedExpansion(xs: readonly Code[]): Code[] {
   const unique = new Map<string, Code>();
   for (const { system, code } of xs) unique.set(JSON.stringify([system, code]), { system, code });
   return [...unique.values()].sort((a, b) => byCodeUnits(a.system, b.system) || byCodeUnits(a.code, b.code));

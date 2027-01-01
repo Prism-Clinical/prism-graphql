@@ -6,7 +6,7 @@
  * carry no clinical meaning and must not be used for patient care.
  */
 
-import type { EvidenceRecord, Retraction } from '../record/types';
+import type { AnyRecord, EvidenceRecord, Retraction } from '../record/types';
 
 export type JsonValue =
   | null
@@ -61,7 +61,7 @@ export interface S1Input {
    * occurrence, because the stage tests pass JSON. The entry points of the public API pass typed records only
    * (card P5.8). Never mutated.
    */
-  readonly revisions: readonly (EvidenceRecord | JsonValue)[];
+  readonly revisions: readonly (AnyRecord | JsonValue)[];
   readonly retractions: readonly (Retraction | JsonValue)[];
 }
 

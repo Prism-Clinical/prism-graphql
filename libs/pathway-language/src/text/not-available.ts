@@ -18,7 +18,11 @@ export const NOT_AVAILABLE_FORMS = {
   'not within': "'not within'",
   'admit episode any': "'admit episode any'",
   'admit episode earlier': "'admit episode earlier'",
+  // Evidence, a reading or an event (P6.7n). P6.7p gives it its effect.
+  during: "'during'",
   // Declarations (P2.6).
+  // P6.7n. P6.7o gives it its effect.
+  period: "A 'period'",
   'codesystem version': 'A version on a code system',
   'direction against': "'direction against'",
   'quoted strength': 'A strength written in quotes',

@@ -137,8 +137,8 @@ export function baseEligibilityOf<R>(i: Decision<R>, p: Decision<R>, x: Decision
   return kleeneAll([i, p, notX], refs);
 }
 
-/** R1 §3 rows in order (rows 5–8 unreachable in this subset). */
-function dispose<R>(i: Decision<R>, p: Decision<R>, x: Decision<R>, base: Decision<R>): RecommendationDisposition {
+/** R1 §3 rows in order (rows 5–8 unreachable in this subset). Internal; shared with preview evaluation (P6.10), for a recommendation whose undecided items do not matter. */
+export function dispose<R>(i: Decision<R>, p: Decision<R>, x: Decision<R>, base: Decision<R>): RecommendationDisposition {
   if (i.value === 'False') return { value: 'NotApplicable', reason: 'NOT_INDICATED', qualifications: [] };
   if (x.value === 'True') return { value: 'Withheld', reason: 'EXCLUSION_ESTABLISHED', qualifications: i.value === 'Unknown' ? ['INDICATION_UNRESOLVED'] : [] };
   if (p.value === 'False') return { value: 'NotApplicable', reason: 'PREREQUISITE_UNSATISFIED', qualifications: [] };

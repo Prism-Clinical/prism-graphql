@@ -21,8 +21,8 @@ program
     : 'ppl' NUMBER libraryDefinition 'nonclinical'? rationaleClause? (statement | definitionsSection)* EOF
     ;
 
-// [PPL] The one place for what gives a name its meaning: codesystem, valueset, expansion, citation (R-DEF-1).
-// The rule reads any statement here, and `statement` still reads those four outside, so that a statement in
+// [PPL] The one place for what gives a name its meaning: codesystem, valueset, expansion, citation, period (R-DEF-1).
+// The rule reads any statement here, and `statement` still reads those five outside, so that a statement in
 // the wrong place is one clear error from parse.ts and not a failure to read it.
 definitionsSection
     : 'definitions' '{' statement* '}'
@@ -34,6 +34,7 @@ statement
     | valuesetDefinition annotation*
     | expansionDeclaration annotation*
     | citationDeclaration
+    | periodDeclaration
     | evidenceDeclaration
     | applicabilityDeclaration annotation*
     | expressionDefinition annotation*
@@ -237,6 +238,21 @@ citationClause
     | 'quote' 'line' NUMBER STRING      #citationQuote
     ;
 
+// [PPL] A timeframe the care plan names (R-PREG-1). Clauses may come in any order, but the order of the `starts`
+// lines has a meaning: the first that is on file is used (R-PREG-2).
+periodDeclaration
+    : 'period' identifier (periodClause | annotation)*
+    ;
+
+// [PPL] `starts`, `ends`, `before` and `after` are CQL's interval words. Here they are clauses, never operators.
+periodClause
+    : 'one' 'for' 'each' identifier                                                                 #periodOneForEach
+    | 'starts' ('on' | quantity ('before' | 'after') | identifier 'before') identifier              #periodStarts
+    | 'ends' 'on' identifier                                                                        #periodEnds
+    | 'lasts' 'at' 'most' quantity                                                                  #periodLasts
+    | 'check' 'visits'                                                                              #periodCheckVisits
+    ;
+
 // [PPL] Clauses are also read after the undecided form, so that the error can say why they do not belong.
 evidenceDeclaration
     : 'evidence' identifier (':' undecidedReference)? (evidenceClause | annotation)*
@@ -262,6 +278,7 @@ selectionClause
     | 'not' 'within' quantity 'after' identifier countsWhenMissing?                     #selectNotWithin
     | 'use' ('agreed' | 'latest' | 'first') ('only' 'when' usePair (',' usePair)*)?     #selectUse
     | 'ask' 'clinician' STRING 'answers' STRING (',' STRING)* settlesClause?            #selectAsk
+    | 'during' ('current' | 'earlier') identifier ('through' quantity 'after')?         #selectDuring
     ;
 
 // [PPL]

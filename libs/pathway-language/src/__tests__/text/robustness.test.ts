@@ -9,7 +9,31 @@ import type { DefineNode } from '../../text/tree';
  */
 
 const program = (name: string) => readFileSync(join(__dirname, '../programs', name), 'utf8');
-const SOURCES = { spec: program('spec.ppl'), routes: program('routes.ppl') };
+/** The forms of P6.7n, which no program file has: they do not compile yet. */
+const PERIODS = `ppl 2
+library X version '1'
+definitions {
+  period "Course"
+    one for each course
+    starts 2 weeks before "Planned end"
+    starts on "First dose"
+    starts length before "Last dose"
+    ends on "Last dose"
+    lasts at most 30 days
+    check visits
+}
+evidence "E"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1'
+  concept in "VS"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode any, encounter any, kind none
+  during earlier "Course" through 12 weeks after
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+`;
+const SOURCES = { spec: program('spec.ppl'), routes: program('routes.ppl'), periods: PERIODS };
 
 /** A hang is a single read that takes this long. The host is busy, so nothing shorter is asserted. */
 const HANG_MS = 30_000;
@@ -37,6 +61,7 @@ const WORDS = [
   ...['reading', 'event', 'known', 'only', 'one', 'root', 'step', 'choice', 'option', 'group', 'stop', 'recommend', 'sequence'],
   ...['when', 'and', 'or', 'not', 'true', 'false', 'in', 'Interval', 'use', 'latest', 'unit', 'days', 'value', 'at', 'of', 'allergy'],
   ...['null', 'if', 'exists', 'include', 'context', 'function', 'restate', 'all', 'any', 'again'],
+  ...['period', 'one for each', 'starts', 'ends on', 'lasts at most', 'check visits', 'during', 'current', 'earlier', 'through', 'before', 'after', 'weeks'],
   ...['definitions', 'definitions {', 'codesystem', 'valueset', 'expansion'],
   ...['"A"', '"B C"', 'name', "'text'", "'1'", '38', '0.5', '`x`'],
   ...['{', '}', '(', ')', '[', ']', ':', ',', '.', '<', '<=', '>', '>=', '=', '!=', '+', '-', '*', '/', '~', '^'],

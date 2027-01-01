@@ -87,6 +87,8 @@ All from `cql.g4`.
 | `notARule` |
 | `citationDeclaration` |
 | `citationClause` |
+| `periodDeclaration` |
+| `periodClause` |
 | `evidenceDeclaration` |
 | `evidenceClause` |
 | `admitRule` |
@@ -133,8 +135,10 @@ The grammar started as the trial grammar, `libs/pathway-language/trial/Ppl.g4` a
 | Rule | Change |
 |---|---|
 | `program` | P2.12: takes a `definitionsSection` among its statements |
-| `definitionsSection` | P2.12: new. `definitions { … }`, the one place for `codesystem`, `valueset`, `expansion` and `citation` (R-DEF-1). It makes `definitions` a word of the language |
-| `statement` | P1.4: gains `coversDeclaration`. P1.8a: gains `rootDeclaration`, `rootGroup` and `sequenceDeclaration`. P1.8b: gains `readingDeclaration`, `eventDeclaration`, `knownDeclaration` and `onlyOneDeclaration` |
+| `definitionsSection` | P2.12: new. `definitions { … }`, the one place for `codesystem`, `valueset`, `expansion` and `citation` (R-DEF-1). It makes `definitions` a word of the language. P6.7n: also `period`; the rule's text did not change |
+| `periodDeclaration` | P6.7n: new. `period "Name"`, a timeframe the care plan describes and names (R-PREG-1) |
+| `periodClause` | P6.7n: new. It makes `period`, `each`, `lasts`, `most`, `check` and `visits` words of the language |
+| `statement` | P1.4: gains `coversDeclaration`. P1.8a: gains `rootDeclaration`, `rootGroup` and `sequenceDeclaration`. P1.8b: gains `readingDeclaration`, `eventDeclaration`, `knownDeclaration` and `onlyOneDeclaration`. P6.7n: gains `periodDeclaration` |
 | `expansionDeclaration` | P1.4: `codes none` writes an expansion with no codes (R-LANG-11). `codes { }` is still read, so that the error can suggest `codes none` |
 | `citationDeclaration` | P1.10: `rationale` may stand between the clauses, as in every other statement (R-LANG-11), and no longer only after the last one. `statement` no longer adds the annotations after it |
 | `coversDeclaration` | P1.4: new. `covers '<file>' lines A to B`, the source lines the program accounts for |
@@ -148,7 +152,7 @@ The grammar started as the trial grammar, `libs/pathway-language/trial/Ppl.g4` a
 | `pluralDateTimePrecision` | P1.5: new, copied |
 | `evidenceDeclaration` | P1.7: clauses are also read after `: undecided "Name"`, and a declaration with no clause is read, so that the error can name what is wrong or missing |
 | `evidenceClause` | P1.7: the clauses that select records moved to `selectionClause` |
-| `selectionClause` | P1.7: new. The record-selecting clauses of `evidence`, plus `current within`, `counts from`, `not within` and `use`. It makes `current`, `counts`, `use`, `agreed`, `latest`, `first`, `follows`, `only` and `earlier` words of the language |
+| `selectionClause` | P1.7: new. The record-selecting clauses of `evidence`, plus `current within`, `counts from`, `not within` and `use`. It makes `current`, `counts`, `use`, `agreed`, `latest`, `first`, `follows`, `only` and `earlier` words of the language. P6.7n: gains `during`, and makes `through` a word of the language |
 | `countsWhenMissing` | P1.7: new |
 | `usePair` | P1.7: new |
 | `useClass` | P1.7: new |

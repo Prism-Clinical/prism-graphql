@@ -7,8 +7,9 @@
 import canonicalizeJson from 'canonicalize';
 import { idHash } from '../identity/encode';
 import { compareNumbers, readNumber } from '../number';
-import { builtKind, malformed, readStructure, type BuiltKind } from '../record/build';
-import type { EvidenceRecord, Field, MalformedKind, Retraction, UnreadValue, Unrecognized } from '../record/types';
+import { builtKind, malformed, modelOf, readStructure, RecordBuildError, type BuiltKind } from '../record/build';
+import type { OwnField } from '../record/models';
+import type { AnyRecord, EvidenceRecord, Field, MalformedKind, PartialDate, Quantity, Reaction, RecordDate, Retraction, UnreadValue, Unrecognized } from '../record/types';
 import type { JsonValue, KeyResolution, NodeRef, UndeclaredField } from './types';
 
 type JsonObject = { readonly [key: string]: JsonValue };
@@ -226,7 +227,7 @@ export interface PayloadIdentity {
  * CANONICALIZATION.md §§1–7 for one occurrence. Never mutates its input. `path` names the
  * occurrence in UnrepresentableError messages.
  */
-export function payloadIdentity(occurrence: Payload, kind: 'revision' | 'retraction', path: string = kind, observed?: Held): PayloadIdentity {
+export function payloadIdentity(occurrence: Payload, kind: 'revision' | 'retraction', path: string = kind, observed?: Held, own: readonly string[] = []): PayloadIdentity {
   // Before anything is read, selected or retained: the whole occurrence, not only digest fields.
   const problem = occurrenceProblem(occurrence, path);
   if (problem) throw new UnrepresentableError(problem);
@@ -236,7 +237,8 @@ export function payloadIdentity(occurrence: Payload, kind: 'revision' | 'retract
   // `__proto__` or another name with special meaning on a plain object.
   const payload: Record<string, Held> = {};
   for (const [field, value] of Object.entries(occurrence)) {
-    const nested = decl.get(field);
+    // A typed record's own fields are declared by its type (card P3.11b), and are in its identity whole.
+    const nested = own.includes(field) ? null : decl.get(field);
     if (nested === undefined) {
       undeclared.push({ path: field, value: shown(value) });
       continue;
@@ -382,25 +384,70 @@ export function made<T>(value: T, kind: BuiltKind, where: string): T {
 function observedInput(observed: EvidenceRecord['observed'], where: string): Held | undefined {
   if (observed.state === 'absent') return undefined;
   if (observed.state === 'malformed') return { malformed: plain(observed, `${where}.observed`) as Held };
-  const date = observed.value;
-  if (typeof date === 'string') return date;
-  return date.time === null ? date.date : { date: date.date, utc: date.time.utc, zone: date.time.zone };
+  return dateInput(observed.value);
+}
+const dateInput = (date: RecordDate | PartialDate): Held => (typeof date === 'string' ? date : date.time === null ? date.date : { date: date.date, utc: date.time.utc, zone: date.time.zone });
+
+/**
+ * A type's own field as it goes into a record's digest input, under its own name (card P3.11b). A word or a
+ * text is itself, as `assertion` always was. Of the other kinds, a malformed one is wrapped, so that it is
+ * never taken for a value that was read. A quantity is its exact number text and unit: `places` is for display
+ * and in no identity. In a list each place says whether it is present, absent or malformed.
+ */
+function ownInput(field: Field<unknown>, own: OwnField, where: string): Held | undefined {
+  if (field.state === 'absent') return undefined;
+  if (own.is === 'choice' || own.is === 'text') return plain(field, where);
+  if (field.state === 'malformed') return { malformed: plain(field, where) as Held };
+  const value = field.value;
+  const place = (item: Field<unknown>, at: string, read: (value: unknown) => Held): Held =>
+    item.state === 'absent' ? { absent: true } : item.state === 'malformed' ? { malformed: plain(item, at) as Held } : { present: read(item.value) };
+  switch (own.is) {
+    case 'quantity':
+      return { value: (value as Quantity).value, unit: (value as Quantity).unit };
+    case 'date':
+      return dateInput(value as RecordDate | PartialDate);
+    case 'codes':
+      return present(value, where);
+    case 'choices':
+      return (value as readonly Field<unknown>[]).map((item, index) => place(item, `${where}[${index}]`, (word) => word as string));
+    case 'reactions':
+      return (value as readonly Field<unknown>[]).map((item, index) =>
+        place(item, `${where}[${index}]`, (reaction) => {
+          const { codes, text } = reaction as Reaction;
+          const out: { [name: string]: Held } = {};
+          const readCodes = ownInput(codes, { is: 'codes' }, `${where}[${index}].codes`);
+          const readText = ownInput(text, { is: 'text' }, `${where}[${index}].text`);
+          if (readCodes !== undefined) out['codes'] = readCodes;
+          if (readText !== undefined) out['text'] = readText;
+          return out;
+        }),
+      );
+  }
 }
 
 /**
  * What S1 reads of a typed record: the old digest input (exactly the JSON record that arrived before records
  * were typed, but that its numbers are exact), and `observed` for the digest when it is not absent.
  */
-export function oldRecord(given: EvidenceRecord): { readonly old: Payload; readonly observed: Held | undefined } {
-  const { key, revision, observed, recorded: _recorded, storedAt: _storedAt, unrecognized, ...fields } = given;
+export function oldRecord(given: AnyRecord): { readonly old: Payload; readonly observed: Held | undefined; readonly own: readonly string[] } {
+  const { key, revision, observed, recorded: _recorded, storedAt: _storedAt, unrecognized, ...fields } = given as EvidenceRecord;
   const { concept } = given;
   const where = `The record ${key.source}:${key.localId}:${revision}`;
+  // The record's own fields, by the row the builder read them by.
+  const own = modelOf(given.recordType.state === 'present' ? given.recordType.value : null).fields;
   // A list of one is exactly the `concept` object of a record with one code, so its digest is what it was.
   // Two or more are the list, in the order sent (card P3.11a). None is chosen and none is sorted.
   const one: Field<unknown> = concept.state === 'present' && concept.value.length === 1 ? { state: 'present', value: concept.value[0] } : concept;
   // `concept` keeps its place among the members, so the old form of a record reads in the order it was stated.
-  const old = withUnrecognized({ key: { ...key }, revision, ...members({ ...fields, concept: one }, where) }, unrecognized, where);
-  return { old, observed: observedInput(observed, where) };
+  const stated: { [name: string]: Held } = {};
+  for (const [name, field] of Object.entries({ ...fields, concept: one } as { [name: string]: Field<unknown> })) {
+    const value = Object.hasOwn(own, name) ? ownInput(field, own[name]!, `${where}.${name}`) : plain(field, `${where}.${name}`);
+    if (value !== undefined) stated[name] = value;
+  }
+  const old = withUnrecognized({ key: { ...key }, revision, ...stated }, unrecognized, where);
+  const taken = unrecognized.find(({ name }) => Object.hasOwn(own, name));
+  if (taken !== undefined) fail(`${where} has the unrecognized field '${taken.name}', which is a field of its record type.`);
+  return { old, observed: observedInput(observed, where), own: Object.keys(own) };
 }
 
 /** The old digest input of a typed retraction. */

@@ -220,6 +220,7 @@ describe('P2.6 forms that are read but not available yet: one refusal test for e
   const EVIDENCE_CLAUSES = "policy 'explicit-assertion' version '0' records 'demo-model/DemoAssessment' version '0.1' sources 's1' concept in \"VS\" corrections 'demo-policy/same-source-amend' version '1' admit episode same, encounter same, kind 'ClinicianDocumented'";
   const evidenceWith = (change: (clauses: string) => string) => `evidence "E2" ${change(`${EVIDENCE_CLAUSES} established when assertion = 'Affirmed' refuted when assertion = 'Denied'`)}\n`;
   const EVENT = `event "Ev" ${EVIDENCE_CLAUSES} dated by completed use latest elapsed days\n`;
+  const PERIOD = `period "P" starts on "Ev" lasts at most 2 weeks\n`;
   /** One program for each form. A form that starts to work is removed from the list, and then from here. */
   const SAMPLES: Record<NotAvailableForm, string> = {
     limit: `reading "Rd": "E" at "Ev"\ndefine "L": "Rd".quantity >= 38 weeks\n`,
@@ -231,6 +232,8 @@ describe('P2.6 forms that are read but not available yet: one refusal test for e
     'not within': evidenceWith((c) => `${c} not within 12 weeks after "Ev"`),
     'admit episode any': evidenceWith((c) => c.replace('episode same, encounter same', 'episode any, encounter any')),
     'admit episode earlier': evidenceWith((c) => c.replace('episode same, encounter same', 'episode earlier, encounter any')),
+    during: evidenceWith((c) => `${c.replace('episode same, encounter same', 'episode any, encounter any')} during current "P"`),
+    period: PERIOD,
     'codesystem version': `codesystem "V2": 'v' version '2'\n`,
     'direction against': REC({ direction: 'direction against' }),
     'quoted strength': REC({ strength: "strength 'Strong'" }),
@@ -250,7 +253,7 @@ describe('P2.6 forms that are read but not available yet: one refusal test for e
   });
 
   it.each(Object.keys(NOT_AVAILABLE_FORMS) as NotAvailableForm[])('%s', (form) => {
-    const { errors } = lower(form === 'codesystem version' ? defined(SAMPLES[form]) : `${BASE}${SAMPLES[form]}`, form === 'limit' || form === 'only one' ? expect.anything() : []);
+    const { errors } = lower(form === 'codesystem version' || form === 'period' ? defined(SAMPLES[form]) : `${BASE}${SAMPLES[form]}`, form === 'limit' || form === 'only one' ? expect.anything() : []);
     const message = NOT_AVAILABLE_FORMS[form];
     const refusals = errors.filter((e) => e.startsWith('NOT_AVAILABLE_YET'));
     expect(refusals.length).toBeGreaterThan(0);

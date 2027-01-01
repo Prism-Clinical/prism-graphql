@@ -4,7 +4,7 @@
  * Expected Recommendation results are written from accepted R1 (artifacts/R1.md §3 output and trace,
  * §6.3 P01–P13, §6.6 X01/X02, §6.7 O01/O02) before the implementation ran, on LABELLED TEST COPIES of
  * the existing synthetic programs (accepted program files and fixtures are not changed). Schematic,
- * not clinically validated; a Proposed disposition is never approval, an order or delivery.
+ * not clinically validated; a Proposed disposition is never approval, an order or an action taken.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

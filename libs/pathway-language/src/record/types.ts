@@ -24,7 +24,7 @@ export type Field<T> =
 /**
  * A number with its unit. `value` is exact decimal text in the normal form of R-REC-2, within its ceiling.
  * `places` is the count of decimal places as sent, 0 to 8, for display only and in no identity. Made by
- * `quantityOf`. No field of `demo-model` holds one yet.
+ * `quantityOf`. The measurement types hold them (card P3.11b).
  */
 export type Quantity = { readonly value: string; readonly places: number; readonly unit: string };
 
@@ -53,11 +53,47 @@ export type RevisionTarget = { readonly source: Field<string>; readonly localId:
 export type Author = { readonly actor: Field<string>; readonly permissions: Field<readonly string[]> };
 export type Provenance = { readonly acquisition: Field<string>; readonly sourceRecordRef: Field<string> };
 
+/** One reaction of an allergy: its codes and its text, by the rules of `valueCodes` and `valueText` (FLEX R-FLEX-8). */
+export type Reaction = { readonly codes: Field<readonly RecordCode[]>; readonly text: Field<string> };
+
 /**
- * One version of a record of `demo-model`. A record needs a readable source, local ID and revision, so those
- * three are plain text: without them nothing can be built, and the caller passes a `RejectedItem` (R-REC-5).
+ * The fields of a record that belong to its type (card P3.11b). The table of types is `src/record/models.ts`;
+ * these are the same rows as TypeScript types. The words of a status are Epic's own (R-EPIC-17), so they are
+ * text here and the table holds each closed list.
  */
-export type EvidenceRecord = {
+export type DemoFields = { readonly assertion: Field<Assertion> };
+export type MeasurementFields = {
+  readonly value: Field<Quantity>;
+  readonly valueText: Field<string>;
+  /** The codes of a result that is sent as a code. Never an empty list. */
+  readonly valueCodes: Field<readonly RecordCode[]>;
+  readonly status: Field<string>;
+};
+export type BloodPressureFields = { readonly systolic: Field<Quantity>; readonly diastolic: Field<Quantity>; readonly status: Field<string> };
+/** A problem on the problem list, and a visit diagnosis: two types with the same fields. */
+export type ProblemFields = { readonly clinicalStatus: Field<string>; readonly verificationStatus: Field<string>; readonly resolved: Field<RecordDate | PartialDate> };
+export type AllergyFields = {
+  readonly clinicalStatus: Field<string>;
+  readonly verificationStatus: Field<string>;
+  readonly criticality: Field<string>;
+  /** Place n of `reaction` and of `severity` is one reaction. Each place is present, absent or malformed by itself. */
+  readonly reaction: Field<readonly Field<Reaction>[]>;
+  readonly severity: Field<readonly Field<string>[]>;
+};
+
+/**
+ * One version of a demo record: the fields every record has, and `assertion`. A record needs a readable source,
+ * local ID and revision, so those three are plain text: without them nothing can be built, and the caller passes
+ * a `RejectedItem` (R-REC-5).
+ */
+export type EvidenceRecord = CommonRecord & DemoFields;
+/** A record of one of the five Epic types. Its `assertionKind` is a kind its type allows, `Measured` for a measurement. */
+export type EpicRecord = CommonRecord & (MeasurementFields | BloodPressureFields | ProblemFields | AllergyFields);
+/** Any record the builder makes. */
+export type AnyRecord = EvidenceRecord | EpicRecord;
+
+/** The fields that every record has, whatever its type. */
+export type CommonRecord = {
   readonly key: { readonly source: string; readonly localId: string };
   readonly revision: string;
   readonly recordType: Field<string>;
@@ -67,8 +103,7 @@ export type EvidenceRecord = {
   readonly encounter: Field<string>;
   /** Every code, in the order sent, duplicates included. Never sorted, and none is chosen. Never an empty list. */
   readonly concept: Field<readonly RecordCode[]>;
-  readonly assertion: Field<Assertion>;
-  readonly assertionKind: Field<AssertionKind>;
+  readonly assertionKind: Field<AssertionKind | 'Measured'>;
   readonly author: Field<Author>;
   readonly provenance: Field<Provenance>;
   /** When it happened, or when it was measured: the clinical date (R-REC-6). */

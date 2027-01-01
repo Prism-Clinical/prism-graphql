@@ -10,7 +10,7 @@
  */
 import type { CompiledPackage, PreviewPackage } from '../compile/types';
 import type { EvaluationSnapshot } from '../bound';
-import type { EvaluationContext, EvidenceRecord, Retraction, Snapshot } from '../record/types';
+import type { EvaluationContext, AnyRecord, Retraction, Snapshot } from '../record/types';
 import { made, RecordBridgeError } from '../s1/payload';
 import { builtKind } from '../record/build';
 import { queryNeed, type QueryNeedResult } from '../need';
@@ -25,7 +25,7 @@ const list = <T>(given: readonly T[], name: string): readonly T[] => (Array.isAr
 /** What the typed entry points take, apart from the package. */
 export type RecordInput = {
   readonly context: EvaluationContext;
-  readonly records: readonly EvidenceRecord[];
+  readonly records: readonly AnyRecord[];
   readonly retractions: readonly Retraction[];
   readonly snapshot: Snapshot;
 };

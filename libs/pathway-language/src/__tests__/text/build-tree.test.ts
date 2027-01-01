@@ -412,7 +412,7 @@ describe('the clause list', () => {
   it('has exactly these optional clauses: R-LANG-5, then the later designs [PSC A2]', () => {
     const optional = CLAUSES.filter((c) => c.state === 'optional');
     // R-LANG-5: a rationale on the library or any declaration; cites on any declaration except a citation.
-    const declarations = ['codesystem', 'valueset', 'expansion', 'citation', 'evidence', 'applicability', 'define', 'undecided', 'finding', 'recommendation', 'sequence', 'stop when', 'root', 'step', 'option', 'choice', 'group', 'reading', 'event', 'known', 'only one'];
+    const declarations = ['codesystem', 'valueset', 'expansion', 'citation', 'evidence', 'applicability', 'define', 'undecided', 'finding', 'recommendation', 'sequence', 'stop when', 'root', 'step', 'option', 'choice', 'group', 'reading', 'event', 'known', 'only one', 'period'];
     // Undecided evidence is checked as a statement of its own, because it takes no other clause (spec 5.3).
     expect(optional.filter((c) => c.clause === 'rationale').map((c) => c.statement).sort()).toEqual(['library', 'undecided evidence', ...declarations].sort());
     expect(optional.filter((c) => c.clause === 'cites').map((c) => c.statement).sort()).toEqual(
@@ -434,6 +434,13 @@ describe('the clause list', () => {
         // Care-plan shape design
         'node / stop when',
         'node / recommend',
+        // Named timeframes, R-PREG-1, R-PREG-4, R-PREG-5 and R-PREG-11
+        'period / one for each',
+        'period / ends on',
+        'period / check visits',
+        'evidence / during',
+        'reading / during',
+        'event / during',
         // Disagreement handling, R-DIS-1
         'evidence / use',
         // Clinical vocabulary design, R-TIME-5
@@ -463,9 +470,9 @@ describe('the clause list', () => {
     expect(state('recommendation', 'strength')).toEqual(['required']);
   });
 
-  it('lets only quote line, not a rule, stop when, recommend and not within repeat', () => {
+  it('lets only quote line, not a rule, stop when, recommend, not within and starts repeat', () => {
     expect(CLAUSES.filter((c) => c.repeats).map((c) => `${c.statement} / ${c.clause}`).sort()).toEqual(
-      ['citation / quote line', 'covers / not a rule', 'node / recommend', 'node / stop when', 'evidence / not within', 'reading / not within'].sort(),
+      ['citation / quote line', 'covers / not a rule', 'node / recommend', 'node / stop when', 'evidence / not within', 'reading / not within', 'period / starts'].sort(),
     );
   });
 });

@@ -146,6 +146,16 @@ describe('the CQL ledger (T3)', () => {
     expect(errors('define "D": true\ncode "c": \'1\' from "S"\n')).toEqual(['CQL_NOT_SUPPORTED 2:1-5']);
   });
 
+  it('has the words that are both CQL operators and words of a PPL clause (P6.7n)', () => {
+    const { feature, reason } = CQL_LEDGER.periodWords;
+    for (const word of ['starts', 'ends', 'during', 'before', 'after']) expect(feature).toContain(`'${word}'`);
+    expect(reason).toContain("as it uses 'within' in 'current within'");
+    // Between two facts they are still CQL's operators, and refused as before.
+    for (const word of ['starts', 'ends', 'during']) {
+      expect(messages(`define "A": "B" ${word} "C"\n`)).toEqual([`The interval operator '${word}' is reserved in PPL for a later version. No rule needs it yet.`]);
+    }
+  });
+
   it('names the timing phrases of CQL, and only between two facts of a condition', () => {
     expect(messages('define "A": "B" after "C"\n')).toEqual(["The timing operator 'after' is reserved in PPL for a later version. No rule needs it yet."]);
     expect(messages('define "A": "B" within 2 days of "C"\n')).toEqual(["The timing operator 'within … of' is reserved in PPL for a later version. No rule needs it yet."]);

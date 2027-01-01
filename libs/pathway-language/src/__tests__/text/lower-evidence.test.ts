@@ -213,6 +213,39 @@ describe('P2.5 one evidence statement', () => {
   });
 });
 
+describe('P3.11b: a record type of the table that cannot be used yet', () => {
+  const PROBLEM = "records 'epic/ProblemListEntry' version '0.1'";
+  const KNOWN = "NOT_AVAILABLE_YET 9:3 The record type 'epic/ProblemListEntry' version '0.1' is known, but it cannot be used in a program yet. Only the record type 'demo-model/DemoAssessment' version '0.1' is available so far.";
+  const FIELDS = 'key, revision, recordType, subject, supersedes, episode, encounter, concept, author, provenance, assertionKind, clinicalStatus, verificationStatus, resolved';
+  it('is known, and still refused', () => {
+    const { contract, errors } = lowerOne(evidence({ records: PROBLEM, established: "established when verificationStatus = 'confirmed'", refuted: "refuted when verificationStatus = 'refuted'" }));
+    expect(errors).toEqual([KNOWN]);
+    expect(contract).toBeNull();
+  });
+  it("a wrong field is an error that lists that type's fields", () => {
+    expect(lowerOne(evidence({ records: PROBLEM, established: "established when assertion = 'Affirmed'", refuted: "refuted when verificationStatus = 'refuted'" })).errors).toEqual([
+      KNOWN,
+      `UNDEFINED_REFERENCE 14:20 A record of type 'epic/ProblemListEntry@0.1' has no field 'assertion'. Its fields are ${FIELDS}.`,
+    ]);
+  });
+  it("a word outside a field's list, and a kind the type does not allow", () => {
+    expect(lowerOne(evidence({ records: PROBLEM, established: "established when verificationStatus = 'Confirmed'", refuted: "refuted when verificationStatus = 'refuted'" })).errors).toEqual([
+      KNOWN,
+      "UNDEFINED_REFERENCE 14:41 'Confirmed' is not a value of 'verificationStatus' of a record of type 'epic/ProblemListEntry@0.1'. The values are 'unconfirmed', 'provisional', 'differential', 'confirmed', 'refuted', 'entered-in-error'.",
+    ]);
+    expect(lowerOne(evidence({ records: PROBLEM, admit: "admit episode same, encounter same, kind 'Measured'", established: "established when verificationStatus = 'confirmed'", refuted: "refuted when verificationStatus = 'refuted'" })).errors).toEqual([
+      KNOWN,
+      "TYPE_MISMATCH 13:44 'Measured' is not a kind of a record of type 'epic/ProblemListEntry@0.1'. Its kinds are 'ClinicianDocumented', 'PatientReport'.",
+    ]);
+  });
+  it("'admit kind Measured' on a demo record is refused with the message it always had", () => {
+    expect(lowerOne(evidence({ admit: "admit episode same, encounter same, kind 'Measured'" })).errors).toEqual(["TYPE_MISMATCH 13:44 'Measured' is not a kind of record. The kinds are 'ClinicianDocumented' and 'PatientReport'."]);
+  });
+  it('another version of a known type is an unknown type, refused as before', () => {
+    expect(lowerOne(evidence({ records: "records 'epic/ProblemListEntry' version '0.2'" })).errors).toEqual(["NOT_AVAILABLE_YET 9:3 Only the record type 'demo-model/DemoAssessment' version '0.1' is available so far, and this is 'epic/ProblemListEntry' version '0.2'."]);
+  });
+});
+
 describe('P2.5 what is refused', () => {
   /** [what, the changed or added clause, the expected error]. Each gives no contract. */
   const refused: [string, Record<string, string>, string[], string][] = [

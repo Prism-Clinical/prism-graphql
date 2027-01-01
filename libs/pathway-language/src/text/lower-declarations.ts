@@ -9,6 +9,7 @@ import { locationOf, lowerCondition } from './lower-conditions';
 import { lowerAsk, lowerEvidence, pinnedId } from './lower-evidence';
 import type { NameTable } from './names';
 import { notAvailableYet, type NotAvailableForm } from './not-available';
+import { checkPeriod, periodThatNames } from './period';
 import type { Span } from './span';
 import type { Report } from './text';
 import type {
@@ -278,6 +279,10 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
         if (reference) references.push(reference);
         break;
       }
+      case 'period':
+        checkPeriod(statement, names, report);
+        unavailable('period', statement.name.span);
+        break;
       case 'evidence':
         add(evidence(statement));
         break;
@@ -312,8 +317,16 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
       case 'reading':
       case 'reading at':
         unavailable('reading', statement.name.span);
+        if (statement.kind === 'reading' && statement.during) unavailable('during', statement.during.span);
         break;
       case 'event':
+        unavailable('event', statement.name.span);
+        if (statement.during) {
+          const period = periodThatNames(tree, statement.name.value);
+          if (period === null) unavailable('during', statement.during.span);
+          else report('SYNTAX_ERROR', statement.during.span, `The period "${period.name.value}" names "${statement.name.value}", so this event cannot be limited to a period itself. Take 'during' out, or name another event in the period.`, period.name.span);
+        }
+        break;
       case 'known':
       case 'only one':
       case 'sequence':

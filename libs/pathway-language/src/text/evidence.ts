@@ -1,6 +1,6 @@
 import type { ParserRuleContext, TerminalNode, Token } from 'antlr4ng';
 import { LIMIT_LENGTH_WORDS } from '../time';
-import { buildQuantity, refusedLengthWord } from './conditions';
+import { buildQuantity, buildWholeLength, refusedLengthWord } from './conditions';
 import {
   AdmitEncounterContext,
   AdmitEpisodeContext,
@@ -12,6 +12,7 @@ import {
   SelectCorrectionsContext,
   SelectCountsFromContext,
   SelectCurrentContext,
+  SelectDuringContext,
   SelectNotWithinContext,
   SelectPolicyContext,
   SelectRecordsContext,
@@ -36,6 +37,7 @@ import type {
   AfterEventNode,
   AskNode,
   CriterionNode,
+  DuringNode,
   EvidenceNode,
   QuantityNode,
   RecordClass,
@@ -64,7 +66,7 @@ const NOT_ON_EVENT = (clause: string): string => `'${clause}' is a clause of evi
 
 /**
  * Builds the clauses that select records: `policy` to `admit`, `current within`, `counts from`, `not within`,
- * `use` and `ask` with its `settles`. `evidence` uses it here, and `reading` and `event` in P1.8b.
+ * `during`, `use` and `ask` with its `settles`. `evidence` uses it here, and `reading` and `event` in P1.8b.
  *
  * Returns the node fields and the clauses found, for the caller's check against the clause list. When a clause
  * that may appear once is written twice, the first is kept.
@@ -118,7 +120,7 @@ export function buildSelection(
         if (!twice(episode)) episode = word(second!);
         // Time addendum, R-HIST-7.
         if (second!.text === 'earlier' && owner !== 'evidence') {
-          const message = `'episode earlier' is for evidence only. On ${anOwner}, two pregnancies would give two values, and no rule says how to join them.`;
+          const message = `'episode earlier' is for evidence only. On ${anOwner}, two earlier episodes would give two values, and no rule says how to join them.`;
           report('SYNTAX_ERROR', spanBetween(file, second!, second!), message);
         }
       } else if (rule instanceof AdmitEncounterContext) {
@@ -143,6 +145,22 @@ export function buildSelection(
       if (written === null) report('MISSING_CLAUSE', spanOf(clause), `This 'admit' has no '${part}'. An 'admit' always states the episode, the encounter and the kind. ${how}`);
     }
     return { span: spanOf(clause), episode, encounter, kinds };
+  };
+
+  const during = (clause: SelectDuringContext): DuringNode => {
+    const [, which] = words(clause);
+    // R-PREG-5, for the reason of R-HIST-7.
+    if (which!.text === 'earlier' && owner !== 'evidence') {
+      const message = `'during earlier' is for evidence only. On ${anOwner}, two earlier periods would give two values, and no rule says how to join them.`;
+      report('SYNTAX_ERROR', spanBetween(file, which!, which!), message);
+    }
+    const through = clause.quantity();
+    return {
+      span: spanOf(clause),
+      which: which!.text as DuringNode['which'],
+      period: name(clause.identifier()),
+      through: through === null ? null : buildWholeLength(through, file, report, 'through'),
+    };
   };
 
   const use = (clause: SelectUseContext): UseNode => {
@@ -184,7 +202,7 @@ export function buildSelection(
     return { span: spanOf(clause), question: question!, answers, settles: settles === null ? null : { span: spanOf(settles), causes } };
   };
 
-  const selection: { -readonly [K in keyof SelectionNode]: SelectionNode[K] } & { notWithin: AfterEventNode[] } = {
+  const selection: { -readonly [K in keyof SelectionNode]: SelectionNode[K] } & { notWithin: AfterEventNode[]; during?: DuringNode } = {
     policy: null,
     records: null,
     sources: null,
@@ -237,6 +255,9 @@ export function buildSelection(
       found.push({ clause: 'not within', span, key: `after "${node.event.value}"` });
       selection.notWithin.push(node);
       if (owner === 'event') report('SYNTAX_ERROR', span, NOT_ON_EVENT('not within'));
+    } else if (clause instanceof SelectDuringContext) {
+      found.push({ clause: 'during', span });
+      selection.during ??= during(clause);
     } else if (clause instanceof SelectUseContext) {
       found.push({ clause: 'use', span });
       selection.use ??= use(clause);
@@ -244,6 +265,12 @@ export function buildSelection(
       found.push({ clause: 'ask', span });
       selection.ask ??= ask(clause);
     }
+  }
+  // R-PREG-5. 'episode any' with 'encounter same' was refused above, and a part that is missing was reported there.
+  const episode = selection.admit?.episode ?? null;
+  if (selection.during !== undefined && episode !== null && episode.value !== 'any') {
+    const message = `'during' goes with 'admit episode any, encounter any' only. 'episode ${episode.value}' and 'during' would both say which time a record must be from, and they could disagree.`;
+    report('SYNTAX_ERROR', selection.during.span, message, episode.span);
   }
   return { selection, found };
 }

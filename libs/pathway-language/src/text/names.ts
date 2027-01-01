@@ -30,6 +30,7 @@ const WHAT: Readonly<Record<NameKind, string>> = {
   codesystem: 'a code system',
   valueset: 'a value set',
   citation: 'a citation',
+  period: 'a period',
   evidence: 'evidence',
   applicability: 'the applicability',
   define: "a 'define'",
@@ -152,6 +153,7 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
     if (node.concept) lookup(node.concept, ['valueset'], 'a value set');
     if (node.countsFrom) event(node.countsFrom.event);
     node.notWithin.forEach((clause) => event(clause.event));
+    if (node.during) lookup(node.during.period, ['period'], 'a period');
   };
   const routeNode = (node: RouteNode): void => {
     if (node.when) condition(node.when);
@@ -198,6 +200,11 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
         citations(statement.cites);
         break;
       }
+      case 'period':
+        statement.starts.forEach((start) => event(start.event));
+        if (statement.ends) event(statement.ends.event);
+        citations(statement.cites);
+        break;
       case 'evidence':
         if (statement.undecided) undecidedItem(statement.undecided, 'Evidence');
         selection(statement);

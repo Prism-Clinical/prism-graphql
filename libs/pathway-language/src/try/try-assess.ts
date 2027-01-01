@@ -481,7 +481,7 @@ function acceptedText(pkg: CompiledPackage, result: { requestId: string; respons
   before.forEach((b, i) => lines.push(`  ${b.trim()}\n    → ${after[i]!.trim()}`));
   const recs = pkg.declarations.filter((d) => d.kind === 'Recommendation');
   if (recs.length > 0) {
-    // R1 §3 dispositions, not Findings; an ActionProposal is not approval, an order or delivery.
+    // R1 §3 dispositions, not Findings; an ActionProposal is not approval, an order or an action taken.
     const disp = (x: RawExecutionResult, id: string) => {
       const o = (x.outputs[id] as Json).disposition as { value: string; reason: string };
       return `${o.value} / ${o.reason}`;

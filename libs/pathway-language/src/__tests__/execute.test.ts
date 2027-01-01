@@ -304,6 +304,15 @@ describe('I2: preview execution (contract §7)', () => {
     expect(t?.steps.map((s) => s.result)).toEqual(['False', 'Marker[H-Q]', 'Marker[H-Q]']);
   });
 
+  it('P6.10: a statement left undecided cannot have the name of a query, so no hole is taken for one', () => {
+    const r = compileTextPreview(source([query('qa'), pred('pa', ev('qa')), finding('fd', all(ref('pa'), ref('scope')), ['urgency undecided "qa"']), undecided('qa', 'Urgency')]), FILE);
+    expect(r.outcome).toBe('CompileFailure');
+    expect(r.diagnostics.map((d) => d.message)).toEqual([
+      '"qa" is evidence, not an undecided item.',
+      '"qa" is already the name of evidence on line 9. Each name has one definition, whatever kind of thing it names.',
+    ]);
+  });
+
   it('an attribute-only hole marks only the attribute; the status evaluates; attributes stay inspectable', () => {
     const program = source([query('qa'), pred('pa', ev('qa')), finding('fd', all(ref('scope'), ref('pa')), ['urgency undecided "H-U"']), undecided('H-U', 'Urgency')]);
     const pkg = preview(program);
