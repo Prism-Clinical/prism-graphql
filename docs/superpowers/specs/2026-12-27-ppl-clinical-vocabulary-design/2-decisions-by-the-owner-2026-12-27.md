@@ -11,7 +11,7 @@ These are the owner's answers, relayed by the coordinator. Everything else in th
 | Q4 | Must every rule state a maximum record age? | **No.** The limit is optional, the default is no limit, and the record's date is always shown. (The author had recommended a required clause) |
 | Q5 | May PPL calculate? | One calculation only: gestational age advanced by whole days to the run date. No other arithmetic. **Widened by the owner on 2026-12-30 by one more: the time since an event (6.2)** |
 
-Decided by the owner on 2026-12-29 (SPEC R-FIX-4), and applied here in this revision: PPL never picks a winner between records that disagree; the provider is always asked to settle it, whether or not it matters to a recommendation; and how a care plan handles its own records is written in the care plan, at the item it concerns.
+Decided by the owner on 2026-12-29 (SPEC R-FIX-4), and applied here in this revision: PPL never picks a winner between records that disagree; the provider is always asked to settle it, whether or not it matters to a recommendation; and how a care plan handles its own records is written in the care plan, at the item it concerns. Changed by the owner on 2027-01-01: asking the provider is the default, and the care plan may say otherwise ([FLEX](../2027-01-01-ppl-plan-defaults-design.md) section 9).
 
 Not objected to by the owner, so still the author's Judgement: the run date is supplied by the caller for each run (R-TIME-1), and trimester and term are named `define`s in each program (R-LIM-5).
 

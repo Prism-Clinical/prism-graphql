@@ -184,7 +184,7 @@ Matching a part of a text is not offered. "Not detected" contains "detected". It
 
 SPEC R-FIX-4 left points a, b and d open, and cards P6.5 and P6.7 and the seven EUSE cards waited for them. Settled on 2027-01-01: the owner approved R-RES-10 and R-RES-11, and said yes to settling the rest as defaults that any care plan can change.
 
-All three get the same answer: **the care plan says it, in its `ask`.** Prism needs its own behaviour only for a plan that says nothing, because a disagreement is always asked.
+All three get the same answer: **the care plan says it, in its `ask`.** Prism needs its own behaviour only for a plan that says nothing, because a disagreement is then asked. (Whether it is asked is the plan's choice too, since later the same day: [FLEX](2027-01-01-ppl-plan-defaults-design.md) section 9.)
 
 - **R-RES-9** An item may have several `ask` clauses. Each lists in `settles` the problems it is for, and a problem may be in one clause only. The clause that lists `conflicting` is the plan's own question for records that disagree.
 - **R-RES-10** `answers "GBS result"` offers the values of an enum. If the item's own `result` test uses that enum, each answer already has its meaning, and it is not written again. With any other enum, the plan says which value `establishes` and which `refutes`, at least one of each. Example: `answers "Yes or no" establishes "Yes" refutes "No"`. For a reading, the answer is a value and its date, and the plan may name one more answer that gives none. The demo type's two fixed answers keep today's form and meaning.

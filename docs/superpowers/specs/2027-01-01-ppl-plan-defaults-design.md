@@ -1,6 +1,6 @@
 # Every clinical choice is a default that a care plan can change
 
-Date: 2027-01-01. Status: **the principle is the owner's (section 1). Sections 3 to 8 apply it to choices 2 to 7 of the review of fixed choices, and have cards. The list of what stays fixed (section 2) was approved by the owner the same day. Two things wait for the owner: leaving a disagreement unasked (section 9), and who may see how a pregnancy ended (section 8). Nothing is built.** Branch `docs/ppl-plan-defaults`, on top of `docs/ppl-results-in-words` at 40e92102. Short name: FLEX. Rules: R-FLEX.
+Date: 2027-01-01. Status: **the principle is the owner's (section 1). Sections 3 to 8 apply it to choices 2 to 7 of the review of fixed choices, and have cards. The list of what stays fixed (section 2) was approved by the owner the same day. On that day the owner also decided that the care plan says what happens when records disagree (section 9), and who may see how a pregnancy ended (section 8). No decision is open. Before real patient data, a privacy lawyer must check the list in section 8.3. Nothing is built.** Branch `docs/ppl-plan-defaults`, on top of `docs/ppl-results-in-words` at 40e92102. Short name: FLEX. Rules: R-FLEX.
 
 **Verified** means run or read for this design. **Judgement** means my view. WORDS is [results in words](2027-01-01-ppl-results-in-words-design.md), EUSE [using Epic records](2027-01-01-ppl-epic-use-design.md), PREG [named timeframes](2027-01-01-ppl-epic-pregnancy-design.md), EPIC [full Epic records](2026-12-31-ppl-epic-full-records-design.md). Other short names are those of the [foundation plan](../plans/2026-12-24-ppl-foundation/phases-1-7.md). Every code list, word and number in an example is a placeholder for a clinician.
 
@@ -18,7 +18,8 @@ The owner, 2027-01-01: "we should have the option to do anything. To make any ty
 | 4 | Allergies | Any active entry for the drug stops it. Nothing on file, or a failed read, holds it back | Criteria on the allergy, with the reaction; `goes on when …`; `safety none because '…'` | 5 |
 | 5 | Routes and dose units | None: the closed lists are gone | Any route and any unit, or `as written '…'` | 6 |
 | 6 | Sentences that name pregnancy | None: they are gone | The engine uses the plan's own names | 7 |
-| 7 | How a pregnancy ended | Not read and not shown | An item that names the field. **Waits for the owner** | 8 |
+| 7 | How a pregnancy ended | Not read and not shown | An item that names the field | 8 |
+| 8 | Records that disagree | The provider is asked | `use …`, `disagreement …`, and `known … false when conflicting` | 9 |
 
 ## 2. What stays fixed
 
@@ -128,7 +129,7 @@ allergy "Penicillin reaction that stops cefazolin"
 - **R-FLEX-13** `safety none because '<reason>'` is allowed on any recommendation. For a medication the result says "This plan does not check allergies for this drug", with the reason as the author's words. Leaving `safety` out stays an error, because the author may have forgotten it.
 - Before a plan is published, the clinician confirms each item with `goes on when` or `safety none because`, on the list of rules that act on something not known (REVIEW 8.1).
 
-On 2026-12-27 the owner made the check compulsory (Q2 and Q3). By the principle of section 1 it is now the default. The owner is told so with the decisions of section 10.
+On 2026-12-27 the owner made the check compulsory (Q2 and Q3). By the principle of section 1 it is now the default. The owner was told so on 2027-01-01.
 
 ## 6. Routes and doses (choice 5)
 
@@ -157,27 +158,109 @@ The texts are changed in those documents. No card is needed: P6.7i and P6.7n alr
 
 - **R-FLEX-17** How a pregnancy ended becomes a field of `epic/PregnancyEnd`, `outcome`, with codes and text as Epic states them. A plan reads it with an `enum`, like any result in words. If no item of the plan names it, it is not read and not shown.
 
-**Who may see it is a privacy question and is not settled here.** A loss or a termination is among the most sensitive facts in a chart. Card P6.23 waits for the owner's answers:
+### 8.1 Who may see it
 
-1. When a plan uses it, may the result show it, and to whom: the provider running the plan, or everyone who can open the patient?
-2. May it be stored in the result of a run, and in logs, or only shown?
-3. Should a clinic be able to switch it off for every plan, for example because of the law where it works?
+**Decided by the owner on 2027-01-01.** On who may see it: "I would say let's go with the industry standard." On saving it with the results, keeping it out of technical logs, and letting a clinic restrict it further: "That makes sense."
 
-## 9. The rest of the language
+- **R-FLEX-18** Everyone who treats the patient and may open the patient's chart may see it. Every view is recorded. What the clinic or its record system has marked as restricted stays restricted.
+- **R-FLEX-19** It is saved with the results of the care plan. It is never in a technical log, an error message or a measurement. A clinic can restrict it further, or switch it off for every plan. A plan that needs it then gets "not known: this clinic does not allow this field", and never "nothing on file" (section 2, rule 3).
+
+A result can give the outcome away without naming it: a recommendation that is made only after a loss says that there was one. So whatever rests on the field carries a mark, and a service that hides the field hides what carries the mark too.
+
+### 8.2 Is this the industry standard?
+
+Checked on 2027-01-01, in the sources named. In general yes, with one large exception: some states ask for more.
+
+| Part of the reading | What the sources say |
+|---|---|
+| Everyone who treats the patient may see it | Supported. The "minimum necessary" rule does not apply to disclosures to a provider for treatment ([45 CFR 164.502(b)(2)](https://www.law.cornell.edu/cfr/text/45/164.502)). Inside a clinic, the clinic must name the groups of staff who need access, and to what ([164.514(d)(2)](https://www.law.cornell.edu/cfr/text/45/164.514)). So "may open the chart" is a policy that each clinic writes |
+| Every view is recorded | Supported. Systems must "record and examine activity" ([164.312(b)](https://www.law.cornell.edu/cfr/text/45/164.312)). Recording each view is the usual way to meet that. Somebody must also look at the record |
+| What is marked stays restricted | Supported. A patient may ask for a restriction. The clinic need not agree, but if it does it is bound, except in an emergency ([164.522(a)](https://www.law.cornell.edu/cfr/text/45/164.522)). Epic has such a mark with "break the glass" for at least one kind of episode ([Epic's table](https://open.epic.com/EHITables/GetTable/EPISODE_2.htm)). No public source was found that says how Epic treats the outcome of a pregnancy |
+| A special federal rule for reproductive health | There is none now. A court set most of the rule of 2024 aside in June 2025, for the whole country, and the appeals ended (law firms' summaries: [Quarles](https://www.quarles.com/newsroom/publications/hipaa-reproductive-health-rule-vacated-nationally), [Health Law Diagnosis](https://www.healthlawdiagnosis.com/2025/09/appeals-dropped-of-decision-vacating-hipaa-reproductive-health-privacy-rule-confirming-apparent-end-of-the-rule-and-attestation-requirement/); the page of HHS could not be opened) |
+
+**The exception: states.** These three were found. It is not a full list.
+
+| State | What it asks |
+|---|---|
+| California | Some businesses that store medical records for others must be able to limit who sees information about abortion and related services, keep it apart from the rest of the record, and close it to people outside the state. Since 1 July 2024 ([Civil Code 56.101](https://california.public.law/codes/civil_code_section_56.101)) |
+| Maryland | An information exchange or electronic health network may not pass on certain abortion codes, **not even to a treating provider**, unless the patient consents in writing ([Health-General 4-302.5](https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=4-302.5); codes in [COMAR 10.11.08.03](https://regs.maryland.gov/us/md/exec/comar/10.11.08.03)) |
+| Illinois | Much like California, from 1 July 2027 ([governor's office](https://gov-pritzker-newsroom.prezly.com/gov-pritzker-signs-reproductive-health-records-privacy-act)) |
+
+So the owner's answer holds as the default, and R-FLEX-19 is not an extra: in some states a clinic will need it. The Maryland codes are about terminations and not about miscarriages. A chart does not always tell the two apart, because "abortion" is also the medical word for a miscarriage. So the whole field is treated alike. *(Judgement)*
+
+### 8.3 For a privacy lawyer, before any real patient data
+
+This is a reading of public texts by somebody who is not a lawyer.
+
+1. Which state laws apply to Prism, by where the clinic, the patient and the viewer are? Is Prism one of the businesses or networks that these laws name?
+2. Must the outcome be kept apart from the rest of a saved result, and not only hidden on a screen?
+3. May a viewer in another state see it, or a result that rests on it?
+4. Does a recommendation that gives the outcome away count as the same information?
+5. A saved result is a second copy. What happens to it when the patient asks for a restriction, the record is corrected, or the chart's own copy is closed? How long is it kept?
+6. Who answers a subpoena or another demand for it, and how?
+7. What must each clinic's own access policy and its agreement with Prism say?
+8. Do other rules apply to a minor, or to what a parent may see?
+9. May the patient's whole stored record hold the outcome when no plan uses it? It does today by EPIC decision 1.
+
+### 8.4 For the rebuild of the services
+
+These belong to the services and not to the language. Nothing is changed there now.
+
+- Only a person who may open the patient's chart can open a result of that patient. Today the services check no such thing.
+- Every view of a result is recorded, with who, when and which patient, and the clinic can look at that record.
+- A record that its source marks as restricted keeps its mark, and so does everything that rests on it.
+- A clinic's setting for a marked field: normal, restricted to named groups, closed to other states, or off.
+- The outcome is in no log and no error message of any service.
+
+## 9. Records that disagree (choice 8)
+
+**Decided by the owner on 2027-01-01**, asked whether a plan may leave a disagreement unasked: "my answer to that would be it depends. Right. And the care plan should specify that. [...] there shouldn't be just a complete uh broad rule that says that providers have to settle disagreements."
+
+This replaces the answer of 2026-12-29, by which only the provider could settle a disagreement, and always had to be asked. That is now what happens when the plan says nothing. *(My reading: the answer is about how a disagreement is settled, and not only about whether a question is put. So a plan may also settle one itself.)*
+
+Two examples. Two old notes disagree about a family history that the plan only mentions in passing: no question is worth the provider's time. Or one note of a severe reaction should be enough, whatever the other notes say.
+
+```
+evidence "Family history of diabetes"
+  …
+  disagreement not asked
+
+evidence "Severe reaction to penicillin"
+  …
+  use any established
+```
+
+- **R-FLEX-20** `use any established` is a further choice of `use` on `evidence`. One record that certainly belongs and says yes makes the fact "yes", whatever the others say, also beside one that cannot be read. With no such record the others are judged as under `use agreed`. `use any refuted` is the same for "no". A provider's answer counts as one more record. Readings and events have no yes or no, so there it is an error.
+- **R-FLEX-21** `disagreement` is an optional clause on `evidence`, `reading`, `event` and `allergy`:
+
+| The plan writes | When the records disagree |
+|---|---|
+| Nothing, or `disagreement asked always` | The provider is asked, also when the answer would change nothing for this patient |
+| `disagreement asked where it matters` | The provider is asked only when the answer could change something, as for every other question (SPEC R-FIX-6) |
+| `disagreement not asked` | No question. The fact stays not known |
+
+- **R-FLEX-22** `known … false when` may list `conflicting`. So a plan that leaves a disagreement open can also say what to do then. This lifts a part of IMPROVE R-KNOWN-3. With the default, the question is still asked and stays open beside the recommendation, as IMPROVE R-KNOWN-6 has it for a missing fact.
+- What no plan changes, by section 2: the records that disagree are always shown, with what the plan did about them. "These records disagree. This plan does not ask about it", or "One record says yes, and this plan takes that as enough", with the others listed. A disagreement that the plan leaves open is never a "no" by itself. A read that failed still holds a "yes" back (section 10.1).
+- `disagreement not asked` together with an `ask` that lists `conflicting` is an error, because the plan would contradict itself.
+- While `disagreement not asked` leaves a fact open, no other question is asked about its value, because no answer could settle it. A question for a missing date is still asked when the date could end the disagreement.
+- Before a plan is published, the clinician confirms each item that settles or leaves a disagreement without the provider. They join the list of REVIEW section 8.2. A `known` that lists `conflicting` is on the list of 8.1, as every `known` is.
+
+Not taken: a clause for each of the three kinds of disagreement. `use latest only when …`, `use any …` and the criteria of the item already cover the cases found.
+
+## 10. The rest of the language
 
 Read: the designs and cards, and the built code on `feat/ppl-phase2-decisions` and `feat/ppl-phase3-cases`. **The built code has no rule about a condition.** Two built messages name a pregnancy, and P6.7n rewords them. No card is written for this section and no built code changes. Each row is a proposal, and its words are only an idea.
 
-### 9.1 Rules that still decide for every plan
+### 10.1 Rules that still decide for every plan
 
 Rows marked † change something that the owner decided earlier.
 
 | Rule | Proposed default | How a plan would change it |
 |---|---|---|
-| **A disagreement is always asked, also when it changes nothing † (R-FIX-4, P6.11)** | Ask, as now | `no question when conflicting`: the fact stays unknown, and the disagreement is still shown |
-| Nothing but a date can settle a disagreement (DIS section 9) | Ask the provider | `use any established`: one record that says yes is enough, whatever the others say. Also `use any refuted` |
+| Readings that differ at one time (R-READ-4) | Ask the provider | `use highest` or `use lowest` |
 | No source or kind of record comes before another (DIS section 8) | All count alike | `use source 'a' before 'b'`, and the same for kinds |
 | A question is asked only where it matters (R-FIX-6) | As now | `ask always` |
-| `known` may not list a disagreement, an unreadable record or a failed read † (R-KNOWN-3, R-HIST-5) | The plan waits | All causes may be listed, `gap` among them, as in R-FLEX-11. The result says which it was |
+| `known` may not list an unreadable record or a failed read † (R-KNOWN-3, R-HIST-5) | The plan waits | All causes may be listed, `gap` among them, as in R-FLEX-11. The result says which it was |
 | A step whose condition is unknown never opens (R-SHAPE-12) | As now | No new words: `known` in the condition |
 | A "yes" does not count while the read is incomplete (SPEC, "Kept on purpose") | It waits | `yes stands when incomplete`. The result says that the read was incomplete |
 | A second choice never comes back when the first is stopped by an allergy † (R-OVR-4) | Nothing is offered | A relation of its own, `instead of "X" when stopped` |
@@ -190,7 +273,7 @@ Rows marked † change something that the owner decided earlier.
 | The strength must be a quotation from the source (R-STR-1) | An error | `strength '<words>' in the author's words`, shown as that |
 | Only a clinician, or a clinician with the patient, reviews (R-DEC-1) | Clinician | `review '<words>'` for any role |
 
-### 9.2 Things that cannot be written yet
+### 10.2 Things that cannot be written yet
 
 These are gaps and not rules, but an author meets them as a wall all the same. Until they exist, a plan can use a fact that the provider answers, or `as written` in a medication.
 
@@ -207,21 +290,21 @@ These are gaps and not rules, but an author meets them as a wall all the same. U
 
 **Judgement on the order:** actions and counting first.
 
-### 9.3 Checked and left alone
+### 10.3 Checked and left alone
 
 - Already the plan's: age limits, timeframes, which record counts by date, trimester and term, when a missing fact counts as "not known", which answers exist and what they mean.
 - Not clinical: how names and texts are written, the sizes of a program, required clauses (the plan must say it, but may say anything), identity, the corrections rule of each source, and who settles a date that two providers gave (P6.7e).
 - About approval and not about the language: what a clinician confirms, source lines for each rule, what blocks publication. The owner decided these on 2026-12-31.
 
-## 10. Decisions for the owner
+## 11. Decisions by the owner
 
 1. *Approved on 2027-01-01: "Yes".* **Do the seven rules of section 2 stay fixed for every plan?** Recommended: yes.
-2. **May a plan say "leave this disagreement unknown and do not ask"?** On 2026-12-29 the owner said that a disagreement "should be resolved no matter what". Recommended: yes, as something a plan must write. Asking stays the default, and the disagreement is always shown. Example: two old notes disagree about a family history that the plan only mentions in passing.
-3. **Who may see how a pregnancy ended?** The three questions of section 8. No recommendation: it is a privacy choice.
+2. *Decided on 2027-01-01: "it depends", and "the care plan should specify that".* **May a plan say "leave this disagreement unknown and do not ask"?** Section 9.
+3. *Decided on 2027-01-01: the industry standard; saved with the results, in no technical log, and a clinic can restrict it further.* **Who may see how a pregnancy ended?** Sections 8.1 to 8.3.
 
-Section 9.1 needs no other answer now. A row becomes a card when a plan needs it, or sooner if the owner says so.
+Section 10.1 needs no answer now. A row becomes a card when a plan needs it, or sooner if the owner says so.
 
-## 11. Cards
+## 12. Cards
 
 | Card | Delivers | Needs |
 |---|---|---|
@@ -230,15 +313,17 @@ Section 9.1 needs no other answer now. A row becomes a card when a plan needs it
 | [P6.20](../plans/2026-12-24-ppl-foundation/phases-1-7/P6.20.md) | `any` and `every`, and the reaction of an allergy (R-FLEX-8, 9) | P6.7t, P6.19 |
 | [P6.21](../plans/2026-12-24-ppl-foundation/phases-1-7/P6.21.md) | `action medication`, with the plan's own routes, units and words (R-FLEX-14, 15) | P3.0b, P6.8 |
 | [P6.22](../plans/2026-12-24-ppl-foundation/phases-1-7/P6.22.md) | The allergy check as a default (R-FLEX-10 to 13) | P6.11, P6.16, P6.20, P6.21 |
-| [P6.23](../plans/2026-12-24-ppl-foundation/phases-1-7/P6.23.md) | How a pregnancy ended (R-FLEX-17). **Waits for decision 3** | P3.1g, P6.7t |
+| [P6.23](../plans/2026-12-24-ppl-foundation/phases-1-7/P6.23.md) | How a pregnancy ended (R-FLEX-17 to 19) | P3.1g, P6.7t |
+| [P6.24](../plans/2026-12-24-ppl-foundation/phases-1-7/P6.24.md) | The plan decides about a disagreement (R-FLEX-20 to 22) | P6.7c, P6.7k, P6.7o, P6.7x, P6.11, P6.16 |
 | P3.11b and P3.1e, changed | The fields `reaction` and `severity` | As before |
 | P6.5, P6.7 and P6.7n, changed | R-FLEX-5 (point f), where points e and h went, and the test of R-FLEX-16 | As before |
 
 P6.21 and P6.22 are the first cards for medications. VOCAB section 7 was approved on 2026-12-27 and had none.
 
-## 12. Checks made
+## 13. Checks made
 
 - **Verified:** the model of section 5.1, for every pair of tests against every list of up to three reactions.
 - **Verified:** the two FHIR fields and their words, in the published R4 definition.
 - **Not verified:** the new words have not been through a parser. Each card stops if the grammar would read a program of today in two ways. Whether Epic fills `reaction` is not known.
-- No clinician has read this.
+- **Verified:** the regulations and the two state codes of section 8.2 were read on the pages linked there. The Illinois act was read only in the governor's summary, and the court ruling only in law firms' summaries.
+- No clinician and no lawyer has read this.
