@@ -23,10 +23,10 @@ To change the text, edit the part, then run `python3 docs/superpowers/tools/spli
 | [7.2 Every rule, in one place](2026-12-27-ppl-clinician-review-design/7.2-every-rule-in-one-place.md) |  |
 | [7.3 Checked by reading only](2026-12-27-ppl-clinician-review-design/7.3-checked-by-reading-only.md) | R-READ-1, R-READ-2, R-READ-3, R-READ-4, R-READ-5 |
 | [8. Lists the clinician confirms one by one](2026-12-27-ppl-clinician-review-design/8-lists-the-clinician-confirms-one-by-one.md) | R-LIST-1, R-LIST-2, R-LIST-3, R-LIST-4, R-LIST-5 |
-| [8.1 What this plan does when something is not known](2026-12-27-ppl-clinician-review-design/8.1-what-this-plan-does-when-something-is-not-kn.md) | R-NK-1, R-NK-2, R-NK-2a, R-NK-3, R-NK-4 |
+| [8.1 What this plan does when something is not known](2026-12-27-ppl-clinician-review-design/8.1-what-this-plan-does-when-something-is-not-kn.md) | R-NK-1, R-NK-2, R-NK-2a, R-NK-3, R-NK-3a, R-NK-4 |
 | [8.2 Decided by date, without asking the provider](2026-12-27-ppl-clinician-review-design/8.2-decided-by-date-without-asking-the-provider.md) | R-DATE-1, R-DATE-2, R-DATE-2a, R-DATE-3, R-DATE-4 |
 | [8.3 Source lines not used as rules](2026-12-27-ppl-clinician-review-design/8.3-source-lines-not-used-as-rules.md) | R-SRC-1, R-SRC-2, R-SRC-3, R-SRC-4 |
-| [9. Undecided points and the author](2026-12-27-ppl-clinician-review-design/9-undecided-points-and-the-author.md) | R-Q-1, R-Q-2, R-Q-3, R-Q-4, R-Q-5, R-Q-6, R-Q-7 |
+| [9. Undecided points and the author](2026-12-27-ppl-clinician-review-design/9-undecided-points-and-the-author.md) | R-Q-1, R-Q-2, R-Q-3, R-Q-4, R-Q-5, R-Q-6, R-Q-7, R-Q-8 |
 | [10. What a patients-first review cannot catch](2026-12-27-ppl-clinician-review-design/10-what-a-patients-first-review-cannot-catch.md) | R-HOLE-1, R-HOLE-2 |
 | [11. Approval](2026-12-27-ppl-clinician-review-design/11-approval.md) |  |
 | [11.1 What the record holds](2026-12-27-ppl-clinician-review-design/11.1-what-the-record-holds.md) | R-APP-1, R-APP-2, R-APP-3, R-APP-4, R-APP-4a |

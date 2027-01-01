@@ -13,6 +13,7 @@ Only the coordinator edits the README table. These are the rows it needs for the
 | P6.22 | The allergy check, as a default that a plan can change | P6.11, P6.16, P6.20, P6.21 | R | locked |
 | P6.23 | How a pregnancy ended | P3.1g, P6.7t | R | locked |
 | P6.24 | A care plan says what happens when records disagree | P6.7c, P6.7k, P6.7o, P6.7x, P6.11, P6.16 | R | locked |
+| P6.25 | Information that is withheld: no recommendation that it could change, and a notice | P3.11d, P6.9, P6.10, P6.11, P6.16, P6.24 | R | locked |
 
 P3.1d now needs P3.1c and P3.1h, and P3.1e needs P3.1h too. P6.5, P6.7 and P6.7b no longer wait for any point of R-FIX-4. P3.11b and P3.1e have two more fields for an allergy. The line of the README that says "No medications or doses before then" stays true.
 
