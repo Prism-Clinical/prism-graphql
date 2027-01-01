@@ -1,0 +1,16 @@
+// NONCLINICAL. PPL-07d: Two-query schematic program: False beside Unknown
+case "PPL-07d"
+  program "schematic.demo-finding" version '0'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+  record Tuple { source: 's2', localId: 'r2', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'demo-cs', code: 'item-x' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 's2:r2:1' } }
+  retractions none
+  coverage Tuple { id: 'cov-all', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'demo-adapter@1' }
+  failures none
+  rejected none
+  expect define "applicability" True supported by none
+  expect evidence "q.alt" Unknown because Missing
+  expect evidence "q.demo" False supported by 's2/r2@1'
+  expect define "p.alt" Unknown because Missing
+  expect define "p.demo" False supported by 's2/r2@1'
+  expect finding "f.demo" False supported by 's2/r2@1'

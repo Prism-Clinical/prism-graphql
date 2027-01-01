@@ -1,0 +1,17 @@
+// NONCLINICAL. PPL-08a: Multi-query preview: complete query False beside a criterion-holed query
+case "PPL-08a"
+  program "schematic.demo-finding" version '0'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+  record Tuple { source: 's1', localId: 'r2', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'demo-cs', code: 'item-x' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 's1:r2:1' } }
+  retractions none
+  coverage Tuple { id: 'cov-all', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'demo-adapter@1' }
+  failures none
+  rejected none
+  expect define "applicability" True supported by none
+  expect marker "q.alt"
+  expect evidence "q.demo" False supported by 's1/r2@1'
+  expect marker "p.alt"
+  expect define "p.demo" False supported by 's1/r2@1'
+  expect marker "f.both"
+  expect finding "f.demo" False supported by 's1/r2@1'

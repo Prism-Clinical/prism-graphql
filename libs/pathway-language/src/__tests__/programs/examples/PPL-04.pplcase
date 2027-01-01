@@ -1,0 +1,12 @@
+// NONCLINICAL. PPL-04: GERD program: unresolved clinical authoring holes Synthetic preview context. Not patient data and not from the GERD source. No evidence records are supplied: the record type, sources and envelope are part of H-EVIDENCE, so no snapshot content could be read.
+case "PPL-04"
+  program "gerd-pregnancy.alarm.progressive-dysphagia" version '0'
+  subject 'P-synthetic-1' episode 'E-synthetic-1' encounter 'N-synthetic-1'
+  snapshot 'snap-g1'
+  retractions none
+  failures none
+  rejected none
+  expect marker "applicability"
+  expect marker "q.pd"
+  expect marker "p.alarm"
+  expect marker "f.alarm"
