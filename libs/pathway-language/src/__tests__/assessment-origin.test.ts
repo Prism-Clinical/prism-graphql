@@ -76,14 +76,16 @@ const MIX = compiled((() => {
 })());
 
 // ---------- hand-derived expectations (artifacts/R8b.md §3)
-const C_SHA = 'b42fb95e42eae70794cc5a0550d0b899a3c9f4aa49c06996b860f4c512869fd0';
-const EO_SHA = '8a9b5a124b86c21f78fa6ef49227b9803825ec278df65f04922a388ba7310817';
+// P4.3: the artifact has the rule digests of scheme /0. These are the same projections in scheme /1, hashed with cborg.
+// The payload digests are the artifact's payloads with only the rule digest exchanged, hashed outside this library.
+const C_SHA = '8a560466aaa68cbbc017febc646d83832cc636a3b5ff26716e1cf8a22547c598';
+const EO_SHA = '3aef5ce34b7105b8671a1cee37420b75edbc8e86718507fa89d6081cf7a59bc8';
 const DESCRIPTOR = { scheme: 'ppl-assessment-descriptor-digest/0', sha256: 'c914cab6e7b9ffba0693852501ec9a0d464179d910d1cd7f7a9a4adac2087812' };
 const LOCAL_1 = '32be7e568366ddcc76800f11e454dcd1b901da7911be5c16ff6df419d3d809fa';
 const LOCAL_2 = '2e69ccfeaa5fedc2f80ed3b31c223a78e287429c754a18e949f45428155d5aec';
-const PAYLOAD_EO_1 = 'e0e0f462e6165074475b12b8635b3624ebeb03277e142695db1c109f57fa6bdb';
-const PAYLOAD_EO_2 = 'cdd3044d1aa66e8850815404ac8f6879fefa282de574a0b651dff7602a5b066d';
-const KEY4 = { query: { package: PKG_ID, id: Q }, contractDigest: { scheme: 'ppl-query-contract-digest/0', sha256: EO_SHA }, subject: 'P1', episode: 'E1' };
+const PAYLOAD_EO_1 = 'aedd15fef3d42094b9ee0e27ecaab711c7b543717eb6d1c4642325cd3bc0389c';
+const PAYLOAD_EO_2 = '664bbd40381387c0f2a34b39e79eca233df7af18de5d9c057820d8c083d92316';
+const KEY4 = { query: { package: PKG_ID, id: Q }, contractDigest: { scheme: 'ppl-query-contract-digest/1', sha256: EO_SHA }, subject: 'P1', episode: 'E1' };
 const N1 = { known: 'N1' };
 const N2 = { known: 'N2' };
 const UNK = { unknown: ['Conflicting'] };
@@ -277,7 +279,7 @@ describe('R8b B4 step 12: exact key shape, both directions (K3, K4)', () => {
   });
   it('K4: a four-member request (with origin) claiming the same-encounter digest fails closed', () => {
     const eo = issue(EO, Q, 'req-1', N1);
-    const forged = { ...eo, needKey: { ...eo.needKey, contractDigest: { scheme: 'ppl-query-contract-digest/0', sha256: C_SHA } } };
+    const forged = { ...eo, needKey: { ...eo.needKey, contractDigest: { scheme: 'ppl-query-contract-digest/1', sha256: C_SHA } } };
     const e = errorOf(() => validate(C, [forged], N1, submission(forged)));
     expect(e).toBeInstanceOf(AssessmentValidationConfigurationError);
     expect(e!.message).toMatch(/current Need key has an encounter member .* trusted request's key has none/);
@@ -327,12 +329,21 @@ describe('R8b B4 step 12a: D-R7-5(a)', () => {
     const rec = experimentalConvertAcceptedAssessment({ package: EO, query: Q, accepted: a2 }) as J;
     expect([rec.key.localId, rec.encounter, rec.provenance]).toStrictEqual([LOCAL_2, 'N2', { acquisition: 'req-2', sourceRecordRef: 'resp-2' }]);
   });
+  it('P4.3: a request with a rule digest of scheme /0 is never current, whichever part of it is old', () => {
+    const OLD = { scheme: 'ppl-query-contract-digest/0', sha256: '8a9b5a124b86c21f78fa6ef49227b9803825ec278df65f04922a388ba7310817' };
+    const r = issue(EO, Q, 'req-1', N1);
+    expect(r.needKey.contractDigest).toStrictEqual({ scheme: 'ppl-query-contract-digest/1', sha256: EO_SHA });
+    for (const contractDigest of [OLD, { ...OLD, sha256: EO_SHA }, { scheme: 'ppl-query-contract-digest/1', sha256: OLD.sha256 }]) {
+      const old = { ...r, needKey: { ...r.needKey, contractDigest } };
+      expect(validate(EO, [old], N1, submission(old))).toMatchObject({ outcome: 'rejected', reason: 'StaleContract' });
+    }
+  });
   it('L6: same-encounter controls unchanged (no originEncounter; N2 and unknown not current)', () => {
     const r = issue(C, Q, 'req-1', N1);
     const a = validate(C, [r], N1, submission(r));
     expect(a.outcome).toBe('accepted');
     expect('originEncounter' in a).toBe(false);
-    expect(a.payloadDigest).toBe('b324e7e1ee28c28371dbfff7c12801a2f3dd9c8f65656822b8a600095ea512aa');
+    expect(a.payloadDigest).toBe('6db693fd7c5d09dec4391ac617caf11ef925933ea26677a93b1c18dbab3f3723');
     expect(validate(C, [r], N2, submission(r))).toMatchObject({ reason: 'NoCurrentNeed', current: { kind: 'evidence', differs: ['encounter'] } });
     expect(validate(C, [r], UNK, submission(r))).toMatchObject({ reason: 'NoCurrentNeed', current: { kind: 'deferred', unresolvedBindings: ['encounter'] } });
   });
@@ -575,7 +586,7 @@ describe('R8b CLI (try:ppl request|respond)', () => {
   const respond = (state: string, chart = 'try/assess/chart-snap-2.json', id = 'snap-2'): { code: number; stdout: string; stderr: string } =>
     cli('respond', '--program', program, '--state', state, '--response', join(state, 'response.json'), '--actor', 'try/assess/actor.json', '--next-snapshot', id, '--chart-statements', chart, '--json');
 
-  it('CLI-1: EO at N1 — request (E-R1), respond (B5-1, e0e0f462…), duplicate (exit 4, nothing written)', () => {
+  it('CLI-1: EO at N1 — request (E-R1), respond (B5-1, aedd15fe…), duplicate (exit 4, nothing written)', () => {
     const state = requested('n1', N1);
     expect(read(join(state, 'requests.json'))).toStrictEqual([{ requestId: 'req-1', needKey: KEY4, descriptorDigest: DESCRIPTOR, originSnapshot: 'snap-1', originEncounter: N1 }]);
     expect(read(join(state, 'response.json')).binding).toStrictEqual({ needKey: KEY4, descriptorDigest: DESCRIPTOR, originSnapshot: 'snap-1' });

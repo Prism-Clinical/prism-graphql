@@ -44,7 +44,7 @@ const sha = (v: unknown) => createHash('sha256').update(sorted(v), 'utf8').diges
 const SPEC = {
   G: {
     package: 'trial.gerd.synthetic-assessment',
-    contract: '5177d1e2e0d6e7802651ac29d7fb313e60732a497d9dac034d7ed4581e363929', // B2b-P1
+    contract: 'ee72a384c6fa23226bcab47d910d0ec7d2e9f6c6c24d7dd77547d3ec1609079b', // B2b-P1, in scheme /1 since P4.3
     descriptor: '7dcc3fdef33a628efdd4fa9960eb6c48d69e60ee79fb4075eb14a4e91c309d07', // B2a-P1
     requestId: 'req-g-1',
     responseId: 'resp-g-1',
@@ -54,7 +54,7 @@ const SPEC = {
   },
   H: {
     package: 'trial.uti.synthetic-symptom-absence',
-    contract: '0168a0b2e038e460becfe1ad0ee81e74a94b7ee6ecbb08b66457750cbb9c639e',
+    contract: '2707fd933b80c5327137b330d867b64b90c9d1359f9898e8ac6df12684e0c289',
     descriptor: '407d1a0ce6fbddc8e2ad07275af36d4b7bc72d1d724c8d2972e1be753b1f3ee1',
     requestId: 'req-h-1',
     responseId: 'resp-h-1',
@@ -97,7 +97,7 @@ const rootEntry = (revisions: unknown[] = [], snap = snapshot('snap-1')) => ({ s
 
 const needKey = (p: P) => ({
   query: { package: SPEC[p].package, id: 'q.demo' },
-  contractDigest: { scheme: 'ppl-query-contract-digest/0', sha256: SPEC[p].contract },
+  contractDigest: { scheme: 'ppl-query-contract-digest/1', sha256: SPEC[p].contract },
   subject: 'P1',
   episode: 'E1',
   encounter: 'N1',

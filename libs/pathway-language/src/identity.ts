@@ -2,20 +2,19 @@
  * EXPERIMENTAL, NONCLINICAL. I7 identity sub-slice: contract digest and structured Need key.
  *
  * Normative source: docs/superpowers/records/pathway-language/need-identity-proposal.md (sections
- * 1–3, decisions O1–O5). This constructs an identity only. It does not decide whether a Need exists,
+ * 1–3, decisions O1–O5). SPEC R-ID-1 and R-ID-4 replace its section 2.4: the bytes are CBOR and the scheme is `/1`. This constructs an identity only. It does not decide whether a Need exists,
  * evaluate patient evidence, or create Needs, obligations, placeholders or partial keys.
  *
  * Every authored setting and the package namespace come from the authentic compiled package; the
  * caller supplies only the query ID, the subject and the two context bindings. Malformed input is a
  * NeedIdentityConfigurationError, never an unresolved binding or an authoring outcome.
  */
-import { createHash } from 'node:crypto';
 import { compiledKind, contractHoles, detach } from './compile/compile';
 import { legacyAdmissibleRules } from './compile/legacy-rules';
 import type { CompiledDeclaration, CompiledPackage, CompiledProgram, EncounterRule, ExplicitAssertionContract, PreviewPackage } from './compile/types';
 import { capture } from './execute/raw';
-import { canonicalJson, jsonValueProblem } from './s1/payload';
-import type { JsonValue } from './s1/types';
+import { idHash, type IdValue } from './identity/encode';
+import { jsonValueProblem } from './s1/payload';
 import type { Code } from './s2/types';
 import { checkContext as checkEncounter } from './s3/encounter';
 import { checkContext as checkEpisode } from './s3/episode';
@@ -25,11 +24,11 @@ import type { EncounterBinding, EpisodeBinding } from './s3/types';
 export class NeedIdentityConfigurationError extends Error {}
 
 /** Proposal 2.4: the digest scheme. Any change to the projection, normalization or hashing needs a new value. */
-export const CONTRACT_DIGEST_SCHEME = 'ppl-query-contract-digest/0';
+export const CONTRACT_DIGEST_SCHEME = 'ppl-query-contract-digest/1';
 
 export interface ContractDigest {
   readonly scheme: typeof CONTRACT_DIGEST_SCHEME;
-  /** SHA-256 of the UTF-8 RFC 8785 bytes of the normalized projection, 64 lower-case hex characters. */
+  /** `idHash` of the normalized projection: SHA-256 of its deterministic CBOR, 64 lower-case hex characters (R-ID-1). */
   readonly sha256: string;
 }
 
@@ -102,7 +101,7 @@ const criterion = (c: ExplicitAssertionContract['establishes']) => ({ field: c.f
  * 2.3). Only the listed members; package namespace, query ID, runtime bindings, locations, cites,
  * the frozen source copy and every other declaration are excluded by construction.
  */
-export function contractDigestProjection(program: Pick<CompiledProgram, 'languageVersion' | 'capabilityProfileVersion' | 'valueSets'>, decl: EvidenceQueryDeclaration): JsonValue {
+export function contractDigestProjection(program: Pick<CompiledProgram, 'languageVersion' | 'capabilityProfileVersion' | 'valueSets'>, decl: EvidenceQueryDeclaration): IdValue {
   const c = decl.contract;
   const vs = program.valueSets[c.valueSet];
   // Unreachable for a compiled package: the compiler resolves every pin.
@@ -116,19 +115,19 @@ export function contractDigestProjection(program: Pick<CompiledProgram, 'languag
     retrieve: {
       recordType: c.recordType,
       sources: sortedSet(c.sources),
-      valueSet: { id: c.valueSet, expansion: normalizedExpansion(vs.expansion) as unknown as JsonValue[], coveredSystems: sortedSet(vs.coveredSystems) },
+      valueSet: { id: c.valueSet, expansion: normalizedExpansion(vs.expansion) as unknown as IdValue[], coveredSystems: sortedSet(vs.coveredSystems) },
     },
     corrections: { authority: c.authorityRule },
-    // The digest still covers the JSON form of the two rules, so that it equals the digests made before P2.5.
+    // What is hashed is the same as in scheme /0, the two rules in their old form included. Only the bytes are new.
     admissible: { ...legacyAdmissibleRules(c.admissible), assertionKind: sortedSet(c.admissible.assertionKinds) },
     establishes: criterion(c.establishes),
     refutes: criterion(c.refutes),
   };
 }
 
-/** INTERNAL (tests): proposal 2.4. SHA-256 over the UTF-8 RFC 8785 bytes, as a structured value. */
-export function contractDigest(projection: JsonValue): ContractDigest {
-  return { scheme: CONTRACT_DIGEST_SCHEME, sha256: createHash('sha256').update(canonicalJson(projection), 'utf8').digest('hex') };
+/** INTERNAL (tests): proposal 2.4, with the bytes of SPEC R-ID-1 in place of RFC 8785. */
+export function contractDigest(projection: IdValue): ContractDigest {
+  return { scheme: CONTRACT_DIGEST_SCHEME, sha256: idHash(projection) };
 }
 
 /**
@@ -161,7 +160,7 @@ export function readFields(input: unknown, fields: readonly string[], why: strin
  * 4. subject: a string without lone surrogates;
  * 5. contextEpisode, then contextEncounter: plain data (captured once), well-formed per S3 §2.4/§2.5;
  * 6. the compiled package namespace and query ID, then (complete contract only) the whole digest
- *    projection: RFC 8785-representable (no lone surrogate), reported by path.
+ *    projection: valid Unicode (no lone surrogate, R-ID-3), reported by path.
  * Outcomes, in order: a contract with any hole → noContractIdentity (proposal 1: unresolvedBindings
  * applies only to a complete contract); any `unknown` binding → unresolvedBindings (episode, then
  * encounter); otherwise the key.
@@ -192,17 +191,17 @@ export function needIdentity(input: NeedIdentityInput): NeedIdentityResult {
   const episode = binding(fields.get('contextEpisode'), 'contextEpisode', checkEpisode, fail);
   const encounter = binding(fields.get('contextEncounter'), 'contextEncounter', checkEncounter, fail);
 
-  // 6. Identity-relevant compiled strings. The compiler accepts lone surrogates, which RFC 8785
-  // forbids and the canonicalizer would serialize anyway, so they are checked here, by path.
+  // 6. Identity-relevant compiled strings. The JSON compiler accepts lone surrogates, which have no
+  // identity (R-ID-3). `idHash` would refuse them too; they are checked here first, to name the path.
   const queryId = { package: program.packageId, id: decl.id };
   const queryProblem = jsonValueProblem(queryId, 'query');
-  if (queryProblem) fail(`${queryProblem}; a Need key needs RFC 8785-representable identity components`);
+  if (queryProblem) fail(`${queryProblem}; the parts of a Need key must be valid Unicode`);
   const holes = contractHoles(decl.contract);
   if (holes.length > 0) return detach({ noContractIdentity: { holes } });
   const contract = decl as EvidenceQueryDeclaration;
   const projection = contractDigestProjection(program, contract);
   const projectionProblem = jsonValueProblem(projection, 'projection');
-  if (projectionProblem) fail(`${projectionProblem}; the contract digest projection must be RFC 8785-representable`);
+  if (projectionProblem) fail(`${projectionProblem}; an evidence rule must be valid Unicode to have a digest`);
 
   // Only bindings the key contains can be unresolved (D-R7-3(ii)); the context encounter was still
   // validated above in every mode.
