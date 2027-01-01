@@ -6,6 +6,8 @@
  * carry no clinical meaning and must not be used for patient care.
  */
 
+import type { EvidenceRecord, Retraction } from '../record/types';
+
 export type JsonValue =
   | null
   | boolean
@@ -54,10 +56,13 @@ export interface S1Input {
   readonly envelope: S1Envelope;
   /** Only the schematic nonclinical rule of contract §1.3 is supported. */
   readonly authorityRule: typeof DEMO_AUTHORITY_RULE;
-  /** Raw revision occurrences as received (frozen JSON values; never mutated). */
-  readonly revisions: readonly JsonValue[];
-  /** Raw retraction occurrences as received. */
-  readonly retractions: readonly JsonValue[];
+  /**
+   * Typed records (card P3.10), which S1 reads itself. TEMPORARY P5.8: a JSON value is still taken as a raw
+   * occurrence, because the entry points that are not typed yet (assessment, Needs, the raw-record functions)
+   * pass JSON. Never mutated.
+   */
+  readonly revisions: readonly (EvidenceRecord | JsonValue)[];
+  readonly retractions: readonly (Retraction | JsonValue)[];
 }
 
 /** The subset of Stage A §4.1 causes that S1 can produce. */
@@ -141,6 +146,11 @@ export interface Variant {
   readonly canonicalPayload: string;
   readonly membership: Membership;
   readonly occurrences: readonly Occurrence[];
+  /** Of a typed record, and only when not absent. `observed` is part of the digest; the other two are in none. */
+  readonly observed?: EvidenceRecord['observed'];
+  /** Copies that differ only in `recorded` or `storedAt` are one variant, and the earliest of each is kept. */
+  readonly recorded?: EvidenceRecord['recorded'];
+  readonly storedAt?: EvidenceRecord['storedAt'];
 }
 
 export type RevisionState = 'head' | 'superseded' | 'retracted' | 'rejected' | 'outOfEnvelope';
@@ -191,6 +201,8 @@ export interface RetractionVariant {
   /** The variant's target as received: a reference, or why none can be read. Never inferred. */
   readonly target: RevisionRef | 'Absent' | 'Malformed';
   readonly occurrences: readonly Occurrence[];
+  /** Of a typed retraction, when not absent: the earliest of its copies. In no digest. */
+  readonly storedAt?: Retraction['storedAt'];
 }
 
 /**

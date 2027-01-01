@@ -259,7 +259,7 @@ export {
   RawExecutionConfigurationError,
   RawPreviewConfigurationError,
 } from './execute/raw';
-export { executeFromRecords as experimentalExecuteFromRecords, executePreviewFromRecords as experimentalExecutePreviewFromRecords } from './execute/from-records';
+export { executeFromRecords as experimentalExecuteFromRecords, executePreviewFromRecords as experimentalExecutePreviewFromRecords, type ZoneFallback } from './execute/from-records';
 export { RecordBridgeError, type RecordInput } from './record/bridge';
 export {
   absent,

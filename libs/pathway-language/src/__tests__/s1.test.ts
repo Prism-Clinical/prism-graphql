@@ -11,6 +11,8 @@ import {
   type KeyResolution,
   type S1Result,
 } from '../index';
+import { absent, buildRecord, buildRetraction, malformed, present, RecordBuildError, SHAPES, type Shape } from '../record/build';
+import type { EvidenceRecord, Field, Retraction, UnreadValue } from '../record/types';
 
 const ENV = { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] } as const;
 const AMEND = { actor: 'u2', permissions: [DEMO_AMEND_PERMISSION] };
@@ -47,8 +49,59 @@ const retr = (id: string, source: string, localId: string, target: JsonValue, au
   provenance: { acquisition: 'a0', sourceRecordRef: `${source}:${id}` },
 });
 
+// ---------- Card P3.10: every test below also runs with typed records, and the result must be the same.
+
+type Obj = { readonly [name: string]: JsonValue };
+const isObj = (v: JsonValue | undefined): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
+const unread = (v: JsonValue): UnreadValue =>
+  typeof v === 'number' ? { number: String(v) } : Array.isArray(v) ? v.map(unread) : isObj(v) ? { members: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, unread(x)])) } : (v as UnreadValue);
+class NotTyped extends Error {}
+/** A JSON member as a typed field. Throws NotTyped for what a typed record cannot say word for word. */
+function field(v: JsonValue | undefined, shape: Shape): Field<any> {
+  if (v === undefined) return absent;
+  const nested = (members: { readonly [name: string]: Shape }) => {
+    if (Object.keys(v as Obj).some((k) => !Object.hasOwn(members, k))) throw new NotTyped();
+    return Object.fromEntries(Object.entries(members).map(([k, inner]) => [k, field((v as Obj)[k], inner)]));
+  };
+  const ok =
+    shape.is === 'text' ? typeof v === 'string'
+    : shape.is === 'choice' ? typeof v === 'string' && shape.allowed.includes(v)
+    : shape.is === 'texts' ? Array.isArray(v) && v.every((x) => typeof x === 'string')
+    : isObj(v);
+  if (!ok) return malformed(unread(v));
+  if (shape.is === 'codes') return present([nested({ system: { is: 'text' }, code: { is: 'text' } })]);
+  return shape.is === 'members' ? present(nested(shape.members)) : present(v);
+}
+const DATES = ['observed', 'recorded', 'storedAt'];
+function typedOf(v: JsonValue, kind: 'EvidenceRecord' | 'Retraction'): EvidenceRecord | Retraction | JsonValue {
+  try {
+    if (!isObj(v) || !isObj(v['key'])) throw new NotTyped();
+    const shapes = Object.entries(SHAPES[kind]).filter(([name]) => !DATES.includes(name));
+    const identity = kind === 'EvidenceRecord' ? ['key', 'revision'] : ['id', 'key'];
+    if (Object.keys(v).some((k) => !identity.includes(k) && !shapes.some(([name]) => name === k))) throw new NotTyped();
+    const rest = { ...Object.fromEntries(shapes.map(([name, shape]) => [name, field(v[name], shape)])), storedAt: absent, unrecognized: [] };
+    if (kind === 'Retraction') {
+      if (Object.keys(v['key']).some((k) => k !== 'source' && k !== 'localId')) throw new NotTyped();
+      return buildRetraction({ id: v['id'], key: { source: v['key']['source'], localId: field(v['key']['localId'], { is: 'text' }) }, ...rest } as never);
+    }
+    return buildRecord({ key: v['key'], revision: v['revision'], ...rest, observed: absent, recorded: absent } as never);
+  } catch (e) {
+    if (e instanceof NotTyped || e instanceof RecordBuildError) return v;
+    throw e;
+  }
+}
+let typedRecords = 0;
+afterAll(() => {
+  // The check can fail: most records of this file can be said as typed records.
+  expect(typedRecords).toBeGreaterThan(100);
+});
+
 function run(revisions: JsonValue[], retractions: JsonValue[] = []): S1Result {
-  return experimentalResolveRevisionHistory({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
+  const raw = experimentalResolveRevisionHistory({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
+  const typed = { revisions: revisions.map((r) => typedOf(r, 'EvidenceRecord')), retractions: retractions.map((r) => typedOf(r, 'Retraction')) };
+  typedRecords += [...typed.revisions, ...typed.retractions].filter((r, i) => r !== [...revisions, ...retractions][i]).length;
+  expect(experimentalResolveRevisionHistory({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, ...typed })).toEqual(raw);
+  return raw;
 }
 const show = (r: { source: string; localId: string; revision: string }) => `${r.source}/${r.localId}@${r.revision}`;
 function key(result: S1Result, k: string): KeyResolution {

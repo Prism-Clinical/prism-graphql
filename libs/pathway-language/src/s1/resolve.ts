@@ -5,7 +5,10 @@
  * identity; input order, revision-ID order and timestamps never choose a revision. Output
  * lists are sorted only for stable representation (contract §5.3).
  */
-import { canonicalJson, isObject, payloadIdentity, UnrepresentableError, type PayloadIdentity } from './payload';
+import { builtKind } from '../record/build';
+import type { EvidenceRecord, Field, Retraction } from '../record/types';
+import { compareMoments, keepOrder } from '../time';
+import { canonicalJson, isObject, oldRecord, oldRetraction, payloadIdentity, UnrepresentableError, type PayloadIdentity } from './payload';
 import {
   DEMO_AMEND_PERMISSION,
   DEMO_AUTHORITY_RULE,
@@ -100,6 +103,34 @@ interface ParsedVariant {
   readonly membership: Membership;
   readonly membershipDefects: readonly { cause: S1Cause; reason: DefectReason }[];
   readonly occurrences: Occurrence[];
+  /** Of a typed record only. `observed` is in the digest, so every copy has the same one. */
+  readonly observed?: EvidenceRecord['observed'];
+  recorded?: EvidenceRecord['recorded'];
+  storedAt?: EvidenceRecord['storedAt'];
+}
+
+/**
+ * Which of two copies' values of one field is kept (card P3.10): one that was read over one that was not, and
+ * one that cannot be read over an absent one; of two that were read, the one `order` puts first; of two that
+ * cannot be read, the first by text. So the order of the copies never matters.
+ */
+function kept<T>(a: Field<T> | undefined, b: Field<T>, order: (x: T, y: T) => number): Field<T> {
+  if (a === undefined) return b;
+  const rank = (f: Field<T>): number => (f.state === 'present' ? 2 : f.state === 'malformed' ? 1 : 0);
+  if (rank(a) !== rank(b)) return rank(a) > rank(b) ? a : b;
+  if (a.state === 'present' && b.state === 'present') return order(a.value, b.value) <= 0 ? a : b;
+  if (a.state === 'malformed' && b.state === 'malformed') return (compareCodePoints(a.text, b.text) || compareCodePoints(a.kind, b.kind)) <= 0 ? a : b;
+  return a;
+}
+
+/** The dates of a typed record's variant, each only when it is not absent, so a record without dates is as before. */
+function stated(dates: { readonly observed?: Field<unknown>; readonly recorded?: Field<unknown>; readonly storedAt?: Field<unknown> }): object {
+  const out: { [name: string]: Field<unknown> } = {};
+  for (const name of ['observed', 'recorded', 'storedAt'] as const) {
+    const field = dates[name];
+    if (field !== undefined && field.state !== 'absent') out[name] = field;
+  }
+  return out;
 }
 
 interface RevisionGroup {
@@ -120,7 +151,7 @@ interface InternalDefect {
 interface RetractionGroup {
   readonly ref: RetractionRef;
   // By digest. `key` is payload, so it is per variant; no occurrence's key speaks for the group.
-  readonly variants: Map<string, { key: RecordKey; identity: PayloadIdentity; occurrences: Occurrence[] }>;
+  readonly variants: Map<string, { key: RecordKey; identity: PayloadIdentity; occurrences: Occurrence[]; storedAt?: Retraction['storedAt'] }>;
   authority: RetractionAuthority;
   effect: RetractionEffect | null; // set exactly once in step 6
 }
@@ -168,7 +199,11 @@ export function resolveRevisionHistory(input: S1Input): S1Result {
 
   // ---------- Step 1: occurrences → revisions → variants, per key
   const keys = new Map<string, { key: RecordKey; groups: Map<string, RevisionGroup> }>();
-  input.revisions.forEach((occ, inputIndex) => {
+  input.revisions.forEach((given, inputIndex) => {
+    // A typed record (card P3.10). Anything else is a JSON record of an entry point that is not typed yet.
+    const typed = builtKind(given) === 'EvidenceRecord' ? (given as EvidenceRecord) : null;
+    const read = typed ? oldRecord(typed) : null;
+    const occ = read ? read.old : (given as JsonValue);
     const key = isObject(occ) ? occ['key'] : undefined;
     const revision = isObject(occ) ? occ['revision'] : undefined;
     if (!isObject(occ) || !isObject(key) || !str(key['source']) || !str(key['localId']) || !str(revision)) {
@@ -182,7 +217,7 @@ export function resolveRevisionHistory(input: S1Input): S1Result {
     }
     let identity;
     try {
-      identity = payloadIdentity(occ, 'revision', `revisions[${inputIndex}]`);
+      identity = payloadIdentity(occ, 'revision', `revisions[${inputIndex}]`, read?.observed);
     } catch (e) {
       if (!(e instanceof UnrepresentableError)) throw e;
       unidentified.push({ kind: 'revision', inputIndex, reason: `not representable: ${e.message}` });
@@ -194,8 +229,13 @@ export function resolveRevisionHistory(input: S1Input): S1Result {
     k.groups.set(refId(ref), g);
     const existing = g.variants.get(identity.digest);
     const occurrence = occurrenceOf(occ, identity, inputIndex);
-    if (existing) existing.occurrences.push(occurrence);
-    else {
+    if (existing) {
+      existing.occurrences.push(occurrence);
+      if (typed) {
+        existing.recorded = kept(existing.recorded, typed.recorded, keepOrder);
+        existing.storedAt = kept(existing.storedAt, typed.storedAt, compareMoments);
+      }
+    } else {
       const m = membershipOf(identity.payload, env);
       g.variants.set(identity.digest, {
         digest: identity.digest,
@@ -204,6 +244,7 @@ export function resolveRevisionHistory(input: S1Input): S1Result {
         membership: m.membership,
         membershipDefects: m.defects,
         occurrences: [occurrence],
+        ...(typed ? { observed: typed.observed, recorded: typed.recorded, storedAt: typed.storedAt } : {}),
       });
     }
   });
@@ -219,7 +260,9 @@ export function resolveRevisionHistory(input: S1Input): S1Result {
 
   // ---------- Retractions: parse and group by (key.source, id) (step 6 grouping)
   const retractionGroups = new Map<string, RetractionGroup>();
-  input.retractions.forEach((occ, inputIndex) => {
+  input.retractions.forEach((given, inputIndex) => {
+    const typed = builtKind(given) === 'Retraction' ? (given as Retraction) : null;
+    const occ = typed ? oldRetraction(typed) : (given as JsonValue);
     const key = isObject(occ) ? occ['key'] : undefined;
     const id = isObject(occ) ? occ['id'] : undefined;
     if (!isObject(occ) || !isObject(key) || !str(key['source']) || !str(key['localId']) || !str(id)) {
@@ -249,6 +292,7 @@ export function resolveRevisionHistory(input: S1Input): S1Result {
     const v = g.variants.get(identity.digest) ?? { key: { source: key['source'], localId: key['localId'] }, identity, occurrences: [] };
     g.variants.set(identity.digest, v);
     v.occurrences.push(occurrenceOf(occ, identity, inputIndex));
+    if (typed) v.storedAt = kept(v.storedAt, typed.storedAt, compareMoments);
   });
 
   // ---------- Per-key analysis, steps 1–5
@@ -643,7 +687,7 @@ export function resolveRevisionHistory(input: S1Input): S1Result {
 
 function publicRetraction(g: RetractionGroup): RetractionInfo {
   const variants: RetractionVariant[] = sortVariants(
-    [...g.variants.values()].map(({ key, identity, occurrences }) => {
+    [...g.variants.values()].map(({ key, identity, occurrences, storedAt }) => {
       const t = readRef(identity.payload['target']);
       return {
         key,
@@ -651,6 +695,7 @@ function publicRetraction(g: RetractionGroup): RetractionInfo {
         canonicalPayload: identity.canonical,
         target: t === 'absent' ? 'Absent' : t === 'malformed' ? 'Malformed' : t,
         occurrences: sortOccurrences(occurrences),
+        ...stated({ storedAt }),
       };
     }),
   );
@@ -683,6 +728,7 @@ function publicVariant(v: ParsedVariant): Variant {
     canonicalPayload: v.canonical,
     membership: v.membership,
     occurrences: sortOccurrences(v.occurrences),
+    ...stated(v),
   };
 }
 

@@ -304,6 +304,23 @@ export function order(a: RecordDate, b: RecordDate): 'later' | 'earlier' | 'neit
   return times > 0 ? 'later' : times < 0 ? 'earlier' : 'neither';
 }
 
+/**
+ * Which of two copies' dates is kept when the copies are one record (card P3.10): negative when `a` is. A full
+ * date over a month, a month over a year; then the earlier; on one day, the one with a time; then the earlier
+ * time; then the zone by its text. The date is compared before the time, so this is one order over all dates
+ * and the order of the copies never matters.
+ */
+export function keepOrder(a: RecordDate | PartialDate, b: RecordDate | PartialDate): number {
+  if (typeof a === 'string' || typeof b === 'string') {
+    if (typeof a !== 'string') return -1;
+    if (typeof b !== 'string') return 1;
+    return b.length - a.length || (a < b ? -1 : a > b ? 1 : 0);
+  }
+  if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+  if (a.time === null || b.time === null) return a.time === b.time ? 0 : a.time === null ? 1 : -1;
+  return compareMoments(a.time.utc, b.time.utc) || (a.time.zone < b.time.zone ? -1 : a.time.zone > b.time.zone ? 1 : 0);
+}
+
 /** True when the record's date is after the run date, or when both have a time and the record's is later (R-AGE-3). */
 export function isAfterRun(record: RecordDate, run: RecordDate): boolean {
   if (record.date > run.date) return true;

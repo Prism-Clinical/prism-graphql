@@ -14,12 +14,14 @@ import {
   buildRejectedItem,
   buildRetraction,
   buildSnapshot,
+  DEMO_AUTHORITY_RULE,
   experimentalCompile,
   experimentalCompilePreview,
   experimentalExecuteFromRawRecords,
   experimentalExecuteFromRecords,
   experimentalExecutePreviewFromRawRecords,
   experimentalExecutePreviewFromRecords,
+  experimentalResolveRevisionHistory,
   malformed,
   present,
   RecordBridgeError,
@@ -30,7 +32,7 @@ import {
   type UnreadValue,
 } from '../../index';
 import { rawInput } from '../../record/bridge';
-import { canonicalJson, payloadIdentity } from '../../s1/payload';
+import { canonicalJson, oldRecord, payloadIdentity } from '../../s1/payload';
 import { recordDate, type RecordDate } from '../../time';
 
 const ROOT = join(__dirname, '..', '..', '..');
@@ -218,21 +220,99 @@ describe('codes', () => {
   });
 });
 
-describe('dates wait for card P3.10', () => {
-  const made = recordDate('2026-03-01', null) as RecordDate;
-  it.each(['observed', 'recorded'] as const)('a record with %s is refused, and the card is named', (name) => {
-    for (const given of [present(made), present('2019'), malformed('last spring')] as Field<never>[]) {
-      expect(() => runTyped([{ ...typedRecord(BASE), [name]: given }])).toThrow(RecordBridgeError);
-      expect(() => runTyped([{ ...typedRecord(BASE), [name]: given }])).toThrow(`The record s1:r1:1 states '${name}'. Today's engine reads no date. Card P3.10`);
+describe('dates reach stage S1 (card P3.10)', () => {
+  const day = (date: string, time: null | { utc: string; zone: string } = null) => present(recordDate(date, time) as RecordDate) as Field<never>;
+  const at = (utc: string, zone: string) => day(utc.slice(0, 10), { utc, zone });
+  const NY = 'America/New_York';
+  const withDates = (extra: Partial<EvidenceRecord>) => buildRecord({ ...typedRecord(BASE), ...extra });
+  const s1 = (revisions: unknown[], retractions: unknown[] = []) =>
+    experimentalResolveRevisionHistory({ envelope: { recordType: BASE.recordType, subject: BASE.subject, sources: [BASE.key.source] }, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions } as never);
+  const variants = (revisions: unknown[]) => s1(revisions).keys[0]!.revisions[0]!.variants;
+
+  it('a record without dates is exactly the JSON record it was', () => {
+    expect(s1([withDates({})])).toEqual(s1([BASE]));
+    expect(variants([withDates({})])[0]!.digest).toBe(payloadIdentity(BASE, 'revision').digest);
+  });
+  it('observed is part of the digest: a year, a month and a day are three records, and each arrives unchanged', () => {
+    const given = [absent, present('2019'), present('2019-01'), day('2019-01-01'), at('2019-01-01T15:00:00.000Z', NY), at('2019-01-01T15:00:00.000Z', 'America/Chicago'), malformed('last spring'), malformed('2019')] as Field<never>[];
+    const digests = given.map((observed) => variants([withDates({ observed })])[0]!.digest);
+    expect(new Set(digests).size).toBe(given.length);
+    const all = variants(given.map((observed) => withDates({ observed })));
+    expect(all).toHaveLength(given.length);
+    expect(all.map((v) => v.observed).filter((o) => o !== undefined)).toHaveLength(given.length - 1);
+    const kept = variants([withDates({ observed: given[4]! })])[0]!;
+    expect(kept.observed).toEqual({ state: 'present', value: { date: '2019-01-01', time: { utc: '2019-01-01T15:00:00.000Z', zone: NY } } });
+    expect(JSON.parse(kept.canonicalPayload).observed).toEqual({ date: '2019-01-01', utc: '2019-01-01T15:00:00.000Z', zone: NY });
+    // Two copies that differ only in observed are two records: the program can no longer say which is current.
+    expect(status(runTyped([withDates({}), withDates({ observed: day('2019-01-01') })])).value).toBe('Unknown');
+  });
+  it.each([
+    // Each list is in the order kept: an earlier item is kept over every later one.
+    ['recorded', [at('2026-03-01T15:00:00.000Z', NY), at('2026-03-01T16:00:00.000Z', NY), day('2026-03-01'), at('2026-03-02T01:00:00.000Z', 'Asia/Tokyo'), day('2026-03-02'), present('2026-01'), present('2026-02'), present('2025'), present('2026'), malformed('a while ago'), malformed('last spring'), absent]],
+    ['storedAt', [present('2026-03-01T10:00:00.000Z'), present('2026-03-01T10:00:00.001Z'), malformed('later'), malformed('sooner'), absent]],
+  ] as [string, Field<never>[]][])('copies that differ only in %s are one record, and the same one is kept in either order', (name, order) => {
+    const digest = payloadIdentity(BASE, 'revision').digest;
+    let pairs = 0;
+    order.forEach((first, i) =>
+      order.slice(i + 1).forEach((second) => {
+        for (const copies of [[first, second], [second, first]]) {
+          const found = variants(copies.map((given) => withDates({ [name]: given })));
+          expect(found.map((v) => [v.digest, v.occurrences.length])).toEqual([[digest, 2]]);
+          expect((found[0] as Json)[name]).toEqual(first.state === 'absent' ? undefined : first);
+          pairs += 1;
+        }
+      }),
+    );
+    expect(pairs).toBe(order.length * (order.length - 1));
+  });
+  it('a retraction carries the earliest time it was stored', () => {
+    const retraction = (storedAt: Field<never>) =>
+      buildRetraction({ id: 'x1', key: { source: 's1', localId: present('r1') }, target: absent, author: absent, provenance: absent, storedAt, unrecognized: [] });
+    const [early, late] = [present('2026-03-01T10:00:00.000Z'), present('2026-03-02T10:00:00.000Z')] as Field<never>[];
+    for (const copies of [[early, late], [late, early]]) {
+      const found = s1([withDates({})], copies.map((c) => retraction(c!))).retractions[0]!.variants;
+      expect(found.map((v) => [v.occurrences.length, v.storedAt])).toEqual([[2, early]]);
     }
   });
-  it('a record with storedAt is refused', () => {
-    expect(() => runTyped([{ ...typedRecord(BASE), storedAt: present('2026-03-01T10:00:00.000Z') as never }])).toThrow(/states 'storedAt'.*Card P3\.10/);
+  it('recorded and storedAt on every record of a case change no result and no digest', () => {
+    const plain = ESTABLISHED.records.map(typedRecord) as EvidenceRecord[];
+    const dated = plain.map((r) => ({ ...r, recorded: at('2026-03-01T15:00:00.000Z', NY), storedAt: present('2026-03-01T15:00:05.000Z') as never }));
+    expect(runTyped(dated)).toEqual(runTyped(plain));
+    expect(JSON.stringify(runTyped(dated))).toBe(JSON.stringify(runRaw(ESTABLISHED.records)));
   });
-  it('a context with a run date or an episode start is refused', () => {
-    const run = (context: Json) => experimentalExecuteFromRecords({ package: compiled(PROGRAM), ...typed(ESTABLISHED), context: buildContext(context as never) });
-    expect(() => run({ ...ESTABLISHED.context, runDate: made })).toThrow(/The context states a run date.*Card P3\.10/);
-    expect(() => run({ ...ESTABLISHED.context, episodeStarted: '2026-01-01' })).toThrow(/The context states when the episode started.*Card P3\.10/);
+
+  const run = (observed: Field<never>[], context: Json = {}) =>
+    experimentalExecuteFromRecords({
+      package: compiled(PROGRAM),
+      ...typed(ESTABLISHED, observed.map((o, i) => ({ ...typedRecord(BASE), key: { source: 's1', localId: `d${i}` }, observed: o }))),
+      context: buildContext({ ...ESTABLISHED.context, ...context } as never),
+    }) as Json;
+  const times = (zone: string) => [at('2026-03-01T15:00:00.000Z', zone), at('2026-03-01T16:00:00.000Z', zone), day('2026-03-01'), present('2026')] as Field<never>[];
+  it('one run uses one time zone: a second zone is refused and both are named', () => {
+    expect(run(times(NY)).outcome).toBe('Executed');
+    const mixed = () => run([...times(NY), at('2026-03-01T17:00:00.000Z', 'America/Chicago')]);
+    expect(mixed).toThrow(RecordBridgeError);
+    expect(mixed).toThrow("One run uses one time zone. The record s1:d0:1 is in 'America/New_York' and The record s1:d4:1 is in 'America/Chicago'.");
+    expect(() => run(times(NY), { runDate: recordDate('2026-03-01', { utc: '2026-03-01T15:00:00.000Z', zone: 'America/Chicago' }) })).toThrow("The run date is in 'America/Chicago' and The record s1:d0:1 is in 'America/New_York'");
+    // The zone of recorded takes no part, and a date without a time has no zone.
+    expect(run([at('2026-03-01T15:00:00.000Z', NY)]).outcome).toBe('Executed');
+    const other = experimentalExecuteFromRecords({ package: compiled(PROGRAM), ...typed(ESTABLISHED, [{ ...typedRecord(BASE), observed: at('2026-03-01T15:00:00.000Z', NY), recorded: at('2026-03-01T15:00:00.000Z', 'America/Chicago') }]) }) as Json;
+    expect(other.outcome).toBe('Executed');
+  });
+  it('a run in the fallback zone says so, and no other run does', () => {
+    expect(run(times('UTC')).zoneFallbackUsed).toBe(true);
+    expect('zoneFallbackUsed' in run(times(NY))).toBe(false);
+    expect('zoneFallbackUsed' in run([day('2026-03-01'), present('2026') as Field<never>])).toBe(false);
+    expect('zoneFallbackUsed' in runTyped([typedRecord(BASE)])).toBe(false);
+    // The run date alone is enough, and the rest of the result is the same.
+    const fallback = run([day('2026-03-01')], { runDate: recordDate('2026-03-01', { utc: '2026-03-01T15:00:00.000Z', zone: 'UTC' }) });
+    expect(fallback).toEqual({ ...run([day('2026-03-01')]), zoneFallbackUsed: true });
+    // UTC beside a real zone is two zones, like any two.
+    expect(() => run([...times('UTC'), ...times(NY)])).toThrow("is in 'UTC' and The record s1:d4:1 is in 'America/New_York'");
+  });
+  it('a run date is accepted, and an episode start is still refused', () => {
+    expect(run([], { runDate: recordDate('2026-03-01', null) }).outcome).toBe('Executed');
+    expect(() => run([], { episodeStarted: '2026-01-01' })).toThrow(/The context states when the episode started/);
   });
 });
 
@@ -258,7 +338,7 @@ describe('only what the builder made is accepted', () => {
 
 describe('identity (card P3.1, through the bridge)', () => {
   const copy = (extra: Partial<EvidenceRecord>): EvidenceRecord => ({ ...typedRecord(BASE), ...extra });
-  const bridged = (record: EvidenceRecord) => rawInput(typed(ESTABLISHED, [record])).revisions[0] as Json;
+  const bridged = (record: EvidenceRecord) => oldRecord(rawInput(typed(ESTABLISHED, [record])).revisions[0] as EvidenceRecord).old as Json;
   const identity = (record: EvidenceRecord) => payloadIdentity(bridged(record), 'revision').digest;
   it('two records that differ only in unrecognized text have the same identity', () => {
     const first = copy({ unrecognized: [unrecognized('note', 'first')] });

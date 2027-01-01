@@ -97,9 +97,13 @@ describe('running a case', () => {
     expect(runCase(one(AFFIRMED + expectLine), unversioned as typeof GERD).errors[0]!.message).toContain('states no version');
   });
   it('what the engine cannot hold yet is an error, not a pass', () => {
-    const result = runCase(one(`${AFFIRMED.replace("snapshot 'snap-1'", "snapshot 'snap-1'\n  today @2026-12-27")}  expect finding "f.demo" True\n`), GERD);
+    const changed = (from: string, to: string) => runCase(one(`${AFFIRMED.replace(from, to)}  expect finding "f.demo" True\n`), GERD);
+    const dated = (line: string) => changed("snapshot 'snap-1'", `snapshot 'snap-1'\n  ${line}`);
+    const result = changed("episode 'E1'", "episode 'E1' started @2026-05-01");
     expect(result.passed).toBe(false);
     expect(result.errors.map((e) => e.code)).toEqual(['NOT_AVAILABLE_YET']);
+    // A run date is held from card P3.10 on.
+    expect(dated('today @2026-12-27')).toMatchObject({ passed: true, errors: [] });
   });
 });
 

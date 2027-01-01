@@ -21,7 +21,7 @@ import { legacyAdmissibleRules } from './compile/legacy-rules';
 import type { CompiledPackage, ExplicitAssertionContract, ExplicitAssertionSettings, PreviewPackage } from './compile/types';
 import { jsonValueProblem } from './s1/payload';
 import { resolveRevisionHistory } from './s1/resolve';
-import type { JsonValue, S1Result } from './s1/types';
+import type { JsonValue, S1Input, S1Result } from './s1/types';
 import { checkAdmissibility } from './s3/admissibility';
 import type { EncounterBinding, EpisodeBinding } from './s3/types';
 import { select } from './s4/select';
@@ -39,8 +39,9 @@ export interface QuerySelectionInput {
   readonly query: string;
   /** The patient the snapshot is about (the S1 envelope's subject). */
   readonly subject: string;
-  readonly revisions: readonly JsonValue[];
-  readonly retractions: readonly JsonValue[];
+  /** Typed records, or JSON from an entry point that is not typed yet (see `S1Input`). */
+  readonly revisions: S1Input['revisions'];
+  readonly retractions: S1Input['retractions'];
   readonly contextEncounter: EncounterBinding;
   readonly contextEpisode: EpisodeBinding;
   /**

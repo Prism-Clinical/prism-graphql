@@ -23,6 +23,7 @@
  * (`selectForPreviewCompleteQuery`). Either way the same program evaluator keeps every authoring
  * marker through its dependent expressions, and publication stays blocked.
  */
+import { builtKind } from '../record/build';
 import { compiledKind, contractHoles, detach } from '../compile/compile';
 import type { CompiledPackage } from '../compile/types';
 import { checkSnapshot, selectForPreviewCompleteQuery, selectForQuery, QuerySelectionConfigurationError, type EvaluationSnapshot, type QuerySelectionInput } from '../bound';
@@ -156,7 +157,8 @@ function captureList(v: unknown, name: string, fail: (m: string) => never): read
     const d = Object.getOwnPropertyDescriptor(v, i);
     if (!d) continue; // a hole stays a hole
     if (!('value' in d)) fail(`${name}[${i}] is an accessor; runtime records must be data`);
-    out[i] = capture(d.value, `${name}[${i}]`, fail);
+    // A typed record is frozen by its builder and is known only by being that exact object, so it is kept, not copied.
+    out[i] = builtKind(d.value) === null ? capture(d.value, `${name}[${i}]`, fail) : d.value;
   }
   return Object.freeze(out);
 }
@@ -168,8 +170,8 @@ function captureList(v: unknown, name: string, fail: (m: string) => never): read
 export function captureInput(input: RawExecutionInput, fail: (m: string) => never) {
   return Object.freeze({
     subject: input.subject,
-    revisions: captureList(input.revisions, 'revisions', fail) as JsonValue[],
-    retractions: captureList(input.retractions, 'retractions', fail) as JsonValue[],
+    revisions: captureList(input.revisions, 'revisions', fail) as RawExecutionInput['revisions'],
+    retractions: captureList(input.retractions, 'retractions', fail) as RawExecutionInput['retractions'],
     contextEncounter: capture(input.contextEncounter, 'contextEncounter', fail) as RawExecutionInput['contextEncounter'],
     contextEpisode: capture(input.contextEpisode, 'contextEpisode', fail) as RawExecutionInput['contextEpisode'],
     snapshot: checkSnapshot(input.snapshot, fail),
