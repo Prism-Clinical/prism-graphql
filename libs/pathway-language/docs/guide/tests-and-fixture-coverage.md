@@ -424,7 +424,7 @@
   | Every Finding status replaced by a marker when any query is holed | 16 |
 
   Updated for this slice: tests that expected a multi-query preview to be rejected now check the new routing; one raw-preview test now computes `all(False, marker)` from raw records instead of only through isolated preview; and the zero-query and `remainingScope` messages changed.
-- **`src/__tests__/fixtures.test.ts`** runs the committed [explicit-assertion-v0 fixtures](../../../../docs/superpowers/records/pathway-language/conformance/explicit-assertion-v0/README.md) and checks **only** their S1–S4 assertions, S5 `criterion`, `classification` and `possibleClasses` assertions, the preview expectations of preview fixtures, S6 coverage-cell and gap-relevance facts, S6 step A facts, step B `material` facts, step C cause attribution and the final `evidence`, plus one-way implications from downstream expectations. It also checks the S7 `decision`. It never reports a fixture as passing as a whole, because Needs are not computed and no program runs. On the current fixtures it reports:
+- **`src/__tests__/fixtures.test.ts`** runs the 169 evidence fixtures, which are typed data in [src/__tests__/conformance](../../src/__tests__/conformance/README.md), and checks **only** their S1–S4 assertions, S5 `criterion`, `classification` and `possibleClasses` assertions, the preview expectations of preview fixtures, S6 coverage-cell and gap-relevance facts, S6 step A facts, step B `material` facts, step C cause attribution and the final `evidence`, plus one-way implications from downstream expectations. It also checks the S7 `decision`. It never reports a fixture as passing as a whole, because Needs are not computed and no program runs. The counts below are from when each check was written, and some have grown since. The `COUNTS` table in the test has the current ones:
   - **180 S1 assertions checked, 180 passing.** That is 92 trace facts (`keyResult`, `variants`, `occurrences`, `rejected`, `outOfEnvelope`, `outsideEnvelope`, and the `HistoricalDefect`, `CrossKeyCorrection` and `UndeclaredField` diagnostics) plus 75 canonicalization checks (bytes, digests, variant partition, undeclared fields). EA-104 adds two; EA-123 and EA-124 add three; EA-126 to EA-129 add five; EA-132, EA-133, EA-134, EA-135 and EA-136 add one each.
   - **16 S2 assertions checked, 16 passing:** every `candidacy` trace fact (EA-013, EA-014, EA-024, three in EA-033, and EA-093 to EA-100).
   - **15 encounter-check assertions checked, 15 passing:** every `encounterScope` trace fact (EA-101 to EA-103, both variants of EA-104, EA-105, EA-106a/b, EA-107, EA-112, EA-115a and EA-119 to EA-122).
@@ -467,4 +467,6 @@
   - Every other fixture has at least one applicable assertion.
 
   None of this is end-to-end PPL conformance: the `Evidence<Boolean>` and its `Decision` are computed and compared, but no Need is, and no program runs over a computed result.
+
+  The 75 canonicalization checks above run from their JSON in `src/__tests__/support/convert/fixtures.test.ts` until phase 4. A further test changes each expected value, one at a time, and requires its fixture to fail.
 

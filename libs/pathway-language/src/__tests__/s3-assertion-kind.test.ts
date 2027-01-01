@@ -23,7 +23,8 @@ import {
   type S1Result,
   type ValueSetExpansion,
 } from '../index';
-import { FIXTURE_DIR } from './support/fixture-runner';
+import { DEMO } from './conformance/queries';
+import { PROGRAM_DIR } from './support/program-runner';
 
 const ENV = { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] } as const;
 const PIN = 'demo-vs/item-x@1';
@@ -148,8 +149,7 @@ describe('assertionKind check: one current revision', () => {
   });
 
   it('the compiler accepts the same empty and repeated sets, so the check and compiler agree', () => {
-    const query = JSON.parse(readFileSync(join(FIXTURE_DIR, 'query', 'q.demo.json'), 'utf8'));
-    const program = JSON.parse(readFileSync(join(FIXTURE_DIR, '..', '..', 'programs', 'schematic-demo-finding.ppl.json'), 'utf8'));
+    const program = JSON.parse(readFileSync(join(PROGRAM_DIR, 'schematic-demo-finding.ppl.json'), 'utf8'));
     const q = program.nodes.find((d: { kind: string }) => d.kind === 'EvidenceQuery');
     for (const set of [[], [CD, CD]]) {
       q.contract.admissible.assertionKind = { in: set };
@@ -162,7 +162,7 @@ describe('assertionKind check: one current revision', () => {
         expect(() => checkS1(s1Of([rev('s1', 'r1', '1')]), { in: authored })).not.toThrow();
       }
     }
-    expect(query.query.contract.admissible.assertionKind).toEqual(BOTH);
+    expect(DEMO.query.contract).toMatchObject({ admissible: { assertionKind: BOTH } });
   });
 });
 

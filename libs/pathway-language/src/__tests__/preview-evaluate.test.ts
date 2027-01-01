@@ -3,8 +3,6 @@
  * (evidence-query contract §3.5 "Preview evaluation", §6.1; cases 50 and 52). Expected values come
  * from the contract tables and the fixtures, never from calling the evaluator.
  */
-import { readFileSync } from 'fs';
-import { join } from 'path';
 import {
   CriteriaConfigurationError,
   DEMO_AMEND_PERMISSION,
@@ -28,7 +26,8 @@ import {
   type PreviewQueryResult,
   type PreviewRecord,
 } from '../index';
-import { FIXTURE_DIR } from './support/fixture-runner';
+import { rawInput } from '../record/bridge';
+import { previewFixture } from './conformance';
 
 type J = { [k: string]: any };
 const ENV = { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] } as const;
@@ -135,8 +134,8 @@ const CLINICAL = ['classification', 'possibleClasses', 'contributes', 'evidence'
 
 /** A fixture's query exactly as written, wrapped in a minimal program as the fixture runner wraps it. */
 function fixture(id: string) {
-  const fx = JSON.parse(readFileSync(join(FIXTURE_DIR, 'fixtures', `${id}.json`), 'utf8'));
-  const inline = fx.query.inline;
+  const fx = previewFixture(id);
+  const inline = fx.query;
   const pkg = preview({
     ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
     package: { id: 'fixture', state: 'Draft' },
@@ -145,17 +144,9 @@ function fixture(id: string) {
     applicability: { id: 'fixture.scope', kind: 'Predicate', expr: { all: [] } },
     nodes: [{ ...inline.query, subject: 'patient' }, inline.predicate],
   });
-  const c = fx.input.context;
-  const result = experimentalEvaluatePreviewQuery({
-    package: pkg,
-    query: inline.query.id,
-    subject: c.subject,
-    revisions: fx.input.records,
-    retractions: fx.input.retractions,
-    contextEncounter: c.encounter,
-    contextEpisode: c.episode,
-  });
-  return { fx, pkg, result, stagesRun: fx.expected.traceAssertions.find((t: J) => t.fact === 'stagesRun')?.value };
+  const { snapshot: _unread, ...raw } = rawInput(fx.input);
+  const result = experimentalEvaluatePreviewQuery({ package: pkg, query: inline.query.id, ...raw });
+  return { fx, pkg, result, stagesRun: fx.expected.traceAssertions.flatMap((t) => (t.fact === 'stagesRun' ? [t.value] : []))[0] };
 }
 
 describe('preview evaluation: the case 50 and 52 fixtures as written', () => {

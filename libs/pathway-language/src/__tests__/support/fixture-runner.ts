@@ -1,6 +1,6 @@
 /**
- * EXPERIMENTAL, NONCLINICAL. Runs the S1–S4-applicable assertions of the committed
- * explicit-assertion-v0 conformance fixtures against the S1 resolver, S2 candidate identification,
+ * EXPERIMENTAL, NONCLINICAL. Runs the S1–S4-applicable assertions of the
+ * evidence fixtures in `conformance/` (typed data) against the S1 resolver, S2 candidate identification,
  * the three S3 rule checks, combined per-revision S3 admissibility (contract §2.7, whose
  * `admissibility` facts are checked directly), S4 selection (§2.8: `selection` and `disposition`
  * facts), per-record S5 criterion evaluation and classification (§3.5, §3.6: `criterion` and
@@ -21,10 +21,11 @@
  * (stage-v1) assert S1–S3, S1–S4, S1–S5 or S1–S6 and carry no downstream expectation. Every other
  * expected field or trace fact (Needs, needDeferred, program-level expectations) is outside the scope.
  */
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { payloadIdentity } from '../../s1/payload';
 import { isDeepStrictEqual } from 'node:util';
+import type { RawExecutionInput } from '../../execute/raw';
+import { rawInput } from '../../record/bridge';
+import { EVIDENCE_FIXTURES } from '../conformance';
+import type { EvidenceFixture, ExpectedCause, ExpectedEvidence, ExpectedNeeds, Expected, Fact, FactOf, FixtureQuery } from '../conformance/model';
 import {
   EPISODE_ONLY_ENCOUNTER_RULE,
   SAME_ENCOUNTER_RULE,
@@ -65,8 +66,7 @@ import {
   experimentalResolveRevisionHistory,
   type JsonValue,
   type KeyResolution,
-  type EncounterBinding,
-  type EpisodeBinding,
+  type KeySelection,
   type NodeCandidacy,
   type PossibleEncounterScope,
   type PossibleEpisodeScope,
@@ -75,16 +75,21 @@ import {
   type S2Result,
 } from '../../index';
 
-export const FIXTURE_DIR = join(__dirname, '..', '..', '..', '..', '..', 'docs', 'superpowers', 'records', 'pathway-language', 'conformance', 'explicit-assertion-v0');
-
 /** Trace facts that S1 decides (README "Trace-assertion vocabulary"). */
-const S1_FACTS = new Set(['keyResult', 'variants', 'occurrences', 'rejected', 'outOfEnvelope', 'outsideEnvelope']);
+type S1Fact = 'keyResult' | 'variants' | 'occurrences' | 'rejected' | 'outOfEnvelope' | 'outsideEnvelope';
+const S1_FACTS: ReadonlySet<string> = new Set<S1Fact>(['keyResult', 'variants', 'occurrences', 'rejected', 'outOfEnvelope', 'outsideEnvelope']);
+const isS1Fact = (t: Fact): t is FactOf<S1Fact> | FactOf<'diagnostic'> => S1_FACTS.has(t.fact) || (t.fact === 'diagnostic' && S1_DIAGNOSTICS.has(t.code));
 /** Diagnostic codes produced by S1. Others (ContradictoryAttestation, InsufficientlyScopedStatement) are coverage-stage. */
 const S1_DIAGNOSTICS = new Set(['HistoricalDefect', 'CrossKeyCorrection', 'UndeclaredField']);
-/** Trace facts that S2 decides. */
-const S2_FACTS = new Set(['candidacy']);
 
-type Json = { [k: string]: any }; // fixture documents are untyped JSON
+/** What a fixture of any kind may expect. */
+interface AnyExpected {
+  readonly evidence?: ExpectedEvidence | null;
+  readonly decision?: Expected['evaluation']['decision'];
+  readonly causeAttribution?: readonly ExpectedCause[];
+  readonly needs?: ExpectedNeeds | null;
+  readonly traceAssertions?: readonly Fact[];
+}
 
 export interface FixtureReport {
   id: string;
@@ -221,8 +226,8 @@ function keyOf(result: S1Result, ref: string): KeyResolution | undefined {
   return result.keys.find((k) => showKey(k.key) === ref.split('@')[0]);
 }
 
-function checkFact(t: Json, r: S1Result): string | null {
-  const fail = (msg: string) => `${t.fact} ${t.ref ?? t.code ?? ''}: ${msg}`;
+function checkFact(t: FactOf<S1Fact> | FactOf<'diagnostic'>, r: S1Result): string | null {
+  const fail = (msg: string) => `${t.fact} ${t.ref}: ${msg}`;
   switch (t.fact) {
     case 'keyResult': {
       const k = keyOf(r, t.ref);
@@ -297,7 +302,7 @@ function s2Nodes(r: S2Result): Map<string, NodeCandidacy> {
  * (one) or `reasons` (all, code point order) is the complete set of mismatch reasons; `causes` is
  * the set of retained unresolved findings' causes, for any value.
  */
-function checkAdmissibilityFact(t: Json, p: Extract<PossibleAdmissibility, { kind: 'node' }> | undefined): string | null {
+function checkAdmissibilityFact(t: FactOf<'admissibility'>, p: Extract<PossibleAdmissibility, { kind: 'node' }> | undefined): string | null {
   if (!p) return `admissibility ${t.ref}: not assessed`;
   const a = p.admissibility;
   if (a.outcome !== t.value) return `admissibility ${t.ref}: ${a.outcome}, expected ${t.value}`;
@@ -310,8 +315,8 @@ function checkAdmissibilityFact(t: Json, p: Extract<PossibleAdmissibility, { kin
 }
 /** A `selection` (per key) or `disposition` (per revision or variant) fact (README vocabulary). */
 function checkSelectionFact(
-  t: Json,
-  keys: ReadonlyMap<string, import('../../index').KeySelection>,
+  t: FactOf<'selection' | 'disposition'>,
+  keys: ReadonlyMap<string, KeySelection>,
   nodes: ReadonlyMap<string, Extract<PossibleSelection, { kind: 'node' }>>,
 ): string | null {
   if (t.fact === 'selection') {
@@ -346,7 +351,7 @@ function encounterNodes(r: ReturnType<typeof experimentalCheckEncounterScope>): 
   return m;
 }
 const outcomeOf = (p: EncounterNode | undefined): string => p?.encounter.outcome ?? 'not checked';
-function checkEncounterFact(t: Json, enc: Map<string, EncounterNode> | null): string | null {
+function checkEncounterFact(t: FactOf<'encounterScope'>, enc: Map<string, EncounterNode> | null): string | null {
   if (!enc) return `encounterScope ${t.ref}: the query does not author the same-encounter rule`;
   const p = enc.get(t.ref);
   if (outcomeOf(p) !== t.value) return `encounterScope ${t.ref}: ${outcomeOf(p)}, expected ${t.value}`;
@@ -357,14 +362,10 @@ function checkEncounterFact(t: Json, enc: Map<string, EncounterNode> | null): st
   return null;
 }
 
-export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport[]; noApplicableAssertions: string[] } {
-  const shared = JSON.parse(readFileSync(join(dir, 'query', 'q.demo.json'), 'utf8')) as Json;
-  // R8a: the episode-only twin (`d-eo`), referenced by file like the shared query.
-  const twin = JSON.parse(readFileSync(join(dir, 'query', 'q.demo-eo.json'), 'utf8')) as Json;
+export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXTURES): { reports: FixtureReport[]; noApplicableAssertions: string[] } {
   const reports: FixtureReport[] = [];
   const missing: string[] = [];
-  for (const name of readdirSync(join(dir, 'fixtures')).sort()) {
-    const fx = JSON.parse(readFileSync(join(dir, 'fixtures', name), 'utf8')) as Json;
+  for (const fx of fixtures) {
     const report: FixtureReport = {
       id: fx.id,
       kind: fx.kind,
@@ -429,70 +430,71 @@ export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport
       notRun: null,
     };
     reports.push(report);
-    if (fx.kind === 'canonicalization') {
-      checkCanonicalization(fx, report);
-      continue;
-    }
     if (fx.kind === 'compilation') {
       report.notRun = 'compilation fixture: no evidence input';
       continue;
     }
-    const query = (fx.query.inline ?? (fx.query.file === '../query/q.demo-eo.json' ? twin : shared)) as Json;
-    const contract = query.query?.contract;
+    const { query } = fx;
+    const contract = query.query.contract;
+    const exp: AnyExpected = fx.expected;
+    const facts = exp.traceAssertions ?? [];
+    // TEMPORARY P5.8: the stages called here still read today's JSON records, as the bridge writes them.
+    const raw = rawInput(fx.input);
     // Preview fixtures run through query-bound preview evaluation, from the fixture query as written.
-    const pv = fx.kind === 'preview' ? previewFixtureQuery(query, fx.input) : null;
-    const previewFields = pv ? checkPreviewExpectations(fx.expected, pv, report) : 0;
-    if (!contract || contract.hole) {
+    const pv = fx.kind === 'preview' ? previewFixtureQuery(query, raw) : null;
+    const previewFields = pv ? checkPreviewExpectations(fx.expected as Expected['preview'], pv, report) : 0;
+    if ('hole' in contract) {
       if (!pv) {
         report.notRun = 'query contract is an authoring hole outside a preview fixture';
-        report.outOfScope = countExpected(fx.expected);
+        report.outOfScope = countExpected(exp);
         continue;
       }
       // A whole-contract hole: no stage runs (contract §6.1), so only preview expectations apply.
-      for (const t of (fx.expected.traceAssertions ?? []) as Json[]) if (t.fact !== 'stagesRun') report.outOfScope += 1;
-      report.outOfScope += countExpected(fx.expected) - ((fx.expected.traceAssertions ?? []) as unknown[]).length - previewFields;
+      for (const t of facts) if (t.fact !== 'stagesRun') report.outOfScope += 1;
+      report.outOfScope += countExpected(exp) - facts.length - previewFields;
       if (report.previewApplicable === 0) missing.push(fx.id);
       continue;
     }
     const result = experimentalResolveRevisionHistory({
-      envelope: { recordType: contract.retrieve.type, subject: fx.input.context.subject, sources: contract.retrieve.sources },
+      envelope: { recordType: contract.retrieve.type, subject: raw.subject, sources: contract.retrieve.sources },
       authorityRule: contract.corrections.authority,
-      revisions: fx.input.records as JsonValue[],
-      retractions: fx.input.retractions as JsonValue[],
+      revisions: raw.revisions,
+      retractions: raw.retractions,
     });
-    const pin = contract.retrieve.valueSet as string;
-    const s2 = experimentalIdentifyCandidates({ s1: result, valueSet: pin, expansion: { id: pin, ...query.valueSets[pin] } });
+    const pin = contract.retrieve.valueSet;
+    const expansion = { id: pin, ...query.valueSets[pin]! };
+    const s2 = experimentalIdentifyCandidates({ s1: result, valueSet: pin, expansion });
     const nodes = s2Nodes(s2);
     // The encounter check runs only where the query authors exactly the rule it implements.
-    const episodeOnly = isDeepStrictEqual(contract.admissible?.encounter, EPISODE_ONLY_ENCOUNTER_RULE);
-    const enc = isDeepStrictEqual(contract.admissible?.encounter, SAME_ENCOUNTER_RULE) || episodeOnly
+    const episodeOnly = isDeepStrictEqual(contract.admissible.encounter, EPISODE_ONLY_ENCOUNTER_RULE);
+    const enc = isDeepStrictEqual(contract.admissible.encounter, SAME_ENCOUNTER_RULE) || episodeOnly
       ? encounterNodes(
           experimentalCheckEncounterScope({
             s1: result,
             valueSet: pin,
-            expansion: { id: pin, ...query.valueSets[pin] },
+            expansion,
             rule: contract.admissible.encounter,
-            contextEncounter: fx.input.context.encounter as EncounterBinding,
+            contextEncounter: raw.contextEncounter,
           }),
         )
       : null;
     // Likewise the episode check, only where the query authors exactly SAME_EPISODE_RULE.
-    const epi = isDeepStrictEqual(contract.admissible?.episode, SAME_EPISODE_RULE)
+    const epi = isDeepStrictEqual(contract.admissible.episode, SAME_EPISODE_RULE)
       ? experimentalCheckEpisodeScope({
           s1: result,
           valueSet: pin,
-          expansion: { id: pin, ...query.valueSets[pin] },
+          expansion,
           rule: contract.admissible.episode,
-          contextEpisode: fx.input.context.episode as EpisodeBinding,
+          contextEpisode: raw.contextEpisode,
         })
       : null;
     const episodeNodes = new Map<string, Extract<PossibleEpisodeScope, { kind: 'node' }>>();
     for (const k of epi?.keys ?? []) for (const p of k.possibilities) if (p.kind === 'node') episodeNodes.set(showRev(p.node.revision) + (p.node.digest ? `#${p.node.digest}` : ''), p);
     const episodeOutcome = (ref: string) => episodeNodes.get(ref)?.episode.outcome ?? 'not checked';
     // The assertionKind check runs wherever the query authors the rule; an invalid rule throws (a fixture defect).
-    const akr = contract.admissible?.assertionKind === undefined
+    const akr = contract.admissible.assertionKind === undefined
       ? null
-      : experimentalCheckAssertionKind({ s1: result, valueSet: pin, expansion: { id: pin, ...query.valueSets[pin] }, rule: contract.admissible.assertionKind });
+      : experimentalCheckAssertionKind({ s1: result, valueSet: pin, expansion, rule: contract.admissible.assertionKind });
     const akNodes = new Map<string, Extract<PossibleAssertionKindScope, { kind: 'node' }>>();
     for (const k of akr?.keys ?? []) for (const p of k.possibilities) if (p.kind === 'node') akNodes.set(showRev(p.node.revision) + (p.node.digest ? `#${p.node.digest}` : ''), p);
     const akOutcome = (ref: string) => akNodes.get(ref)?.assertionKind.outcome ?? 'not checked';
@@ -501,10 +503,10 @@ export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport
       ? experimentalCheckAdmissibility({
           s1: result,
           valueSet: pin,
-          expansion: { id: pin, ...query.valueSets[pin] },
+          expansion,
           admissible: contract.admissible,
-          contextEncounter: fx.input.context.encounter as EncounterBinding,
-          contextEpisode: fx.input.context.episode as EpisodeBinding,
+          contextEncounter: raw.contextEncounter,
+          contextEpisode: raw.contextEpisode,
         })
       : null;
     const s4 = adm ? experimentalSelect({ s3: adm }) : null;
@@ -521,13 +523,8 @@ export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport
       : experimentalSelectForQuery({
           package: compiledQuery,
           query: query.query.id,
-          subject: fx.input.context.subject,
-          revisions: fx.input.records as JsonValue[],
-          retractions: fx.input.retractions as JsonValue[],
-          contextEncounter: fx.input.context.encounter as EncounterBinding,
-          contextEpisode: fx.input.context.episode as EpisodeBinding,
-          // The fixture's own snapshot statements, as received (contract §1.5).
-          snapshot: { id: fx.input.snapshot, coverage: fx.input.coverage, failures: fx.input.failures, rejectedItems: fx.input.rejectedItems },
+          // With the fixture's own snapshot statements, as received (contract §1.5).
+          ...raw,
         });
     if (bound && !isDeepStrictEqual(bound, s4)) report.failures.push('query-bound selection differs from the standalone S1–S4 stages');
     const gaps: GapRelevanceResult | null = bound && typeof compiledQuery !== 'string' ? experimentalGapRelevance({ package: compiledQuery, query: query.query.id, s4: bound }) : null;
@@ -539,7 +536,7 @@ export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport
     const causeRes: CauseAttributionResult | null = bound && typeof compiledQuery !== 'string' ? experimentalCauseAttribution({ package: compiledQuery, query: query.query.id, s4: bound }) : null;
     // The final Evidence<Boolean> over the same bound evaluation (§5.1): no decision, Needs or execution.
     const evRes: QueryEvidenceResult | null = bound && typeof compiledQuery !== 'string' ? experimentalQueryEvidence({ package: compiledQuery, query: query.query.id, s4: bound }) : null;
-    const boundKeys = new Map((bound?.keys ?? []).map((k) => [`${k.key.source}/${k.key.localId}`, k] as const));
+    const boundKeys = new Map<string, KeySelection>((bound?.keys ?? []).map((k) => [`${k.key.source}/${k.key.localId}`, k] as const));
     const boundNodes = new Map<string, Extract<PossibleSelection, { kind: 'node' }>>();
     for (const k of bound?.keys ?? []) for (const p of k.possibilities) if (p.kind === 'node') boundNodes.set(showRev(p.node.revision) + (p.node.digest ? `#${p.node.digest}` : ''), p);
     const criteria = (ref: string): CriteriaResult | string => {
@@ -556,8 +553,7 @@ export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport
     };
     const admNodes = new Map<string, Extract<PossibleAdmissibility, { kind: 'node' }>>();
     for (const k of adm?.keys ?? []) for (const p of k.possibilities) if (p.kind === 'node') admNodes.set(showRev(p.node.revision) + (p.node.digest ? `#${p.node.digest}` : ''), p);
-    const exp = fx.expected as Json;
-    for (const t of (exp.traceAssertions ?? []) as Json[]) {
+    for (const t of facts) {
       const coverageDiagnostic = t.fact === 'diagnostic' && (t.code === 'ContradictoryAttestation' || t.code === 'InsufficientlyScopedStatement');
       if (t.fact === 'cell' || t.fact === 'notCurrent' || coverageDiagnostic) {
         report.coverageApplicable += 1;
@@ -592,7 +588,7 @@ export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport
             ? `gap ${t.ref}: ${matches.length} gaps with that label (${gaps.gaps.map((x) => x.ref.label).join(', ')})`
             : g.relevant !== t.relevant
               ? `gap ${t.ref}: relevant ${g.relevant}, expected ${t.relevant}`
-              : 'provenBy' in t && (g.kind === 'CoverageCell' || !g.provenBy.includes(t.provenBy))
+              : t.provenBy !== undefined && (g.kind === 'CoverageCell' || !g.provenBy.includes(t.provenBy))
                 ? `gap ${t.ref}: proven by ${g.kind === 'CoverageCell' ? '-' : g.provenBy.join(', ')}, expected ${t.provenBy}`
                 : null;
         if (f) report.failures.push(f);
@@ -699,7 +695,7 @@ export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport
           if (got !== implied) report.failures.push(`admissibility ${t.value} ${t.ref}: episode check ${got}, implied ${implied}`);
         }
       }
-      if (S2_FACTS.has(t.fact)) {
+      if (t.fact === 'candidacy') {
         report.s2Applicable += 1;
         const got = nodes.get(t.ref)?.candidacy;
         if (got === t.value) report.s2Passed += 1;
@@ -707,8 +703,7 @@ export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport
         continue;
       }
       if (t.fact === 'admissibility') continue;
-      const s1 = S1_FACTS.has(t.fact) || (t.fact === 'diagnostic' && S1_DIAGNOSTICS.has(t.code));
-      if (!s1) {
+      if (!isS1Fact(t)) {
         report.outOfScope += 1;
         continue;
       }
@@ -719,7 +714,7 @@ export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport
     }
     // One-way check: an S1-stage cause attribution must be an active S1 defect of that key.
     // (Absence of attribution proves nothing: attribution also depends on S5/S6 materiality.)
-    for (const a of (exp.causeAttribution ?? []) as Json[]) {
+    for (const a of exp.causeAttribution ?? []) {
       if (a.stage !== 'S1') continue;
       report.s1AttributionOneWay += 1;
       const k = keyOf(result, a.origin);
@@ -729,7 +724,7 @@ export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport
     }
     // One-way check: an S2-stage cause attribution must be an S2 finding on that revision (any variant).
     // (Absence proves nothing: attribution of S2 causes also depends on S5/S6 materiality.)
-    for (const a of (exp.causeAttribution ?? []) as Json[]) {
+    for (const a of exp.causeAttribution ?? []) {
       if (a.stage !== 'S2') continue;
       report.s2AttributionOneWay += 1;
       const hit = [...nodes.entries()].some(
@@ -738,7 +733,7 @@ export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport
       if (!hit) report.failures.push(`causeAttribution ${a.cause}/${a.reason} @${a.origin}: not an S2 finding`);
     }
     // One-way: an S3 attribution with an encounter reason must be a finding of the encounter check.
-    for (const a of (exp.causeAttribution ?? []) as Json[]) {
+    for (const a of exp.causeAttribution ?? []) {
       if (a.stage !== 'S3' || !ENCOUNTER_REASONS.has(a.reason) || !enc) continue;
       report.encounterOneWay += 1;
       const refs = (a.origin === 'context.encounter' ? a.refs : [a.origin]) as string[];
@@ -751,7 +746,7 @@ export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport
       }
     }
     // One-way: an S3 attribution with an assertionKind reason must be a finding of that check.
-    for (const a of (exp.causeAttribution ?? []) as Json[]) {
+    for (const a of exp.causeAttribution ?? []) {
       if (a.stage !== 'S3' || !ASSERTION_KIND_REASONS.has(a.reason) || !akr) continue;
       report.assertionKindOneWay += 1;
       const hit = [...akNodes.entries()].some(
@@ -760,7 +755,7 @@ export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport
       if (!hit) report.failures.push(`causeAttribution ${a.cause}/${a.reason} @${a.origin}: not an assertionKind-check finding`);
     }
     // One-way: an S3 attribution with an episode reason must be a finding of the episode check.
-    for (const a of (exp.causeAttribution ?? []) as Json[]) {
+    for (const a of exp.causeAttribution ?? []) {
       if (a.stage !== 'S3' || !EPISODE_REASONS.has(a.reason) || !epi) continue;
       report.episodeOneWay += 1;
       const refs = (a.origin === 'context.episode' ? a.refs : [a.origin]) as string[];
@@ -772,7 +767,7 @@ export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport
       }
     }
     // One-way (§4.1, §4.2 step C): a coverage or gap attribution is a relevant gap with that cause and reason.
-    for (const a of (exp.causeAttribution ?? []) as Json[]) {
+    for (const a of exp.causeAttribution ?? []) {
       if (a.stage !== 'coverage' && a.stage !== 'gap') continue;
       report.gapOneWay += 1;
       const matches = gaps?.gaps.filter((x) => x.ref.label === a.origin) ?? [];
@@ -787,7 +782,7 @@ export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport
     // Base causes (§4.2 step A) are exactly the `query`-origin attributions of an evaluation fixture.
     if (Array.isArray(exp.causeAttribution) && baseRes) {
       report.baseAttribution += 1;
-      const want = (exp.causeAttribution as Json[]).filter((a) => a.origin === 'query').map((a) => JSON.stringify([a.cause, a.reason, a.refs ?? null])).sort();
+      const want = exp.causeAttribution.filter((a) => a.origin === 'query').map((a) => JSON.stringify([a.cause, a.reason, a.refs ?? null])).sort();
       const got = baseRes.baseCauses.map((c) => JSON.stringify([c.cause, c.reason, c.cause === 'Conflicting' ? c.refs.map((n) => showRev(n.revision) + (n.digest ? `#${n.digest}` : '')) : null])).sort();
       if (!isDeepStrictEqual(got, want)) report.failures.push(`base causes ${got.join(' ')}, expected query attributions ${want.join(' ')}`);
     }
@@ -815,13 +810,14 @@ export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport
       if (exp.evidence.status === 'Known') {
         report.causesKnown += 1;
         report.outOfScope -= 1; // `causeAttribution` (empty for Known) is checked here
+        if ((exp.causeAttribution ?? []).length > 0) report.failures.push('Known result, but the fixture states cause attributions');
         if (causeRes.aggregation !== 'NotApplicable' || causeRes.causes.length > 0) report.failures.push(`Known result, but step C aggregates ${causeRes.causes.join(', ')}`);
       } else if (CAUSES_BLOCKED[fx.id]) {
         report.causesBlocked += 1;
       } else {
         report.causesApplicable += 1;
         report.outOfScope -= 1; // `causeAttribution` is checked here
-        const want = ((exp.causeAttribution ?? []) as Json[]).map((a) => JSON.stringify([a.cause, a.origin, a.stage, a.reason, a.refs ?? null])).sort();
+        const want = (exp.causeAttribution ?? []).map((a) => JSON.stringify([a.cause, a.origin, a.stage, a.reason, a.refs ?? null])).sort();
         const got = [...new Set(causeRes.attribution.map((a) => JSON.stringify([a.cause, a.label, a.stage, a.reason, a.refs ? a.refs.map(showRef) : null])))].sort();
         const ok = causeRes.status.status === 'Unresolved' && isDeepStrictEqual(got, want) && isDeepStrictEqual(causeRes.causes, exp.evidence.causes);
         if (ok) report.causesPassed += 1;
@@ -851,21 +847,16 @@ export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport
     // I7 single-query Need existence and deferral, from the fixture input itself (one evaluation).
     if (exp.needs && evRes && fx.kind === 'evaluation') {
       report.needApplicable += 1;
-      report.obligationsUnchecked += (exp.needs.obligations as unknown[]).length;
+      report.obligationsUnchecked += exp.needs.obligations.length;
       const r = experimentalQueryNeed({
         package: compiledQuery as CompiledPackage,
         query: query.query.id,
-        subject: fx.input.context.subject,
-        revisions: fx.input.records as JsonValue[],
-        retractions: fx.input.retractions as JsonValue[],
-        contextEncounter: fx.input.context.encounter as EncounterBinding,
-        contextEpisode: fx.input.context.episode as EpisodeBinding,
-        snapshot: { id: fx.input.snapshot, coverage: fx.input.coverage, failures: fx.input.failures, rejectedItems: fx.input.rejectedItems },
+        ...raw,
       });
       const problems: string[] = [];
       if (!isDeepStrictEqual(r.queryEvidence, evRes)) problems.push('Need evaluation differs from the query-bound evaluation');
-      const want = exp.needs.evidence as Json | null;
-      if (exp.evidence.status === 'Known' && r.need.kind !== 'none') problems.push('Known result with a Need result');
+      const want = exp.needs.evidence;
+      if (exp.evidence?.status === 'Known' && r.need.kind !== 'none') problems.push('Known result with a Need result');
       if (want === null) {
         if (r.need.kind === 'evidence') problems.push('unexpected evidence Need');
       } else if (r.need.kind !== 'evidence') problems.push(`no evidence Need (${r.need.kind})`);
@@ -874,19 +865,19 @@ export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport
         // Documented mapping: the fixture query ID lives in the runner's fixed test namespace `fixture`.
         // Exact member set (R8a): an episode-only key has no `encounter` member at all, not null or undefined.
         const { contractDigest: _gotDigest, ...gotKey } = k;
-        const { contractDigest: _wantDigest, ...wantKey } = want.key as Json;
+        const { contractDigest: _wantDigest, ...wantKey } = want.key;
         const got = { key: gotKey, members: Object.keys(k).sort(), causes: r.need.causes };
         const exp2 = { key: { ...wantKey, query: { package: 'fixture', id: want.key.query } }, members: Object.keys(want.key).sort(), causes: want.causes };
         if (!isDeepStrictEqual(got, exp2)) problems.push(`evidence Need ${JSON.stringify(got)}, expected ${JSON.stringify(exp2)}`);
-        if (want.key.contractDigest !== (fx.query.inline?.contractDigest ?? fx.query.contractDigest)) problems.push('fixture key digest differs from its query digest');
+        if (want.key.contractDigest !== query.contractDigest) problems.push('fixture key digest differs from its query digest');
         report.needDigest = { symbol: want.key.contractDigest, sha256: k.contractDigest.sha256 };
       }
       // `{binding}` names one unresolved binding; `{bindings}` lists several, episode first.
-      const d = exp.needs.deferred as Json | null;
+      const d = exp.needs.deferred;
       const wantDeferred = d === null ? null : 'bindings' in d ? d.bindings : [d.binding];
       const gotDeferred = r.need.kind === 'deferred' ? [...r.need.unresolvedBindings] : null;
       if (!isDeepStrictEqual(gotDeferred, wantDeferred)) problems.push(`deferred ${JSON.stringify(gotDeferred)}, expected ${JSON.stringify(wantDeferred)}`);
-      for (const t of (exp.traceAssertions ?? []) as Json[]) {
+      for (const t of facts) {
         if (t.fact !== 'needDeferred') continue;
         report.needDeferredApplicable += 1;
         report.outOfScope -= 1; // counted out of scope by the trace loop above
@@ -905,12 +896,12 @@ export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport
     }
     // One-way check (contract §5.1): every listed candidate ID has in-domain or unresolved candidacy.
     // The field itself is an S6 output and stays out of scope; the converse is not checked.
-    for (const id of (exp.evidence?.candidateEvidenceIds ?? []) as string[]) {
+    for (const id of exp.evidence?.status === 'Unresolved' ? exp.evidence.candidateEvidenceIds : []) {
       report.s2CandidateIdsOneWay += 1;
       const c = nodes.get(id)?.candidacy;
       if (c !== 'InDomain' && c !== 'Unresolved') report.failures.push(`candidateEvidenceIds ${id}: S2 candidacy ${c ?? 'none'}`);
     }
-    report.outOfScope += countExpected(exp) - ((exp.traceAssertions ?? []) as unknown[]).length - previewFields;
+    report.outOfScope += countExpected(exp) - facts.length - previewFields;
     const checked =
       report.s1Applicable +
       report.s1AttributionOneWay +
@@ -949,8 +940,11 @@ export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport
   return { reports, noApplicableAssertions: missing };
 }
 
-/** The fixture query (shared or inline) wrapped in a minimal program and compiled, or why not. */
-function compileFixtureQuery(query: Json): CompiledPackage | string {
+const compiledQueries = new Map<FixtureQuery, CompiledPackage | string>();
+/** The fixture query (shared or inline) wrapped in a minimal program and compiled once, or why not. */
+function compileFixtureQuery(query: FixtureQuery): CompiledPackage | string {
+  const known = compiledQueries.get(query);
+  if (known !== undefined) return known;
   const r = experimentalCompile({
     ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
     package: { id: 'fixture', state: 'Draft' },
@@ -959,7 +953,9 @@ function compileFixtureQuery(query: Json): CompiledPackage | string {
     applicability: { id: 'fixture.scope', kind: 'Predicate', expr: { all: [] } },
     nodes: [{ ...query.query, subject: 'patient' }, query.predicate],
   } as JsonValue);
-  return r.outcome === 'Compiled' ? r.package : `query does not compile: ${r.diagnostics.map((d) => `${d.code} ${d.location}`).join('; ')}`;
+  const compiled = r.outcome === 'Compiled' ? r.package : `query does not compile: ${r.diagnostics.map((d) => `${d.code} ${d.location}`).join('; ')}`;
+  compiledQueries.set(query, compiled);
+  return compiled;
 }
 
 interface PreviewRun {
@@ -971,7 +967,7 @@ interface PreviewRun {
 }
 
 /** The fixture query exactly as written, wrapped as for compileFixtureQuery, preview-compiled and evaluated. */
-function previewFixtureQuery(query: Json, input: Json): PreviewRun | string {
+function previewFixtureQuery(query: FixtureQuery, raw: RawExecutionInput): PreviewRun | string {
   const program = {
     ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
     package: { id: 'fixture', state: 'Draft' },
@@ -988,11 +984,11 @@ function previewFixtureQuery(query: Json, input: Json): PreviewRun | string {
     result = experimentalEvaluatePreviewQuery({
       package: r.package,
       query: query.query.id,
-      subject: input.context.subject,
-      revisions: input.records as JsonValue[],
-      retractions: input.retractions as JsonValue[],
-      contextEncounter: input.context.encounter as EncounterBinding,
-      contextEpisode: input.context.episode as EpisodeBinding,
+      subject: raw.subject,
+      revisions: raw.revisions,
+      retractions: raw.retractions,
+      contextEncounter: raw.contextEncounter,
+      contextEpisode: raw.contextEpisode,
     });
   } catch (e) {
     result = `preview evaluation failed: ${(e as Error).message}`;
@@ -1006,7 +1002,7 @@ function previewFixtureQuery(query: Json, input: Json): PreviewRun | string {
 }
 
 /** Checks a preview fixture's top-level expectations and `stagesRun` fact; returns how many top-level fields it checked. */
-function checkPreviewExpectations(exp: Json, pv: PreviewRun | string, report: FixtureReport): number {
+function checkPreviewExpectations(exp: Expected['preview'], pv: PreviewRun | string, report: FixtureReport): number {
   let fields = 0;
   const run = typeof pv === 'string' ? null : pv;
   const result = run && typeof run.result !== 'string' ? run.result : null;
@@ -1021,7 +1017,7 @@ function checkPreviewExpectations(exp: Json, pv: PreviewRun | string, report: Fi
   }
   if ('markers' in exp) {
     fields += 1;
-    const own = (exp.markers as Json[]).find((m) => m.output === result?.query);
+    const own = exp.markers.find((m) => m.output === result?.query);
     check('markers', !!run && isDeepStrictEqual(run.markers, exp.markers) && !!own && isDeepStrictEqual(own.holes, result?.marker.holes), [run?.markers, result?.marker]);
   }
   if ('publication' in exp) {
@@ -1038,7 +1034,7 @@ function checkPreviewExpectations(exp: Json, pv: PreviewRun | string, report: Fi
     const none = isDeepStrictEqual(exp.needs, { evidence: null, deferred: null, obligations: [] });
     check('needs', none && !!result && !('needs' in result), result);
   }
-  for (const t of (exp.traceAssertions ?? []) as Json[]) {
+  for (const t of exp.traceAssertions) {
     if (t.fact !== 'stagesRun') continue;
     check('stagesRun', !!result && isDeepStrictEqual(result.stagesRun, t.value), result?.stagesRun);
   }
@@ -1046,8 +1042,8 @@ function checkPreviewExpectations(exp: Json, pv: PreviewRun | string, report: Fi
 }
 
 /** A `cell`, `notCurrent` or coverage `diagnostic` fact against the gap-relevance result. */
-function checkCoverageFact(t: Json, r: GapRelevanceResult | null): string | null {
-  const head = t.fact === 'diagnostic' ? `diagnostic ${t.code} ${t.ref}` : `${t.fact} ${t.source ?? t.ref}`;
+function checkCoverageFact(t: FactOf<'cell' | 'notCurrent' | 'diagnostic'>, r: GapRelevanceResult | null): string | null {
+  const head = t.fact === 'diagnostic' ? `diagnostic ${t.code} ${t.ref}` : `${t.fact} ${t.fact === 'cell' ? t.source : t.ref}`;
   if (!r) return `${head}: no gap relevance (the query does not compile)`;
   if (t.fact === 'cell') {
     const c = r.cells.find((x) => x.source === t.source);
@@ -1058,7 +1054,7 @@ function checkCoverageFact(t: Json, r: GapRelevanceResult | null): string | null
 }
 
 /** A preview `criterion` fact: `Marker` for a hole, otherwise the complete sibling's value (and causes). */
-function checkPreviewCriterionFact(t: Json, pv: PreviewRun | string): string | null {
+function checkPreviewCriterionFact(t: FactOf<'criterion'>, pv: PreviewRun | string): string | null {
   const head = `preview criterion ${t.criterion} ${t.ref}`;
   if (typeof pv === 'string') return `${head}: ${pv}`;
   if (typeof pv.result === 'string') return `${head}: ${pv.result}`;
@@ -1079,7 +1075,7 @@ function checkPreviewCriterionFact(t: Json, pv: PreviewRun | string): string | n
 }
 
 /** A `classification` fact (README vocabulary): the class, and with Unclassified, when stated, its causes. */
-function checkClassificationFact(t: Json, r: ClassificationResult | string): string | null {
+function checkClassificationFact(t: FactOf<'classification'>, r: ClassificationResult | string): string | null {
   if (typeof r === 'string') return `classification ${t.ref}: ${r}`;
   if (r.outcome !== 'Evaluated') return `classification ${t.ref}: NotEvaluated(${r.reason}), expected ${t.value}`;
   if (r.classification.class !== t.value) return `classification ${t.ref}: ${r.classification.class}, expected ${t.value}`;
@@ -1089,7 +1085,7 @@ function checkClassificationFact(t: Json, r: ClassificationResult | string): str
 }
 
 /** A `criterion` fact (README vocabulary): value, and with Unknown the set of causes. */
-function checkCriterionFact(t: Json, r: CriteriaResult | string): string | null {
+function checkCriterionFact(t: FactOf<'criterion'>, r: CriteriaResult | string): string | null {
   if (typeof r === 'string') return `criterion ${t.criterion} ${t.ref}: ${r}`;
   if (r.outcome !== 'Evaluated') return `criterion ${t.criterion} ${t.ref}: NotEvaluated(${r.reason}), expected ${t.value}`;
   const v = r[t.criterion as 'establishes' | 'refutes']?.result;
@@ -1100,34 +1096,9 @@ function checkCriterionFact(t: Json, r: CriteriaResult | string): string | null 
   return null;
 }
 
-/** S1 step 1 payload equality (CANONICALIZATION.md) against the resolver's payload module. */
-function checkCanonicalization(fx: Json, report: FixtureReport): void {
-  const raws = (fx.input.rawOccurrences as string[]).map((s) => JSON.parse(s) as Json);
-  const ids = raws.map((o) => payloadIdentity(o, 'revision'));
-  for (const v of fx.expected.variants as Json[]) {
-    for (const o of v.occurrences as number[]) {
-      report.s1Applicable += 2;
-      const id = ids[o];
-      if (id?.canonical === v.canonicalBytes) report.s1Passed += 1;
-      else report.failures.push(`occurrence ${o}: canonical bytes ${id?.canonical}`);
-      if (id?.digest === v.digest) report.s1Passed += 1;
-      else report.failures.push(`occurrence ${o}: digest ${id?.digest}`);
-    }
-  }
-  report.s1Applicable += 1;
-  const groups = new Set(ids.map((i) => i.digest)).size;
-  if (groups === (fx.expected.variants as unknown[]).length) report.s1Passed += 1;
-  else report.failures.push(`variant partition: ${groups} distinct payloads`);
-  for (const u of fx.expected.undeclaredFields as Json[]) {
-    report.s1Applicable += 1;
-    if (JSON.stringify(ids[u.occurrence]?.undeclaredPaths) === JSON.stringify([...u.paths].sort())) report.s1Passed += 1;
-    else report.failures.push(`undeclared paths of occurrence ${u.occurrence}`);
-  }
-}
-
 /** Top-level expected fields plus trace assertions; used only to count what is not checked. */
-function countExpected(exp: Json): number {
+function countExpected(exp: AnyExpected): number {
   // `stages` only declares a partial-stage fixture's scope; it is not an expectation.
   const fields = Object.keys(exp).filter((k) => k !== 'traceAssertions' && k !== 'stages').length;
-  return fields + ((exp.traceAssertions ?? []) as unknown[]).length;
+  return fields + (exp.traceAssertions ?? []).length;
 }

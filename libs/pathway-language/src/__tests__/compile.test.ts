@@ -3,8 +3,6 @@
  * copied from the acceptance examples, and every expected code and JSON Pointer is derived from
  * first-program-implementation-contract.md §2, §5 (location rules), §6 and §7.
  */
-import { readFileSync } from 'fs';
-import { join } from 'path';
 import {
   CriteriaConfigurationError,
   DEMO_AUTHORITY_RULE,
@@ -25,7 +23,8 @@ import {
   type PreviewCompileResult,
   type PreviewPackage,
 } from '../index';
-import { FIXTURE_DIR } from './support/fixture-runner';
+import { rawInput } from '../record/bridge';
+import { previewFixture } from './conformance';
 
 type J = { [k: string]: any };
 const eq = (field: string, rhs: J) => ({ eq: [{ field: ['c', field] }, rhs] });
@@ -581,23 +580,24 @@ describe('I1 compiler: whole-criterion holes (preview only; evidence-query contr
 });
 
 describe('Case 52 (EA-052a) as a compiler regression input', () => {
-  const fx = JSON.parse(readFileSync(join(FIXTURE_DIR, 'fixtures', 'EA-052a.json'), 'utf8'));
-  const inline = fx.query.inline;
+  const fx = previewFixture('EA-052a');
+  const inline = fx.query;
+  const contract = inline.query.contract;
+  if ('hole' in contract) throw new Error('EA-052a has a contract');
   /** The fixture query in a minimal program, as the fixture runner wraps it; `establishes` defaults to the fixture's own. */
-  const wrap = (establishes: J = inline.query.contract.establishes): J => ({
+  const wrap = (establishes: J = contract.establishes): J => ({
     ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
     package: { id: 'fixture', state: 'Draft' },
     references: [],
     valueSets: inline.valueSets,
     applicability: { id: 'fixture.scope', kind: 'Predicate', expr: { all: [] } },
-    nodes: [{ ...inline.query, subject: 'patient', contract: { ...inline.query.contract, establishes } }, inline.predicate],
+    nodes: [{ ...inline.query, subject: 'patient', contract: { ...contract, establishes } }, inline.predicate],
   });
   const C = '/nodes/0/contract';
 
   it('the fixture hole uses the program hole syntax: explains, no over (P6)', () => {
-    expect(inline.query.contract.establishes).toEqual({ hole: { id: 'H-CRITERION', type: 'Decision', explains: 'Which candidate assertions establish the query is undecided' } });
-    const b = JSON.parse(readFileSync(join(FIXTURE_DIR, 'fixtures', 'EA-052b.json'), 'utf8'));
-    expect(b.query.inline).toEqual(inline); // EA-052b differs only in its snapshot
+    expect(contract.establishes).toEqual({ hole: { id: 'H-CRITERION', type: 'Decision', explains: 'Which candidate assertions establish the query is undecided' } });
+    expect(previewFixture('EA-052b').query).toEqual(inline); // EA-052b differs only in its snapshot
   });
 
   it('as written, preview represents the hole, keeps refutes, and matches the fixture markers', () => {
@@ -614,7 +614,7 @@ describe('Case 52 (EA-052a) as a compiler regression input', () => {
   });
 
   it('its preview criterion facts stay expected and unevaluated: Marker and True are preview-evaluation work', () => {
-    const facts = fx.expected.traceAssertions.filter((t: J) => t.fact === 'criterion');
+    const facts = fx.expected.traceAssertions.filter((t) => t.fact === 'criterion');
     expect(facts).toEqual([
       { fact: 'criterion', ref: 's1/r2@1', criterion: 'refutes', value: 'True' },
       { fact: 'criterion', ref: 's1/r2@1', criterion: 'establishes', value: 'Marker' },
@@ -625,7 +625,7 @@ describe('Case 52 (EA-052a) as a compiler regression input', () => {
     const twin = experimentalCompile(wrap({ eq: [{ field: ['c', 'assertion'] }, { enum: 'AssertionValue.Affirmed' }] }) as JsonValue);
     const r = experimentalCompilePreview(wrap() as JsonValue);
     if (twin.outcome !== 'Compiled' || r.outcome !== 'PreviewPackage') throw new Error('setup');
-    const ctx = { subject: 'P1', revisions: fx.input.records, retractions: [], contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } };
+    const ctx = { subject: 'P1', revisions: rawInput(fx.input).revisions, retractions: [], contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } };
     const s4 = experimentalSelectForQuery({ package: twin.package, query: 'q.demo', ...ctx });
     const key = s4.keys[0]!;
     const possibility = key.possibilities[0]!;
@@ -646,8 +646,8 @@ describe('Case 52 (EA-052a) as a compiler regression input', () => {
 });
 
 describe('Case 50 (EA-050) as a compiler regression input', () => {
-  const fx = JSON.parse(readFileSync(join(FIXTURE_DIR, 'fixtures', 'EA-050.json'), 'utf8'));
-  const inline = fx.query.inline;
+  const fx = previewFixture('EA-050');
+  const inline = fx.query;
   /** The fixture query exactly as written, in a minimal program as the fixture runner wraps it. */
   const program = {
     ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
