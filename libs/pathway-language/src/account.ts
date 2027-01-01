@@ -10,7 +10,6 @@
  * The same bytes sent twice are one record. A record with no readable key or revision has no reference, so it
  * is listed apart, by its place in the input.
  */
-import { canonicalJson } from './s1/payload';
 import type { NodeRef, RevisionRef, S1Result, UndeclaredField } from './s1/types';
 import type { SelectionResult } from './s4/types';
 import { compareNodes } from './s6/base';
@@ -116,7 +115,7 @@ export function accountFor(sources: readonly string[], s1: S1Result, s4: Selecti
     for (const revision of key.revisions) {
       for (const variant of revision.variants) {
         const record: NodeRef = revision.variants.length > 1 ? { revision: revision.ref, digest: variant.digest } : { revision: revision.ref };
-        const fields = new Map(variant.occurrences.flatMap((o) => o.undeclaredFields).map((f) => [canonicalJson([f.path, f.value]), f]));
+        const fields = new Map(variant.occurrences.flatMap((o) => o.undeclaredFields).map((f) => [JSON.stringify([f.path, f.value]), f])); // ponytail: the same field sent with its members in another order is listed twice
         if (fields.size > 0) unrecognizedFields.push({ record, fields: [...fields.values()] });
         if (revision.state === 'superseded') entries.push(setAside(record, 'amended'));
         else if (revision.state === 'retracted') entries.push(setAside(record, 'retracted'));
