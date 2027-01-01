@@ -52,7 +52,6 @@ import {
   experimentalPossibleClasses,
   experimentalEvaluateCriteria,
   experimentalSelect,
-  experimentalSelectForQuery,
   type CompiledPackage,
   type ClassificationResult,
   type CriteriaResult,
@@ -62,7 +61,6 @@ import {
   experimentalCheckEncounterScope,
   experimentalCheckEpisodeScope,
   experimentalIdentifyCandidates,
-  experimentalResolveRevisionHistory,
   type JsonValue,
   type KeyResolution,
   type KeySelection,
@@ -74,6 +72,7 @@ import {
   type S2Result,
   experimentalQueryNeedFromRecords,
 } from '../../index';
+import { resolveTyped, selectForQueryTyped, evaluatePreviewQueryTyped } from './typed-records';
 
 /** Trace facts that S1 decides (README "Trace-assertion vocabulary"). */
 type S1Fact = 'keyResult' | 'variants' | 'occurrences' | 'rejected' | 'outOfEnvelope' | 'outsideEnvelope';
@@ -455,7 +454,7 @@ export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXT
       if (report.previewApplicable === 0) missing.push(fx.id);
       continue;
     }
-    const result = experimentalResolveRevisionHistory({
+    const result = resolveTyped({
       envelope: { recordType: contract.retrieve.type, subject: raw.subject, sources: contract.retrieve.sources },
       authorityRule: contract.corrections.authority,
       revisions: raw.revisions,
@@ -521,7 +520,7 @@ export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXT
     const compiledQuery = compileFixtureQuery(query);
     const bound = typeof compiledQuery === 'string' || !s4
       ? null
-      : experimentalSelectForQuery({
+      : selectForQueryTyped({
           package: compiledQuery,
           query: query.query.id,
           // With the fixture's own snapshot statements, as received (contract §1.5).
@@ -978,7 +977,7 @@ function previewFixtureQuery(query: FixtureQuery, raw: RawExecutionInput): Previ
   const normal = experimentalCompile(program);
   let result: PreviewQueryResult | string;
   try {
-    result = experimentalEvaluatePreviewQuery({
+    result = evaluatePreviewQueryTyped({
       package: r.package,
       query: query.query.id,
       subject: raw.subject,

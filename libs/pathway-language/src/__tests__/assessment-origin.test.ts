@@ -21,7 +21,6 @@ import {
   experimentalConvertAcceptedAssessment,
   experimentalNextAssessmentInput,
   experimentalReevaluateAssessmentTransition,
-  experimentalSelectForQuery,
   experimentalValidateAssessmentResponse,
   type CompiledPackage,
 } from '../index';
@@ -31,6 +30,7 @@ import { run as runCli, scenarioInput } from '../try/try-ppl';
 import { oldForm } from '../s1/payload';
 import * as typed from './support/typed-records';
 import { sha } from './support/digest';
+import { selectForQueryTyped } from './support/typed-records';
 
 type J = { [k: string]: any };
 const ROOT = join(__dirname, '..', '..');
@@ -484,7 +484,7 @@ describe('R8b case 159: answered at N1, reused at N2 by an ordinary evaluation',
     const n = need(EO, Q, k.child, N2);
     expect([ev(n).status, ev(n).value, refs(ev(n).supportingEvidenceIds)]).toEqual(['Known', true, [`s-assess/${LOCAL_1}@1`]]);
     expect(n.need).toEqual({ kind: 'none' });
-    const s4 = experimentalSelectForQuery({ ...input(k.child, N2), package: EO, query: Q } as never) as J;
+    const s4 = selectForQueryTyped({ ...input(k.child, N2), package: EO, query: Q } as never) as J;
     expect(s4.keys[0].possibilities[0].rules.encounter).toEqual({ outcome: 'NotConsulted' });
     expect(k.child.revisions[0]!.encounter).toBe('N1');
   });

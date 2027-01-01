@@ -12,6 +12,7 @@ import { parseCases } from '../../case/parse';
 import { SHAPES } from '../../record/build';
 import type { Retraction } from '../../record/types';
 import { changes } from '../support/changes';
+import { resolveTyped } from '../support/typed-records';
 
 type Verdict = 'same' | 'different';
 const TYPE = 'demo-model/DemoAssessment@0.1';
@@ -45,7 +46,7 @@ const RETRACTION: Retraction = {
 };
 
 const resolve = (revisions: readonly EvidenceRecord[], retractions: readonly Retraction[]) =>
-  experimentalResolveRevisionHistory({ envelope: { recordType: TYPE, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
+  resolveTyped({ envelope: { recordType: TYPE, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
 /** What S1 kept of two, as one or as two. Both must be there, or the table would call a lost one the same. */
 const verdictOf = (variants: readonly { readonly occurrences: readonly unknown[] }[]): Verdict => {
   const found = variants.reduce((n, v) => n + v.occurrences.length, 0);
