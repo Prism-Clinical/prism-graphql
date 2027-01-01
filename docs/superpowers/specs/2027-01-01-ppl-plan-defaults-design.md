@@ -211,6 +211,7 @@ These belong to the services and not to the language. Nothing is changed there n
 - A record that its source marks as restricted keeps its mark, and so does everything that rests on it.
 - A clinic's setting for a marked field: normal, restricted to named groups, closed to other states, or off.
 - The outcome is in no log and no error message of any service.
+- Not about pregnancy, but for the same rebuild (card P3.15, 2027-01-01): save each record's stored-at time with the snapshot and send it back exactly as saved; never work it out again. A re-import or a migration makes a new snapshot. The engine refuses a snapshot sent again under the same ID with different dates.
 
 ## 9. Records that disagree (choice 8)
 
