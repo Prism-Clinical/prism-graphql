@@ -13,13 +13,13 @@ import {
   experimentalCheckAdmissibility,
   compileTextPreview,
   experimentalQueryEvidence,
-  experimentalResolveRevisionHistory,
   experimentalSelect,
   type EvaluationSnapshot,
   type JsonValue,
   type QueryEvidenceResult,
 } from '../index';
 import { AMEND, COMPLETE, INADMISSIBLE, NONINF, OTHER_CS, OUT, PIN, PKG, REFUTING, SUPPORTING, T, UNCLASSIFIED, fail, history, retract, rev, sel, show, snap, sup, type J, pkg, query, source } from './support/s6-records';
+import { resolveTyped } from './support/typed-records';
 
 const run = (revisions: J[], retractions: J[] = [], snapshot: EvaluationSnapshot = snap()): QueryEvidenceResult =>
   experimentalQueryEvidence({ package: PKG, query: 'q', s4: sel(revisions, retractions, snapshot) });
@@ -37,7 +37,7 @@ const canRefute = (id: string) => rev(id, { assertion: 'Denied', encounter: unde
 /** Encounter absent; {Supporting, excluded}. */
 const canSupport = (id: string) => rev(id, { encounter: undefined });
 const s1Variants = (records: J[]) =>
-  experimentalResolveRevisionHistory({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: records as JsonValue[], retractions: [] }).keys[0]!.revisions[0]!.variants;
+  resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: records as JsonValue[], retractions: [] }).keys[0]!.revisions[0]!.variants;
 
 describe('final Evidence<Boolean>: Known results (§4.2 rules 2–3)', () => {
   it('1. Known(true) with one and with several distinct supporting revisions, each with its provenance', () => {
@@ -73,21 +73,6 @@ describe('final Evidence<Boolean>: Known results (§4.2 rules 2–3)', () => {
     expect(r.evidence.provenance).toEqual([{ ref: { revision: { source: 's1', localId: 'r1', revision: '1' } }, occurrences: [null, { acquisition: 'a1', sourceRecordRef: 's1:r1' }] }]);
     const none = run([rev('r1', { provenance: undefined })]);
     expect(none.evidence.status === 'Known' && none.evidence.provenance[0]!.occurrences).toEqual([null]);
-  });
-
-  it('provenance that holds undefined, a symbol or a hole does not stop the run, and is read as JSON writes it (card P4.6)', () => {
-    const occurrences = (...provenances: unknown[]) => {
-      // By spread: `rev` would take an undefined member out.
-      const r = run(provenances.map((provenance) => ({ ...SUPPORTING, provenance })));
-      if (r.evidence.status !== 'Known') throw new Error('Known');
-      return JSON.parse(JSON.stringify(r.evidence.provenance[0]!.occurrences));
-    };
-    const hole: unknown[] = [];
-    hole.length = 1;
-    expect(occurrences(undefined)).toEqual([null]);
-    expect(occurrences({ acquisition: 'a1' }, undefined)).toEqual([null, { acquisition: 'a1' }]);
-    expect(occurrences({ acquisition: 'a1', sourceRecordRef: undefined }, { acquisition: 'a1' })).toEqual([{ acquisition: 'a1' }]);
-    expect(occurrences({ acquisition: Symbol('x'), list: hole }, { list: [null] }, { list: [undefined] })).toEqual([{ list: [null] }]);
   });
 
   it('a Known result never lists a merely possible supporting revision', () => {
@@ -219,7 +204,7 @@ describe('final Evidence<Boolean>: determinism, identity, ownership and immutabi
     bad({ package: PKG, query: 'pv', s4 }, /not an EvidenceQuery/);
     const two = pkg(source({ statements: [query(), query('q2', 'pv2')] }));
     bad({ package: two, query: 'q2', s4: sel([SUPPORTING], [], snap(), two) }, /selected for query "q", not "q2"/);
-    const s1 = experimentalResolveRevisionHistory({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [], retractions: [] });
+    const s1 = resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [], retractions: [] });
     const s3 = experimentalCheckAdmissibility({ s1, valueSet: PIN, expansion: { id: PIN, expansion: [], coveredSystems: [] }, admissible: { encounter: 'same', episode: 'same', assertionKinds: ['ClinicianDocumented'] }, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
     bad({ package: PKG, query: 'q', s4: experimentalSelect({ s3 }) }, /not bound to a query/);
     const p = compileTextPreview(source({ undecided: [`undecided "H": Evidence explains 'x'`], statements: ['evidence "q": undecided "H"', 'define "pv": "q".value'] }), 'x.ppl');

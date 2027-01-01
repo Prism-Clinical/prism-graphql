@@ -19,7 +19,7 @@ import {
 } from '../index';
 import { COMPLETE, CTX, PKG, fail as failure, pkg, query, rev, snap, source, type J } from './support/s6-records';
 // The engine's own functions, which are no longer part of the public API (card P5.8).
-import { queryNeed as qn } from '../need';
+import { queryNeedTyped as qn } from './support/typed-records';
 import { needTyped } from './support/typed-records';
 
 const SNAP1 = snap([]); // §6.3 row 1: no records, no coverage statement

@@ -9,7 +9,6 @@ import {
   SAME_ENCOUNTER_RULE,
   SAME_EPISODE_RULE,
   experimentalCheckAdmissibility,
-  experimentalResolveRevisionHistory,
   experimentalSelect,
   type AdmissibilityCheckResult,
   type JsonValue,
@@ -21,6 +20,7 @@ import {
 } from '../index';
 import { admissibilityEvidence } from '../s3/admissibility';
 import { selectionEvidence } from '../s4/select';
+import { resolveTyped } from './support/typed-records';
 
 const ENV = { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] } as const;
 const PIN = 'demo-vs/item-x@1';
@@ -53,7 +53,7 @@ function rev(source: string, localId: string, revision: string, over: Over = {})
 }
 const sup = (source: string, localId: string, revision: string) => ({ source, localId, revision });
 const s1Of = (revisions: JsonValue[], retractions: JsonValue[] = []): S1Result =>
-  experimentalResolveRevisionHistory({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
+  resolveTyped({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
 const s3Of = (s1: S1Result): AdmissibilityCheckResult =>
   experimentalCheckAdmissibility({ s1, valueSet: PIN, expansion: VS, admissible: TYPED_ADM, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
 const sel = (revisions: JsonValue[], retractions: JsonValue[] = []): SelectionResult => experimentalSelect({ s3: s3Of(s1Of(revisions, retractions)) });

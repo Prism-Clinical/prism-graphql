@@ -12,7 +12,6 @@ import {
   experimentalBaseResult,
   experimentalCheckAdmissibility,
   compileTextPreview,
-  experimentalResolveRevisionHistory,
   experimentalSelect,
   experimentalSelectForQuery,
   type BaseResult,
@@ -20,6 +19,7 @@ import {
   type JsonValue,
 } from '../index';
 import { AMEND, COMPLETE, INADMISSIBLE, NONINF, OTHER_CS, OUT, PIN, PKG, REFUTING, SUPPORTING, T, UNCLASSIFIED, fail, history, retract, rev, sel, show, snap, sup, type J, pkg, query, source } from './support/s6-records';
+import { resolveTyped } from './support/typed-records';
 
 const base = (revisions: J[], retractions: J[] = [], snapshot: EvaluationSnapshot = snap()): BaseResult => experimentalBaseResult({ package: PKG, query: 'q', s4: sel(revisions, retractions, snapshot) });
 const role = (r: BaseResult, key: string) => r.keys.find((k) => `${k.key.source}/${k.key.localId}` === key)!;
@@ -214,7 +214,8 @@ describe('S6 step A: determinism, S1-rejected occurrences and ownership', () => 
     const r = base([SUPPORTING, bad]);
     expect(role(r, 's1/r1')).toMatchObject({ status: 'Selected', role: 'Supporting' });
     expect(facts(r)).toEqual({ rule: 4, base: { status: 'Unresolved' }, S: ['s1/r1@1'], R: [], baseCauses: [], G: ['unidentified:revision#1'] });
-    expect(r.relevantGaps[0]!.identity).toEqual({ kind: 'RejectedItem', origin: 'S1', occurrence: 'revision', inputIndex: 1 });
+    // Card P5.8b: the record cannot be built, so it arrives as a rejected item of the snapshot. Same rule, same result.
+    expect(r.relevantGaps[0]!.identity).toMatchObject({ kind: 'RejectedItem', origin: 'snapshot', statement: { kind: 'rejectedItem', id: 'unidentified:revision#1' } });
   });
 
   const bad = (input: unknown, pattern: RegExp) => {
@@ -233,7 +234,7 @@ describe('S6 step A: determinism, S1-rejected occurrences and ownership', () => 
     bad({ package: PKG, query: 'q', s4: { ...s4 } }, /produced by experimentalSelectForQuery/);
     bad({ package: pkg(), query: 'q', s4 }, /another compiled package/);
     bad({ package: PKG, query: 'pv', s4 }, /not an EvidenceQuery/);
-    const s1 = experimentalResolveRevisionHistory({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [], retractions: [] });
+    const s1 = resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [], retractions: [] });
     const s3 = experimentalCheckAdmissibility({ s1, valueSet: PIN, expansion: { id: PIN, expansion: [], coveredSystems: [] }, admissible: { encounter: 'same', episode: 'same', assertionKinds: ['ClinicianDocumented'] }, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
     bad({ package: PKG, query: 'q', s4: experimentalSelect({ s3 }) }, /not bound to a query/);
     const two = pkg(source({ statements: [query(), query('q2', 'pv2')] }));

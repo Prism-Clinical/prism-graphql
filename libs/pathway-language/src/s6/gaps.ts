@@ -21,7 +21,6 @@ import { detach } from '../compile/registry';
 import type { CompiledPackage } from '../compile/types';
 import { idHash } from '../identity/encode';
 import { quote } from '../quote';
-import { builtKind } from '../record/build';
 import type { AcquisitionFailure, CoverageStatement, RejectedItem } from '../record/types';
 import { oldStatement, payloadText, shown, unread, valueKey, type Held, type Payload, type Received, type ReceivedStatement } from '../s1/payload';
 import { compareCodePoints } from '../s1/resolve';
@@ -250,11 +249,11 @@ interface Entry {
   readonly malformed: string[];
 }
 
-function entries(kind: keyof typeof FORMATS, items: readonly (CoverageStatement | AcquisitionFailure | RejectedItem | ReceivedStatement)[], snapshot: string): Entry[] {
+function entries(kind: keyof typeof FORMATS, items: readonly (CoverageStatement | AcquisitionFailure | RejectedItem)[], snapshot: string): Entry[] {
   const groups = new Map<string, Map<string, { item: Obj; n: number }>>();
   for (const raw of items) {
-    // A typed statement is read in its old form, so that it is the same statement as the JSON one.
-    const item = builtKind(raw) === null ? (raw as Obj) : oldStatement(raw as CoverageStatement);
+    // A typed statement is read in its old form, which its digest is made of.
+    const item = oldStatement(raw);
     const digest = idHash({ scheme: STATEMENT_SCHEME, statement: unread(item) });
     const byId = groups.get(item['id'] as string) ?? new Map<string, { item: Obj; n: number }>();
     groups.set(item['id'] as string, byId);

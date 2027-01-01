@@ -14,7 +14,6 @@ import {
   experimentalExecutePreviewWithSuppliedQueryResults,
   experimentalExecuteWithSuppliedQueryResults,
   experimentalPossibleClasses,
-  experimentalSelectForQuery,
   type CompiledPackage,
   type IncompleteExplicitAssertionContract,
   type PreviewPackage,
@@ -22,6 +21,7 @@ import {
 import { engineInput } from '../execute/from-records';
 import { previewFixture } from './conformance';
 import { location, parts, place, problems, program, statements, undecided, written, type Parts } from './support/programs';
+import { selectForQueryTyped } from './support/typed-records';
 
 type J = { [k: string]: any };
 const FILE = 'x.ppl';
@@ -627,12 +627,12 @@ describe('Case 52 (EA-052a) as a compiler regression input', () => {
     const twin = compiled(fixtureProgram(FIXTURE_EVIDENCE("assertion = 'Affirmed'")));
     const pre = previewed(source) as never as CompiledPackage;
     const ctx = { subject: 'P1', revisions: engineInput(fx.input).revisions, retractions: [], contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } };
-    const s4 = experimentalSelectForQuery({ package: twin, query: 'q.demo', ...ctx });
+    const s4 = selectForQueryTyped({ package: twin, query: 'q.demo', ...ctx });
     const key = s4.keys[0]!;
     const possibility = key.possibilities[0]!;
     expect(() => experimentalEvaluateCriteria({ package: twin, query: 'q.demo', s4, possibility })).not.toThrow();
-    expect(() => experimentalSelectForQuery({ package: pre, query: 'q.demo', ...ctx })).toThrow(QuerySelectionConfigurationError);
-    expect(() => experimentalSelectForQuery({ package: pre, query: 'q.demo', ...ctx })).toThrow(/preview packages/);
+    expect(() => selectForQueryTyped({ package: pre, query: 'q.demo', ...ctx })).toThrow(QuerySelectionConfigurationError);
+    expect(() => selectForQueryTyped({ package: pre, query: 'q.demo', ...ctx })).toThrow(/preview packages/);
     for (const call of [
       () => experimentalEvaluateCriteria({ package: pre, query: 'q.demo', s4, possibility }),
       () => experimentalClassifyRecord({ package: pre, query: 'q.demo', s4, possibility }),

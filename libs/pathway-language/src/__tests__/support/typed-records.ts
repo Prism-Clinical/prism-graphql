@@ -6,6 +6,8 @@
  * A member that is not there is `absent`; one of the right kind is `present`; anything else is `malformed`, and a
  * member no record has is `unrecognized`. That is what a source would have to say about the same JSON.
  */
+import { executeFromRawRecords, executePreviewFromRawRecords } from '../../execute/raw';
+import { queryNeed } from '../../need';
 import {
   absent,
   buildContext,
@@ -18,6 +20,9 @@ import {
   experimentalExecuteFromRecords,
   experimentalExecutePreviewFromRecords,
   experimentalQueryNeedFromRecords,
+  experimentalEvaluatePreviewQuery,
+  experimentalResolveRevisionHistory,
+  experimentalSelectForQuery,
   malformed,
   present,
   unrecognized,
@@ -27,6 +32,7 @@ import {
   type RecordInput,
   type UnreadValue,
 } from '../../index';
+import { builtKind, RecordBuildError } from '../../record/build';
 
 type J = { [k: string]: any };
 const isObject = (v: unknown): v is J => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -57,6 +63,8 @@ const PROVENANCE = ['acquisition', 'sourceRecordRef'];
 /** The members of `v` that are not in `known`, as the builder takes what it does not know. */
 const others = (v: J, known: string[]) => Object.keys(v).filter((k) => !known.includes(k)).map((k) => unrecognized(k, unread(v[k])));
 
+/** One code, or a list of two or more (card P3.11a), each with no member but `system` and `code`. */
+const codes = (v: unknown): boolean => (!Array.isArray(v) || v.length > 1) && (Array.isArray(v) ? v : [v]).every((c: unknown) => isObject(c) && Object.keys(c).every((k) => ['system', 'code'].includes(k)));
 const RECORD = ['key', 'revision', 'recordType', 'subject', 'supersedes', 'episode', 'encounter', 'concept', 'assertion', 'assertionKind', 'author', 'provenance'];
 export const typedRecord = (r: J) =>
   buildRecord({
@@ -67,7 +75,7 @@ export const typedRecord = (r: J) =>
     supersedes: fields(r.supersedes, TARGET),
     episode: field(r.episode),
     encounter: field(r.encounter),
-    concept: r.concept === undefined ? absent : isObject(r.concept) && Object.keys(r.concept).every((k) => ['system', 'code'].includes(k)) ? present([{ system: field(r.concept.system), code: field(r.concept.code) }]) : malformed(unread(r.concept)),
+    concept: r.concept === undefined ? absent : codes(r.concept) ? present((Array.isArray(r.concept) ? r.concept : [r.concept]).map((c: J) => ({ system: field(c.system), code: field(c.code) }))) : malformed(unread(r.concept)),
     assertion: field(r.assertion, oneOf('Affirmed', 'Denied', 'Indeterminate')),
     assertionKind: field(r.assertionKind, oneOf('ClinicianDocumented', 'PatientReport')),
     author: fields(r.author, AUTHOR, ['permissions']),
@@ -126,7 +134,7 @@ export const typedStatements = (s: J) => ({ id: s.id, coverage: s.coverage.map(t
 export const typedContent = (c: J) => ({ revisions: c.revisions.map(typedRecord), retractions: c.retractions.map(typedRetraction), snapshot: typedStatements(c.snapshot) });
 /**
  * An input of an assessment function with its content typed. Content that no typed value can hold (a test of how
- * bad JSON is refused: a list that is not a list, a record with no key) is handed over as it is, until card P5.8b.
+ * the engine refuses what is not data: a list that is not a list, a record with no key) is handed over as it is, and refused.
  */
 /**
  * True when `v` is plain JSON data all the way down: no accessor, function, symbol, cycle, extra member on a list,
@@ -161,10 +169,70 @@ export const withTypedContent = <T extends J>(input: T): T => {
 };
 /** The same for the input of the snapshot builder: its `parent` content and its `next` statements. */
 export const withTypedParent = <T extends J>(input: T): T => {
+  // Each part on its own: a part that no typed value can say is handed over as it is, and refused.
+  const part = (v: unknown, typed: (v: J) => unknown) => {
+    try {
+      needPlain(v);
+      return typed(v as J);
+    } catch {
+      return v;
+    }
+  };
+  return { ...input, parent: part(input.parent, typedContent), next: part(input.next, typedStatements) };
+};
+
+/**
+ * Card P5.8b: stage S1 on the test's JSON records, said as typed records. Already typed values pass through.
+ * A record that has no readable key cannot be said as a typed record: it stays JSON (see `built`).
+ */
+const built = (v: unknown, make: (r: J) => unknown): unknown => {
+  if (builtKind(v) !== null) return v;
   try {
-    needPlain([input.parent, input.next]);
-    return { ...input, parent: typedContent(input.parent), next: typedStatements(input.next) };
-  } catch {
-    return input;
+    return make(v as J);
+  } catch (e) {
+    // What no typed record can say stays as it is: a value with no readable identity, or one that is not data at all
+    // (a cycle, a depth past the limit). The builder refuses those. The tests that need them are listed in card P5.8b.
+    if (e instanceof RecordBuildError || e instanceof TypeError || e instanceof RangeError) return v;
+    throw e;
   }
 };
+/** The runtime lists of a stage input, as a test may write them: short JSON, typed here. */
+type Loose<T> = Omit<T, 'revisions' | 'retractions' | 'snapshot'> & { readonly revisions?: unknown; readonly retractions?: unknown; readonly snapshot?: unknown };
+export const typedHistory = <T extends { readonly revisions: readonly unknown[]; readonly retractions: readonly unknown[] }>(input: T) =>
+  ({ ...input, revisions: input.revisions.map((r) => built(r, typedRecord)), retractions: input.retractions.map((r) => built(r, typedRetraction)) }) as never;
+export const resolveTyped = (input: Loose<Parameters<typeof experimentalResolveRevisionHistory>[0]>) => experimentalResolveRevisionHistory(typedHistory(input as never));
+
+/** Card P5.8b: the runtime part of a query input (records, retractions, snapshot statements) said as typed records. */
+export const typedQuery = (input: unknown): never => {
+  if (!isObject(input)) return input as never;
+  const i = input as J;
+  const list = (v: unknown, make: (r: J) => unknown): unknown => (Array.isArray(v) ? v.map((x) => built(x, make)) : v);
+  const out: J = { ...i };
+  if ('revisions' in i) out.revisions = list(i.revisions, typedRecord);
+  if ('retractions' in i) out.retractions = list(i.retractions, typedRetraction);
+  if (isObject(i.snapshot)) {
+    out.snapshot = { ...i.snapshot };
+    if ('coverage' in i.snapshot) out.snapshot.coverage = list(i.snapshot.coverage, typedCoverage);
+    if ('failures' in i.snapshot) out.snapshot.failures = list(i.snapshot.failures, typedFailure);
+    if ('rejectedItems' in i.snapshot) out.snapshot.rejectedItems = list(i.snapshot.rejectedItems, typedRejectedItem);
+    // Card P5.8b: a record or retraction that no typed value can say (no readable identity, or a value that is
+    // not data) is not handed to the engine. What a source does with it is state a rejected item, with no
+    // dimension, so that it counts against every query. It is named as S1 named it, by its place in the list.
+    if (Array.isArray(out.snapshot.rejectedItems) && typeof i.snapshot.id === 'string') {
+      for (const kind of ['revision', 'retraction'] as const) {
+        const given = out[`${kind}s`];
+        if (!Array.isArray(given)) continue;
+        const unread = given.flatMap((x, index) => (builtKind(x) === null ? [index] : []));
+        out[`${kind}s`] = given.filter((x) => builtKind(x) !== null);
+        out.snapshot.rejectedItems = [...out.snapshot.rejectedItems, ...unread.map((index) => typedRejectedItem({ id: `unidentified:${kind}#${index}`, appliesTo: { snapshot: i.snapshot.id }, reason: 'NotReadable' }))];
+      }
+    }
+  }
+  return out as never;
+};
+export const selectForQueryTyped = (input: Loose<Parameters<typeof experimentalSelectForQuery>[0]>) => experimentalSelectForQuery(typedQuery(input));
+export const evaluatePreviewQueryTyped = (input: Loose<Parameters<typeof experimentalEvaluatePreviewQuery>[0]>) => experimentalEvaluatePreviewQuery(typedQuery(input));
+/** The engine's own entry points (not public), on a test's short JSON. */
+export const executeRawTyped = (pkg: CompiledPackage, input: unknown) => executeFromRawRecords(pkg, typedQuery(input));
+export const previewRawTyped = (pkg: PreviewPackage, input: unknown) => executePreviewFromRawRecords(pkg, typedQuery(input));
+export const queryNeedTyped = (input: unknown) => queryNeed(typedQuery(input));

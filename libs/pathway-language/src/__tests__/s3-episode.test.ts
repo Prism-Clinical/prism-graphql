@@ -13,7 +13,6 @@ import {
   SAME_EPISODE_RULE,
   experimentalCheckEpisodeScope,
   experimentalIdentifyCandidates,
-  experimentalResolveRevisionHistory,
   type EpisodeBinding,
   type EpisodeCheckResult,
   type JsonValue,
@@ -22,6 +21,7 @@ import {
   type S1Result,
   type ValueSetExpansion,
 } from '../index';
+import { resolveTyped } from './support/typed-records';
 
 const ENV = { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] } as const;
 const PIN = 'demo-vs/item-x@1';
@@ -59,7 +59,7 @@ const retr = (id: string, localId: string, target: JsonValue, author: JsonValue 
   provenance: { acquisition: 'a0', sourceRecordRef: `s1:${id}` },
 });
 const s1Of = (revisions: JsonValue[], retractions: JsonValue[] = []): S1Result =>
-  experimentalResolveRevisionHistory({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
+  resolveTyped({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
 const checkS1 = (s1: S1Result, ctx: EpisodeBinding = E1): EpisodeCheckResult =>
   experimentalCheckEpisodeScope({ s1, valueSet: PIN, expansion: VS, rule: 'same', contextEpisode: ctx });
 const check = (revisions: JsonValue[], retractions: JsonValue[] = [], ctx: EpisodeBinding = E1) => checkS1(s1Of(revisions, retractions), ctx);

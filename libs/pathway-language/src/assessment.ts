@@ -361,7 +361,7 @@ export type ContentList = keyof typeof CONTENT_KINDS;
 /**
  * One list of snapshot content (card P3.15). A value made by the record builder is kept as it is, because a copy
  * of it would no longer be built; it must be of the list's kind. Its content is `snapshotContent`. Anything
- * else is a strict plain-data copy, as before (TEMPORARY (P5.8b)), and is its own content. The list is read once.
+ * else is refused (card P5.8b). The list is read once.
  * What comes back is the list to pass on; a value that is no list comes back as its strict copy, and the
  * caller's own check reports it.
  */
@@ -385,10 +385,10 @@ export function strictContent(v: unknown, list: ContentList, name: string, fail:
       return null;
     }
   })();
-  if (elements === null || !elements.some((x) => builtKind(x) !== null)) return strict(elements ?? v, name, fail);
+  if (elements === null) return strict(v, name, fail);
   return elements.map((x, i) => {
     const kind = builtKind(x);
-    if (kind === null) return strict(x, `${name}/${i}`, fail);
+    if (kind === null) return fail(`${name}/${i}: not made by the builder in src/record/build.ts`);
     if (kind !== CONTENT_KINDS[list]) fail(`${name}/${i}: a built ${kind}, not an ${CONTENT_KINDS[list]}`);
     return x;
   });
@@ -424,13 +424,12 @@ export function strictRegistered(v: unknown, name: string, fail: (m: string) => 
   return out;
 }
 
-/** The three statement lists of a snapshot, with its ID, read once. Typed statements are kept (card P3.15). */
+/** The three statement lists of a snapshot, with its ID, read once. Its statements are typed, and kept (cards P3.15, P5.8b). */
 export function strictSnapshot(v: unknown, name: string, fail: (m: string) => never): unknown {
   const read = readOnce(v);
   const lists = ['coverage', 'failures', 'rejectedItems'] as const;
-  const typed = read !== null && lists.some((l) => Array.isArray(read[l]) && Object.getPrototypeOf(read[l]) === Array.prototype && (read[l] as unknown[]).some((x) => builtKind(x) !== null));
-  // No typed statement: the strict copy, exactly as before. The checks that follow read the copy.
-  if (!typed) return strict(read ?? v, name, fail);
+  // Not a plain object: the strict copy reports it, with the message it always had.
+  if (read === null) return strict(v, name, fail);
   const rest = Object.fromEntries(Object.entries(read!).filter(([k]) => !(lists as readonly string[]).includes(k)));
   const out: { [k: string]: unknown } = { ...(strict(rest, name, fail) as Obj) };
   for (const l of lists) if (Object.hasOwn(read!, l)) out[l] = strictContent(read![l], l, `${name}/${l}`, fail);

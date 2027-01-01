@@ -5,7 +5,8 @@
  * GAP: the three kinds of disagreement, and settling the records by answering, come with P6.3, P6.5 and P6.7.
  * Until then a disagreement is the `Conflicting` cause, and that is what is tested here.
  */
-import { alwaysAsked, queryNeed, questionsOnlyWhereTheyMatter, type QueryNeedInput } from '../need';
+import { alwaysAsked, questionsOnlyWhereTheyMatter } from '../need';
+import { queryNeedTyped as queryNeed } from './support/typed-records';
 import { COMPLETE, CTX, pkg, query, rev, snap, source } from './support/s6-records';
 import { recommendation } from './text/support';
 
@@ -20,7 +21,7 @@ const COVERED = snap([{ ...COMPLETE, appliesTo: { snapshot: 'snap-3' } }], [], '
 const need = (program: { applicability?: string; statements: string[] }, revisions: unknown[] = [], on = true) => {
   questionsOnlyWhereTheyMatter.on = on;
   try {
-    return queryNeed({ package: pkg(source(program)), query: 'q', revisions, retractions: [], snapshot: COVERED, ...CTX } as QueryNeedInput).need;
+    return queryNeed({ package: pkg(source(program)), query: 'q', revisions, retractions: [], snapshot: COVERED, ...CTX }).need;
   } finally {
     questionsOnlyWhereTheyMatter.on = false;
   }

@@ -22,10 +22,11 @@ import {
   type SuppliedEvidence,
 } from '../index';
 // The engine's own functions, which are no longer part of the public API (card P5.8).
-import { executeFromRawRecords } from '../execute/raw';
+import { executeRawTyped as executeFromRawRecords } from './support/typed-records';
 import { location } from './support/programs';
 import { COMPLETE, CTX, REFUTING, SUPPORTING, T, fail, pkg, query, rev, show, snap, source as text, type J } from './support/s6-records';
 import { executeTyped } from './support/typed-records';
+import { resolveTyped, selectForQueryTyped } from './support/typed-records';
 
 /** One query `q`; `pv = evidenceValue(ref q)`; `p2 = all(ref pv, ref pv)`; Finding `f = all(ref scope, ref p2)`. */
 const REST = ['define "p2": "pv" and "pv"', 'finding "f": "scope" and "p2"', "  label 'Schematic finding (nonclinical)'"];
@@ -128,7 +129,7 @@ describe('raw-input execution: computed evidence, identity and ownership', () =>
   it('9-10. the program reads exactly the standalone query evidence of the same inputs, provenance included', () => {
     const records = [SUPPORTING, rev('r8', { provenance: undefined })];
     const r = run(records);
-    const s4 = experimentalSelectForQuery({ package: PROG, query: 'q', ...input(records) });
+    const s4 = selectForQueryTyped({ package: PROG, query: 'q', ...input(records) });
     const standalone = experimentalQueryEvidence({ package: PROG, query: 'q', s4 });
     expect(r.queryEvidence).toEqual(standalone);
     expect(r.outputs['q']).toEqual({ evidence: standalone.evidence, origin: 'computed' });
@@ -151,7 +152,7 @@ describe('raw-input execution: computed evidence, identity and ownership', () =>
 
   it('12. variant digests survive selection, evidence, evidenceValue, all and the Finding', () => {
     const records = [rev('r11'), rev('r11', { assertion: 'Denied', provenance: { acquisition: 'a1', sourceRecordRef: 's1:r11' } })];
-    const digests = experimentalResolveRevisionHistory({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: records as JsonValue[], retractions: [] })
+    const digests = resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: records as JsonValue[], retractions: [] })
       .keys[0]!.revisions[0]!.variants.map((v) => v.digest).sort();
     expect(digests).toHaveLength(2);
     const r = run(records);

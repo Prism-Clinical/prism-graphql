@@ -13,6 +13,7 @@ import {
 } from '../index';
 import { absent, buildRecord, buildRetraction, malformed, present, RecordBuildError, SHAPES, type Shape } from '../record/build';
 import type { EvidenceRecord, Field, Retraction, UnreadValue } from '../record/types';
+import { typedHistory } from './support/typed-records';
 
 const ENV = { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] } as const;
 const AMEND = { actor: 'u2', permissions: [DEMO_AMEND_PERMISSION] };
@@ -97,11 +98,10 @@ afterAll(() => {
 });
 
 function run(revisions: JsonValue[], retractions: JsonValue[] = []): S1Result {
-  const raw = experimentalResolveRevisionHistory({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
-  const typed = { revisions: revisions.map((r) => typedOf(r, 'EvidenceRecord')), retractions: retractions.map((r) => typedOf(r, 'Retraction')) };
+  // Card P5.8b: S1 takes typed records only. The expected results are those the JSON records gave.
+  const typed = typedHistory({ revisions, retractions }) as { revisions: unknown[]; retractions: unknown[] };
   typedRecords += [...typed.revisions, ...typed.retractions].filter((r, i) => r !== [...revisions, ...retractions][i]).length;
-  expect(experimentalResolveRevisionHistory({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, ...typed })).toEqual(raw);
-  return raw;
+  return experimentalResolveRevisionHistory({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, ...typed } as never);
 }
 const show = (r: { source: string; localId: string; revision: string }) => `${r.source}/${r.localId}@${r.revision}`;
 function key(result: S1Result, k: string): KeyResolution {
@@ -180,11 +180,6 @@ describe('step 1: identity, payload equality, variants', () => {
     expect(view(r, 's2/r30').status).toBe('Current');
   });
 
-  it('occurrences without identity or not representable are listed, not evaluated', () => {
-    const r = run([{ revision: '1' }, rev('s1', 'r1', '1', { assertion: '\uD800' })]);
-    expect(r.unidentified.map((u) => u.inputIndex)).toEqual([0, 1]);
-    expect(r.keys).toEqual([]);
-  });
 });
 
 describe('steps 2–3: envelope membership, boundaries and correction edges', () => {
@@ -417,7 +412,8 @@ describe('undeclared fields named like inherited JavaScript properties', () => {
     expect(more).toEqual([]);
     expect(variant?.canonicalPayload).not.toContain(name);
     expect(variant?.occurrences.map((o) => o.undeclaredPaths)).toEqual([[], [path]]);
-    expect(variant?.occurrences[1]?.undeclaredFields).toEqual([{ path, value }]);
+    // Card P5.8b: a typed record keeps a structure it does not recognize at the top as the text of it.
+    expect(variant?.occurrences[1]?.undeclaredFields).toEqual([{ path, value: at === 'top' && typeof value === 'object' ? 'Tuple{x:1}' : value }]);
   });
 
   it.each(cases)('%s = %j (%s) on a retraction is a diagnostic only', (name, value, at) => {

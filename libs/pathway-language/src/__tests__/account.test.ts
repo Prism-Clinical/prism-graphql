@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { ACCOUNT_REASONS, type ItemAccounting } from '../account';
 import type { CompiledPackage, JsonValue } from '../index';
 // The engine's own function, which is no longer part of the public API (card P5.8).
-import { executeFromRawRecords as experimentalExecuteFromRawRecords } from '../execute/raw';
+import { executeRawTyped as experimentalExecuteFromRawRecords } from './support/typed-records';
 import { compileText } from '../text/compile';
 import { scenarioInput } from './support/scenario';
 import { t12Problems } from './support/accounting';
@@ -17,7 +17,7 @@ import { AMEND, CTX, INADMISSIBLE, NONINF, OUT, PKG, REFUTING, SUPPORTING, UNCLA
 
 const run = (revisions: J[], retractions: J[] = [], program: CompiledPackage = PKG) => {
   const result = experimentalExecuteFromRawRecords(program, { ...CTX, revisions: revisions as JsonValue[], retractions: retractions as JsonValue[], snapshot: snap() });
-  for (const item of result.recordAccounting) expect(t12Problems(revisions, item)).toEqual([]);
+  for (const item of result.recordAccounting) expect(t12Problems(revisions.filter((r) => 'key' in r), item)).toEqual([]);
   return result;
 };
 const lines = (item: ItemAccounting): string[] => item.accounting.map((e) => `${show(e.record).replace(/#.*/, '#…')}: ${e.status === 'setAside' ? `set aside, ${ACCOUNT_REASONS[e.reason]}` : e.status === 'used' ? 'used' : 'contributed to unknown'}`);
@@ -115,7 +115,9 @@ describe('every record is used, contributed to unknown, or set aside with a reas
     const item = result.recordAccounting[0]!;
     // The record with no key could hold the other answer, so the result is unknown and the two that were read are records of that unknown.
     expect(lines(item)).toEqual(['s1/r1@1: contributed to unknown', 's1/r2@1: contributed to unknown']);
-    expect(item.unidentified).toEqual([{ inputIndex: 2, reason: 'missing or malformed key/revision' }]);
+    // Card P5.8b: a record with no key cannot be built. It reaches the run as a rejected item of the snapshot, which is
+    // what keeps the result unknown, so the list of records with no identity is empty here.
+    expect(item.unidentified).toEqual([]);
     expect(item.unrecognizedFields.map((u) => [show(u.record), u.fields])).toEqual([['s1/r2@1', [{ path: 'colour', value: 'blue' }]]]);
   });
 

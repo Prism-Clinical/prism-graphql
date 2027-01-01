@@ -56,6 +56,8 @@ import { patientInput, programMismatch } from '../case/run';
 import type { CaseNode } from '../case/tree';
 import { writeCase } from '../case/write';
 import { quote } from '../quote';
+import { buildCoverage, present } from '../record/build';
+import type { AnyRecord } from '../record/types';
 import { engineInput } from '../execute/from-records';
 import { RecordBridgeError } from '../s1/payload';
 import type { JsonValue } from '../s1/types';
@@ -403,12 +405,16 @@ function respond(argv: readonly string[], cwd: string): Out {
   // child's s-assess records; B6 relies on them only after its answer-channel check (B2b-P4).
   const query = result.needKey.query.id;
   // The answer record in its old form: the members of the record line that the child case states, and the cell it is in.
-  const record = oldForm(experimentalConvertAcceptedAssessment({ package: pkg, query, accepted: result }));
-  const cells = new Map<string, { recordType: unknown; subject: unknown }>();
-  for (const r of [...(oldForm(input.revisions) as unknown[]), record]) {
-    if (isObject(r) && isObject(r.key) && r.key.source === RESPONSE_SOURCE) cells.set(quote([r.recordType ?? null, r.subject ?? null]), { recordType: r.recordType, subject: r.subject });
+  const answer = experimentalConvertAcceptedAssessment({ package: pkg, query, accepted: result });
+  const record = oldForm(answer);
+  // By the typed records themselves (card P5.8b): the statement states each cell's fields as the record states them.
+  const cells = new Map<string, Pick<AnyRecord, 'recordType' | 'subject'>>();
+  for (const r of [...(input.revisions as readonly AnyRecord[]), answer as unknown as AnyRecord]) {
+    if (r.key.source === RESPONSE_SOURCE) cells.set(JSON.stringify(oldForm([r.recordType, r.subject])), { recordType: r.recordType, subject: r.subject });
   }
-  const harness = [...cells.values()].map((c, i) => ({ id: `cov-assess-${nextId}${i === 0 ? '' : `-${i}`}`, appliesTo: { snapshot: nextId }, recordType: c.recordType, subject: c.subject, sources: [RESPONSE_SOURCE], status: 'Complete', attestedBy: HARNESS_ATTESTOR }));
+  const harness = [...cells.values()].map((c, i) =>
+    buildCoverage({ id: `cov-assess-${nextId}${i === 0 ? '' : `-${i}`}`, appliesTo: present(nextId), recordType: c.recordType, subject: c.subject, sources: present([RESPONSE_SOURCE]), status: present('Complete'), attestedBy: present(HARNESS_ATTESTOR), unrecognized: [] }),
+  );
   const next = { id: nextId, coverage: [...(chart.coverage as unknown[]), ...harness], failures: chart.failures, rejectedItems: chart.rejectedItems };
   const transition = experimentalNextAssessmentInput({ package: pkg, parent: { revisions: input.revisions, retractions: input.retractions, snapshot: input.snapshot }, requests, registry, accepted: [result], next } as never);
   const reevaluation = experimentalReevaluateAssessmentTransition({ package: pkg, query, transition, subject: input.subject, contextEpisode: input.contextEpisode, contextEncounter: input.contextEncounter });
@@ -429,7 +435,7 @@ function respond(argv: readonly string[], cwd: string): Out {
   // The head's case with the new snapshot's statements, the answer record and the new registry entry.
   const { key, ...rest } = record as { key: object };
   const base: CaseNode = { ...headCase, name: { ...headCase.name, value: nextId }, snapshot: { ...headCase.snapshot!, value: nextId }, coverage: response.coverage, failures: response.failures, rejected: response.rejected, requests: [], registry: [], expects: [] };
-  const lines = [dataLine('record', { ...key, ...rest }), ...harness.map((h) => dataLine('coverage', { ...h, appliesTo: nextId })), dataLine('registry', transition.entry)];
+  const lines = [dataLine('record', { ...key, ...rest }), ...harness.map((h) => dataLine('coverage', { ...(oldForm(h) as object), appliesTo: nextId })), dataLine('registry', transition.entry)];
   const childText = caseText(base, lines, childPath);
   // The one check of the writer: the case just written states exactly the registered content.
   const again = digestOfInput(caseInput(oneCase(childText, childPath, 'state'), pkg, childPath), fail);
