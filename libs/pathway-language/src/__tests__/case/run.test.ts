@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseCases } from '../../case/parse';
-import { runCase, runPatient } from '../../case/run';
+import { CaseRunError, runCase, runPatient } from '../../case/run';
 import { compileText, compileTextPreview } from '../../text/compile';
 
 const program = (name: string) => readFileSync(join(__dirname, '..', 'programs', name), 'utf8');
@@ -41,6 +41,24 @@ describe('running a case', () => {
   it('a correct case passes, and lists what it does not mention (R-CASE-4)', () => {
     const result = runCase(one(`${AFFIRMED}  expect evidence "q.demo" True supported by 's1/r1@1'\n  expect define "p.demo" true\n  expect finding "f.demo" True\n`), GERD);
     expect(result).toEqual({ passed: true, differences: [], notChecked: ['applicability'], errors: [] });
+  });
+  it('a case with a reading error never passes and is never run, though the line with the error is not in the tree', () => {
+    // Found by review: the reader reported 'Maybe' and left the line out, and the case then passed on its other line.
+    const maybe = parseCases(`${AFFIRMED}  expect evidence "q.demo" True\n  expect finding "f.demo" Maybe\n`, 'a.pplcase');
+    expect(maybe.diagnostics.map((d) => d.message)).toEqual(['The expected result of a finding is True, False or Unknown.']);
+    const node = maybe.tree!.cases[0]!;
+    expect([node.expects.length, node.errors]).toEqual([1, 1]);
+    const result = runCase(node, GERD);
+    expect(result.passed).toBe(false);
+    expect(result.errors.map((e) => e.message)).toEqual(['The case has an error of its own, so it was not run. The diagnostics of reading it say what is wrong.']);
+    const { expects: _expects, ...patient } = node;
+    expect(() => runPatient(patient, GERD)).toThrow(CaseRunError);
+    // The same for a result that is expected twice: the second line is not in the tree either.
+    const twice = parseCases(`${AFFIRMED}  expect finding "f.demo" True\n  expect finding "f.demo" False\n`, 'a.pplcase').tree!.cases[0]!;
+    expect(runCase(twice, GERD).passed).toBe(false);
+    // A sound case in the same file still runs.
+    const two = parseCases(`${AFFIRMED}  expect finding "f.demo" Maybe\n${AFFIRMED.replace('case "C"', 'case "D"')}  expect finding "f.demo" True\n`, 'a.pplcase').tree!.cases;
+    expect(two.map((c) => runCase(c, GERD).passed)).toEqual([false, true]);
   });
   it('a wrong cause fails and shows both', () => {
     const result = runCase(one(`${CONFLICT}  expect evidence "q.demo" Unknown because Missing\n  expect define "p.demo" Unknown because Conflicting\n`), GERD);
