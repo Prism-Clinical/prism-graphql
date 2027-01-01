@@ -11,7 +11,6 @@ python3 docs/superpowers/records/pathway-language/conformance/explicit-assertion
 python3 docs/superpowers/records/pathway-language/conformance/explicit-assertion-v0/validate.py --self-test  # validator self-test
 python3 docs/superpowers/records/pathway-language/programs/check.py                                         # programs, examples, pinned corpus hashes
 node docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R1/check.js                # Recommendation sketch contract
-node docs/superpowers/records/pathway-language/merge-readiness/artifacts/M1/canonical-crosscheck.cjs         # canonicalization cross-check (Node >= 22; after npm ci above)
 bash .github/scripts/ppl-whitespace.sh                                                                       # whitespace of tracked PPL files at HEAD
 node --test .github/scripts/ppl-ci-helpers.test.cjs                                                          # CI helper regression tests
 ```
@@ -29,8 +28,5 @@ node --test .github/scripts/ppl-ci-helpers.test.cjs                             
 - **Hosted runs:** recorded in [M2](../../../../docs/superpowers/records/pathway-language/merge-readiness/artifacts/M2.md).
 - **Not in CI:** the more expensive reproductions (C1/C2/R6 trial harnesses, regeneration of recorded results, independent rebuild) are reserved for M4 or manual verification.
 
-**Canonicalization.**
-- The library no longer uses `canonicalize` (card P5.9). The dependency and this check go away with card P5.10; until then it checks the JSON fixtures only.
-- The cross-check runs the canonical bytes and digests of the JSON fixtures (from before P4.4) through a *different version* of the same library, `canonicalize@5.1.0`. It is installed in isolation, needs Node ≥ 22, and is guarded so that it fails if the runtime 2.1.0 is resolved instead (negative control).
-- This is a cross-version check, not an independent implementation. Details: [conformance README §Canonicalization checks](../../../../docs/superpowers/records/pathway-language/conformance/explicit-assertion-v0/README.md#canonicalization-checks).
+**Canonicalization.** The library no longer uses `canonicalize` (card P5.9), and the dependency and its cross-version check left CI with card P5.10. The script and its record stay under `docs/` as history: [conformance README §Canonicalization checks](../../../../docs/superpowers/records/pathway-language/conformance/explicit-assertion-v0/README.md#canonicalization-checks).
 
