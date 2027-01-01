@@ -521,12 +521,13 @@ caseField
     ;
 
 // [PPL] The marked form is `malformed <kind> '…'` or `unrecognized '…'` (R-CASE-1, R-CASE-9). A bare true, false
-// or null is read so that the error can say how to write it.
+// or null is read so that the error can say how to write it. CQL's `quantity` has no sign, and a measured value can
+// be below zero, so a case writes the sign before it.
 caseValue
     : IDENTIFIER (IDENTIFIER | 'null')? STRING?     #caseMarkedValue
     | STRING                                        #caseTextValue
     | (DATE | DATETIME)                             #caseDateValue
-    | quantity                                      #caseQuantityValue
+    | '-'? quantity                                 #caseQuantityValue
     | caseTuple                                     #caseTupleValue
     | '{' (caseValue (',' caseValue)*)? '}'         #caseListValue
     | ('true' | 'false' | 'null')                   #caseBareValue
@@ -669,8 +670,9 @@ keywordIdentifier
 
 // ---- Rejected CQL --------------------------------------------------------------------------
 
-// [PPL] Not used by any rule. It makes the symbols of CQL forms that PPL rejects tokens, so that
-// the error can name the form and give the reason from the ledger (cql-ledger.ts).
+// [PPL] Not used by any rule; only `-` has a use of its own, as the sign of a quantity in a case. It makes the
+// symbols of CQL forms that PPL rejects tokens, so that the error can name the form and give the reason from the
+// ledger (cql-ledger.ts).
 rejectedSymbol
     : '!=' | '~' | '!~' | '+' | '-' | '*' | '/' | '^'
     ;

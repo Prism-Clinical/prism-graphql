@@ -177,7 +177,7 @@ The grammar started as the trial grammar, `libs/pathway-language/trial/Ppl.g4` a
 | `caseFile` | P3.3: new, for case files |
 | `caseStatement` | P3.3: new, for case files. P3.4: also `none` after a word |
 | `caseTuple` | P3.3: new, for case files |
-| `caseValue` | P3.3: new, for case files |
+| `caseValue` | P3.3: new, for case files. P3.16a: a `-` may stand before a quantity; `quantity` itself stays as in CQL |
 | `recommendationClause` | P1.8: gains `direction`, `strength`, `overrides`, `indicated by routes`, `safety none` and `review clinician with patient`. It makes `direction`, `for`, `against`, `strength`, `routes`, `overrides` and `patient` words of the language |
 | `rootDeclaration` | P1.8a: new. `root "Name" when <condition> { … }` (care-plan shape design, section 6). A root, step, option, choice and group take `rationale` and `cites` before the opening brace (owner, 2026-12-30) |
 | `rootGroup` | P1.8a: new. `group "Label" { … }` around roots at the top level |

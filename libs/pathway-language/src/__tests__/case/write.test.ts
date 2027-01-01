@@ -114,6 +114,39 @@ describe('writeCase (card P3.16)', () => {
     expect(bare(quantity(writeValue(quantity("7.10 'g/dL'"))))).toEqual(bare(quantity("7.10 'g/dL'")));
   });
 
+  // A base excess of -7.1 mmol/L is an ordinary result (card P3.16a).
+  const MEASURED = (value: string) => `${HEAD}  record Tuple { source: 's', localId: 'a', revision: '1', recordType: 'epic/Measurement@0.1', value: ${value}, status: 'final' }\n${NONE}`;
+  it.each([
+    ["-7.1 'mmol/L'", '-7.1', 1, "-7.1 'mmol/L'"],
+    ["-7.10 'mmol/L'", '-7.1', 2, "-7.10 'mmol/L'"],
+    ["-12 'mmol/L'", '-12', 0, "-12 'mmol/L'"],
+    ['-0.5', '-0.5', 1, '-0.5'],
+    ["- 3 'mmol/L'", '-3', 0, "-3 'mmol/L'"],
+    // Zero has no sign, as the number module reads it; its places stay.
+    ["-0.0 'mmol/L'", '0', 1, "0.0 'mmol/L'"],
+  ])('a measured %s is read, written and read back to the same record', (text, value, places, written) => {
+    const [first] = read(MEASURED(text));
+    expect(first!.records[0]!.built).toMatchObject({ value: { state: 'present', value: { value, places } } });
+    const again = roundTrip(MEASURED(text));
+    expect(again).toContain(`value: ${written}, `);
+    expect(read(again)[0]!.records[0]!.built).toEqual(first!.records[0]!.built);
+  });
+  it.each(["- 'x'", '-@2026-01-01', '--7', "+7 'mmol/L'", '- malformed null', '-{ 7 }', '-'])('a sign before anything but one number is a syntax error: %s', (text) => {
+    expect(parseCases(MEASURED(text), 'x.pplcase').diagnostics.map((d) => d.code)).toEqual(['SYNTAX_ERROR']);
+  });
+  it('the errors do not offer a sign of its own, and a number past the ceiling shows its sign', () => {
+    const message = (text: string) => parseCases(MEASURED(text), 'x.pplcase').diagnostics.map((d) => d.message).join();
+    expect(message('=')).not.toContain("'-'");
+    expect(message("- 'x'")).toBe("Expected a number after '-', but found 'x'.");
+    expect(message('-6.99999999999999999')).toContain("malformed number '-6.99999999999999999'");
+  });
+  it('a program takes no sign, as before: a quantity there is CQL\'s own', () => {
+    const program = (length: string) =>
+      compileText(`ppl 2\nlibrary X version '1'\nnonclinical\ndefinitions {\n  period "P"\n    starts on "Q"\n    lasts at most ${length}\n}\napplicability "In scope": true\n`, 'x.ppl').diagnostics.map((d) => d.code);
+    expect(program('-7 days')).toEqual(['CQL_RESERVED']);
+    expect(program('7 days')).not.toContain('CQL_RESERVED');
+  });
+
   it('a case that was read with an error is not written', () => {
     const [node] = read(`case "c"\n  program P version '1'\n${NONE}`, ['MISSING_CLAUSE']);
     expect(() => writeCase(node!)).toThrow(/read with an error/);
