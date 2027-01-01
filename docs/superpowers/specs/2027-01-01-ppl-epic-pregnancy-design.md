@@ -136,7 +136,7 @@ It reads and stores what Epic says, and works nothing out.
 - **R-PREG-13** New record types, each naming its pregnancy as Epic states it: the due date the clinic chose, every other due date, the last period, and the birth or other end with its date and the length of the pregnancy. A visit's link is kept with it.
 - **R-PREG-14** The clinic's type codes are a required setting with no default. If it is missing or a request fails, the read has a gap and items that need it are unknown.
 - **R-PREG-15** A cancelled entry is a deleted one and is left out, with its due dates. A due date of a pregnancy in progress is documented to have the status `preliminary`. For this type that means "current" and not "not final yet", so the doubt of R-EPIC-24 does not apply to it.
-- **R-PREG-16** How a pregnancy ended is not a field and is never shown. *That is the default. Since 2027-01-01 a plan may name it, and the owner has decided who may see it ([FLEX](2027-01-01-ppl-plan-defaults-design.md) section 8, card P6.23).* It remains in the stored whole record (EPIC decision 1). Who may see it is part of the access decision that must come before any real record is stored.
+- **R-PREG-16** How a pregnancy ended is not a field and is never shown. *That is the default. Since 2027-01-01 a plan may name it, and the owner has decided who may see it ([FLEX](2027-01-01-ppl-plan-defaults-design.md) section 8, card P6.23).* Prism holds such a record only when a care plan asks for it (EPIC section 5.1). Then it is in the stored text, which is kept whole. Who may see it is part of the access decision that must come before any real record is stored.
 
 | Design | Fit |
 |---|---|

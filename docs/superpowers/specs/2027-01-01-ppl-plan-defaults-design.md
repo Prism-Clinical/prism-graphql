@@ -1,6 +1,6 @@
 # Every clinical choice is a default that a care plan can change
 
-Date: 2027-01-01. Status: **the principle is the owner's (section 1). Sections 3 to 8 apply it to choices 2 to 7 of the review of fixed choices, and have cards. The list of what stays fixed (section 2) was approved by the owner the same day. On that day the owner also decided that the care plan says what happens when records disagree (section 9), and who may see how a pregnancy ended (section 8). Three privacy questions of section 8.3 are with the owner. No lawyer is needed yet; the legal questions there wait until before real patient data. Nothing is built.** Branch `docs/ppl-plan-defaults`, on top of `docs/ppl-results-in-words` at 40e92102. Short name: FLEX. Rules: R-FLEX.
+Date: 2027-01-01. Status: **the principle is the owner's (section 1). Sections 3 to 8 apply it to choices 2 to 7 of the review of fixed choices, and have cards. The list of what stays fixed (section 2) was approved by the owner the same day. On that day the owner also decided that the care plan says what happens when records disagree (section 9), and who may see how a pregnancy ended (section 8). Two privacy questions of section 8.3 are with the owner. No lawyer is needed yet; the legal questions there wait until before real patient data. Nothing is built.** Branch `docs/ppl-plan-defaults`, on top of `docs/ppl-results-in-words` at 40e92102. Short name: FLEX. Rules: R-FLEX.
 
 **Verified** means run or read for this design. **Judgement** means my view. WORDS is [results in words](2027-01-01-ppl-results-in-words-design.md), EUSE [using Epic records](2027-01-01-ppl-epic-use-design.md), PREG [named timeframes](2027-01-01-ppl-epic-pregnancy-design.md), EPIC [full Epic records](2026-12-31-ppl-epic-full-records-design.md). Other short names are those of the [foundation plan](../plans/2026-12-24-ppl-foundation/phases-1-7.md). Every code list, word and number in an example is a placeholder for a clinician.
 
@@ -192,11 +192,18 @@ So the owner's answer holds as the default, and R-FLEX-19 is not an extra: in so
 
 The owner, 2027-01-01: "right now this is not production ready at all. Right? So it doesn't need a privacy lawyer yet, but we want to make sure we are building out an application that will be HIPAA compliant and compliant with any additional restrictions." So no lawyer is needed now, and the design must let the stricter state rules of section 8.2 be met. This sorting was made by somebody who is not a lawyer.
 
+**Answered by the owner on 2027-01-01.**
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | Is the outcome kept when no plan uses it? | No, and that is not a rule about pregnancy. Prism reads and keeps the records of every kind that a care plan asks for, and leaves the rest in Epic: "it's not a call that we need to make at all because the authorship will be asking for it. Not us." ([EPIC](2026-12-31-ppl-epic-full-records-design.md) section 5.1, cards P3.11d and P3.1h) |
+
+A record that a plan asks for is kept whole. So a plan that asks when a pregnancy ended, and not how, leaves the outcome in the encrypted text of that record. Nothing reads or shows it.
+
 **For the owner. Asked on 2027-01-01, not answered yet.**
 
 | # | Question | Recommended |
 |---|---|---|
-| 1 | Is the outcome kept when no plan uses it? It is today, by EPIC decision 1 (keep the whole record) | No. It is left out of the stored copy until a plan names it, and is then read from Epic. This narrows decision 1 for this one fact |
 | 2 | May a viewer in another state see it, or a result that rests on it? | Hidden by default. The viewer sees that something is withheld. The clinic can open it where the law allows |
 | 3 | What happens to saved results when the patient asks for a restriction, or the chart is corrected? | Restricted: hidden at once in every old result, and one locked copy shows what the provider saw. Corrected: the old result stays, marked as out of date |
 
@@ -228,7 +235,8 @@ These belong to the services and not to the language. Nothing is changed there n
 - A clinic's setting for a marked field: normal, restricted to named groups, closed to other states, or off. So the service knows the state of the clinic and of the viewer.
 - Whatever carries the mark is stored apart from the rest of a result, so that it can be closed or restricted by itself.
 - Only staff of the clinic can open a result.
-- If the owner agrees with the recommendations of section 8.3: the outcome is not in the stored copy of a chart unless a plan names it; what is withheld is shown as withheld; a restriction also hides what is in old results, and keeps one locked copy.
+- Today's clinical snapshots copy whole parts of a chart, whether or not a care plan asks for them. The rebuilt services read and keep only what the care plans ask for (EPIC section 5.1). Before a run they check that the read covers the plan, and read again if it does not.
+- If the owner agrees with the recommendations of section 8.3: what is withheld is shown as withheld; a restriction also hides what is in old results, and keeps one locked copy.
 - The outcome is in no log and no error message of any service.
 - Not about pregnancy, but for the same rebuild (card P3.15, 2027-01-01): save each record's stored-at time with the snapshot and send it back exactly as saved; never work it out again. A re-import or a migration makes a new snapshot. The engine refuses a snapshot sent again under the same ID with different dates.
 
