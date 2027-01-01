@@ -167,7 +167,8 @@ function queryLines(v: QueryView, out: string[]): void {
 
 // ---------- every record accounted for, and the chain behind a result (card P6.2, R-FIX-3, R-DL-6)
 
-const STATUS_WORDS = { used: 'used', contributedToUnknown: 'contributed to unknown' } as const;
+const STATUS_WORDS = { used: 'used', contributedToUnknown: 'contributed to unknown', notJudged: 'not judged, the item has an undecided part' } as const;
+const WITHDRAWAL_WORDS = { removed: 'withdrew its record', noEffect: 'had no effect', refused: 'refused, and the record is kept', inDoubt: 'left its record in doubt', notRead: 'not read' } as const;
 /** The lines of one evidence item: its records by status and reason, in one fixed order, each record once. */
 function accountLines(item: ItemAccounting): string[] {
   const label = (e: ItemAccounting['accounting'][number]) => (e.status === 'setAside' ? `set aside, ${ACCOUNT_REASONS[e.reason]}` : STATUS_WORDS[e.status]);
@@ -175,9 +176,13 @@ function accountLines(item: ItemAccounting): string[] {
   const groups = new Map<string, string[]>();
   for (const e of item.accounting) groups.set(label(e), [...(groups.get(label(e)) ?? []), `${ref(e.record)}${e.copies > 1 ? ` (sent ${e.copies} times)` : ''}`]);
   const out = order.filter((l) => groups.has(l)).map((l) => `${l}: ${groups.get(l)!.join(', ')}`);
-  if (item.accounting.length === 0 && item.unidentified.length === 0) out.push('no record was sent');
+  if (item.recordsNotRead > 0) out.push(`not read: the whole rule of this item is undecided, so none of the ${item.recordsNotRead} record(s) sent was read`);
+  else if (item.accounting.length === 0 && item.unidentified.length === 0) out.push('no record was sent');
   for (const u of item.unidentified) out.push(`not identified, so never read as "no": the record at place ${u.inputIndex + 1} of the input (${u.reason})`);
   for (const u of item.unrecognizedFields) out.push(`fields the record model does not know, kept and not read: ${ref(u.record)}: ${u.fields.map((f) => f.path).join(', ')}`);
+  // Every withdrawal that was sent, with what it did (card P6.2a). A refused one is shown here and changes nothing.
+  for (const w of item.withdrawals) out.push(`withdrawal ${w.withdrawal.source}/${w.withdrawal.id}: ${WITHDRAWAL_WORDS[w.outcome]}${w.reason === null ? '' : ` (${w.reason})`}`);
+  for (const u of item.unidentifiedWithdrawals) out.push(`withdrawal not identified: the one at place ${u.inputIndex + 1} of the input (${u.reason})`);
   return out;
 }
 
@@ -245,7 +250,7 @@ function dateLine(record: AnyRecord): string {
   return `${record.key.source}/${record.key.localId}@${record.revision}  ${own}${also(record.recorded, 'entered in the source', (v) => written(v as RecordDate | PartialDate))}${also(record.storedAt, 'stored by Prism', (v) => v as string)}`;
 }
 
-function render(programPath: string, scenarioPath: string, description: string | null, pkg: CompiledProgram, r: RawExecutionResult | RawPreviewResult, trace = true, routes: ReadonlyMap<string, RouteInfo> = new Map(), records: readonly AnyRecord[] = [], rejected: readonly RejectedItem[] = []): string {
+function render(programPath: string, scenarioPath: string, description: string | null, pkg: CompiledProgram, r: RawExecutionResult | RawPreviewResult, trace = true, routes: ReadonlyMap<string, RouteInfo> = new Map(), records: readonly AnyRecord[] = []): string {
   const out: string[] = [];
   const decls = pkg.declarations;
   out.push('PPL trial runner (experimental, nonclinical: not for patient care)');
@@ -305,8 +310,11 @@ function render(programPath: string, scenarioPath: string, description: string |
   }
   // What the source sent and no record could be made of (card P5.8b). Nothing that was sent goes unlisted, whether
   // or not an evidence item needed it; the queries above say where one kept a result unknown.
-  if (rejected.length > 0) out.push('', 'Rejected items (sent, and not readable as a record; each is listed once, never read as "no")');
-  for (const item of rejected) out.push(`  ${item.id}: ${item.reason.state === 'present' ? item.reason.value : item.reason.state === 'absent' ? 'no reason stated' : `the reason could not be read: ${item.reason.text}`}`);
+  if (r.rejectedItems.length > 0) out.push('', 'Rejected items (sent, and not readable as a record; each is listed once, never read as "no")');
+  for (const item of r.rejectedItems) {
+    const reason = item.reason === null ? 'no reason stated' : typeof item.reason === 'string' ? item.reason : `the reason could not be read: ${item.reason.unreadable}`;
+    out.push(`  ${item.id}: ${reason}${item.current ? '' : ' (not stated for this snapshot)'}`);
+  }
 
   if (trace) {
     out.push('', 'Chains (from each result to its rules, evidence, records and citations)');
@@ -427,7 +435,7 @@ function runText(a: Args, cwd: string): RunOutput {
       throw e;
     }
     if (a.json) return done(EXIT.evaluated, json(result));
-    const out = [render(a.program, `${a.scenario}  (case ${quote(node.name.value)})`, null, pkg, result, a.full, a.full && sources.has(a.program) ? routesOf(sources.get(a.program)!, a.program) : new Map(), patient.records.flatMap((written) => (written.built === null ? [] : [written.built])), patient.rejected.flatMap((written) => (written.built === null ? [] : [written.built]))).trimEnd()];
+    const out = [render(a.program, `${a.scenario}  (case ${quote(node.name.value)})`, null, pkg, result, a.full, a.full && sources.has(a.program) ? routesOf(sources.get(a.program)!, a.program) : new Map(), patient.records.flatMap((written) => (written.built === null ? [] : [written.built]))).trimEnd()];
     if (expects.length > 0) {
       // The comparison with the case's expect lines. It is shown, and does not change the exit code.
       const compared = runCase(node, pkg);

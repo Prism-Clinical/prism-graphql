@@ -271,7 +271,11 @@ describe('raw-input preview: partial query results, traces, identity and ownersh
     const records = [rev('r8'), REFUTING, SUPPORTING, rev('r4', { encounter: undefined })];
     const a = run(REF_HOLE, records);
     expect(run(REF_HOLE, [...records].reverse())).toEqual(a);
-    expect(run(REF_HOLE, [...records, { ...records[0] }])).toEqual(a);
+    // The same but for the accounting (card P6.2a): it counts r8, which was sent twice, as two records.
+    const twice = run(REF_HOLE, [...records, { ...records[0] }]);
+    const copyOf = (r: typeof a) => r.recordAccounting[0]!.accounting.map((e) => e.copies);
+    expect(copyOf(twice)).toEqual([1, 1, 1, 2]);
+    expect(JSON.parse(JSON.stringify(twice).replace('"copies":2', '"copies":1'))).toEqual(JSON.parse(JSON.stringify(a)));
     expect(Object.keys(criteria(a))).toEqual(['s1/r1', 's1/r2', 's1/r4', 's1/r8']);
   });
 
@@ -340,12 +344,23 @@ describe('raw-input preview: partial query results, traces, identity and ownersh
   it('18. no final evidence, Needs, acquisition or multi-query result is introduced', () => {
     for (const pkg of [WHOLE, EST_HOLE, BOTH_HOLES]) {
       const r = run(pkg, [SUPPORTING, REFUTING, rev('r4', { encounter: undefined })]);
-      expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'inspectable', 'markers', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'previewQuery', 'publication', 'query', 'queryAuthoring', 'recordAccounting', 'remainingScope', 'scope', 'snapshot', 'snapshotStatements', 'stagesRun', 'trace'].sort());
+      expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'inspectable', 'markers', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'previewQuery', 'publication', 'query', 'queryAuthoring', 'recordAccounting', 'rejectedItems', 'remainingScope', 'scope', 'snapshot', 'snapshotStatements', 'stagesRun', 'trace'].sort());
       expect([r.outcome, r.experimental, r.scope, r.mode, r.publication, r.snapshotStatements]).toEqual(['Executed', 'nonclinical-ppl-raw-input-preview-v0', 'one-query-program-preview-from-raw-records', 'preview', 'Blocked', 'ValidatedNotRead']);
       const text = JSON.stringify(r);
       for (const f of ['evidence', 'queryEvidence', 'needs', 'possibleClasses', 'classification', 'attribution', 'materiality', 'provenance"']) expect(text).not.toContain(`"${f}${f.endsWith('"') ? '' : '"'}`);
       expect(r.notRun).toEqual(expect.arrayContaining(['S6', 'QueryEvidence', 'Needs', 'Acquisition', 'MultiQuery']));
       expect(r.remainingScope).toMatch(/Programs with zero queries, Needs and acquisition are not executed/);
     }
+  });
+  it('P6.2a: an item with an undecided criterion accounts for every record, and one whose whole rule is undecided says that none was read', () => {
+    const records = [SUPPORTING, rev('r5', {}, 's9'), rev('r6', { subject: 'P2' }), rev('r7', { episode: 'E0' })];
+    const lines = (pkg: PreviewPackage) => {
+      const item = run(pkg, records).recordAccounting[0]!;
+      return [item.recordsNotRead, ...item.accounting.map((e) => `${e.record.revision.source}/${e.record.revision.localId}: ${e.status}${e.reason === null ? '' : ` (${e.reason})`}`)];
+    };
+    // Nothing is "used" and nothing "contributed to unknown": an undecided part is not patient uncertainty.
+    expect(lines(EST_HOLE)).toEqual([0, 's1/r1: notJudged', 's1/r6: setAside (otherTypeOrPatient)', 's1/r7: setAside (wrongEpisode)', 's9/r5: setAside (sourceNotDeclared)']);
+    expect(lines(WHOLE)).toEqual([4]);
+    expect(run(EST_HOLE, records).rejectedItems).toEqual([]);
   });
 });

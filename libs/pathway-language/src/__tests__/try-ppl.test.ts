@@ -563,6 +563,17 @@ describe('try:ppl prints every record of each evidence item, and --full the chai
     ]);
     expect(tryPpl('--program', PROGRAM, '--scenario', file).stdout).not.toContain('Record dates');
   });
+  it('P6.2a: a refused withdrawal and a rejected item for another snapshot are printed from the result', () => {
+    const clerk = "  retraction Tuple { id: 'x1', source: 's1', localId: 'r1', target: Tuple { source: 's1', localId: 'r1', revision: '1' }, author: Tuple { actor: 'clerk', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 's1:x1' } }\n";
+    const then = "  rejected Tuple { id: 'rej-then', appliesTo: 'snap-0', reason: 'UnparseableItem', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's-elsewhere' } }\n";
+    const file = write('w.pplcase', head('"schematic.demo-finding"', "'s1', 's2'").replace('failures none retractions none rejected none', 'failures none') + record('s1', 'r1', 'Denied') + clerk + then);
+    const r = tryPpl('--program', PROGRAM, '--scenario', file);
+    expect(r.stderr).toBe('');
+    expect(r.stdout).toContain('f.demo  False');
+    expect(section(r.stdout, 'Records, for each evidence item')).toEqual(['  q.demo', '    used: s1/r1@1', '    withdrawal s1/x1: refused, and the record is kept (Unauthorized)']);
+    expect(section(r.stdout, 'Rejected items (')).toEqual(['  rej-then: UnparseableItem (not stated for this snapshot)']);
+  });
+
   describe("policy version '1': records that disagree (card P6.3, SPEC R-FIX-4, T13)", () => {
     const one = () => write('one.ppl', readFileSync(PROGRAM, 'utf8').replace("policy 'explicit-assertion' version '0'", "policy 'explicit-assertion' version '1'"));
     const shown = (program: string, name: string, ...records: string[]) => {
