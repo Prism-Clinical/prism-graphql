@@ -1,6 +1,6 @@
 # Which pregnancy an Epic record belongs to
 
-Date: 2027-01-01. Status: **proposed. Waits for the owner's approval; nothing is built and no card is written.** Branch `docs/ppl-epic-pregnancy`, on top of `docs/ppl-epic-use` at d5b858ca. Short name: PREG. Rules: R-PREG.
+Date: 2027-01-01. Status: **proposed. The owner has decided 2 and 3 of section 10, on 2027-01-01. Decisions 1, 4, 5, 6 and 7 are open. Nothing is built and no card is written.** Branch `docs/ppl-epic-pregnancy`, on top of `docs/ppl-epic-use`. Short name: PREG. Rules: R-PREG.
 
 **Verified** means run or read for this design. **Documented** means Epic's own published description says so, and nobody has seen it in data. **Judgement** means my view. Other short names are those of the [foundation plan](../plans/2026-12-24-ppl-foundation/phases-1-7.md); EPIC is the [full Epic records design](2026-12-31-ppl-epic-full-records-design.md), EUSE the [use of Epic records](2027-01-01-ppl-epic-use-design.md). All patients are invented. Nothing here is clinical advice.
 
@@ -8,11 +8,11 @@ Date: 2027-01-01. Status: **proposed. Waits for the owner's approval; nothing is
 
 - A care plan about a pregnancy must not count a culture from the last one. Today every Epic record gives "unknown" under `admit episode same`, because it names no pregnancy.
 - **Epic knows more than EPIC section 9 assumed.** Its documentation describes a record for each pregnancy, and due dates and births that name theirs. A lab result names only its visit, and the visit may name a pregnancy.
-- **The proposal in one sentence:** Prism works out the first day and the end of each pregnancy on file, the record's own date decides which one it falls in, and the provider is asked when that is not certain.
+- **The proposal in one sentence:** Prism works out the first day of each pregnancy on file, the record's own date decides which one it falls in, and the provider is asked when that is not certain.
 - Nothing is written into the record, no date is invented, and no new word is needed in the language. `episode same` and `episode earlier` start to work on Epic records.
 - **None of it has been tried on data.** Epic's test patients have no pregnancies (section 9).
 
-Six decisions are for the owner (section 10). None waits for a clinician. Three points that are really clinical are marked in section 8, each with a safe choice meanwhile.
+Seven decisions are for the owner (section 10), of which two are made. None waits for a clinician. Three points that are really clinical are marked in section 8, each with a safe choice meanwhile.
 
 ## 2. What it does for one patient
 
@@ -22,11 +22,12 @@ The plan runs on 2027-01-01. Her due date is 2027-04-20, so the pregnancy's firs
 |---|---|---|---|
 | 2026-12-10 | Counts | Set aside | In this pregnancy |
 | 2026-08-20 | Counts | Set aside | In this pregnancy, though before Epic's entry was opened |
-| 2025-05-06 | Set aside | Set aside | Between the two |
-| 2024-04-20 | Set aside | Set aside | After the earlier birth |
+| 2025-05-06 | Set aside | Counts | 14 months after the earlier birth. **Rests on decision 7, which is open** |
+| 2024-03-17 | Set aside | Counts | A week after the earlier birth (decision 3) |
 | 2024-02-12 | Set aside | Counts | In the earlier pregnancy |
-| `2026-07` | In doubt | Set aside | The month began before the first day |
-| `2024` | Set aside | In doubt | The year holds the birth |
+| 2023-03-01 | Set aside | Set aside | Before the first pregnancy on file |
+| `2026-07` | In doubt | In doubt | The month holds the first day of this pregnancy |
+| `2023` | Set aside | In doubt | The year holds the first day of the earlier one |
 | None | In doubt | In doubt | Any day is possible |
 
 **Verified** by [`epic-pregnancy-check.mjs`](../records/pathway-language/foundation/epic-pregnancy-check.mjs). "In doubt" goes to the provider only if it could change this patient's result (section 6).
@@ -70,15 +71,15 @@ Two things follow.
 | **B. The service gives the run a list of pregnancies, and the engine places the records** (recommended; my call) | One place, printed with the result, worked out again in each run | The run context gains a list |
 | C. A new clause for authors | Each item could differ | A new word for what `episode same` already means |
 
-- **R-PREG-1** The run context has a list of episodes in place of the one date `episodeStarted` (TIME R-HIST-3). Each has its identity, its first day and its end. A first day or an end may be a date, or a first and last possible day. An end may also be "none yet". The engine is not told that they are pregnancies. It holds no rule and no number about pregnancy.
+- **R-PREG-1** The run context has a list of episodes in place of the one date `episodeStarted` (TIME R-HIST-3). Each has its identity and its first day, which may be a date, or a first and last possible day. It lasts until the day before the next one's first day. The day of the birth is listed beside it, to be shown. The engine is not told that they are pregnancies. It holds no rule and no number about pregnancy.
 - **R-PREG-2** A record that names its episode is used as it says. A record that names none is placed by its `observed` date and this list. The record itself does not change. `recorded` and `storedAt` are never used for it (SPEC R-REC-6).
 - **R-PREG-3** With no list, everything works as today. So every existing program and test keeps its result.
-- **R-PREG-4** Under `episode same` a record counts from the first day of the run's pregnancy on, and up to the day before the next pregnancy's first day if there is one.
-- **R-PREG-5** Under `episode earlier` a record counts if it falls in an earlier pregnancy, from its first day to its end, both included. One between pregnancies is set aside as "not in a pregnancy on file". The rules of TIME section 4 then apply to each pregnancy by itself. This also closes the gap named there, where a culture from an ordinary visit between two pregnancies would have counted.
-- **R-PREG-6** A date that is missing, or only a year or month, is tried on every day it could be, and so are the possible first days and ends. If every one gives the same outcome for the item, that is the outcome (VOCAB R-TIME-8, DATES R-PDATE-5, now also for `episode same`). Otherwise the record is in doubt (section 6).
-- **R-PREG-7** A visit contradicts the date when it is linked to one or more pregnancies and the record's date is certainly outside all of them, counted as in R-PREG-4. The record is then in doubt, with the reason "its visit belongs to another pregnancy". A visit with no link contradicts nothing. The price is a needless question now and then, as for a lab ordered at a visit after one birth and taken in the next pregnancy.
+- **R-PREG-4** A record belongs to a pregnancy from its first day on, care after the birth included, up to the day before the next pregnancy's first day if there is one. Under `episode same` a record counts if it belongs to the run's pregnancy.
+- **R-PREG-5** Under `episode earlier` a record counts if it belongs to a pregnancy before the run's. One from before the first pregnancy on file is set aside as "not in or after a pregnancy on file". The rules of TIME section 4 then apply to each pregnancy by itself, with the care that followed it. The result says how long after the birth a record is: "14 months after the birth of 10 March 2024".
+- **R-PREG-6** A date that is missing, or only a year or month, is tried on every day it could be, and so are the possible first days. If every one gives the same outcome for the item, that is the outcome (VOCAB R-TIME-8, DATES R-PDATE-5, now also for `episode same`). Otherwise the record is in doubt (section 6).
+- **R-PREG-7** A visit contradicts the date when it is linked to one or more pregnancies and the record's date is certainly outside all of them, by R-PREG-4. The record is then in doubt, with the reason "its visit belongs to another pregnancy". A visit with no link contradicts nothing. The price is a needless question now and then, as for a lab ordered at a visit after one birth and taken in the next pregnancy.
 
-## 5. The first day and the end
+## 5. The first day, and care after a birth
 
 ### 5.1 The first day
 
@@ -86,10 +87,16 @@ Two things follow.
 |---|---|---|
 | A. Epic's start date | Always there | Weeks too late |
 | B. The first day of the last period | The usual meaning | Often unknown, and replaced when an ultrasound moves the due date |
-| **C. 40 weeks before the main due date** (recommended) | It is day 0 of the gestational age that the care plan shows, so the two can never differ. ACOG defines the due date as 280 days after that day | The first two weeks are before conception (section 8) |
+| **C. 40 weeks before the due date the clinic chose, and B only if there is none** (decided by the owner, 2027-01-01) | It is day 0 of the gestational age that the care plan shows, so the two can never differ. ACOG defines the due date as 280 days after that day | The first two weeks are before conception (section 8) |
 
-- **R-PREG-8** The first day is the main due date less 280 days. For a pregnancy that has ended and has a recorded gestational age, it is the end less that age. The Epic service works it out, and the result prints the first day and what it came from. *(The 280 days is the definition of a due date, not a limit that a plan may choose. TIME R-DUE-1 writes the same 40 weeks in the plan.)*
-- **R-PREG-9** With no due date, the first day is not known, but it was no later than the day Epic's entry was opened. So records from that day on count, older ones are in doubt, and anything up to the end of an earlier pregnancy is certainly not in this one. *(Judgement: it takes for granted that nobody opens an entry before the pregnancy.)*
+- **R-PREG-8** The first day comes from the first of these that is on file (owner, 2027-01-01):
+  1. the due date the clinic chose, less 280 days;
+  2. the first day of the last period;
+  3. neither: the provider is asked.
+
+  The due date goes first because the clinic may have corrected it after an ultrasound, and then the last period is the one that is off. The Epic service works it out, and the result prints the first day and what it came from. *(The 280 days is the definition of a due date, not a limit that a plan may choose. TIME R-DUE-1 writes the same 40 weeks in the plan.)*
+- For a pregnancy that has ended and has no due date on file, the end less its recorded gestational age is used before the last period. *(Judgement. This detail goes to the owner with decision 6: that age already holds the clinic's own correction, which is the reason given for the order.)*
+- **R-PREG-9** While the first day is not known, it was no later than the day Epic's entry was opened. So records from that day on count, older ones are in doubt, and anything up to the birth of an earlier pregnancy is certainly not in this one. *(Judgement: it takes for granted that nobody opens an entry before the pregnancy.)*
 
 ### 5.2 Which due date
 
@@ -98,19 +105,24 @@ Two things follow.
 | **A. The one the clinic marked as the main one in Epic** (recommended) | The clinic has already settled it. No second question | Rests on a mark that nobody has seen in data |
 | B. Ask the provider whenever two due dates differ | Nothing taken for granted | Differing due dates are normal after an ultrasound, so it would ask about most patients |
 
-- **R-PREG-10** The main due date is used for the first day and for the gestational age. The others are shown beside it. If there are several and none is marked, the provider is asked. One that is there alone is used.
+- **R-PREG-10** The main due date is used for the first day and for the gestational age. The others are shown beside it. One that is there alone is used. If there are several and none is marked, no due date was chosen: the first day then comes from the last period (R-PREG-8), and the provider is asked for the due date when a plan needs the gestational age. *(This detail goes to the owner with decision 6.)*
 - **R-PREG-11** One due date for one run. If a provider supplies or changes it (TIME R-DUE-4), the first day is worked out again from it. A new due date in Epic does the same at the next run. The result shows which records moved in or out because of it.
 
-### 5.3 The end
+### 5.3 Care after a birth
+
+**Decided by the owner on 2027-01-01 (decision 3).** Care after a birth belongs to that pregnancy, and in the next pregnancy it also counts as history from an earlier one. The example put to the owner was a high blood pressure on 17 March 2024, a week after a birth on 10 March. The owner's words: "Yes count it as history". The draft had recommended leaving it out of the history.
+
+So one rule now serves both uses, and a finding such as preeclampsia five days after a birth is no longer lost. It raises one new question: **until when does care after a birth count as history?**
 
 | Option | For | Against |
 |---|---|---|
-| A. The birth, for everything | Simple | A plan for the weeks after birth could not see that care |
-| B. A number of weeks after birth | Matches how clinics speak | The number is clinical, and it cuts off at one day |
-| **C. For "this pregnancy", no end until the next one starts. For "an earlier pregnancy", the birth** (recommended) | No number. Each use errs on the careful side | The same record after a birth counts for one and not the other |
+| **A. Until the next pregnancy starts** (recommended, decision 7) | One rule, no number. The birth date, which is often only a year, cannot put a record in doubt | A culture from an ordinary visit 14 months after the birth also counts as history |
+| B. A number of weeks after the birth, the same for every care plan | Matches how clinics speak | A clinical number, and a rule for all plans where each fact may need its own |
+| C. Each care plan may write a limit after the birth, for each fact | The author decides, fact by fact | A new clause in the language. It can be added later to A without changing what is stored |
+| D. Until the clinic closes the pregnancy in Epic | The clinic's own act, no number | One closed on the day of birth would leave out the reading of 17 March |
 
-- **R-PREG-12** The end is the date of the birth or other outcome. If Epic has none, the day the entry was closed is the last possible end, and the first day is the earliest possible one. If it was never closed either, every later day is possible until the next pregnancy's first day.
-- A finding made after an earlier birth, such as preeclampsia five days later, is not counted by `episode earlier`. That gives "unknown", never "no". For a diagnosis whose code is itself about pregnancy, the author writes `episode any`.
+- **What A costs.** TIME section 4 warned that a culture from an ordinary visit between two pregnancies would count as "colonization in previous pregnancy". The draft closed that gap, and A opens it again. It can give a "yes" that is too wide, never a wrong "no" (TIME R-HIST-5). The result shows how long after the birth each record is, so that the provider can see it. C is the repair if a care plan needs one.
+- **R-PREG-12** The birth or other end is kept with its date as Epic has it. It is shown, and used in R-PREG-8, R-PREG-9 and R-PREG-13. It does not decide where a record belongs.
 - A plan for the time after birth limits itself with `current within` or a limit since the birth, as it must today.
 
 ## 6. The run's pregnancy, and records in doubt
@@ -154,8 +166,10 @@ Problems will ask most. In the sandbox check, 53 of 72 problems had no start dat
 | EUSE section 2, `episode any` | Unchanged. A provider's answer now has a pregnancy to belong to (R-EUSE-2) whenever one is known |
 | EUSE decision 5, gestational age | Epic is documented to send a due date for a pregnancy in progress, and a gestational age only for one that has ended. So a plan on Epic uses `reaches 40 weeks on dueDate` (TIME section 5), not `advances daily`. `use agreed` is enough, because there is one main due date |
 | TIME R-HIST-3 | **Changed:** one start date becomes a list (R-PREG-1) |
-| TIME section 4, `earlier` | Kept. The clinician's view can now say "in an earlier pregnancy on file", because the service supplies only pregnancies |
+| TIME section 4, `earlier` | Kept. The clinician's view says "in an earlier pregnancy or after it, before this one". It must not say "in an earlier pregnancy" alone |
+| TIME R-HIST-2 | Fits decision 3: it already admits any record of another episode from before the present one |
 | EPIC R-EPIC-18 and section 9 | The record still names no pregnancy. "Epic's records do not say" holds for labs, vital signs and problems, and not for due dates, births and visits |
+| SHAPE open question 4, "once in an episode" | Not decided here. If it is answered as recommended there, "once" would hold for the pregnancy and the care after it, until the next one starts |
 | DATES decision 4 | Kept. "In no pregnancy" is not a date, and no gestational age is worked out from it |
 
 ## 8. Points that are really clinical
@@ -163,12 +177,12 @@ Problems will ask most. In the sandbox check, 53 of 72 problems had no start dat
 None holds anything up. Each can change later in one place.
 
 1. **Do the two weeks before conception count as the pregnancy?** Meanwhile yes, as gestational age does. This is part of K31 in the [clinician's list](https://claude.ai/artifact/AJE7X98E6Fi2w2pJFB1XbC).
-2. **Does care after birth belong to the pregnancy, and for how long?** Meanwhile yes, with no end (TIME section 10, question 2).
+2. **For which facts from an earlier pregnancy is care after the birth too late to count, and from when?** Meanwhile all of it counts, if decision 7 is taken as recommended (TIME section 10, questions 2 and 3).
 3. **Is there a longest length after which a record is surely from before a pregnancy?** It matters for an old pregnancy with no gestational age on file, where every older record is in doubt. Meanwhile there is no such number, and the provider is asked.
 
 ## 9. Checks made, and what is untested
 
-- **Verified:** the table in section 2, and that placing a record by first and last possible day never gave a certain answer that trying every day contradicts (20,000 random pairs of a record and a pregnancy). The contradiction rule (R-PREG-7) and overlaps (R-PREG-14) were not modeled.
+- **Verified:** the table in section 2, and that placing a record by first and last possible day gives the same answer as trying every day (20,000 random pairs of a record and a pregnancy). The contradiction rule (R-PREG-7) and overlaps (R-PREG-14) were not modeled.
 - **Verified:** Epic's test system lists read and search for episodes of care, and search of visits by episode. No search was made.
 - **Untested, because no test patient has a pregnancy:** everything marked Documented in section 3. In particular:
   1. whether the main due date can be told apart by `derivedFrom`;
@@ -176,17 +190,19 @@ None holds anything up. Each can change later in one place.
   3. how many visits are linked to a pregnancy, and how many wrongly;
   4. whether earlier pregnancies entered as history have a date and a gestational age;
   5. whether history entries have a type code of their own;
-  6. whether Prism's Epic app is allowed to read episodes and obstetric records.
-- These six can be checked on a clinic's own test system with one invented pregnant patient. **That check should come before the service part is built.** The engine part does not depend on it.
+  6. whether the last period can be found when there is no due date. Epic describes it as part of a due-date record;
+  7. whether Prism's Epic app is allowed to read episodes and obstetric records.
+- These seven can be checked on a clinic's own test system with one invented pregnant patient. **That check should come before the service part is built.** The engine part does not depend on it.
 
 ## 10. Decisions for the owner
 
 1. **Does the record's date decide, with the visit's link only as a check?** Recommended: yes. Example: a culture taken on 20 August at an urgent-care visit that nobody linked to the pregnancy still counts.
-2. **Is the first day 40 weeks before the due date the clinic chose in Epic, and not the day Epic's entry was opened?** Recommended: yes. Example: due 20 April 2027, so a culture from 20 August 2026 counts, though the entry was opened on 8 September.
-3. **Does care after a birth count as "this pregnancy", but not as "an earlier pregnancy"?** Recommended: yes. Example: a blood pressure a week after the birth counts for the plan she is on now. Two years later, in her next pregnancy, it does not count as something from an earlier pregnancy.
+2. **Where does a pregnancy start?** **Decided 2027-01-01:** 40 weeks before the due date the clinic chose; if there is none, on the first day of the last period; if neither is on file, the provider is asked. Example: due 20 April 2027, so a culture from 20 August 2026 counts, though Epic's entry was opened on 8 September.
+3. **Does care after a birth count?** **Decided 2027-01-01:** yes, as part of that pregnancy, and as history in the next one. This is not what the draft recommended (section 5.3).
 4. **Does Prism pick the pregnancy only when a single one is possible, and otherwise ask?** Recommended: yes. Example: an entry from 2024 that nobody closed is the only one on file. Its due date has passed, so the provider is asked.
 5. **May a provider say which pregnancy a record belongs to, without knowing the date?** Recommended: yes, asked only when it matters. Example: a diagnosis with no date, which the provider knows was made in this pregnancy.
 6. **If Epic marks one due date as the main one, is that one used without asking?** Recommended: yes, with the others shown. Example: 14 April by last period and 20 April by ultrasound, and the clinic chose 20 April.
+7. **New, from decision 3: does care after a birth count as history until the next pregnancy starts?** Recommended: yes, with the time since the birth shown, and a limit that a care plan can write added later if one needs it. Example: a culture from an ordinary visit on 6 May 2025, 14 months after the birth, then counts as history in the pregnancy of 2026.
 
 ## 11. If approved
 
@@ -197,7 +213,7 @@ Cards, in this order. None is written.
 | P3.1, P3.3, P3.10, changed | The list of episodes in the run and in a case file, in place of `episodeStarted` | As now |
 | Placing by date | R-PREG-2 to 7, for `same` and `earlier` | P6.7b, and the slice for earlier episodes |
 | The provider places a record | R-PREG-15, 16 | P6.7d, P6.7e |
-| Check on a clinic's test system | The six points of section 9 | Access to one |
+| Check on a clinic's test system | The seven points of section 9 | Access to one |
 | Epic pregnancies read | R-PREG-8 to 12 and 17 to 20 | The check; P3.1e, P3.11b |
 | The run's pregnancy | R-PREG-13, 14 | Epic pregnancies read |
 
