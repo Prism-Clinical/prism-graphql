@@ -31,6 +31,7 @@ import {
   type RecordInput,
   type UnreadValue,
 } from '../../index';
+import { idHash } from '../../identity/encode';
 import { rawInput } from '../../record/bridge';
 import { detach } from '../../compile/registry';
 import { canonicalJson, oldRecord, oldStatement, payloadIdentity, readChoice, readCodes, retainedPayload } from '../../s1/payload';
@@ -224,6 +225,20 @@ describe('structures and numbers', () => {
       JSON.stringify(s1Of(buildRecord(typedRecord(BASE)), buildRecord({ ...typedRecord(BASE), revision: '2', ...change })).keys[0]!.activeDefects);
     expect(reasons({ supersedes: number })).toEqual(reasons({ supersedes: malformed([]) }));
     expect(reasons({ supersedes: number })).not.toEqual(reasons({ supersedes: malformed({ members: {} }) }));
+  });
+  it.each([['1e21', 1e21], ['0.0000001', 1e-7]] as const)('a JSON record and a typed one that hold %s are one record, and its text has the normal form', (number, json) => {
+    const typedOne = buildRecord({ ...typedRecord(BASE), assertion: malformed({ number }) });
+    for (const pair of [[{ ...BASE, assertion: json } as never, typedOne], [typedOne, { ...BASE, assertion: json } as never]] as const) {
+      const variants = s1Of(...pair).keys[0]!.revisions[0]!.variants;
+      expect(variants.map((v) => v.occurrences.length)).toEqual([2]);
+      expect(variants[0]!.canonicalPayload).toContain(`{"assertion":${number},`);
+    }
+  });
+  it('what is hashed is the payload under the scheme of its kind', () => {
+    const hashed = { key: { members: { source: 's1', localId: 'r1' } } };
+    const given = { id: 't1', key: { source: 's1', localId: 'r1' } };
+    expect(payloadIdentity(given, 'retraction').digest).toBe(idHash({ scheme: 'ppl-retraction-payload/1', payload: hashed }));
+    expect(payloadIdentity({ assertion: 7 }, 'revision').digest).toBe(idHash({ scheme: 'ppl-record-payload/1', payload: { assertion: { number: '7' } } }));
   });
   it('a member of a raw record that is undefined is a missing one', () => {
     const { assertion: _left, ...without } = BASE;
