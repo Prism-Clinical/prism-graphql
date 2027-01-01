@@ -1,6 +1,6 @@
 # Which pregnancy an Epic record belongs to
 
-Date: 2027-01-01. Status: **proposed. The owner has decided 1 to 5 of section 10, on 2027-01-01. Decisions 6, 7 and 8 are open. Nothing is built and no card is written.** Branch `docs/ppl-epic-pregnancy`, on top of `docs/ppl-epic-use`. Short name: PREG. Rules: R-PREG.
+Date: 2027-01-01. Status: **proposed. The owner has decided 1 to 6 of section 10, on 2027-01-01. Decisions 7, 8 and 9 are open. Nothing is built and no card is written.** Branch `docs/ppl-epic-pregnancy`, on top of `docs/ppl-epic-use`. Short name: PREG. Rules: R-PREG.
 
 **Verified** means run or read for this design. **Documented** means Epic's own published description says so, and nobody has seen it in data. **Judgement** means my view. Other short names are those of the [foundation plan](../plans/2026-12-24-ppl-foundation/phases-1-7.md); EPIC is the [full Epic records design](2026-12-31-ppl-epic-full-records-design.md), EUSE the [use of Epic records](2027-01-01-ppl-epic-use-design.md). All patients are invented. Nothing here is clinical advice.
 
@@ -12,7 +12,7 @@ Date: 2027-01-01. Status: **proposed. The owner has decided 1 to 5 of section 10
 - Nothing is written into the record, no date is invented, and no new word is needed in the language. `episode same` and `episode earlier` start to work on Epic records.
 - **None of it has been tried on data.** Epic's test patients have no pregnancies (section 9).
 
-Eight decisions are for the owner (section 10), of which five are made. None waits for a clinician. Three points that are really clinical are marked in section 8, each with a safe choice meanwhile.
+Nine decisions are for the owner (section 10), of which six are made. None waits for a clinician. Three points that are really clinical are marked in section 8, each with a safe choice meanwhile.
 
 ## 2. What it does for one patient
 
@@ -95,17 +95,17 @@ Two things follow.
   3. neither: the provider is asked.
 
   The due date goes first because the clinic may have corrected it after an ultrasound, and then the last period is the one that is off. The Epic service works it out, and the result prints the first day and what it came from. *(The 280 days is the definition of a due date, not a limit that a plan may choose. TIME R-DUE-1 writes the same 40 weeks in the plan.)*
-- For a pregnancy that has ended and has no due date on file, the end less its recorded gestational age is used before the last period. *(Judgement. This detail goes to the owner with decision 6: that age already holds the clinic's own correction, which is the reason given for the order.)*
+- For a pregnancy that has ended and has no due date on file, the end less its recorded gestational age is used before the last period. *(Judgement. Proposed, decision 9: that age already holds the clinic's own correction, which is the reason given for the order.)*
 - **R-PREG-9** While the first day is not known, it was no later than the day Epic's entry was opened. So records from that day on count, older ones are in doubt, and anything up to the birth of an earlier pregnancy is certainly not in this one. Nor is anything from more than 44 weeks before the run (R-PREG-13). *(Judgement: it takes for granted that nobody opens an entry before the pregnancy.)*
 
 ### 5.2 Which due date
 
 | Option | For | Against |
 |---|---|---|
-| **A. The one the clinic marked as the main one in Epic** (recommended) | The clinic has already settled it. No second question | Rests on a mark that nobody has seen in data |
+| **A. The one the clinic marked as the main one in Epic** (decided by the owner, 2027-01-01) | The clinic has already settled it. No second question | Rests on a mark that nobody has seen in data |
 | B. Ask the provider whenever two due dates differ | Nothing taken for granted | Differing due dates are normal after an ultrasound, so it would ask about most patients |
 
-- **R-PREG-10** The main due date is used for the first day and for the gestational age. The others are shown beside it. One that is there alone is used. If there are several and none is marked, no due date was chosen: the first day then comes from the last period (R-PREG-8), and the provider is asked for the due date when a plan needs the gestational age. *(This detail goes to the owner with decision 6.)*
+- **R-PREG-10** The main due date is used for the first day and for the gestational age. The others are shown beside it. One that is there alone is used. If there are several and none is marked, nobody has settled it: the provider is asked which one to use. Until then the first day is a span, from the earliest due date less 280 days to the latest less 280, and the gestational age is not known. *(Proposed, decision 9. An earlier draft used the last period here.)*
 - **R-PREG-11** One due date for one run. If a provider supplies or changes it (TIME R-DUE-4), the first day is worked out again from it. A new due date in Epic does the same at the next run. The result shows which records moved in or out because of it.
 
 ### 5.3 Care after a birth
@@ -235,9 +235,12 @@ None holds anything up. Each can change later in one place.
 3. **Does care after a birth count?** **Decided 2027-01-01:** yes, as part of that pregnancy, and as history in the next one. This is not what the draft recommended (section 5.3).
 4. **Which pregnancy is the present one?** **Decided 2027-01-01:** only one whose dates fit today, about nine months either way. If none fits, Prism uses a conditional one or asks the provider. Example: an entry from 2024 that nobody closed is never the present one.
 5. **May a provider say which pregnancy a record belongs to, without knowing the date?** **Decided 2027-01-01:** yes, asked only when it matters. Example: gestational diabetes with no date, which the provider knows was in this pregnancy. The date stays blank.
-6. **If Epic marks one due date as the main one, is that one used without asking?** Recommended: yes, with the others shown. Example: 14 April by last period and 20 April by ultrasound, and the clinic chose 20 April.
+6. **If Epic marks one due date as the main one, is that one used without asking?** **Decided 2027-01-01:** yes ("Trust the clinic's choice"), with the others shown. Example: 14 April by last period and 20 April by ultrasound, and the clinic chose 20 April.
 7. **New, from decision 3: does care after a birth count as history until the next pregnancy starts?** Recommended: yes, with the time since the birth shown, and a limit that a care plan can write added later if one needs it. Example: a culture from an ordinary visit on 6 May 2025, 14 months after the birth, then counts as history in the pregnancy of 2026.
 8. **New, from decision 4: how does a conditional pregnancy work?** Recommended: Prism starts one when a provider opens a pregnancy care plan and nothing on file fits. Until it is confirmed, the plan uses only what is certain for every possible start, and nothing that rests on it can be accepted. The example is in section 6.2.
+9. **Two details of decisions 2 and 6.**
+   - *Several due dates and none chosen: is the provider asked?* Recommended: yes, and not the last period, which the order of decision 2 would give. Example: 14 April and 20 April, and no mark.
+   - *An ended pregnancy with no due date, but with its length at birth on file: is the first day counted back from the birth, before the last period is used?* Recommended: yes. Example: a birth on 10 March 2024 at 39 weeks 0 days gives 11 June 2023.
 
 ## 11. If approved
 
