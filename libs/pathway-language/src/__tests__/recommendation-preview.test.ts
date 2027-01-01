@@ -27,6 +27,7 @@ import { run as tryPpl, EXIT } from '../try/try-ppl';
 import { scenarioInput } from '../try/try-ppl';
 import { after, demo, location, rDemo, undecided, type Clauses, type Demo } from './support/programs';
 import { CTX, evidence, rev, snap, source as text, type J, type Rule } from './support/s6-records';
+import { executeTyped, previewTyped } from './support/typed-records';
 
 const ROOT = join(__dirname, '../..');
 const PA = join(ROOT, '../../docs/superpowers/records/pathway-language/provider-assessment-loop');
@@ -73,7 +74,7 @@ function normal(src: string): CompiledPackage {
 }
 const SCENARIOS = ['affirmed', 'conflicting', 'corrected', 'denied', 'missing', 'other-encounter', 'other-episode', 'patient-report', 'retracted'];
 const scenario = (name: string) => scenarioInput(read(join(ROOT, `try/gerd/scenarios/${name}.json`))).input;
-const raw = (src: string, sc: string) => previewRaw(preview(src), scenario(sc));
+const raw = (src: string, sc: string) => previewTyped(preview(src), scenario(sc));
 const SUPPLIED: { [s: string]: SuppliedEvidence } = {
   affirmed: { status: 'Known', value: true, supportingEvidenceIds: ['s1/r1@1'] },
   denied: { status: 'Known', value: false, supportingEvidenceIds: ['s1/r2@1'] },
@@ -154,7 +155,7 @@ describe('R1 §6.4 H01–H05 and each whole-hole position, raw preview (scenario
   test('evaluated markers equal the package’s static markers (R2) for all five outputs', () => {
     for (const [, src] of H_CASES) {
       const pkg = preview(src());
-      const r = previewRaw(pkg, scenario('affirmed'));
+      const r = previewTyped(pkg, scenario('affirmed'));
       const o = r.outputs['r.demo'] as Src;
       const got = [['indication', o['indication']], ['prerequisites', o['prerequisites']], ['exclusions', o['exclusions']], ['baseEligibility', o['baseEligibility']], ['disposition', o['disposition']]]
         .filter(([, v]) => 'marker' in v).map(([k, v]) => ({ output: `r.demo.${k}`, holes: v.marker.holes })).sort((x, y) => (x.output < y.output ? -1 : 1));
@@ -270,7 +271,7 @@ describe('preview traces (R1 §3 entries with markers)', () => {
 describe('complete Recommendations inside a PreviewPackage equal normal mode', () => {
   test.each(SCENARIOS)('raw %s: r.demo and its trace entries identical to normal execution (unrelated H-U)', (sc) => {
     const p = raw(unrelated(S()), sc);
-    const nm = executeRaw(normal(S()), scenario(sc));
+    const nm = executeTyped(normal(S()), scenario(sc));
     expect(json(p.outputs['r.demo'])).toStrictEqual(json(nm.outputs['r.demo']));
     const rt = (t: typeof p.trace) => json(t).filter((e) => e.output.startsWith('r.demo.'));
     expect(rt(p.trace)).toStrictEqual(rt(nm.trace));
@@ -285,7 +286,7 @@ describe('complete Recommendations inside a PreviewPackage equal normal mode', (
     const src = S((_r, d) => { d.recommendations.push({ ...rDemo(), head: 'recommendation "r.h"', action: "action education 'Second synthetic education action'", safety: `safety ${hole(d, 'H-S', 'Safety')}` }); });
     for (const sc of SCENARIOS) {
       const r = json(raw(src, sc).outputs) as Src;
-      expect(r['r.demo']).toStrictEqual(json(executeRaw(normal(S()), scenario(sc)).outputs['r.demo']));
+      expect(r['r.demo']).toStrictEqual(json(executeTyped(normal(S()), scenario(sc)).outputs['r.demo']));
       expect(r['r.h']['disposition']).toStrictEqual({ marker: { holes: ['H-S'] } });
       expect(r['r.h']['safety']).toStrictEqual({ marker: { holes: ['H-S'] } });
       const { identity: _i, action: _a, safety: _s, disposition: _d, ...rest } = r['r.h'];
@@ -352,7 +353,7 @@ const multi = (o: { a?: Rule; b?: Rule; recs?: string[] } = {}): string =>
     undecided: [undecided('H-QC', 'Evidence', "explains 'R5 test'")],
     statements: [evidence('qa', o.a ?? contract()), evidence('qb', o.b ?? contract()), 'evidence "qc": undecided "H-QC"', 'define "pa": "qa".value', 'define "pb": "qb".value', 'define "pc": "qc".value', ...(o.recs ?? [])],
   });
-const runMulti = (src: string, revisions: J[]) => previewRaw(preview(src), { ...CTX, revisions: revisions as JsonValue[], retractions: [], snapshot: snap() });
+const runMulti = (src: string, revisions: J[]) => previewTyped(preview(src), { ...CTX, revisions: revisions as JsonValue[], retractions: [], snapshot: snap() });
 const node = (localId: string, revision = '1', source = 's1'): NodeRef => ({ revision: { source, localId, revision } });
 
 describe('raw multi-query preview: each Recommendation reads its own query evidence', () => {
@@ -449,7 +450,7 @@ describe('boundaries', () => {
     const before = JSON.stringify(pkg);
     const input = scenario('conflicting');
     const inputBefore = JSON.stringify(input);
-    const r = previewRaw(pkg, input);
+    const r = previewTyped(pkg, input);
     expect(deepFrozen(r)).toBe(true);
     expect(JSON.stringify(pkg)).toBe(before);
     expect(JSON.stringify(input)).toBe(inputBefore);

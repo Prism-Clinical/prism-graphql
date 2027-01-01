@@ -24,6 +24,7 @@ import {
 } from '../index';
 import { location } from './support/programs';
 import { COMPLETE, CTX, REFUTING, SUPPORTING, T, fail, pkg, query, rev, show, snap, source as text, type J } from './support/s6-records';
+import { executeTyped } from './support/typed-records';
 
 /** One query `q`; `pv = evidenceValue(ref q)`; `p2 = all(ref pv, ref pv)`; Finding `f = all(ref scope, ref p2)`. */
 const REST = ['define "p2": "pv" and "pv"', 'finding "f": "scope" and "p2"', "  label 'Schematic finding (nonclinical)'"];
@@ -38,7 +39,7 @@ const single = (r: RawExecutionResult): RawSingleQueryExecutionResult => {
   if (r.scope !== 'one-query-program-from-raw-records') throw new Error(`expected the one-query shape, got ${r.scope}`);
   return r;
 };
-const run = (revisions: J[], snapshot?: EvaluationSnapshot, pkg: CompiledPackage = PROG): RawSingleQueryExecutionResult => single(experimentalExecuteFromRawRecords(pkg, input(revisions, snapshot)));
+const run = (revisions: J[], snapshot?: EvaluationSnapshot, pkg: CompiledPackage = PROG): RawSingleQueryExecutionResult => single(executeTyped(pkg, input(revisions, snapshot)));
 
 const node = (localId: string, revision = '1', digest?: string): NodeRef => ({ revision: { source: 's1', localId, revision }, ...(digest ? { digest } : {}) });
 const ids = (o: unknown) => {

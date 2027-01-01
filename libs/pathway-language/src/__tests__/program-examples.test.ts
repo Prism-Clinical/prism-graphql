@@ -14,12 +14,12 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseCases } from '../case/parse';
 import { expectLines, runCase } from '../case/run';
-import { executeFromRawRecords, executePreviewFromRawRecords } from '../execute/raw';
 import { compileText, compileTextPreview } from '../text/compile';
 import { compareProgram } from './support/convert/compare';
 import { jsonToPpl } from './support/convert/json-to-ppl';
 import { scenarioToCase } from './support/convert/scenario-to-case';
 import { applyPatch, PROGRAM_DIR, runProgramExamples } from './support/program-runner';
+import { executeTyped, previewTyped } from './support/typed-records';
 
 describe('first-program examples: I1 compile/preview and I2 isolated execution', () => {
   const reports = runProgramExamples();
@@ -114,7 +114,7 @@ describe('the 16 program examples as text (P3.7)', () => {
     const pkg = packageOf(`${id}.ppl`);
     const s = scenarioOf(ex)!;
     const input = { subject: s['context'].subject, revisions: s['records'], retractions: s['retractions'], contextEncounter: s['context'].encounter, contextEpisode: s['context'].episode, snapshot: { id: s['snapshot'], coverage: s['coverage'], failures: s['failures'], rejectedItems: s['rejectedItems'] } };
-    const result = pkg.kind === 'CompiledPackage' ? executeFromRawRecords(pkg, input) : executePreviewFromRawRecords(pkg, input);
+    const result = pkg.kind === 'CompiledPackage' ? executeTyped(pkg, input) : previewTyped(pkg, input);
     sameAsConverted(`${id}.pplcase`, scenarioToCase(s, { name: id, library: pkg.packageId, version: pkg.libraryVersion!, expects: expectLines(pkg, result) }));
     const parsed = parseCases(read(`${id}.pplcase`), `${id}.pplcase`);
     expect(parsed.diagnostics).toEqual([]);

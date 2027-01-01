@@ -15,8 +15,6 @@ import {
   AssessmentReevaluationConfigurationError,
   compileText,
   compileTextPreview,
-  experimentalExecuteFromRawRecords,
-  experimentalExecutePreviewFromRawRecords,
   experimentalExecutePreviewWithSuppliedQueryResults,
   experimentalExecuteWithSuppliedQueryResults,
   experimentalReevaluateAssessmentTransition,
@@ -24,6 +22,7 @@ import {
 } from '../index';
 import { scenarioInput } from '../try/try-ppl';
 import { after, demo, demoParts, gerd, place, problems, rDemo, undecided, writtenDemo, type Clauses, type Demo } from './support/programs';
+import { executeTyped, previewTyped } from './support/typed-records';
 
 const ROOT = join(__dirname, '../..');
 const FILE = 'x.ppl';
@@ -359,11 +358,11 @@ describe('explicit refusal by program-evaluating entry points (no silent skippin
   });
 
   test('raw-record execution: preview evaluates (R5); normal executes (R4)', () => {
-    expect((experimentalExecutePreviewFromRawRecords(previewPkg(), scenario('affirmed')).outputs['r.demo'] as unknown as { disposition: unknown }).disposition).toEqual({ marker: { holes: ['H-S'] } });
+    expect((previewTyped(previewPkg(), scenario('affirmed')).outputs['r.demo'] as unknown as { disposition: unknown }).disposition).toEqual({ marker: { holes: ['H-S'] } });
     // A complete Recommendation in a preview package is evaluated too.
-    expect((experimentalExecutePreviewFromRawRecords(preview(S()).package, scenario('affirmed')).outputs['r.demo'] as unknown as { disposition: unknown }).disposition).toEqual({ value: 'Proposed', reason: 'ELIGIBLE', qualifications: [] });
-    expect(experimentalExecuteFromRawRecords(normalPkg(), scenario('affirmed')).outputs['r.demo']).toBeDefined();
-    expect(experimentalExecuteFromRawRecords(normal(gerd()).package, scenario('affirmed')).outcome).toBe('Executed');
+    expect((previewTyped(preview(S()).package, scenario('affirmed')).outputs['r.demo'] as unknown as { disposition: unknown }).disposition).toEqual({ value: 'Proposed', reason: 'ELIGIBLE', qualifications: [] });
+    expect(executeTyped(normalPkg(), scenario('affirmed')).outputs['r.demo']).toBeDefined();
+    expect(executeTyped(normal(gerd()).package, scenario('affirmed')).outcome).toBe('Executed');
   });
 
   test('assessment reevaluation no longer refuses a Recommendation package; it fails on the transition instead (R4)', () => {

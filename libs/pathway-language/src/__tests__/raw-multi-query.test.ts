@@ -17,7 +17,6 @@ import {
   compileText,
   compileTextPreview,
   experimentalExecuteFromRawRecords,
-  experimentalExecutePreviewFromRawRecords,
   experimentalQueryEvidence,
   experimentalSelectForQuery,
   DEMO_AUTHORITY_RULE,
@@ -30,6 +29,7 @@ import {
   type RawMultiQueryExecutionResult,
 } from '../index';
 import { AMEND, COMPLETE, CTX, REFUTING, SUPPORTING, T, evidence, fail, pkg, rev, show, snap, source as text, sup, type J, type Rule } from './support/s6-records';
+import { executeTyped, previewTyped } from './support/typed-records';
 
 const list = (values: string[]) => values.map((v) => `'${v}'`).join(', ');
 /** The base rule with some settings replaced (sources, assertionKinds, inverted criteria). */
@@ -56,7 +56,7 @@ const multi = (r: RawExecutionResult): RawMultiQueryExecutionResult => {
   if (r.scope !== 'multi-query-program-from-raw-records') throw new Error(`expected the multi-query shape, got ${r.scope}`);
   return r;
 };
-const run = (pkg: CompiledPackage, revisions: J[], snapshot?: EvaluationSnapshot) => multi(experimentalExecuteFromRawRecords(pkg, input(revisions, snapshot)));
+const run = (pkg: CompiledPackage, revisions: J[], snapshot?: EvaluationSnapshot) => multi(executeTyped(pkg, input(revisions, snapshot)));
 
 const node = (localId: string, revision = '1', source = 's1', digest?: string): NodeRef => ({ revision: { source, localId, revision }, ...(digest ? { digest } : {}) });
 const ids = (o: unknown) => {
@@ -287,12 +287,12 @@ describe('multi-query raw execution: determinism, ownership and failure', () => 
     const p = compileTextPreview(WITH_URGENCY_HOLE(), 'x.ppl');
     if (p.outcome !== 'PreviewPackage') throw new Error('preview');
     // Routing only; multi-query preview itself is covered in raw-multi-query-preview.test.ts.
-    expect(experimentalExecutePreviewFromRawRecords(p.package, input([SUPPORTING])).scope).toBe('multi-query-program-preview-from-raw-records');
+    expect(previewTyped(p.package, input([SUPPORTING])).scope).toBe('multi-query-program-preview-from-raw-records');
     expect(() => experimentalExecuteFromRawRecords(p.package as never, input([SUPPORTING]))).toThrow(/preview packages are not executed here/);
   });
 
   it('17. a one-query program keeps the one-query result shape exactly', () => {
-    const r = experimentalExecuteFromRawRecords(compiled(text()), input([SUPPORTING]));
+    const r = executeTyped(compiled(text()), input([SUPPORTING]));
     expect(r.scope).toBe('one-query-program-from-raw-records');
     expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'query', 'queryEvidence', 'scope', 'snapshot', 'trace'].sort());
     expect(r.notRun).toEqual(['Needs', 'Acquisition', 'Preview', 'MultiQuery']);
