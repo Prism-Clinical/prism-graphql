@@ -80,10 +80,10 @@ const CONDITION_STARTS = [
 const OR_WORDS = new Set(['after', 'before', 'less', 'more'].map((word) => literal(`or ${word}`)));
 
 const isName = (token: Token | undefined): boolean => token !== undefined && NAMES.includes(token.type);
-const startOf = (token: Token): Position => ({ line: token.line, column: token.column + 1 });
+export const startOf = (token: Token): Position => ({ line: token.line, column: token.column + 1 });
 // Every token is on one line: strings and quoted names cannot hold a line break, and comments are not tokens here.
-const endOf = (token: Token): Position => ({ line: token.line, column: token.column + 1 + [...(token.text ?? '')].length });
-const before = (a: Position, b: Position): boolean => a.line < b.line || (a.line === b.line && a.column < b.column);
+export const endOf = (token: Token): Position => ({ line: token.line, column: token.column + 1 + [...(token.text ?? '')].length });
+export const before = (a: Position, b: Position): boolean => a.line < b.line || (a.line === b.line && a.column < b.column);
 
 /** A token as the author wrote it. Quoted text is shown as it is; a bare word gets single quotes. */
 function show(token: Token): string {
@@ -114,12 +114,14 @@ function describe(expected: readonly number[]): string {
   return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} or ${parts.at(-1)}` : (parts[0] ?? 'something else');
 }
 
-export const lex = (text: string, listener?: BaseErrorListener): Token[] => {
+const lexAll = (text: string, listener?: BaseErrorListener): Token[] => {
   const lexer = new PplLexer(CharStream.fromString(text));
   lexer.removeErrorListeners();
   if (listener !== undefined) lexer.addErrorListener(listener);
-  return lexer.getAllTokens().filter((token) => token.channel === Token.DEFAULT_CHANNEL);
+  return lexer.getAllTokens();
 };
+const isWord = (token: Token): boolean => token.channel === Token.DEFAULT_CHANNEL;
+export const lex = (text: string): Token[] => lexAll(text).filter(isWord);
 
 /** A correct header, put before each statement so that the statement can be parsed on its own as a program. */
 const HEADER = lex('ppl 2 library X');
@@ -137,7 +139,7 @@ const wordOfLanguage = (token: Token): string => `${show(token)} is a word of th
  * Parses one statement, or the header or a whole program when `header` is true. Gives the parse, or its first
  * syntax error. `following` is the first token of the next statement. `inPart` says the file is a part of a plan.
  */
-function parsePiece(tokens: readonly Token[], header: boolean, following?: Token, inPart = false): ProgramContext | (Problem & Break) {
+export function parsePiece(tokens: readonly Token[], header: boolean, following?: Token, inPart = false): ProgramContext | (Problem & Break) {
   const broke: Break = { atEnd: false, wantsName: false, afterFirstWord: false };
   const result = readPiece(tokens, header, following, broke, inPart);
   return 'at' in result ? { ...result, ...broke } : result;
@@ -277,7 +279,10 @@ export function capped(diagnostics: readonly PplDiagnostic[]): readonly PplDiagn
  * The tokens of a source text that passed the source checks, for programs and case files alike (R-CASE-12). What
  * the scan found open is closed exactly where the scan stopped reading it, and reported in `found`.
  */
-export function readTokens(sourceText: string, unclosed: readonly Unclosed[]): { tokens: Token[]; found: Problem[]; badCharacters: Problem[] } {
+export function readTokens(
+  sourceText: string,
+  unclosed: readonly Unclosed[],
+): { tokens: Token[]; comments: Token[]; found: Problem[]; badCharacters: Problem[] } {
   // Close what the scan found open, exactly where the scan stopped reading it (R-LANG-15). The closing mark goes
   // at the end of a line, so no position before it moves.
   const parts: string[] = [];
@@ -298,7 +303,7 @@ export function readTokens(sourceText: string, unclosed: readonly Unclosed[]): {
   }));
 
   const badCharacters: Problem[] = [];
-  const tokens = lex(
+  const read = lexAll(
     text,
     new (class extends BaseErrorListener {
       override syntaxError(_r: unknown, _s: unknown, line: number, column: number, message: string): void {
@@ -309,7 +314,42 @@ export function readTokens(sourceText: string, unclosed: readonly Unclosed[]): {
     })(),
   );
 
-  return { tokens, found, badCharacters };
+  const comments = read.filter(({ type }) => type === PplLexer.COMMENT || type === PplLexer.LINE_COMMENT);
+  return { tokens: read.filter(isWord), comments, found, badCharacters };
+}
+
+/** What is wrong in one piece of the text. */
+export interface PieceResult {
+  /** True when its words cannot be read: a syntax error, a character that is no word, or a quote that is not closed. */
+  readonly broken: boolean;
+  /** True when it is the rest of the broken piece before it, such as a step after a root with a brace missing. */
+  readonly continues: boolean;
+  /** Its mistakes that `parseProgram` reports. */
+  readonly reported: readonly Problem[];
+  /** Its mistakes that `parseProgram` leaves out, because it reports at most one for each piece. */
+  readonly hidden: readonly Problem[];
+}
+
+/** A text cut into the header and the statements, with what is wrong in each. */
+export interface Cut {
+  /** Every word of the text, and the place of each in this list. */
+  readonly all: readonly Token[];
+  readonly place: ReadonlyMap<Token, number>;
+  readonly comments: readonly Token[];
+  /** The first is the header, and may be empty. Each other one is a statement, or a `parts` or `include` line. */
+  readonly pieces: readonly (readonly Token[])[];
+  /** One for each piece. */
+  readonly results: readonly PieceResult[];
+  /** The words that are in no piece because they are of a definitions section itself: `definitions` and its braces. */
+  readonly outside: ReadonlySet<Token>;
+  /** Each definitions section that is closed, by the places of its braces. */
+  readonly sections: readonly { readonly from: number; readonly to: number }[];
+  /** Every mistake that `parseProgram` reports, in no order. */
+  readonly found: readonly Problem[];
+  /** The parse of the whole text. Null when `found` is not empty. */
+  readonly whole: ProgramContext | null;
+  /** True when a comment is never closed, so that the rest of the text is in it. */
+  readonly openComment: boolean;
 }
 
 /**
@@ -317,26 +357,42 @@ export function readTokens(sourceText: string, unclosed: readonly Unclosed[]): {
  *
  * `tree` is null when the source checks fail, when the `ppl` number is not supported, or when there is any syntax
  * error. Otherwise it holds the statement kinds built so far, and the diagnostics say which clauses are wrong.
- *
- * The text is cut into the header and the statements, at each word that can only begin a statement, and each
- * piece is parsed on its own. So one mistake gives one diagnostic, the next statement is always read normally,
- * and a statement that ends too early is reported at its own end (R-FIX-8).
  */
 export function parseProgram(
   sourceText: string,
   fileName: string,
 ): { readonly tree: ProgramNode | null; readonly diagnostics: readonly PplDiagnostic[] } {
-  const scan = scanSource(sourceText, fileName);
-  if (scan.diagnostics.length > 0) return { tree: null, diagnostics: scan.diagnostics };
+  const cut = cutProgram(sourceText, fileName);
+  return 'refused' in cut ? { tree: null, diagnostics: cut.refused } : readCut(cut, fileName);
+}
 
-  const { tokens: all, found, badCharacters } = readTokens(sourceText, scan.unclosed);
+/** What `parseProgram` gives for a text that is cut. */
+export function readCut(cut: Cut, fileName: string): ReturnType<typeof parseProgram> {
+  if (cut.whole === null) return { tree: null, diagnostics: capped([...asDiagnostics(cut.found, cut.pieces, fileName).values()]) };
+  const built = buildTree(cut.whole, fileName);
+  return { tree: built.tree, diagnostics: capped([...built.diagnostics].sort((a, b) => byPlace(a.span.start, b.span.start))) };
+}
+
+/**
+ * The text is cut into the header and the statements, at each word that can only begin a statement, and each
+ * piece is parsed on its own. So one mistake gives one diagnostic, the next statement is always read normally,
+ * and a statement that ends too early is reported at its own end (R-FIX-8).
+ *
+ * `refused` is for a text that is not cut: the source checks fail, or the `ppl` number is not supported.
+ */
+export function cutProgram(sourceText: string, fileName: string): Cut | { readonly refused: readonly PplDiagnostic[] } {
+  const scan = scanSource(sourceText, fileName);
+  if (scan.diagnostics.length > 0) return { refused: scan.diagnostics };
+
+  const { tokens: all, comments, found, badCharacters } = readTokens(sourceText, scan.unclosed);
+  const unclosed = [...found];
 
   // A number this compiler does not read: report that, and read nothing else (R-LANG-14).
   const [ppl, number] = all;
   if (ppl?.type === PPL && number?.type === PplParser.NUMBER && number.text !== SUPPORTED_LANGUAGE_VERSION) {
     const message = `This compiler reads PPL version ${SUPPORTED_LANGUAGE_VERSION}, not ${number.text}. Nothing else in the file was read.`;
     const span = { file: fileName, start: startOf(number), end: endOf(number) };
-    return { tree: null, diagnostics: [{ code: 'UNSUPPORTED_LANGUAGE_VERSION', severity: 'error', span, rule: null, message }] };
+    return { refused: [{ code: 'UNSUPPORTED_LANGUAGE_VERSION', severity: 'error', span, rule: null, message }] };
   }
 
   if (all.length === 0 && found.length === 0 && badCharacters.length === 0) {
@@ -499,25 +555,31 @@ export function parseProgram(
     const [here, next] = [results[i]!, results[i + 1]!];
     const word = pieces[i + 1]![0]!;
     if (!('at' in here && here.atEnd && here.wantsName && 'at' in next && next.afterFirstWord)) continue;
-    pieces.splice(i + 1, 1);
+    // One by one: a very long statement is too much for one call.
+    for (const token of pieces.splice(i + 1, 1)[0]!) pieces[i]!.push(token);
     results.splice(i, 2, { at: startOf(word), end: endOf(word), message: wordOfLanguage(word), atEnd: false, wantsName: true, afterFirstWord: false });
   }
 
   let previousBroken = false;
   let routesBroken = false;
   let nextBad = 0;
-  pieces.forEach((piece, i) => {
-    if (i === 0 && tokens.length === 0) return;
+  let nextUnclosed = 0;
+  const pieceResults = pieces.map((piece, i): PieceResult => {
+    if (i === 0 && tokens.length === 0) return { broken: true, continues: false, reported: [], hidden: [] };
     const nextStart = pieces[i + 1]?.[0];
     let first: (typeof found)[number] | null = null;
     while (nextBad < badCharacters.length && (nextStart === undefined || before(badCharacters[nextBad]!.at, startOf(nextStart)))) {
       first ??= badCharacters[nextBad]!;
       nextBad += 1;
     }
+    const firstUnclosed = nextUnclosed;
+    while (nextUnclosed < unclosed.length && (nextStart === undefined || before(unclosed[nextUnclosed]!.at, startOf(nextStart)))) nextUnclosed += 1;
+    const quotes = unclosed.slice(firstUnclosed, nextUnclosed);
     const error = results[i]!;
     const broken = 'at' in error;
-    const sameMistake =
-      broken && ((previousBroken && NODE_WORDS.includes(piece[0]?.type ?? -1)) || (routesBroken && error.stray === true) || groupsInside.has(piece));
+    const own = broken && (first === null || before(error.at, first.at)) ? error : first;
+    const continues = broken && previousBroken && NODE_WORDS.includes(piece[0]?.type ?? -1);
+    const sameMistake = broken && (continues || (routesBroken && error.stray === true) || groupsInside.has(piece));
     previousBroken = broken;
     routesBroken ||= broken && ROUTE_WORDS.has(piece[0]?.type ?? -1);
     if (broken && !sameMistake && (first === null || before(error.at, first.at))) first = error;
@@ -526,32 +588,56 @@ export function parseProgram(
     const wrongSide = i > 0 ? misplaced(piece) : null;
     if (wrongSide !== null && (first === null || DEFINITION_STARTS.has(piece[0]!.type))) first = wrongSide;
     if (first !== null) found.push(first);
+    return {
+      broken: own !== null || quotes.length > 0,
+      continues,
+      reported: first === null ? quotes : [...quotes, first],
+      hidden: [own, wrongSide].filter((problem) => problem !== null && problem !== first) as Problem[],
+    };
   });
 
   // Every piece is sound, so the whole is: parse it once more in one go for the tree.
   const whole = found.length === 0 ? parsePiece(all, true) : null;
   if (whole !== null && 'at' in whole) found.push(whole);
-  if (whole !== null && !('at' in whole)) {
-    const built = buildTree(whole, fileName);
-    const order = (a: PplDiagnostic, b: PplDiagnostic) => (before(a.span.start, b.span.start) ? -1 : before(b.span.start, a.span.start) ? 1 : 0);
-    return { tree: built.tree, diagnostics: capped([...built.diagnostics].sort(order)) };
-  }
+  return {
+    all,
+    place,
+    comments,
+    pieces,
+    results: pieceResults,
+    outside,
+    sections,
+    found,
+    whole: whole === null || 'at' in whole ? null : whole,
+    openComment: scan.unclosed.some(({ mark }) => mark === '/*'),
+  };
+}
 
-  found.sort((a, b) => (before(a.at, b.at) ? -1 : before(b.at, a.at) ? 1 : 0));
+export const byPlace = (a: Position, b: Position): number => (before(a, b) ? -1 : before(b, a) ? 1 : 0);
 
+/** The name that a statement gives, if it has one where a name stands. */
+export function nameOf(piece: readonly Token[]): Token | null {
+  // `only one "Name"` has two words before its name.
+  const name = piece[piece[0]?.text === 'only' ? 2 : 1];
+  // `parts` and `include` are not declarations, so what follows them is no rule's name.
+  return name === undefined || !isName(name) || isTopLine(piece) ? null : name;
+}
+/** Whether a piece is a `parts` or an `include` line. */
+export const isTopLine = (piece: readonly Token[]): boolean => piece[0]?.type === PARTS || piece[0]?.type === INCLUDE;
+
+/** The diagnostic of each mistake, in the order of the text. */
+export function asDiagnostics(found: readonly Problem[], pieces: Cut['pieces'], fileName: string): Map<Problem, PplDiagnostic> {
   // The enclosing declaration of a position: the name after the statement word of the last statement that starts
   // at or before it.
   // ponytail: the name is the raw text between its quotes, escapes not decoded; P1.4's tree has the decoded name.
   let piece = 0;
-  const diagnostics = found.map(({ at, end, message, code, related, noRule }): PplDiagnostic => {
+  const diagnostics = new Map<Problem, PplDiagnostic>();
+  for (const problem of [...found].sort((a, b) => byPlace(a.at, b.at))) {
+    const { at, end, message, code, related, noRule } = problem;
     while (piece + 1 < pieces.length && !before(at, startOf(pieces[piece + 1]![0]!))) piece += 1;
-    // `only one "Name"` has two words before its name.
-    const opens = pieces[piece]![0]?.text;
-    // `parts` and `include` are not declarations, so what follows them is no rule's name.
-    const name = piece > 0 && opens !== 'parts' && opens !== 'include' ? pieces[piece]![pieces[piece]![0]!.text === 'only' ? 2 : 1] : undefined;
-    const rule = noRule === true || !isName(name) ? null : name!.type === PplParser.IDENTIFIER ? name!.text! : name!.text!.slice(1, -1);
-    return { code: code ?? 'SYNTAX_ERROR', severity: 'error', span: { file: fileName, start: at, end }, rule, message, ...(related === undefined ? {} : { related: { file: fileName, ...related } }) };
-  });
-
-  return { tree: null, diagnostics: capped(diagnostics) };
+    const name = piece > 0 && noRule !== true ? nameOf(pieces[piece]!) : null;
+    const rule = name === null ? null : name.type === PplParser.IDENTIFIER ? name.text! : name.text!.slice(1, -1);
+    diagnostics.set(problem, { code: code ?? 'SYNTAX_ERROR', severity: 'error', span: { file: fileName, start: at, end }, rule, message, ...(related === undefined ? {} : { related: { file: fileName, ...related } }) });
+  }
+  return diagnostics;
 }
