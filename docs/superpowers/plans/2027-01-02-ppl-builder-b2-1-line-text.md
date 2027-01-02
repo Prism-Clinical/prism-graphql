@@ -48,3 +48,9 @@ export function lineTextsOf(sourceText: string, fileName: string): readonly Line
 **Not in this card.** Changing anything. The words for strays on the page. More than 100 mistakes in one part: those after the 100th have no place of their own, and stay until some are gone.
 
 *Tried on `feat/ppl-builder-b1` (ecd2d6ed) in a throwaway copy, on 2027-01-02: 433 parts of 34 plans, and each row but the last.*
+
+**Settled while it was built.**
+
+- Where `partsOf` gives an empty list, as for a text without a word, this gives an empty list too. Null only where `parts` is null.
+- A mistake that stands at a word of the definitions section itself is no stray, and no text grows over it.
+- Known limit: a stray character before the first word of the whole text, as in `# ppl 2 …`, is in no line text and no stray, because strays stand after the text. The list of mistakes names it with its place.
