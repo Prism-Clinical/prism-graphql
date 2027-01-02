@@ -9,8 +9,11 @@ definitions {
   valueset "Pregnancy": 'pregnancy' version '1'
   // MADE UP: the source doesn't give this code.
   expansion "Pregnancy" covers "icd10", "prism" codes { 'Z33.1' from "icd10" }
-  valueset "Bladder infection or bacteriuria": 'uti' version '1'
-  expansion "Bladder infection or bacteriuria" covers "icd10", "prism" codes { 'O23.10' from "icd10", 'O23.11' from "icd10", 'O23.12' from "icd10", 'O23.13' from "icd10", 'O23.40' from "icd10", 'O23.41' from "icd10", 'O23.42' from "icd10", 'O23.43' from "icd10" }
+  // The four codes of each list mean one condition, in four trimesters. So each condition has its own fact.
+  valueset "Cystitis": 'cystitis' version '1'
+  expansion "Cystitis" covers "icd10", "prism" codes { 'O23.10' from "icd10", 'O23.11' from "icd10", 'O23.12' from "icd10", 'O23.13' from "icd10" }
+  valueset "Bacteriuria": 'bacteriuria' version '1'
+  expansion "Bacteriuria" covers "icd10", "prism" codes { 'O23.40' from "icd10", 'O23.41' from "icd10", 'O23.42' from "icd10", 'O23.43' from "icd10" }
   valueset "G6PD deficiency codes": 'g6pd' version '1'
   // MADE UP: the source doesn't give this code.
   expansion "G6PD deficiency codes" covers "icd10", "prism" codes { 'D75.A' from "icd10" }
@@ -58,20 +61,34 @@ evidence "Pregnant on file"
   cites "Treatment of bacteriuria and cystitis"
 define "Pregnant": "Pregnant on file".value
 
-evidence "Has bacteriuria or cystitis on file"
+evidence "Cystitis on file"
   policy 'explicit-assertion' version '1'
   records 'demo-model/DemoAssessment' version '0.1'
   sources 's1', 's-assess'
-  concept in "Bladder infection or bacteriuria"
+  concept in "Cystitis"
   corrections 'demo-policy/same-source-amend' version '1'
   admit episode same, encounter same, kind 'ClinicianDocumented'
   established when assertion = 'Affirmed'
   refuted when assertion = 'Denied'
-  ask clinician 'Does the patient have asymptomatic bacteriuria or acute cystitis?'
+  ask clinician 'Does the patient have acute cystitis?'
     answers 'Affirmed', 'Denied'
     settles missing, indeterminate
   cites "Treatment of bacteriuria and cystitis"
-define "Has bacteriuria or cystitis": "Has bacteriuria or cystitis on file".value
+
+evidence "Bacteriuria on file"
+  policy 'explicit-assertion' version '1'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's-assess'
+  concept in "Bacteriuria"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Does the patient have asymptomatic bacteriuria?'
+    answers 'Affirmed', 'Denied'
+    settles missing, indeterminate
+  cites "Treatment of bacteriuria and cystitis"
+define "Has bacteriuria or cystitis": "Cystitis on file".value or "Bacteriuria on file".value
 
 evidence "G6PD deficiency on file"
   policy 'explicit-assertion' version '1'
