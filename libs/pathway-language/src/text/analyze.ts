@@ -6,6 +6,7 @@ import { locationOf } from './lower-conditions';
 import { pinnedId } from './lower-evidence';
 import type { Span } from './span';
 import type { NamedStatement } from './names';
+import { shownName } from './text';
 import type { ConditionNode, EvidenceNode, ProgramNode, RecommendationNode, StatementNode } from './tree';
 
 /**
@@ -93,8 +94,9 @@ function neverMatches(tree: ProgramNode, node: EvidenceNode, program: CompiledPr
   if (program.valueSets[contract.valueSet]!.expansion.length === 0) {
     // One value set may have two names, so its expansion is found by the value set and not by the name.
     const named = new Set(tree.statements.flatMap((s) => (s.kind === 'valueset' && pinnedId(s.id, s.version) === contract.valueSet ? [s.name.value] : [])));
-    const expansion = tree.statements.find((s) => s.kind === 'expansion' && named.has(s.valueset.value))!;
-    add(node.concept!.span, `the value set "${node.concept!.value}" has no codes. Its expansion on ${lineOf(expansion.span, node.concept!.span)} says 'codes none'. Add the codes there, or name another value set here.`, expansion.span);
+    // One of a shared file is not in this tree.
+    const expansion = tree.statements.find((s) => s.kind === 'expansion' && named.has(s.valueset.value));
+    add(node.concept!.span, `the value set ${shownName(node.concept!)} has no codes. Its expansion ${expansion ? `on ${lineOf(expansion.span, node.concept!.span)}` : 'in the shared file'} says 'codes none'. Add the codes there, or name another value set here.`, expansion?.span);
   }
   if (contract.admissible.assertionKinds.length === 0) add(node.admit!.kinds!.span, "it admits no kind of record. Write the kinds that count in place of 'kind none'.");
   return found;
@@ -114,7 +116,7 @@ function clausesOf(tree: ProgramNode, node: RecommendationNode, compiled: Recomm
       says: (from) => node.indicated!.kind === 'routes' ? `a route of 'indicated by routes' ${on(node.indicated!.span, from)} is open` : `'indicated when' ${on(node.indicated!.span, from)} is true`,
     },
   ];
-  const named = (condition: ConditionNode): string => (condition.kind === 'reference' ? `"${condition.name.value}"` : 'the condition');
+  const named = (condition: ConditionNode): string => (condition.kind === 'reference' ? shownName(condition.name) : 'the condition');
   const add = (group: Recommendation['prerequisites'], list: RecommendationNode['requires'], word: string, must: boolean): void => {
     // An undecided list may turn out empty, and an empty list stops nothing.
     if (group.kind === 'hole') return;

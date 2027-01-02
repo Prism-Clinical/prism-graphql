@@ -6,7 +6,7 @@ import type { ProgramNode } from '../../text/tree';
 
 /**
  * A plan in several files (P6.26; FILES R-FILE-1, R-FILE-2, R-FILE-9, R-FILE-10): the words are read. What the
- * files of a plan do together is in files.test.ts (P6.27). A shared file is refused until P6.28 gives it its effect.
+ * files of a plan do together is in files.test.ts (P6.27), and shared files are in shared-files.test.ts (P6.28).
  */
 
 const LIBRARY = "ppl 2\nlibrary X version '1'\n";
@@ -18,8 +18,9 @@ const parse = (source: string) => parseProgram(source, 'x.ppl');
 const errors = (source: string) => show(parse(source).diagnostics);
 /** Everything the compiler says of a program, without its warnings. */
 const compiled = (source: string) => {
-  const result = compileText(source, 'x.ppl');
-  return { outcome: result.outcome, preview: compileTextPreview(source, 'x.ppl').outcome, errors: show(result.diagnostics.filter((d) => d.severity === 'error')) };
+  const options = { files: [{ name: 'obstetrics.ppl', text: `ppl 2\nlibrary Obstetrics version '3'\ndefine "Other": true\n` }] };
+  const result = compileText(source, 'x.ppl', options);
+  return { outcome: result.outcome, preview: compileTextPreview(source, 'x.ppl', options).outcome, errors: show(result.diagnostics.filter((d) => d.severity === 'error')) };
 };
 const tree = (source: string): ProgramNode => {
   const result = parse(source);
@@ -27,7 +28,6 @@ const tree = (source: string): ProgramNode => {
   return result.tree!;
 };
 const span = (line: number, start: number, end: number, endLine = line) => ({ file: 'x.ppl', start: { line, column: start }, end: { line: endLine, column: end } });
-const NOT_YET = (what: string) => `${what} is read, but it has no effect yet, so a program that uses it does not compile.`;
 
 describe('the main file of a plan (FILES section 5)', () => {
   const MAIN = `ppl 2
@@ -256,7 +256,7 @@ describe('a name from a shared file (R-FILE-10)', () => {
     'only one': 'only one "O": "A", @',
   };
 
-  it.each(Object.entries(PLACES))('is read and refused in its place: %s', (_place, statement) => {
+  it.each(Object.entries(PLACES))('is read and looked up in the shared file, in its place: %s', (_place, statement) => {
     const source = `${LIBRARY}${OB}${statement.replace('@', 'Obstetrics."At term"')}\n`;
     const column = statement.indexOf('@') + 1;
     const found = JSON.stringify(tree(source).statements);
@@ -272,8 +272,9 @@ describe('a name from a shared file (R-FILE-10)', () => {
 
     const result = compiled(source);
     expect([result.outcome, result.preview]).toEqual(['CompileFailure', 'CompileFailure']);
-    expect(result.errors.filter((e) => e.includes('A name from a shared file'))).toEqual([expect.stringMatching(new RegExp(`^NOT_AVAILABLE_YET 4:${column}-${column + 20} `))]);
-    expect(result.errors.filter((e) => e.includes('At term') || e.includes('"Obstetrics"'))).toEqual([]);
+    expect(result.errors.filter((e) => e.includes('At term') || e.includes('Obstetrics'))).toEqual([
+      expect.stringMatching(new RegExp(`^UNDEFINED_REFERENCE 4:${column + 11}-${column + 20} \\[.*\\] The shared file Obstetrics version '3' has nothing named "At term"\\.`)),
+    ]);
 
     // The same place without the include: the error is at the short name. A condition is then read as it always was.
     const without = compiled(source.replace(OB, '\n')).errors.filter((e) => e.startsWith(`UNDEFINED_REFERENCE 4:${column}-${column + 10} `));
@@ -289,7 +290,6 @@ describe('a name from a shared file (R-FILE-10)', () => {
   it('says what to do with a short name that stands alone', () => {
     for (const use of ['Obstetrics', 'Obstetrics.value']) {
       expect(compiled(`${LIBRARY}${OB}${SCOPE}define "A": ${use}\n`).errors).toEqual([
-        `NOT_AVAILABLE_YET 3:1-31 [null] ${NOT_YET("'include'")}`,
         `UNDEFINED_REFERENCE 5:13-23 [A] "Obstetrics" is the short name of a shared file. To use something from that file, write its name after a dot, as in "Obstetrics"."Name".`,
       ]);
     }
@@ -312,13 +312,6 @@ describe('a name from a shared file (R-FILE-10)', () => {
 
   it('is still a fact of a condition to the CQL ledger', () => {
     for (const fact of ['Obstetrics."B"', 'Obstetrics."B".value']) expect(errors(`${LIBRARY}${OB}define "A": ${fact} after "C"\n`)).toEqual([expect.stringContaining("The timing operator 'after' is reserved")]);
-  });
-});
-
-describe('a shared file', () => {
-  it('is refused at its include, and a complete plan otherwise compiles', () => {
-    expect(compiled(LIBRARY + SCOPE)).toEqual({ outcome: 'Compiled', preview: 'PreviewPackage', errors: [] });
-    expect(compiled(LIBRARY + OB + SCOPE)).toEqual({ outcome: 'CompileFailure', preview: 'CompileFailure', errors: [`NOT_AVAILABLE_YET 3:1-31 [null] ${NOT_YET("'include'")}`] });
   });
 });
 

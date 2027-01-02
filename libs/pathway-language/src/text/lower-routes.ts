@@ -5,6 +5,7 @@ import type { PplCode, PplDiagnostic } from './diagnostic';
 import { locationOf, lowerCondition } from './lower-conditions';
 import type { NameTable } from './names';
 import type { Span } from './span';
+import { shownName } from './text';
 import type { ProgramNode, RecommendationNode, RecommendNode, RouteNode, TextNode } from './tree';
 
 /**
@@ -85,7 +86,7 @@ export function lowerRoutes(tree: ProgramNode, names: NameTable, applicabilityId
         const stopped = lowerCondition(stop.condition, names, { evidenceValue: false, report });
         parts.push(stopped && { form: 'not', arg: stopped, location: locationOf(stop.span) });
       }
-      const cites = [...node.cites, ...node.stops.flatMap((stop) => stop.cites)].filter((cite) => names.get(cite.value)?.kind === 'citation').map((cite) => cite.value);
+      const cites = [...node.cites, ...node.stops.flatMap((stop) => stop.cites)].filter((cite) => names.get(cite.value)?.kind === 'citation').map((cite) => names.get(cite.value)!.name);
       if (parts.every((part): part is Expr => part !== null)) {
         rules.push({ kind: 'Predicate', id: node.name.value, applicability: false, expr: { form: 'all', args: parts, location: locationOf(node.span) }, cites: [...new Set(cites)], location: locationOf(node.span) });
         open = node.name.value;
@@ -103,12 +104,12 @@ export function lowerRoutes(tree: ProgramNode, names: NameTable, applicabilityId
       if (target === undefined) continue; // Reported by `resolveNames`.
       named.add(line.name.value);
       if (target.node.kind !== 'recommendation') {
-        report('MERGE_NOT_AT_RECOMMENDATION', line.name.span, `'recommend' names a recommendation, and "${line.name.value}" is not one. Routes come together only at a recommendation.`, target.span);
+        report('MERGE_NOT_AT_RECOMMENDATION', line.name.span, `'recommend' names a recommendation, and ${shownName(line.name)} is not one. Routes come together only at a recommendation.`, target.span);
       } else if (target.node.indicated?.kind === 'when') {
         report(
           'RECOMMENDATION_FLAT_AND_ROUTED',
           line.name.span,
-          `"${line.name.value}" is written with 'indicated when', so no route can lead to it. Write 'indicated by routes' on it, and give its present condition a root of its own.`,
+          `${shownName(line.name)} is written with 'indicated when', so no route can lead to it. Write 'indicated by routes' on it, and give its present condition a root of its own.`,
           target.node.indicated.span,
         );
       } else if (!inChoice) {

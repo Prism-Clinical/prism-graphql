@@ -1,7 +1,8 @@
 import { quote } from '../quote';
 import { lineOf, type PplCode, type PplDiagnostic } from './diagnostic';
 import type { Span } from './span';
-import { notAvailableYet } from './not-available';
+import { fullName } from './shareable';
+import { sharedName, shownName } from './text';
 import { misfit } from './undecided';
 import type { ConditionListNode, ConditionNode, NameRef, ProgramNode, RouteKind, RouteNode, SelectionNode, StatementNode, TextNode, UndecidedType } from './tree';
 
@@ -16,14 +17,20 @@ export type NamedStatement = Exclude<StatementNode, { kind: 'expansion' | 'cover
 export type NameKind = NamedStatement['kind'] | RouteKind;
 
 export interface NameEntry {
+  /** As the package has it: the name itself, or for a shared definition its full name (R-FILE-25). */
   readonly name: string;
+  /** The full name of the library that a shared definition comes from. Absent for the plan's own. */
+  readonly library?: string;
   readonly kind: NameKind;
   /** Where the name is written in its definition. */
   readonly span: Span;
   readonly node: NamedStatement | RouteNode;
 }
 
-/** The first definition of each name. A later one with the same name is reported and left out. */
+/**
+ * The first definition of each name. A later one with the same name is reported and left out. What the plan's shared
+ * files define is there too, each under the reference that the plan writes, such as `OB."At term"`.
+ */
 export type NameTable = ReadonlyMap<string, NameEntry>;
 
 /** How a message calls each kind, as in "is a citation". */
@@ -56,7 +63,23 @@ const CONDITION_KINDS: readonly NameKind[] = ['define', 'applicability', 'known'
 /** Whether a looked-up name may stand alone as a condition. */
 export const isConditionName = (entry: NameEntry | undefined): boolean => entry !== undefined && CONDITION_KINDS.includes(entry.kind);
 
-export function resolveNames(tree: ProgramNode): { readonly names: NameTable; readonly diagnostics: readonly PplDiagnostic[] } {
+/** A shared file as the names of a plan see it. `names` are its own. */
+export interface SharedNames {
+  readonly shortName: TextNode;
+  readonly library: string;
+  readonly version: string;
+  readonly names: NameTable;
+}
+
+export interface ResolvedNames {
+  readonly names: NameTable;
+  readonly diagnostics: readonly PplDiagnostic[];
+  /** Each definition by its name in `names`, and the names that it reads. What stands in no definition is under ''. */
+  readonly reads: ReadonlyMap<string, ReadonlySet<string>>;
+}
+
+/** `shared` is null when `tree` is itself a shared file. */
+export function resolveNames(tree: ProgramNode, shared: readonly SharedNames[] | null = []): ResolvedNames {
   const names = new Map<string, NameEntry>();
   const diagnostics: PplDiagnostic[] = [];
   let rule: string | null = null;
@@ -83,24 +106,64 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
     else define(statement);
   }
 
+  // ---- What the shared files define. A name of the plan may not read the same as one of theirs (R-FILE-11, R-FILE-25).
+
+  const files = new Map((shared ?? []).map((file) => [file.shortName.value, file]));
+  for (const { shortName, library, names: theirs } of shared ?? []) {
+    const clash = names.get(shortName.value);
+    if (clash !== undefined && clash.library === undefined) {
+      rule = shortName.value;
+      report('DUPLICATE_NAME', clash.span, `"${shortName.value}" is already the short name of a shared file, on ${lineOf(shortName.span, clash.span)}. Give one of the two another name; a shared file gets one with 'called'.`, shortName.span);
+    }
+    for (const [name, entry] of theirs) {
+      const full = fullName(library, name);
+      const written = sharedName(shortName, { value: name, span: entry.span }).value;
+      for (const same of new Set([full, written])) {
+        const own = names.get(same);
+        if (own === undefined || own.library !== undefined) continue;
+        rule = same;
+        report('DUPLICATE_NAME', own.span, `This name reads the same as "${name}" of the shared file ${library}, so a result could not say which of the two it means. Give it another name.`, entry.span);
+      }
+      names.set(written, { ...entry, name: full, library });
+    }
+  }
+
   // ---- References.
 
   const shortNames = new Set(tree.includes?.map((include) => include.shortName.value));
-  /** A name of a shared file, which is read and refused (P6.26). True when `ref` is one. */
-  const shared = (ref: NameRef): boolean => {
-    if (ref.from === undefined) return false;
-    const { shortName } = ref.from;
-    // The main file holds the includes of the whole plan (R-FILE-2), so from a part the message sends the author there.
-    const [holder, place] = ref.span.file === tree.span.file ? ['this file', 'the file'] : ['the plan', `its main file, ${quote(tree.span.file, "'")}`];
-    if (shortNames.has(shortName.value)) report('NOT_AVAILABLE_YET', ref.span, notAvailableYet('shared name'));
-    else report('UNDEFINED_REFERENCE', shortName.span, `No 'include' of ${holder} gives the short name "${shortName.value}". Add one at the top of ${place}: include <library> version '…', and called "${shortName.value}" if that is not the last part of the library's name.`);
-    return true;
+  const reads = new Map<string, Set<string>>();
+  let reading: string | null = null;
+  /** What a reference names, and a note that the definition it stands in reads it. */
+  const find = (ref: NameRef): NameEntry | undefined => {
+    const entry = names.get(ref.value);
+    // A reference with a short name is for a shared definition, and one without is for the plan's own.
+    if (entry === undefined || (entry.library === undefined) !== (ref.from === undefined)) return undefined;
+    const reader = reading ?? rule ?? '';
+    reads.set(reader, (reads.get(reader) ?? new Set()).add(ref.value));
+    return entry;
+  };
+  /** Reports a name from a shared file that is not there. */
+  const notShared = (ref: NameRef, { shortName, name }: NonNullable<NameRef['from']>): void => {
+    const file = files.get(shortName.value);
+    if (file !== undefined) {
+      report('UNDEFINED_REFERENCE', name.span, `The shared file ${file.library} version ${quote(file.version, "'")} has nothing named "${name.value}". A name must match exactly, letter for letter and space for space.`);
+    } else if (shared === null && !shortNames.has(shortName.value)) {
+      report('UNDEFINED_REFERENCE', shortName.span, `A shared file reads only the names that it defines itself, so it cannot use "${shortName.value}".`);
+    } else if (!shortNames.has(shortName.value)) {
+      // The main file holds the includes of the whole plan (R-FILE-2), so from a part the message sends the author there.
+      const [holder, place] = ref.span.file === tree.span.file ? ['this file', 'the file'] : ['the plan', `its main file, ${quote(tree.span.file, "'")}`];
+      report('UNDEFINED_REFERENCE', shortName.span, `No 'include' of ${holder} gives the short name "${shortName.value}". Add one at the top of ${place}: include <library> version '…', and called "${shortName.value}" if that is not the last part of the library's name.`);
+    }
+    // An include whose file could not be used has its own error.
   };
   /** The entry a reference names when it is one of `kinds`; otherwise null, with the error reported. */
   const lookup = (ref: NameRef, kinds: readonly NameKind[], wanted: string): NameEntry | null => {
-    if (shared(ref)) return null;
-    const entry = names.get(ref.value);
+    const entry = find(ref);
     if (entry === undefined) {
+      if (ref.from !== undefined) {
+        notShared(ref, ref.from);
+        return null;
+      }
       if (shortNames.has(ref.value)) {
         report('UNDEFINED_REFERENCE', ref.span, `"${ref.value}" is the short name of a shared file. To use something from that file, write its name after a dot, as in "${ref.value}"."Name".`);
         return null;
@@ -109,7 +172,7 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
       return null;
     }
     if (kinds.includes(entry.kind)) return entry;
-    report('TYPE_MISMATCH', ref.span, `"${ref.value}" is ${WHAT[entry.kind]}, not ${wanted}.`);
+    report('TYPE_MISMATCH', ref.span, `${shownName(ref)} is ${WHAT[entry.kind]}, not ${wanted}.`);
     return null;
   };
   const citations = (cites: readonly NameRef[]): void => cites.forEach((cite) => lookup(cite, ['citation'], 'a citation'));
@@ -124,9 +187,9 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
 
   /** A name that stands alone as a condition. */
   const conditionName = (ref: NameRef): void => {
-    const entry = ref.from ? undefined : names.get(ref.value);
+    const entry = find(ref);
     if (entry === undefined || CONDITION_KINDS.includes(entry.kind)) return void (entry ?? lookup(ref, [], ''));
-    const name = `"${ref.value}"`;
+    const name = shownName(ref);
     if (entry.kind === 'evidence') report('TYPE_MISMATCH', ref.span, `${name} is evidence, not a condition. Write ${name}.value to read it.`);
     else if (entry.kind === 'undecided') report('TYPE_MISMATCH', ref.span, `${name} is an undecided item. Write undecided ${name} to use it.`);
     else report('TYPE_MISMATCH', ref.span, `${name} is ${WHAT[entry.kind]}, so it cannot be used as a condition. A condition names a 'define' or the applicability.`);
@@ -140,12 +203,12 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
         if (node.member.value !== 'value') {
           // R-LANG-14. The name is still looked up, so a misspelt name is reported as well.
           report('TYPE_MISMATCH', node.member.span, `Only .value may follow a name, and this is .${node.member.value}.`);
-          if (node.name.from || !names.has(node.name.value)) lookup(node.name, [], '');
+          if (find(node.name) === undefined) lookup(node.name, [], '');
           return;
         }
-        const entry = node.name.from ? undefined : names.get(node.name.value);
+        const entry = find(node.name);
         if (entry === undefined) return void lookup(node.name, [], '');
-        if (entry.kind !== 'evidence') report('TYPE_MISMATCH', node.name.span, `.value reads evidence, and "${node.name.value}" is ${WHAT[entry.kind]}. Name it without .value.`);
+        if (entry.kind !== 'evidence') report('TYPE_MISMATCH', node.name.span, `.value reads evidence, and ${shownName(node.name)} is ${WHAT[entry.kind]}. Name it without .value.`);
         return;
       }
       case 'and':
@@ -180,7 +243,7 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
       citations(stop.cites);
     }
     // What a `recommend` names must be a recommendation; `lowerRoutes` says so with the route's own code (P2.7a).
-    node.recommends.forEach((recommend) => (!recommend.name.from && names.has(recommend.name.value)) || lookup(recommend.name, [], ''));
+    node.recommends.forEach((recommend) => find(recommend.name) ?? lookup(recommend.name, [], ''));
     node.children.forEach(routeNode);
   };
 
@@ -192,6 +255,7 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
 
   for (const statement of tree.statements) {
     rule = statement.kind === 'expansion' || statement.kind === 'covers' ? null : statement.name.value;
+    reading = null;
     switch (statement.kind) {
       case 'covers':
         break;
@@ -203,15 +267,20 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
         citations(statement.cites);
         break;
       case 'expansion': {
-        lookup(statement.valueset, ['valueset'], 'a value set');
+        // An expansion has no name. What it reads, its value set reads.
+        reading = statement.valueset.value;
+        const of = lookup(statement.valueset, ['valueset'], 'a value set');
+        if (of?.library !== undefined) {
+          report('NOT_SHAREABLE', statement.valueset.span, `${shownName(statement.valueset)} is a value set of a shared file, and a plan cannot change what a shared file defines. Write a value set of your own, with its own name.`);
+        }
         // R-LANG-17: two names for one code system are one thing listed twice. The parser has compared the names.
-        const first = new Map<string, TextNode>();
+        const first = new Map<string, NameRef>();
         for (const covered of statement.covers) {
           const id = codeSystemId(covered);
           if (id === null) continue;
           const earlier = first.get(id);
           if (earlier === undefined) first.set(id, covered);
-          else if (earlier.value !== covered.value) report('SYNTAX_ERROR', covered.span, `"${covered.value}" and "${earlier.value}" are two names for the code system ${quote(id, "'")}, so it is listed twice in 'covers'.`, earlier.span);
+          else if (earlier.value !== covered.value) report('SYNTAX_ERROR', covered.span, `${shownName(covered)} and ${shownName(earlier)} are two names for the code system ${quote(id, "'")}, so it is listed twice in 'covers'.`, earlier.span);
         }
         statement.codes.forEach((code) => codeSystemId(code.system));
         citations(statement.cites);
@@ -280,5 +349,5 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
     }
   }
 
-  return { names, diagnostics };
+  return { names, diagnostics, reads };
 }

@@ -4,8 +4,9 @@ import { quote } from '../quote';
 import { DEMO_MODEL, modelFields, recordModel } from '../record/models';
 import { DEMO_AUTHORITY_RULE } from '../s1/types';
 import { locationOf } from './lower-conditions';
-import type { NameTable } from './names';
+import type { NameEntry, NameTable } from './names';
 import { notAvailableYet, type NotAvailableForm } from './not-available';
+import { fullName } from './shareable';
 import type { Span } from './span';
 import type { Report } from './text';
 import type { CriterionNode, EvidenceNode, TextNode, VersionedNode } from './tree';
@@ -26,6 +27,16 @@ export function pinnedId(id: TextNode, version: TextNode | null, report: Report 
     return null;
   }
   return `${id.value}@${version.value}`;
+}
+
+/**
+ * The ID by which the package knows a value set, or null when `entry` is none or its ID is wrong (reported at its own
+ * statement). That of a shared file has the library before it, so two files may each have a value set 'codes'.
+ */
+export function pinOf(entry: NameEntry | undefined): string | null {
+  if (entry?.node.kind !== 'valueset') return null;
+  const pin = pinnedId(entry.node.id, entry.node.version);
+  return pin === null || entry.library === undefined ? pin : fullName(entry.library, pin);
 }
 
 /**
@@ -87,8 +98,7 @@ export function lowerEvidence(node: EvidenceNode, names: NameTable, report: Repo
   const list = (words: readonly string[]) => words.map((word) => `'${word}'`).join(', ');
   const authorityRule = only(node.corrections, DEMO_AUTHORITY_RULE, 'the corrections rule');
 
-  const valueSet = node.concept && names.get(node.concept.value);
-  const pin = valueSet?.node.kind === 'valueset' ? pinnedId(valueSet.node.id, valueSet.node.version) : null;
+  const pin = pinOf(node.concept ? names.get(node.concept.value) : undefined);
 
   const kinds = node.admit?.kinds ?? null;
   for (const kind of kinds?.values ?? []) {

@@ -4,6 +4,9 @@ import type { PplCode, PplDiagnostic } from './diagnostic';
 import type { Span } from './span';
 import type { ProgramNode } from './tree';
 
+/** The lines of each citation, by the name that reads it. Null when they are not known. */
+export type CitedLines = Map<string, readonly string[] | null>;
+
 /**
  * Citations checked against the documents they name (P6.15; R-FIX-7).
  *
@@ -13,14 +16,14 @@ import type { ProgramNode } from './tree';
  *
  * Every citation is checked, whoever names it: a recommendation, a finding, a node or a `stop when`.
  *
+ * `cited` holds the lines of the shared citations that the program may name (P6.28), and is given those of its own.
+ *
  * SWITCHED ON ONLY BY THE CALLER: `compileText` calls this only when it is given `documents`, so that no result of
  * today changes. P6.8 decides when it always runs.
  */
-export function checkCitations(tree: ProgramNode, documents: ReadonlyMap<string, string>): PplDiagnostic[] {
+export function checkCitations(tree: ProgramNode, documents: ReadonlyMap<string, string>, cited: CitedLines = new Map()): PplDiagnostic[] {
   const found: PplDiagnostic[] = [];
   const add = (code: PplCode, severity: 'error' | 'warning', span: Span, rule: string, message: string) => found.push({ code, severity, span, rule, message });
-  /** The lines of each citation whose document was supplied. */
-  const cited = new Map<string, readonly string[] | null>();
 
   for (const node of tree.statements) {
     if (node.kind !== 'citation' || node.file === null || node.sha256 === null || node.lines === null) continue;

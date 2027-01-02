@@ -35,9 +35,6 @@ export const NOT_AVAILABLE_FORMS = {
   covers: "A 'covers' statement",
   sequence: "A 'sequence'",
   'one of': "A choice of 'one of'",
-  // A shared file (P6.26). P6.28 gives both their effect.
-  include: "'include'",
-  'shared name': 'A name from a shared file',
   // Until P2.7a.
 } as const;
 

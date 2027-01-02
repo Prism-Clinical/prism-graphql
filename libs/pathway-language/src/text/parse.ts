@@ -260,6 +260,15 @@ function readPiece(tokens: readonly Token[], header: boolean, following: Token |
   return { at, end, message: `Expected ${describe(expected)}${where}, but ${found}.`, stray: offending.type === CLOSE_BRACE && balance <= 0 };
 }
 
+export interface FileHeader {
+  /** A dotted name is kept as written. */
+  readonly library: TextNode;
+  /** Null in a part, and in a library that gives none or one that cannot be read. */
+  readonly version: string | null;
+  /** The name of the part, or null in a file that begins with `library`. */
+  readonly part: TextNode | null;
+}
+
 /**
  * The first lines of a file: the library it is or is a part of, and in a part its name. Nothing after the header is read
  * but one token, so a file that is no part of a plan costs little.
@@ -268,7 +277,7 @@ function readPiece(tokens: readonly Token[], header: boolean, following: Token |
  * taken for a part of another plan because something in its library's name could not be read: a hidden character, a
  * letter that needs quotes, or a dash as in `of UTI-X`.
  */
-export function readHeader(sourceText: string, fileName: string): { readonly library: string; readonly part: TextNode | null } | null {
+export function readHeader(sourceText: string, fileName: string): FileHeader | null {
   let sound = true;
   const lexer = new PplLexer(CharStream.fromString(sourceText.replace(/^\uFEFF/u, '')));
   lexer.removeErrorListeners();
@@ -286,24 +295,35 @@ export function readHeader(sourceText: string, fileName: string): { readonly lib
     if (token.type !== Token.EOF) tokens.push(token);
     return token;
   };
-  const name = (token: Token): TextNode | null => {
-    if (!isName(token)) return null;
+  const text = (token: Token): TextNode => {
     if ([...token.text!].some(isInvisible)) sound = false;
     return decodeText(token, fileName, () => void (sound = false));
   };
   if (next().type !== PPL || next().text !== SUPPORTED_LANGUAGE_VERSION) return null;
+  const name = (token: Token): TextNode | null => (isName(token) ? text(token) : null);
   const word = next().text;
   const part = word === 'part' ? name(next()) : null;
   if (word === 'part' ? part === null || next().text !== 'of' : word !== 'library') return null;
-  const library: string[] = [];
+  const library: TextNode[] = [];
   do {
     const found = name(next());
     if (found === null) return null;
-    library.push(found.value);
+    library.push(found);
   } while (next().text === '.');
-  // The last token read is the first after the name. The grammar says whether it may stand there.
+  let version: string | null = null;
+  if (word === 'library' && tokens.at(-1)!.text === 'version') {
+    // A version that cannot be read makes the file one without a version. The plan may not include it at all.
+    const before = sound;
+    const given = next();
+    if (given.type === PplParser.STRING) version = text(given).value;
+    if (version === null || (before && !sound)) {
+      if (given.type !== Token.EOF) tokens.pop();
+      [version, sound] = [null, before];
+    }
+  }
+  // In a part the last token read is the first after the name. The grammar says whether it may stand there.
   const header = parsePiece(tokens, true);
-  return sound && !('at' in header && !header.atEnd) ? { library: library.join('.'), part } : null;
+  return sound && !('at' in header && !header.atEnd) ? { library: { span: { ...library[0]!.span, end: library.at(-1)!.span.end }, value: library.map(({ value }) => value).join('.') }, version, part } : null;
 }
 
 const MAX_DIAGNOSTICS = 100;

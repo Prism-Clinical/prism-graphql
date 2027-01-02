@@ -2,19 +2,25 @@ import { detach, register } from '../compile/registry';
 import type { CompiledDeclaration, CompiledPackage, CompiledProgram, DependencyEdge, ExplicitAssertionContract, Expr, PreviewPackage } from '../compile/types';
 import { quote } from '../quote';
 import { compareCodePoints } from '../s1/resolve';
-import { checkCitations } from './citations';
+import { checkCitations, type CitedLines } from './citations';
 import { inOrder, type PplDiagnostic } from './diagnostic';
-import { readPlan, type SourceFile } from './files';
-import { lowerDeclarations } from './lower-declarations';
-import { resolveNames, type NameTable } from './names';
+import { readPlan, type SharedFile, type SourceFile } from './files';
+import { lowerDeclarations, type LoweredDeclarations } from './lower-declarations';
+import { pinOf } from './lower-evidence';
+import { resolveNames, type NameTable, type ResolvedNames, type SharedNames } from './names';
+import { parseProgram } from './parse';
+import { fullName, isShareable, notShareable } from './shareable';
 import type { Span } from './span';
+import { sharedName } from './text';
+import type { ProgramNode } from './tree';
 import { previewParts, undecidedItems } from './undecided';
 
 /**
  * The text compiler (P2.8): PPL text in, the engine's package out. It joins the parts: the parser, the names, the
  * lowering of each statement, the undecided items. Then it works out which declaration reads which (R-DL-2),
  * refuses a loop (R-DL-3), and puts each declaration after what it reads, so that the order of the source never
- * matters (R-DL-4). One run reports every error it can: a file that does not parse stops there, because what it
+ * matters (R-DL-4). A shared file is compiled by itself, and what the plan uses of it joins the plan under full names
+ * (P6.28). One run reports every error it can: a file that does not parse stops there, because what it
  * says is not known; otherwise names, statements and loops are all checked.
  */
 
@@ -105,31 +111,127 @@ function loops(refs: ReadonlyMap<string, ReadonlyMap<string, readonly string[]>>
  * `documents`: the cited documents as text, each under the name a citation's `file` gives. The name is a key, never
  * a path; this library opens no file. Without `documents` no citation is checked (R-FIX-7).
  *
- * `files`: the other files of a plan in several files, in any order (P6.27). The source text is the plan's main file.
+ * `files`: the other files of a plan, in any order: its parts (P6.27) and the shared files it includes (P6.28), each of
+ * those with its own documents. The source text is the plan's main file.
  */
 export interface TextCompileOptions {
   readonly documents?: ReadonlyMap<string, string>;
   readonly files?: readonly SourceFile[];
 }
 
+/** A shared file checked by itself, with its own names (R-FILE-12, R-FILE-13, R-FILE-18). */
+interface CheckedShared extends ResolvedNames {
+  readonly lowered: LoweredDeclarations;
+  readonly cited: CitedLines;
+}
+
+function checkShared(tree: ProgramNode, documents: ReadonlyMap<string, string> | undefined): CheckedShared {
+  const resolved = resolveNames(tree, null);
+  // What may not be shared has one error, at the statement, so nothing more is said of what is in it.
+  const lowered = lowerDeclarations({ ...tree, statements: tree.statements.filter(isShareable) }, resolved.names, { isShared: true });
+  const cited: CitedLines = new Map();
+  const citations = documents === undefined ? [] : checkCitations(tree, documents, cited);
+  return { ...resolved, lowered, cited, diagnostics: [...notShareable(tree), ...resolved.diagnostics, ...lowered.diagnostics, ...loops(references(lowered.declarations, null), resolved.names), ...citations] };
+}
+
+/**
+ * Checks a shared file with no plan (R-FILE-19), by the rules that hold when a plan includes it. `documents` are those
+ * that it cites; without them no citation is checked.
+ */
+export function checkSharedFile(text: string, fileName: string, documents?: ReadonlyMap<string, string>): readonly PplDiagnostic[] {
+  const { tree, diagnostics } = parseProgram(text, fileName);
+  const found = [...diagnostics];
+  if (tree?.part) {
+    found.push({ code: 'MISSING_CLAUSE', severity: 'error', span: tree.part.span, rule: null, message: "This file is a part of a plan. A shared file begins with 'library', its name and its version." });
+  } else if (tree) found.push(...checkShared(tree, documents).diagnostics);
+  return detach(inOrder(found, [fileName]));
+}
+
+/** What a plan takes from one shared file, under full names: what it names, and what that reads (R-FILE-14, R-FILE-25). */
+function taken({ include }: SharedFile, { names, reads, lowered }: CheckedShared, named: ReadonlySet<string>): Pick<LoweredDeclarations, 'declarations' | 'references' | 'valueSets'> & { readonly used: ReadonlySet<string> } {
+  const library = include.library.value;
+  const full = (name: string): string => fullName(library, name);
+  const used = new Set<string>();
+  const take = (name: string): void => {
+    if (used.has(name)) return;
+    used.add(name);
+    reads.get(name)?.forEach(take);
+    // One value set may have two names, and its expansion stands under one of them.
+    const pin = pinOf(names.get(name));
+    if (pin !== null) for (const [other, entry] of names) if (pinOf(entry) === pin) take(other);
+  };
+  for (const [name] of names) if (named.has(full(name))) take(name);
+  const expr = (e: Expr): Expr => {
+    switch (e.form) {
+      case 'ref':
+        return { ...e, target: full(e.target) };
+      case 'evidenceValue':
+      case 'not':
+        return { ...e, arg: expr(e.arg) };
+      case 'all':
+      case 'any':
+        return { ...e, args: e.args.map(expr) };
+      case 'hole':
+        throw new Error('invariant: a shared file with an undecided item was used');
+    }
+  };
+  const pins = new Set([...used].map((name) => pinOf(names.get(name))));
+  return {
+    used,
+    declarations: lowered.declarations.flatMap((d): CompiledDeclaration[] => {
+      if (!used.has(d.id)) return [];
+      const renamed = { id: full(d.id), cites: d.cites.map(full) };
+      if (d.kind === 'Predicate') return [{ ...d, ...renamed, expr: expr(d.expr) }];
+      if (d.kind === 'EvidenceQuery' && d.contract.kind !== 'hole') return [{ ...d, ...renamed, contract: { ...d.contract, valueSet: full(d.contract.valueSet) } }];
+      throw new Error(`invariant: a shared file gave the ${d.kind} ${quote(d.id)}`);
+    }),
+    references: lowered.references.filter(({ id }) => used.has(id)).map((reference) => ({ ...reference, id: full(reference.id) })),
+    valueSets: lowered.valueSets.filter(([pin]) => pins.has(pin)).map(([pin, set]) => [full(pin), { ...set, id: full(pin) }] as const),
+  };
+}
+
 type Analysis = { readonly program: CompiledProgram | null; readonly diagnostics: readonly PplDiagnostic[]; readonly undecided: readonly PplDiagnostic[]; readonly fileNames: readonly string[] };
 
 function analyze(sourceText: string, fileName: string, options: TextCompileOptions = {}): Analysis {
-  const { tree, diagnostics: read, fileNames } = readPlan(sourceText, fileName, options.files);
-  if (tree === null) return { program: null, diagnostics: read, undecided: [], fileNames };
-  const { names, diagnostics: nameErrors } = resolveNames(tree);
-  const lowered = lowerDeclarations(tree, names);
+  const { tree, diagnostics: read, shared, fileNames } = readPlan(sourceText, fileName, options.files);
+  // When the plan's citations are checked, so are those of its shared files: what was not supplied is then said.
+  const checked = shared.map((file) => checkShared(file.tree, file.documents ?? (options.documents && new Map<string, string>())));
+  const sharedErrors = checked.flatMap(({ diagnostics: found }) => found.filter((d) => d.severity === 'error'));
+  if (tree === null) return { program: null, diagnostics: inOrder([...read, ...sharedErrors], fileNames), undecided: [], fileNames };
+
+  const sharedNames = shared.map(({ include, version }, i): SharedNames => ({ shortName: include.shortName, library: include.library.value, version, names: checked[i]!.names }));
+  const { names, diagnostics: nameErrors, reads } = resolveNames(tree, sharedNames);
+  // A shared file with an error gives nothing to the plan. The plan's own statements are still checked.
+  const named = new Set([...reads.values()].flatMap((byOne) => [...byOne].map((name) => names.get(name)!)).flatMap((entry) => (entry.library === undefined ? [] : [entry.name])));
+  const fromShared = sharedErrors.length > 0 ? [] : shared.map((file, i) => taken(file, checked[i]!, named));
+  const own = lowerDeclarations(tree, names, { shared: shared.flatMap(({ include }, i) => checked[i]!.lowered.valueSets.map(([pin, set]) => [fullName(include.library.value, pin), set] as const)) });
+  const lowered = {
+    ...own,
+    declarations: [...own.declarations, ...fromShared.flatMap(({ declarations }) => declarations)],
+    references: [...own.references, ...fromShared.flatMap(({ references: cited }) => cited)].sort((x, y) => compareCodePoints(x.id, y.id)),
+    valueSets: [...own.valueSets, ...fromShared.flatMap(({ valueSets }) => valueSets)],
+  };
   const items = undecidedItems(tree, names);
+  // A loop cannot go through a shared file, which sees only itself, and its own loops are reported there.
   const refs = references(lowered.declarations, lowered.applicabilityId);
   // Citations are checked only when the caller supplies documents, so that no result of today changes (P6.15; P6.8 connects it).
-  const citations = options.documents === undefined ? [] : checkCitations(tree, options.documents);
-  const diagnostics = inOrder([...read, ...nameErrors, ...lowered.diagnostics, ...loops(refs, names), ...citations], fileNames);
+  const fromTheirs: CitedLines = new Map(shared.flatMap(({ include }, i) => [...checked[i]!.cited].map(([name, lines]) => [sharedName(include.shortName, { value: name, span: include.span }).value, lines] as const)));
+  const citations = options.documents === undefined ? [] : checkCitations(tree, options.documents, fromTheirs);
+  const fromFiles = shared.flatMap(({ include }, i): PplDiagnostic[] => {
+    const { diagnostics: found, names: theirs } = checked[i]!;
+    // Of a shared file's warnings, those about what the plan uses. The rest is not in the plan (R-FILE-14).
+    const warnings = found.filter((d) => d.severity === 'warning' && d.rule !== null && fromShared[i]?.used.has(d.rule));
+    if ([...theirs.keys()].some((name) => named.has(fullName(include.library.value, name))) || nameErrors.length > 0) return warnings;
+    return [...warnings, { code: 'INCLUDE_NOT_USED', severity: 'warning', span: include.span, rule: null, message: `Nothing in this plan uses ${include.library.value}. Take the include out, or use a definition of it, such as ${sharedName(include.shortName, { value: 'Name', span: include.span }).value}.` }];
+  });
+  const diagnostics = inOrder([...read, ...nameErrors, ...own.diagnostics, ...loops(references(own.declarations, own.applicabilityId), names), ...citations, ...sharedErrors, ...fromFiles], fileNames);
   if (diagnostics.some((d) => d.severity === 'error') || lowered.applicabilityId === null) return { program: null, diagnostics, undecided: [], fileNames };
 
   // With no error, every statement that makes a declaration has made one, and every reference has its target.
   // Checked, not assumed: a statement that silently made nothing would otherwise be a rule that silently never runs.
   const made = new Map(lowered.declarations.map((d) => [d.id, d]));
   for (const [name, entry] of names) {
+    if (entry.library !== undefined) continue; // What the plan reads of these is checked below, with every other reference.
     const makes = ['evidence', 'applicability', 'define', 'finding', 'recommendation', 'root', 'step'].includes(entry.kind);
     if (makes && !made.has(name)) throw new Error(`invariant: ${quote(name)} compiled to nothing and no error was reported`);
   }

@@ -49,7 +49,7 @@ export function undecidedItems(tree: ProgramNode, names: NameTable): UndecidedIt
   const items = tree.statements.filter((s): s is UndecidedItemNode => s.kind === 'undecided' && names.get(s.name.value)?.node === s);
   const explains = (item: UndecidedItemNode): string => item.explains?.value ?? '';
   // A cite that names no citation is reported by `resolveNames` and left out, as everywhere else.
-  const cites = (item: UndecidedItemNode): string[] => item.cites.filter((c) => names.get(c.value)?.kind === 'citation').map((c) => c.value);
+  const cites = (item: UndecidedItemNode): string[] => item.cites.filter((c) => names.get(c.value)?.kind === 'citation').map((c) => names.get(c.value)!.name);
   // `file:line:column`, as `locationOf` writes it; importing that here would make the files import each other in a ring.
   const at = (item: UndecidedItemNode): string => `${item.name.span.file}:${item.name.span.start.line}:${item.name.span.start.column}`;
   return {

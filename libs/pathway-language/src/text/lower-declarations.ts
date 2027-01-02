@@ -6,12 +6,12 @@ import type { ValueSetExpansion } from '../s2/types';
 import { lineOf, type PplCode, type PplDiagnostic } from './diagnostic';
 import { lowerOverrides, lowerRoutes } from './lower-routes';
 import { locationOf, lowerCondition } from './lower-conditions';
-import { lowerAsk, lowerEvidence, pinnedId } from './lower-evidence';
+import { lowerAsk, lowerEvidence, pinnedId, pinOf } from './lower-evidence';
 import type { NameTable } from './names';
 import { notAvailableYet, type NotAvailableForm } from './not-available';
 import { checkPeriod, periodThatNames } from './period';
 import type { Span } from './span';
-import type { Report } from './text';
+import { shownName, type Report } from './text';
 import type {
   CitationNode,
   ConditionListNode,
@@ -44,7 +44,14 @@ export interface LoweredDeclarations {
 
 type Declaration<K extends CompiledDeclaration['kind']> = Extract<CompiledDeclaration, { kind: K }>;
 
-export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredDeclarations {
+export interface LowerOptions {
+  /** The value sets of the plan's shared files, as `LoweredDeclarations.valueSets` has them. */
+  readonly shared?: readonly (readonly [string, ValueSetExpansion])[];
+  /** True for a shared file on its own, which has no applicability. */
+  readonly isShared?: boolean;
+}
+
+export function lowerDeclarations(tree: ProgramNode, names: NameTable, { shared = [], isShared = false }: LowerOptions = {}): LoweredDeclarations {
   const diagnostics: PplDiagnostic[] = [];
   let rule: string | null = null;
   let failed = false;
@@ -61,7 +68,7 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
   const inside = (node: RouteNode): Set<string> => new Set([node.name.value, ...node.children.flatMap((child) => [...inside(child)])]);
 
   /** The citations a `cites` list names. A name that is not a citation was reported by `resolveNames`. */
-  const cites = (list: readonly TextNode[]): string[] => list.filter((cite) => names.get(cite.value)?.kind === 'citation').map((cite) => cite.value);
+  const cites = (list: readonly TextNode[]): string[] => list.filter((cite) => names.get(cite.value)?.kind === 'citation').map((cite) => names.get(cite.value)!.name);
   const condition = (node: ConditionNode, evidenceValue: boolean): Expr | null => {
     const lowered = lowerCondition(node, names, { evidenceValue, report });
     if (lowered === null) failed = true;
@@ -81,11 +88,12 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
     const entry = names.get(name.value);
     return entry?.node.kind === 'codesystem' ? entry.node.id.value : null;
   };
+  const sharedSets = new Map(shared);
   const expansions = new Map<string, { readonly node: ExpansionNode; readonly expansion: ValueSetExpansion }>();
   const expansion = (node: ExpansionNode): void => {
     const entry = names.get(node.valueset.value);
     // The value set's own statement reports a bad ID, so nothing is reported for it here.
-    const pin = entry?.node.kind === 'valueset' ? pinnedId(entry.node.id, entry.node.version) : null;
+    const pin = pinOf(entry);
     const covered = node.covers.map(systemId);
     const seen = new Map<string, TextNode>();
     const codes: { system: string; code: string }[] = [];
@@ -93,7 +101,7 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
       const id = systemId(system);
       if (id === null) continue;
       if (!covered.includes(id)) {
-        report('SYNTAX_ERROR', system.span, `The code ${quote(code.value, "'")} is from "${system.value}", which this expansion does not cover. Add "${system.value}" after 'covers'.`);
+        report('SYNTAX_ERROR', system.span, `The code ${quote(code.value, "'")} is from ${shownName(system)}, which this expansion does not cover. Add ${shownName(system)} after 'covers'.`);
         continue;
       }
       // R-LANG-17: one code written through two names for one code system is one code listed twice.
@@ -145,16 +153,16 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
     const assessment = lowerAsk(node, report);
     if (node.ask && contract && contract.kind !== 'hole') {
       // The two limits on a question in this subset (B2b-P3): one code to ask about, and a clinician's record counts.
-      const codes = expansions.get(contract.valueSet)?.expansion.expansion.length;
+      const codes = (expansions.get(contract.valueSet)?.expansion ?? sharedSets.get(contract.valueSet))?.expansion.length;
       if (codes !== undefined && codes !== 1) {
-        report('NOT_AVAILABLE_YET', node.ask.span, `A question can be asked only about a value set with exactly one code so far, and "${node.concept!.value}" has ${codes}.`);
+        report('NOT_AVAILABLE_YET', node.ask.span, `A question can be asked only about a value set with exactly one code so far, and ${shownName(node.concept!)} has ${codes}.`);
       }
       if (!contract.admissible.assertionKinds.includes('ClinicianDocumented')) {
         report('NOT_AVAILABLE_YET', node.ask.span, "A question can be asked only when 'admit' lists the kind 'ClinicianDocumented', because the answer is recorded as one.");
       }
     }
-    if (contract && contract.kind !== 'hole' && !expansions.has(contract.valueSet)) {
-      report('UNDEFINED_REFERENCE', node.concept!.span, `The value set "${node.concept!.value}" has no expansion, so no record could match it. Add an 'expansion' for it.`);
+    if (contract && contract.kind !== 'hole' && !expansions.has(contract.valueSet) && !sharedSets.has(contract.valueSet)) {
+      report('UNDEFINED_REFERENCE', node.concept!.span, `The value set ${shownName(node.concept!)} has no expansion, so no record could match it. ${node.concept!.from === undefined ? "Add an 'expansion' for it." : 'Its shared file must have one.'}`);
     }
     if (failed || contract === null) return null;
     return {
@@ -255,9 +263,6 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
     expansion(statement);
   }
 
-  rule = null;
-  for (const include of tree.includes ?? []) unavailable('include', include.span);
-
   const declarations: CompiledDeclaration[] = [];
   const references: CompiledReference[] = [];
   const applicabilities: TextNode[] = [];
@@ -275,7 +280,9 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
         if (statement.version) unavailable('codesystem version', statement.version.span);
         break;
       case 'valueset':
-        pinnedId(statement.id, statement.version, report);
+        if (sharedSets.has(pinnedId(statement.id, statement.version, report) ?? '')) {
+          report('DUPLICATE_NAME', statement.id.span, 'This ID reads the same as that of a value set from a shared file. Give it another ID.');
+        }
         break;
       case 'citation': {
         const reference = citation(statement);
@@ -341,7 +348,7 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
     }
   }
   rule = null;
-  if (applicabilities.length === 0) {
+  if (applicabilities.length === 0 && !isShared) {
     report('MISSING_CLAUSE', tree.library.span, "This program has no 'applicability'. Every program says whom it is for; write applicability \"In scope\": true if it is for everyone.");
   }
 

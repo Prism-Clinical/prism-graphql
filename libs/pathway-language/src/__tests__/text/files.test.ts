@@ -188,7 +188,13 @@ describe('the files of a plan (R-FILE-5, R-FILE-6)', () => {
   it('a file is known by its first lines, never by its name, and what is not of this plan is ignored', () => {
     const other = `// A comment first.\nppl 2 part\n "Extra" of Y\ndefine "D": true this is not PPL`;
     const files = [file('Drugs', FACTS), file('Facts', DRUGS), file('other', other), file('plan', "ppl 2 library Y version '1' nor is this"), file('this plan', MAIN)];
-    expect(compile(MAIN, ...files).outcome).toBe('Compiled');
+    const result = compile(MAIN, ...files);
+    expect(result.outcome).toBe('Compiled');
+    // A part of another plan is named, because its library may be a spelling mistake, and it blocks publication.
+    expect(show(result.diagnostics)).toEqual([`FILE_NOT_USED other:3:13 [null] "Extra" is a part of Y, and this plan is X, so nothing in it was used. If it belongs to this plan, correct the name after 'of'. If not, do not supply it.`]);
+    expect(publicationBlockers(result)).toEqual(result.diagnostics);
+    // So is a second file that begins as the main file does. The main file itself is not.
+    expect(show(compile(MAIN, file('d', DRUGS), file('f', FACTS), file('x', `${MAIN} `)).diagnostics)).toEqual([expect.stringMatching(/^FILE_NOT_USED x:2:9 \[null\] This is another file of the library X/)]);
     // A dotted or quoted library name, and a name with an escape, are compared as they are read.
     const dotted = main('"F\\u0061cts"', SCOPE).replace('library X', 'library Prism."X"');
     expect(compile(dotted, file('f', '\uFEFF' + part('Facts', 'define "D": true\n').replace('of X', 'of "Prism".X'))).outcome).toBe('Compiled');
@@ -344,7 +350,9 @@ describe('what the whole plan must hold', () => {
     const text = (include: string) => main('"A"', `${include}${SCOPE}${VALUE_SET}${EVIDENCE}`);
     // A name of the plan and a word in quotes after the dot is no shared name.
     expect(compile(text(''), one('define "D": "Fact A"."value"\n')).outcome).toBe('Compiled');
-    expect(errors(text("include OB version '1'\n"), one('define "D": OB."A"\n')).map((e) => e.split(' ').slice(0, 2).join(' '))).toEqual(['NOT_AVAILABLE_YET main.ppl:4:1', 'NOT_AVAILABLE_YET a:3:13']);
+    const shared = file('ob', `ppl 2\nlibrary OB version '1'\ndefine "A": true\n`);
+    expect(compile(text("include OB version '1'\n"), one('define "D": OB."A"\n'), shared)).toMatchObject({ outcome: 'Compiled', diagnostics: [] });
+    expect(codes(text("include OB version '1'\n"), one('define "D": OB."B"\n'), shared)).toEqual(['UNDEFINED_REFERENCE a:3:16']);
     expect(errors(text(''), one('define "D": true cites OB."C"\n'))).toEqual([expect.stringContaining(`No 'include' of the plan gives the short name "OB". Add one at the top of its main file, 'main.ppl':`)]);
   });
 });

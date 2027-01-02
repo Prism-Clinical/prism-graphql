@@ -8,7 +8,7 @@ import { buildWholeLength } from './conditions';
 import { helpers } from './evidence';
 import { PeriodEndsContext, PeriodLastsContext, PeriodOneForEachContext, PeriodStartsContext } from './grammar/generated/PplParser';
 import type { PeriodDeclarationContext } from './grammar/generated/PplParser';
-import { pinnedId } from './lower-evidence';
+import { pinnedId, pinOf } from './lower-evidence';
 import type { NameTable } from './names';
 import { reportRepeats, shownName, spanBetween } from './text';
 import type { FoundClause, ListItem, Report, TreeTools } from './text';
@@ -161,8 +161,7 @@ export function duringIdentity(during: DuringNode, names: NameTable, valueSets: 
 /** What an event reads, without its name, question or positions. The slice that compiles events gives it a contract of its own, which then stands here. */
 function eventContract(event: EventNode, names: NameTable, valueSets: ReadonlyMap<string, ValueSetExpansion>): IdValue {
   const { policy, records, sources, concept, corrections, admit, datedBy, use, elapsed } = event;
-  const valueSet = concept && names.get(concept.value)?.node;
-  const pin = valueSet?.kind === 'valueset' ? pinnedId(valueSet.id, valueSet.version) : null;
+  const pin = pinOf(concept ? names.get(concept.value) : undefined);
   const codes = pin === null ? undefined : valueSets.get(pin);
   if (!policy || !records || !sources || !corrections || !admit?.episode || !admit.encounter || !admit.kinds || !datedBy || !use || !elapsed || pin === null || !codes) {
     throw new Error(`invariant: the event ${quote(event.name.value)} with an error has no contract`);

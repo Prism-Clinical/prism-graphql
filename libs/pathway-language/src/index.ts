@@ -217,7 +217,7 @@ export {
   AssessmentReevaluationConfigurationError,
 } from './assessment-reevaluation';
 export type { AssessmentEvaluation, AssessmentReevaluation, AssessmentReevaluationInput, AssessmentReevaluationResponse } from './assessment-reevaluation';
-export { compileText, compileTextPreview } from './text/compile';
+export { checkSharedFile, compileText, compileTextPreview } from './text/compile';
 export type { TextCompileOptions, TextCompileResult, TextPreviewResult } from './text/compile';
 export type { SourceFile } from './text/files';
 export { publicationBlockers } from './publication';

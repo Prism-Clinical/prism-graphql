@@ -2,7 +2,7 @@ import type { Expr } from '../compile/types';
 import { isConditionName, type NameTable } from './names';
 import { notAvailableYet } from './not-available';
 import type { Span } from './span';
-import type { Report } from './text';
+import { shownName, type Report } from './text';
 import type { ConditionNode } from './tree';
 
 /** How a compiled program names a place in the source: `file:line:column` of its first character. */
@@ -35,15 +35,15 @@ export function lowerCondition(node: ConditionNode, names: NameTable, options: L
       return node.value ? always : { form: 'not', arg: always, location };
     }
     case 'reference':
-      return isConditionName(names.get(node.name.value)) ? { form: 'ref', target: node.name.value, location } : null;
+      return isConditionName(names.get(node.name.value)) ? { form: 'ref', target: names.get(node.name.value)!.name, location } : null;
     case 'evidenceValue': {
-      const name = node.name.value;
-      if (node.member.value !== 'value' || names.get(name)?.kind !== 'evidence') return null;
+      const entry = names.get(node.name.value);
+      if (node.member.value !== 'value' || entry?.kind !== 'evidence') return null;
       if (!options.evidenceValue) {
-        options.report('TYPE_MISMATCH', node.span, `Evidence is read with .value only inside a 'define'. Add one, such as define "Has ${name}": "${name}".value, and name it here.`);
+        options.report('TYPE_MISMATCH', node.span, `Evidence is read with .value only inside a 'define'. Add one, such as define "Has ${node.name.from?.name.value ?? node.name.value}": ${shownName(node.name)}.value, and name it here.`);
         return null;
       }
-      return { form: 'evidenceValue', arg: { form: 'ref', target: name, location: locationOf(node.name.span) }, location };
+      return { form: 'evidenceValue', arg: { form: 'ref', target: entry.name, location: locationOf(node.name.span) }, location };
     }
     case 'and':
     case 'or': {

@@ -207,9 +207,7 @@ describe('P2.6 forms that are read but not available yet: one refusal test for e
   const evidenceWith = (change: (clauses: string) => string) => `evidence "E2" ${change(`${EVIDENCE_CLAUSES} established when assertion = 'Affirmed' refuted when assertion = 'Denied'`)}\n`;
   const EVENT = `event "Ev" ${EVIDENCE_CLAUSES} dated by completed use latest elapsed days\n`;
   const PERIOD = `period "P" starts on "Ev" lasts at most 2 weeks\n`;
-  /** BASE with other lines at its top. */
-  const headed = (top: string) => BASE.replace(HEADER.trimEnd(), top);
-  const WHOLE: readonly NotAvailableForm[] = ['codesystem version', 'period', 'include', 'shared name'];
+  const WHOLE: readonly NotAvailableForm[] = ['codesystem version', 'period'];
   /** One program for each form. A form that starts to work is removed from the list, and then from here. */
   const SAMPLES: Record<NotAvailableForm, string> = {
     limit: `reading "Rd": "E" at "Ev"\ndefine "L": "Rd".quantity >= 38 weeks\n`,
@@ -235,8 +233,6 @@ describe('P2.6 forms that are read but not available yet: one refusal test for e
     covers: `covers 'f.md' lines 1 to 9\n`,
     sequence: `sequence "S": "Ev" after "Ev2"\n`,
     'one of': `root "Rt" when "D" { choice "Ch" one of { option "O1" when "D" { } option "O2" when "D" { } } }\n`,
-    include: headed(`${HEADER.trimEnd()} include Shared version '1'`),
-    'shared name': `${headed(`${HEADER.trimEnd()} include Shared version '1'`)}define "S": Shared."A"\n`,
   };
 
   it('has a sample for every form of the list, and no other', () => {
