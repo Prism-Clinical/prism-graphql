@@ -1,6 +1,6 @@
 ## 2. What this rests on
 
-**Decided by the owner, and kept:** no JSON; unknown never becomes "no"; anything undecided blocks publication; when records disagree the provider is always asked and only the provider settles it; no clinical rule is built into the engine; the plan says how its own records are handled; the graph becomes flat rules.
+**Decided by the owner, and kept:** no JSON; unknown never becomes "no"; anything undecided blocks publication; when records disagree the provider is asked and settles it, unless the plan says otherwise (changed by the owner on 2027-01-01, [FLEX](../2027-01-01-ppl-plan-defaults-design.md) section 9); no clinical rule is built into the engine; the plan says how its own records are handled; the graph becomes flat rules.
 
 **Decided by the owner on 2026-12-30:** the six answers in section 12.
 

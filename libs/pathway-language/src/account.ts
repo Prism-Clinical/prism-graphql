@@ -63,6 +63,8 @@ export interface ItemAccounting {
   readonly unidentifiedWithdrawals: readonly { readonly inputIndex: number; readonly reason: string }[];
   /** Above zero only when the whole rule of the item is undecided: no stage ran, and this many records were sent and not read. */
   readonly recordsNotRead: number;
+  /** As `recordsNotRead`, for the withdrawals that were sent: none of them was read either. */
+  readonly withdrawalsNotRead: number;
 }
 
 const id = (n: NodeRef): string => quote([n.revision.source, n.revision.localId, n.revision.revision, n.digest ?? null]);
@@ -71,7 +73,7 @@ const setAside = (record: NodeRef, reason: AccountReason, copies: number): Accou
 
 /** INTERNAL. The accounting of one item, from the results of its own evaluation. */
 /** The accounting of an item whose whole rule is undecided: no stage ran, so nothing can be said of any record. */
-export const accountForUnread = (query: string, records: number): ItemAccounting => ({ query, accounting: [], unidentified: [], unrecognizedFields: [], withdrawals: [], unidentifiedWithdrawals: [], recordsNotRead: records });
+export const accountForUnread = (query: string, records: number, withdrawals: number): ItemAccounting => ({ query, accounting: [], unidentified: [], unrecognizedFields: [], withdrawals: [], unidentifiedWithdrawals: [], recordsNotRead: records, withdrawalsNotRead: withdrawals });
 
 /**
  * INTERNAL. The accounting of one item, from the results of its own evaluation. `result` is null for an item
@@ -182,5 +184,6 @@ export function accountFor(query: string, sources: readonly string[], s1: S1Resu
     withdrawals,
     unidentifiedWithdrawals: s1.unidentified.filter((u) => u.kind === 'retraction').map(({ inputIndex, reason }) => ({ inputIndex, reason })),
     recordsNotRead: 0,
+    withdrawalsNotRead: 0,
   };
 }

@@ -21,7 +21,7 @@ Four things follow.
 
 - **A yes/no result that changes over time is covered.** A test that is repeated, with a different result the second time, is the case `use latest` is for (section 5).
 - **No clinical case is named in the language.** The words are about dates and about the three classes a record can fall in. The care plan says which apply, at the item.
-- **The provider is still the only one who settles a real disagreement.** No clause can say "the cautious answer wins" or "this record is right". A clause can only say that an earlier record has been replaced by a later one.
+- *Changed by the owner on 2027-01-01: the next point is the default, and a care plan may say otherwise ([FLEX](../../../specs/2027-01-01-ppl-plan-defaults-design.md) section 9).* **The provider is still the only one who settles a real disagreement.** No clause can say "the cautious answer wins" or "this record is right". A clause can only say that an earlier record has been replaced by a later one.
 - **Syntax changes are small and land in parser card P1.7.** One optional clause on `evidence`, built from words already planned for P1.8b, plus `only when … follows …`. No new statement and no new kind of disagreement.
 
 ## 2. What this rests on
@@ -29,7 +29,7 @@ Four things follow.
 Decided by the owner, and kept:
 
 - PPL never picks a winner between a patient's records by a rule of its own (SPEC R-FIX-4).
-- When records disagree and the care plan says nothing, the provider is asked and only the provider settles it. A notice is not enough. The question is asked whether or not it changes a recommendation (2026-12-29).
+- When records disagree and the care plan says nothing, the provider is asked and only the provider settles it. A notice is not enough. The question is asked whether or not it changes a recommendation (2026-12-29). *Since 2027-01-01 this is the default and no longer the only way.*
 - How disagreeing records are handled belongs to the care plan, written at the item it concerns. Nothing in the language or the engine says which disagreements are real for all care plans (SPEC R-FIX-4, point g, 2026-12-29).
 - The compiler never refuses a care plan for not saying how disagreement is handled (2026-12-27).
 - Where the plan says "use the latest", measurements from different days are separate facts, and different values at the same time still go to the provider (IMPROVE section 12, decision 4, 2026-12-30). That decision was made for numbers and events. This proposal asks to extend it to yes/no evidence.
@@ -140,9 +140,9 @@ Three properties, checked on a small model (section 11):
 
 ## 7. What no clause can do
 
-- **R-DIS-11** No clause names a class as the winner without a date deciding it. There is no "use established" and no "the cautious answer wins". This keeps SPEC R-FIX-4's first rule: a record is never preferred for what it says.
-- **R-DIS-12** No clause stops the question when the records that count still disagree. Two different results at the same latest time always go to the provider.
-- **R-DIS-13** `known` is unchanged (IMPROVE R-KNOWN-3): `conflicting` cannot be listed, so `known` cannot be used to step around a disagreement. One consequence must be seen clearly. Under plain `use latest`, "yes" then "unclear" is not a disagreement but unknown with cause `indeterminate`, and a `known … false when indeterminate` may then act on it, with an earlier "yes" on file. That is what the plan wrote, and R-DIS-14 puts it in front of a clinician.
+- **R-DIS-11** *Replaced on 2027-01-01 by R-FLEX-20: a plan may write `use any established` or `use any refuted` ([FLEX](../../../specs/2027-01-01-ppl-plan-defaults-design.md) section 9). PPL still prefers nothing by itself. It said:* No clause names a class as the winner without a date deciding it. There is no "use established" and no "the cautious answer wins". This keeps SPEC R-FIX-4's first rule: a record is never preferred for what it says.
+- **R-DIS-12** *Replaced on 2027-01-01 by R-FLEX-21: a plan may write `disagreement asked where it matters` or `disagreement not asked`. It said:* No clause stops the question when the records that count still disagree. Two different results at the same latest time always go to the provider.
+- **R-DIS-13** *Changed on 2027-01-01 by R-FLEX-22: `conflicting` can be listed.* `known` is unchanged (IMPROVE R-KNOWN-3): `conflicting` cannot be listed, so `known` cannot be used to step around a disagreement. One consequence must be seen clearly. Under plain `use latest`, "yes" then "unclear" is not a disagreement but unknown with cause `indeterminate`, and a `known … false when indeterminate` may then act on it, with an earlier "yes" on file. That is what the plan wrote, and R-DIS-14 puts it in front of a clinician.
 - **R-DIS-14** Before publication the compiler lists every `evidence`, `reading` and `event` whose `use` is not `agreed`, as "decided by date, without asking the provider". A clinician confirms each one, as for the list in IMPROVE R-KNOWN-5. This is the guard against the known risk that an author writes `latest` where `agreed` was meant (VOCAB section 14). An item on the list that no clinician has confirmed blocks publication. Where the confirmation is recorded belongs to the clinician-review design, which is not approved yet.
 
 ## 8. What this cannot say yet
@@ -151,7 +151,7 @@ Named so that nobody assumes they are covered. Each waits until a care plan need
 
 | Not covered | What would add it |
 |---|---|
-| "Any record that establishes it is enough, whenever it was recorded", where a later "no" must not undo an earlier "yes" | A fourth word after `use`. Not designed. Until then such a pair goes to the provider |
+| "Any record that establishes it is enough, whenever it was recorded", where a later "no" must not undo an earlier "yes" | `use any established`, designed on 2027-01-01 (R-FLEX-20, card P6.24). Until it is built such a pair goes to the provider |
 | Ranking records by source or kind ("tiers"), and packs of such rules per field of medicine | The second design named in SHAPE section 12 |
 | A different handling at one node of a route | `restate`, which is put off. SHAPE open question 1 lets a restatement change only sources, admitted encounters and kinds, and corrections. `use` is not on that list, so it would have to be added when `restate` is designed |
 | `only when` after `use first` | Add it if a plan needs it. The rule would be R-DIS-9 with "earlier" for "later" |
@@ -159,7 +159,7 @@ Named so that nobody assumes they are covered. Each waits until a care plan need
 
 ## 9. Alternatives not taken
 
-- **A handler per kind, such as "on `established-indeterminate`, take established".** It names a winner by what the record says. That is the engine picking the cautious or the convenient answer on the plan's word alone, with nothing in the records to support it. It also cannot tell "yes then unclear" from "unclear then yes".
+- *(The first reason below no longer holds since 2027-01-01: a plan may name a winner.)* **A handler per kind, such as "on `established-indeterminate`, take established".** It names a winner by what the record says. That is the engine picking the cautious or the convenient answer on the plan's word alone, with nothing in the records to support it. It also cannot tell "yes then unclear" from "unclear then yes".
 - **A separate `disagreement` block with its own words.** It would say the same things as `use` with a second vocabulary, and readings and events would then differ from evidence.
 - **A setting passed down from pack to plan to node.** A plan's meaning would depend on text the reader does not see (IMPROVE R-PACK-3). It also needs `restate`.
 - **`use latest` only, without the `only when` list.** Smaller, but it cannot say principle 2: with plain `use latest`, a later record that does neither wipes out an earlier "yes". The owner may still choose to approve only this part (decision 3).

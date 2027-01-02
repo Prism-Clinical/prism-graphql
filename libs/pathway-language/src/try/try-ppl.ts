@@ -27,6 +27,8 @@ import { reasonText, SET_ASIDE_REASONS, withdrawalReasonText, type SetAsideReaso
 import { parseCases } from '../case/parse';
 import { CaseRunError, programMismatch, runCase, runPatient } from '../case/run';
 import type { RawPreviewQueryResult } from '../execute/raw';
+import { questionsOf } from '../need';
+import type { DisagreeingRecord } from '../s6/base';
 import { quote } from '../quote';
 import { compileText, compileTextPreview } from '../text/compile';
 import { parseProgram } from '../text/parse';
@@ -120,6 +122,56 @@ function queryViews(r: RawExecutionResult | RawPreviewResult): QueryView[] {
 /** The classes of a record in the words a care plan writes (DIS R-DIS-8). */
 const CLASS_WORDS = { Supporting: 'established', Refuting: 'refuted', NonInformative: 'indeterminate' } as const;
 
+/** Why a record only might count, in plain words (card P6.5, point f). */
+const POSSIBLE_WORDS: Readonly<Record<string, string>> = {
+  AdmissibilityUnresolved: 'its visit or episode is not known',
+  CandidacyUnresolved: 'it is not known whether it is about this item',
+  HistoryUnresolved: 'it is not known which version of it is current',
+  ClassUnknown: 'what it says could not be read',
+};
+
+/** The records of a disagreement, one line each, in the order given. None is said to be right. */
+function disagreeingLines(records: readonly DisagreeingRecord[]): string[] {
+  return records.map((r) => {
+    // A day with no time sorts after the timed records of that day, and that place means nothing: say so.
+    const sameDay = r.date !== null && r.date.time === null && records.some((x) => x !== r && x.date !== null && x.date.date === r.date!.date);
+    const date =
+      r.date === null
+        ? `${r.stated === undefined ? 'no usable date' : `${r.stated}, not a full date`}, so listed last`
+        : r.date.time === null
+          ? `${r.date.date}${sameDay ? ' (no time, so its order within that day is not known)' : ''}`
+          : `${r.date.date} (${r.date.time.utc} UTC)`;
+    const cls = r.possible ? `might be ${r.possible.classes.map((c) => CLASS_WORDS[c]).join(' or ')}` : CLASS_WORDS[r.class];
+    const why = r.possible ? `  (might not count: ${r.possible.reasons.map((x) => POSSIBLE_WORDS[x] ?? x).join('; ')})` : '';
+    return `${ref(r.node)}  ${cls}  ${date}${why}`;
+  });
+}
+
+/** Card P6.5: the questions of the evidence items under policy version '1'. Empty for every other program. */
+function questionLines(pkg: CompiledProgram, r: RawExecutionResult | RawPreviewResult): string[] {
+  const out: string[] = [];
+  for (const v of queryViews(r)) {
+    if (v.authoring !== 'Complete') continue;
+    const q = questionsOf(pkg, v.query, v.evidence);
+    if (q.disagreement === null && q.cannotAsk === null) continue;
+    out.push(`  ${v.query}`);
+    const d = q.disagreement;
+    if (d !== null) {
+      out.push(`    question (${d.from === 'plan' ? "the care plan's own" : 'the default'}): ${quote(d.text)}`);
+      out.push(`      answers: ${d.answers.join(', ')}`);
+      out.push(`      the records ${d.possible ? 'may disagree' : 'disagree'} (${d.kind}), earliest first; none is said to be right:`);
+      for (const line of disagreeingLines(d.records)) out.push(`        ${line}`);
+    }
+    const c = q.cannotAsk;
+    if (c !== null) {
+      out.push(`    ${d === null ? 'no question can be asked' : 'the answer does not cover the other problems of this item'}, so these must be corrected:`);
+      if (c.notSettled.length > 0) out.push(`      not settled by an answer ('settles' does not list them): ${c.notSettled.join(', ')}`);
+      if (c.gaps.length > 0) out.push(`      gaps, which no answer covers: ${c.gaps.join(', ')}`);
+    }
+  }
+  return out;
+}
+
 function queryLines(v: QueryView, out: string[]): void {
   if (v.authoring === 'Complete') {
     const e = v.evidence.evidence;
@@ -133,11 +185,8 @@ function queryLines(v: QueryView, out: string[]): void {
       out.push(`      ${a.cause} from ${a.stage}: ${a.reason}  [${a.label}]`);
       if (a.kind === undefined) continue;
       // Policy version '1' (SPEC R-FIX-4): the kind, and every record with its class and date. None is said to be right.
-      out.push(`        the records disagree (${a.kind}), earliest first:`);
-      for (const r of a.records ?? []) {
-        const date = r.date === null ? 'no usable date, so listed last' : r.date.time === null ? r.date.date : `${r.date.date} (${r.date.time.utc} UTC)`;
-        out.push(`          ${ref(r.node)}  ${CLASS_WORDS[r.class]}  ${date}`);
-      }
+      out.push(`        the records ${(a.records ?? []).some((r) => r.possible) ? 'may disagree' : 'disagree'} (${a.kind}), earliest first:`);
+      for (const line of disagreeingLines(a.records ?? [])) out.push(`          ${line}`);
     }
     return;
   }
@@ -177,7 +226,7 @@ export function accountLines(item: ItemAccounting): string[] {
   const groups = new Map<string, string[]>();
   for (const e of item.accounting) groups.set(label(e), [...(groups.get(label(e)) ?? []), `${ref(e.record)}${e.copies > 1 ? ` (sent ${e.copies} times)` : ''}`]);
   const out = order.filter((l) => groups.has(l)).map((l) => `${l}: ${groups.get(l)!.join(', ')}`);
-  if (item.recordsNotRead > 0) out.push(`not read: the whole rule of this item is undecided, so none of the ${item.recordsNotRead} record(s) sent was read`);
+  if (item.recordsNotRead + item.withdrawalsNotRead > 0) out.push(`not read: the whole rule of this item is undecided, so none of the ${item.recordsNotRead} record(s)${item.withdrawalsNotRead > 0 ? ` and ${item.withdrawalsNotRead} withdrawal(s)` : ''} sent was read`);
   else if (item.accounting.length === 0 && item.unidentified.length === 0) out.push('no record was sent');
   for (const u of item.unidentified) out.push(`not identified, so never read as "no": the record at place ${u.inputIndex + 1} of the input (${u.reason})`);
   for (const u of item.unrecognizedFields) out.push(`fields the record model does not know, kept and not read: ${ref(u.record)}: ${u.fields.map((f) => f.path).join(', ')}`);
@@ -302,6 +351,9 @@ function render(programPath: string, scenarioPath: string, description: string |
 
   out.push('', 'Queries');
   for (const v of queryViews(r)) queryLines(v, out);
+
+  const questions = questionLines(pkg, r);
+  if (questions.length > 0) out.push('', 'Questions for the provider who runs the care plan', ...questions);
 
   out.push('', 'Records, for each evidence item (every record sent is listed once)');
   if (r.recordAccounting.length === 0) out.push('  none: no evidence item was evaluated to a result');
