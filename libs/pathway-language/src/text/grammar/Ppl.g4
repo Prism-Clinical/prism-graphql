@@ -401,15 +401,24 @@ recommendationClause
 
 // [PPL] A route and a unit are any words the author writes (clinical vocabulary design 7.2, as card P6.35 changes it).
 medicationClause
-    : 'dose' doseAmount     #medicationDose
-    | 'route' STRING        #medicationRoute
-    | 'note' STRING         #medicationNote
+    : 'drug' 'in' reference                                 #medicationDrug
+    | 'dose' doseAmount                                     #medicationDose
+    | 'route' STRING                                        #medicationRoute
+    | 'frequency' ('once' | frequencyTimes 'per' quantity)  #medicationFrequency
+    | 'duration' ('none' | doseAmount)                      #medicationDuration
+    | 'note' STRING                                         #medicationNote
     ;
 
-// [PPL] Both ends of a dose range belong to it, so a round bracket is an error here.
+// [PPL] Both ends of a range of doses or of durations belong to it, so a round bracket is an error here.
 doseAmount
     : quantity
     | 'Interval' '[' quantity ',' quantity ']'
+    ;
+
+// [PPL] How many times, one number or a range with both its ends. rules.ts checks that each is a whole number.
+frequencyTimes
+    : NUMBER
+    | 'Interval' '[' NUMBER ',' NUMBER ']'
     ;
 
 // [PPL] 'list' marks a whole undecided list, so the parser never needs the declared type (R-UND-7).

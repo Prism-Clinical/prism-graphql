@@ -136,7 +136,7 @@ export const CLAUSES: readonly ClauseRule[] = [
   ...rules('recommendation', 'optional', ['indicated when', 'indicated by routes']),
 
   // The clauses of `action medication`, inside a recommendation (clinical vocabulary design, 7.2).
-  ...rules('medication', 'optional', ['dose', 'route', 'note']),
+  ...rules('medication', 'optional', ['drug in', 'dose', 'route', 'frequency', 'duration', 'note']),
 
   // A reading and an event select records as evidence does (clinical vocabulary design, R-READ-1, R-EVT-1).
   ...rules('reading', 'required', ['policy', 'records', 'sources', 'concept', 'corrections', 'admit', 'unit', 'use']),

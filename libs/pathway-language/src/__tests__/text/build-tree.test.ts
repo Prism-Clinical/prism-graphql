@@ -467,6 +467,10 @@ describe('the clause list', () => {
         'medication / dose',
         'medication / route',
         'medication / note',
+        // Clinical vocabulary design, 7.2 (P6.39)
+        'medication / drug in',
+        'medication / frequency',
+        'medication / duration',
       ].sort(),
     );
   });
