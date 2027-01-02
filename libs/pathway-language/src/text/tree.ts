@@ -457,11 +457,25 @@ export type ConditionListNode =
   | { readonly kind: 'undecidedList'; readonly span: Span; readonly name: NameRef }
   | { readonly kind: 'conditions'; readonly span: Span; readonly conditions: readonly ConditionNode[] };
 
+/** One quantity, or a range with both its ends. A range is kept as written; nothing picks a value inside it (R-MED-2). */
+export type DoseNode = QuantityNode | { readonly kind: 'range'; readonly span: Span; readonly low: QuantityNode; readonly high: QuantityNode };
+
+/** `action medication '…'` as written (P6.35). A clause that is not written is null. */
+export interface MedicationNode {
+  readonly span: Span;
+  readonly kind: WordNode<'medication'>;
+  readonly name: TextNode;
+  readonly dose: { readonly span: Span; readonly value: DoseNode } | null;
+  readonly route: { readonly span: Span; readonly value: TextNode } | null;
+  readonly note: { readonly span: Span; readonly value: TextNode } | null;
+}
+
 export interface RecommendationNode {
   readonly kind: 'recommendation';
   readonly span: Span;
   readonly name: TextNode;
-  readonly action: { readonly span: Span; readonly kind: WordNode<'education'>; readonly text: TextNode } | null;
+  /** Ask `'text' in action` to tell the two apart: TypeScript cannot do it by `kind.value`. */
+  readonly action: { readonly span: Span; readonly kind: WordNode<'education'>; readonly text: TextNode } | MedicationNode | null;
   readonly direction: WordNode<'for' | 'against'> | null;
   /** `words` is null for `strength none`: the source does not say (R-STR-1). */
   readonly strength: { readonly span: Span; readonly words: TextNode | null } | null;

@@ -27,6 +27,8 @@ export const NOT_AVAILABLE_FORMS = {
   'quoted strength': 'A strength written in quotes',
   'clinician with patient': "'review clinician with patient'",
   'safety none': "'safety none'",
+  // P6.35 reads it.
+  medication: "'action medication'",
   reading: "A 'reading'",
   event: "An 'event'",
   known: "A 'known' rule",

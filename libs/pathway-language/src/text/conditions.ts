@@ -38,7 +38,7 @@ import type { ConditionNode, IntervalNode, LimitNode, NameRef, QuantityNode, Tex
  * True when the first number, as written, is above the second. The number module compares them (P3.0b). A number
  * past its ceiling was refused where the quantity was read, so nothing more is said about it here.
  */
-function isAbove(a: string, b: string): boolean {
+export function isAbove(a: string, b: string): boolean {
   const [x, y] = [readNumber(a), readNumber(b)];
   return x.state === 'exact' && y.state === 'exact' && compareNumbers(x.number, y.number) > 0;
 }
