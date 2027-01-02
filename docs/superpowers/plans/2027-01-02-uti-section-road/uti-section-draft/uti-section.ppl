@@ -7,10 +7,12 @@ definitions {
   codesystem "rxnorm": 'rxnorm'
   codesystem "prism": 'prism'
   valueset "Pregnancy": 'pregnancy' version '1'
+  // MADE UP: the source doesn't give this code.
   expansion "Pregnancy" covers "icd10", "prism" codes { 'Z33.1' from "icd10" }
   valueset "Bladder infection or bacteriuria": 'uti' version '1'
   expansion "Bladder infection or bacteriuria" covers "icd10", "prism" codes { 'O23.10' from "icd10", 'O23.11' from "icd10", 'O23.12' from "icd10", 'O23.13' from "icd10", 'O23.40' from "icd10", 'O23.41' from "icd10", 'O23.42' from "icd10", 'O23.43' from "icd10" }
   valueset "G6PD deficiency codes": 'g6pd' version '1'
+  // MADE UP: the source doesn't give this code.
   expansion "G6PD deficiency codes" covers "icd10", "prism" codes { 'D75.A' from "icd10" }
   valueset "No suitable alternative": 'no-alternative' version '1'
   expansion "No suitable alternative" covers "icd10", "prism" codes { 'no-alternative' from "prism" }
@@ -27,8 +29,10 @@ definitions {
   valueset "Amoxicillin/clavulanate products": 'amox-clav' version '1'
   expansion "Amoxicillin/clavulanate products" covers "rxnorm" codes { '617296' from "rxnorm", '562508' from "rxnorm" }
   valueset "Amoxicillin": 'amoxicillin' version '1'
+  // MADE UP: the source doesn't give this code.
   expansion "Amoxicillin" covers "rxnorm" codes { '723' from "rxnorm" }
   valueset "Clavulanate": 'clavulanate' version '1'
+  // MADE UP: the source doesn't give this code.
   expansion "Clavulanate" covers "rxnorm" codes { '48203' from "rxnorm" }
   valueset "TMP-SMX products": 'tmp-smx' version '1'
   expansion "TMP-SMX products" covers "rxnorm" codes { '198335' from "rxnorm" }
@@ -133,6 +137,8 @@ define "Second trimester": "GA".quantity in Interval[14 weeks, 28 weeks)
 define "28 to 37 weeks": "GA".quantity in Interval[28 weeks, 38 weeks)
 define "At term": "GA".quantity >= 38 weeks
 
+// The source leaves the next eight items open. They stay undecided until a clinical author decides.
+// The trial runs used made-up values for them, which are not in this file.
 undecided "Nitrofurantoin in the second trimester with alternatives": Boolean
   explains 'Line 178 accepts it only without alternatives, and line 199 accepts all standard drugs.'
 undecided "Nitrofurantoin at 28 to 37 weeks": Boolean

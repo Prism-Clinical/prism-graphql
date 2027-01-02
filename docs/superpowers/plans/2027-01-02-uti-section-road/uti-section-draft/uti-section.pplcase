@@ -1,3 +1,4 @@
+// MADE UP: every patient in this file. They test the draft, and are no clinical examples.
 case "10 weeks, alternatives"
   program "UTI treatment" version '0'
   subject 'P' episode 'E' encounter 'N'
