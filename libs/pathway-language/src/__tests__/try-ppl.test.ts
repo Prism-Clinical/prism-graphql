@@ -578,11 +578,12 @@ describe('try:ppl prints every record of each evidence item, and --full the chai
     const one = () => write('one.ppl', readFileSync(PROGRAM, 'utf8').replace("policy 'explicit-assertion' version '0'", "policy 'explicit-assertion' version '1'"));
     const shown = (program: string, name: string, ...records: string[]) => {
       const r = tryPpl('--program', program, '--scenario', write(name, head('"schematic.demo-finding"', "'s1', 's2'") + records.join('')));
+      if (r.code !== EXIT.evaluated) throw new Error(r.stdout + r.stderr);
       expect(r.code).toBe(EXIT.evaluated);
       return r.stdout;
     };
     const finding = (stdout: string) => /f\.demo {2}(\S+)/.exec(stdout)![1];
-    const disagreement = (stdout: string) => stdout.split('\n').filter((line) => line.startsWith('        ') && !line.startsWith('          ')).map((line) => line.trim());
+    const disagreement = (stdout: string) => stdout.split('\nQuestions for the provider')[0]!.split('\n').filter((line) => line.startsWith('        ') && !line.startsWith('          ')).map((line) => line.trim());
     const dated = (text: string, date: string) => text.replace(' }\n', `, observed: @${date} }\n`);
 
     it.each([
@@ -608,11 +609,12 @@ describe('try:ppl prints every record of each evidence item, and --full the chai
     it('lists every record with its class and date, earliest first, and a record with no usable date last; none is given precedence', () => {
       const out = shown(one(), 'd.pplcase', dated(record('s1', 'r1', 'Affirmed'), '2026-12-27'), record('s1', 'r0', 'Affirmed'), dated(record('s2', 'r2', 'Indeterminate'), '2026-12-01'), dated(record('s2', 'r3', 'Affirmed'), '2026-12'));
       expect(finding(out)).toBe('Unknown(Conflicting):');
-      expect(out.split('\n').filter((line) => line.startsWith('          '))).toEqual([
+      expect(out.split('\nQuestions for the provider')[0]!.split('\n').filter((line) => line.startsWith('          '))).toEqual([
         '          s2/r2@1  indeterminate  2026-12-01',
         '          s1/r1@1  established  2026-12-27',
         '          s1/r0@1  established  no usable date, so listed last',
-        '          s2/r3@1  established  no usable date, so listed last',
+        // A month alone is shown as it was stated, and still cannot be ordered.
+        '          s2/r3@1  established  2026-12, not a full date, so listed last',
       ]);
     });
 
@@ -643,9 +645,61 @@ describe('try:ppl prints every record of each evidence item, and --full the chai
       const possible = record('s2', 'r2', 'Indeterminate').replace("encounter: 'N1', ", '');
       expect(finding(shown(PROGRAM, 'p0.pplcase', record('s1', 'r1', 'Affirmed'), possible))).toBe('True:');
       const out = shown(one(), 'p1.pplcase', record('s1', 'r1', 'Affirmed'), possible);
-      expect(finding(out)).toMatch(/^Unknown\(/);
+      // Card P6.5, point f: the possible disagreement is a cause too, beside the record's own, and the record is marked.
+      expect(finding(out)).toBe('Unknown(Missing,');
       expect(out).toMatch(/from S3: .*\[s2\/r2@1/);
-      expect(disagreement(out)).toEqual([]);
+      expect(disagreement(out)).toEqual(['the records may disagree (established-indeterminate), earliest first:']);
+      expect(section(out, 'Questions for the provider')).toEqual([
+        '  q.demo',
+        '    question (the default): "The records disagree about: q.demo"',
+        '      answers: Yes, No, Cannot tell',
+        '      the records may disagree (established-indeterminate), earliest first; none is said to be right:',
+        '        s1/r1@1  established  no usable date, so listed last',
+        '        s2/r2@1  might be indeterminate  no usable date, so listed last  (might not count: its visit or episode is not known)',
+        '    the answer does not cover the other problems of this item, so these must be corrected:',
+        "      not settled by an answer ('settles' does not list them): missing",
+      ]);
+    });
+
+    describe('the question a disagreement puts to the provider (card P6.5)', () => {
+      const LISTS = "  ask clinician 'Is it so?' answers 'Affirmed', 'Denied' settles conflicting\n";
+      const OTHER = "  ask clinician 'Is it so?' answers 'Affirmed', 'Denied' settles missing\n";
+      const withAsk = (name: string, ask: string) => write(name, readFileSync(one(), 'utf8').replace("  refuted when assertion = 'Denied'\n", `  refuted when assertion = 'Denied'\n${ask}`));
+      const programs = { 'an ask that lists conflicting': () => withAsk('lists.ppl', LISTS), 'an ask that does not list it': () => withAsk('other.ppl', OTHER), 'no ask': one };
+
+      it.each(
+        Object.entries(programs).flatMap(([name, program]) =>
+          [['Affirmed', 'Denied', 'established-refuted'], ['Affirmed', 'Indeterminate', 'established-indeterminate'], ['Denied', 'Indeterminate', 'refuted-indeterminate']].map(([a, b, kind]) => [name, kind!, program, a!, b!] as const),
+        ),
+      )('%s, %s: the default output prints exactly one question', (name, kind, program, a, b) => {
+        const words = { Affirmed: 'established', Denied: 'refuted', Indeterminate: 'indeterminate' } as Record<string, string>;
+        const out = shown(program(), 'q.pplcase', dated(record('s1', 'r1', a), '2026-12-27'), record('s2', 'r2', b), dated(record('s2', 'r0', b), '2026-12-01'));
+        expect(finding(out)).toBe('Unknown(Conflicting):');
+        expect(section(out, 'Questions for the provider')).toEqual([
+          '  q.demo',
+          name === 'an ask that lists conflicting' ? '    question (the care plan\'s own): "Is it so?"' : '    question (the default): "The records disagree about: q.demo"',
+          `      answers: ${name === 'an ask that lists conflicting' ? 'Affirmed, Denied' : 'Yes, No, Cannot tell'}`,
+          `      the records disagree (${kind}), earliest first; none is said to be right:`,
+          `        s2/r0@1  ${words[b]}  2026-12-01`,
+          `        s1/r1@1  ${words[a]}  2026-12-27`,
+          `        s2/r2@1  ${words[b]}  no usable date, so listed last`,
+        ]);
+      });
+
+      it("a program under policy version '0', and records that agree, print no question", () => {
+        expect(shown(PROGRAM, 'v0.pplcase', record('s1', 'r1', 'Affirmed'), record('s2', 'r2', 'Denied'))).not.toContain('Questions for the provider');
+        expect(shown(one(), 'agree.pplcase', record('s1', 'r1', 'Affirmed'), record('s2', 'r2', 'Affirmed'))).not.toContain('Questions for the provider');
+      });
+
+      it('a problem no answer settles is printed as what must be corrected, and a day with no time says its order in the day is not known', () => {
+        expect(section(shown(one(), 'empty.pplcase'), 'Questions for the provider')).toEqual([
+          '  q.demo',
+          '    no question can be asked, so these must be corrected:',
+          "      not settled by an answer ('settles' does not list them): missing",
+        ]);
+        const out = shown(one(), 'day.pplcase', dated(record('s1', 'r1', 'Affirmed'), '2026-12-27'), dated(record('s2', 'r2', 'Denied'), '2026-12-27T09:00:00.000-05:00'), "  zone 'America/New_York'\n");
+        expect(out).toContain('        s1/r1@1  established  2026-12-27 (no time, so its order within that day is not known)');
+      });
     });
   });
 });

@@ -56,6 +56,28 @@ export interface DisagreeingRecord {
   readonly node: NodeRef;
   readonly class: 'Supporting' | 'Refuting' | 'NonInformative';
   readonly date: RecordDate | null;
+  /** The date as stated, when it is a month or a year only: shown, never used for the order. */
+  readonly stated?: PartialDate;
+  /**
+   * Card P6.5, point f: the record only might disagree. `reasons`: why it is not certain (what left its key
+   * unresolved, or `ClassUnknown` for a record whose class is not known). `classes`: every class it could have;
+   * `class` is the first of them.
+   */
+  readonly possible?: { readonly reasons: readonly string[]; readonly classes: readonly DisagreeingRecord['class'][] };
+}
+
+/** INTERNAL. Reads the own date of a record of this evaluation, and gives the one order of a disagreement's records. */
+export function disagreementOrder(s4: BaseResultInput['s4']) {
+  const variants = selectionEvaluation(s4)!.s1.keys.flatMap((k) => k.revisions.flatMap((r) => r.variants.map((v) => ({ ref: r.ref, v }))));
+  const dated = (n: NodeRef): Pick<DisagreeingRecord, 'date' | 'stated'> => {
+    const observed = variants.find((x) => compareNodes({ revision: x.ref, digest: n.digest === undefined ? undefined : x.v.digest }, n) === 0)?.v.observed;
+    if (observed?.state !== 'present') return { date: null };
+    return typeof observed.value === 'string' ? { date: null, stated: observed.value } : { date: observed.value as Exclude<RecordDate | PartialDate, string> };
+  };
+  // Earliest first by the record's own date and time; no usable date last; then NodeRef order, so the list is one order.
+  const order = (a: DisagreeingRecord, b: DisagreeingRecord) =>
+    a.date === null || b.date === null ? Number(a.date === null) - Number(b.date === null) || compareNodes(a.node, b.node) : keepOrder(a.date, b.date) || compareNodes(a.node, b.node);
+  return { dated, order };
 }
 
 /** What one key is for step A (contract "Rule 5 decision table"). */
@@ -208,16 +230,9 @@ export function baseResult(input: BaseResultInput): BaseResult {
   if (versionOne && Number(S) + Number(R) + Number(neither.length > 0) > 1) {
     rule = 1;
     causes = 'Conflict';
-    const variants = selectionEvaluation(s4)!.s1.keys.flatMap((k) => k.revisions.flatMap((r) => r.variants.map((v) => ({ ref: r.ref, v }))));
-    const dateOf = (n: NodeRef): RecordDate | null => {
-      const observed = variants.find((x) => compareNodes({ revision: x.ref, digest: n.digest === undefined ? undefined : x.v.digest }, n) === 0)?.v.observed;
-      return observed?.state === 'present' && typeof observed.value !== 'string' ? (observed.value as Exclude<RecordDate | PartialDate, string>) : null;
-    };
-    const listed = (nodes: readonly NodeRef[], cls: DisagreeingRecord['class']) => nodes.map((node): DisagreeingRecord => ({ node, class: cls, date: dateOf(node) }));
-    // Earliest first by the record's own date and time; no usable date last; then NodeRef order, so the list is one order.
-    const records = [...listed(supporting, 'Supporting'), ...listed(refuting, 'Refuting'), ...listed(neither, 'NonInformative')].sort((a, b) =>
-      a.date === null || b.date === null ? Number(a.date === null) - Number(b.date === null) || compareNodes(a.node, b.node) : keepOrder(a.date, b.date) || compareNodes(a.node, b.node),
-    );
+    const { dated, order } = disagreementOrder(s4);
+    const listed = (nodes: readonly NodeRef[], cls: DisagreeingRecord['class']) => nodes.map((node): DisagreeingRecord => ({ node, class: cls, ...dated(node) }));
+    const records = [...listed(supporting, 'Supporting'), ...listed(refuting, 'Refuting'), ...listed(neither, 'NonInformative')].sort(order);
     const kind: DisagreementKind = S && R ? 'established-refuted' : S ? 'established-indeterminate' : 'refuted-indeterminate';
     baseCauses = [{ cause: 'Conflicting', reason: 'AssertionConflict', refs: records.map((r) => r.node), kind, records }];
   } else if (S && R) {
