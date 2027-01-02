@@ -4,6 +4,7 @@ import * as ts from 'typescript';
 import * as library from '../../index';
 import { parseProgram } from '../../text/parse';
 import { partsOf } from '../../text/parts';
+import type { PplDiagnostic } from '../../text/diagnostic';
 import type { Position, Span } from '../../text/span';
 import type { StatementNode } from '../../text/tree';
 import * as queries from '../conformance/queries';
@@ -26,12 +27,13 @@ function indexOf(text: string, { line, column }: Position): number {
   const lines = text.split('\n');
   const before = lines.slice(0, line - 1).reduce((n, l) => n + l.length + 1, 0);
   const characters = [...lines[line - 1]!];
-  // One past the end of the line is allowed: where a quote is never closed, the parser counts the quote it adds, and
-  // whether a part's span does so too is left open. Here it is read as the end of the line.
+  // One past the end of the line is allowed, and read as the end of the line: where a quote is never closed, the
+  // parser counts the quote it adds.
   expect(column - 1).toBeLessThanOrEqual(characters.length + 1);
   return before + characters.slice(0, column - 1).join('').length;
 }
-const after = (a: Position, b: Position): boolean => a.line > b.line || (a.line === b.line && a.column > b.column);
+/** Said of the definitions section itself, and so of no part. */
+const ofTheSection = /^(Expected '\{' after 'definitions'\. The section|A program has one definitions section|This definitions section )/;
 const bare = (text: string): string => text.replace(/^\uFEFF/, '');
 const range = (text: string, span: Span): [number, number] => [indexOf(text, span.start), indexOf(text, span.end)];
 const slice = (text: string, span: Span): string => bare(text).slice(...range(bare(text), span));
@@ -77,19 +79,29 @@ function check(text: string, result = partsOf(text, FILE)): Result {
     expect(start).toBeGreaterThanOrEqual(places[i - 1]?.[1] ?? 0);
     // From a word to a word.
     expect(source.slice(start, end)).toMatch(/^\S([\s\S]*\S)?$/);
-    // The diagnostics inside its span, and only those. One at its very end ("the statement ends here") is inside.
-    const inside = result.diagnostics.filter((d) => {
+    // It has the diagnostics inside its span. One at its very end ("the statement ends here") is inside.
+    const inside = (d: PplDiagnostic): boolean => {
       const [from, to] = range(source, d.span);
       return start <= from && to <= end;
-    });
-    // One that the parser places past the end of a line (see `indexOf`) may be left out of a span that ends there.
-    const sure = inside.filter((d) => !after(d.span.end, part.span.end));
-    expect(inside).toEqual(expect.arrayContaining([...part.diagnostics]));
-    expect(part.diagnostics).toEqual(inside.filter((d) => sure.includes(d) || part.diagnostics.some((own) => own.message === d.message)));
+    };
+    expect(part.diagnostics).toEqual(expect.arrayContaining(result.diagnostics.filter((d) => inside(d) && !ofTheSection.test(d.message))));
+    for (const d of part.diagnostics) {
+      expect(d.message).not.toMatch(ofTheSection);
+      if (inside(d)) continue;
+      // Or one of its own that stands just after it, at the latest at the first word of the next part.
+      expect(part.kind).toBeNull();
+      expect(range(source, d.span)[0]).toBeGreaterThanOrEqual(end);
+      expect(range(source, d.span)[0]).toBeLessThanOrEqual(places[i + 1]?.[0] ?? source.length);
+    }
+    // A later form must not look fine when its part is not.
+    if (part.kind === null) expect(part.diagnostics).not.toEqual([]);
     // A statement has both a kind and a node, and a broken part has neither.
     if (part.kind === 'header') expect([i, part.node]).toEqual([0, null]);
     else expect(part.node?.kind ?? null).toBe(part.kind);
   });
+  // No mistake of a statement or of the header is lost.
+  const own = parts.flatMap((part) => part.diagnostics);
+  expect(own).toEqual(expect.arrayContaining(result.diagnostics.filter((d) => !ofTheSection.test(d.message))));
   for (const comment of result.comments) {
     const [start, end] = range(source, comment.span);
     const around = places.findIndex(([from, to]) => from < end && start < to);
@@ -100,10 +112,15 @@ function check(text: string, result = partsOf(text, FILE)): Result {
       expect(end).toBeLessThan(places[around]![1]);
     } else if (comment.part === null) {
       expect(start).toBeGreaterThanOrEqual(places.at(-1)![1]);
+      expect(comment.span.start.line).toBeGreaterThan(parts.at(-1)!.span.end.line);
+      expect(comment.where).toBe('before');
     } else if (comment.where === 'before') {
       // Before the next part, and not before a later one.
       expect(end).toBeLessThanOrEqual(places[comment.part]![0]);
       expect(start).toBeGreaterThanOrEqual(places[comment.part - 1]?.[1] ?? 0);
+      // At the end of the line that the part before it ends on, it would belong to that part.
+      const alone = comment.span.end.line < parts[comment.part]!.span.start.line && comment.span.start.line === comment.span.end.line;
+      if (alone) expect(parts[comment.part - 1]?.span.end.line).not.toBe(comment.span.start.line);
     } else {
       expect(comment.where).toBe('same-line-after');
       expect(comment.span.start.line).toBe(parts[comment.part]!.span.end.line);
@@ -176,12 +193,13 @@ describe('every program of the tests', () => {
     }
     const result = check(text);
     expect(comments(text, result).map((c) => (c as string[])[0])).toEqual(writtenComments(text));
-    if (diagnostics.length > 0) return;
+    // A plan with a mistake can have a tree too, such as one with a clause missing. Its words can all be read.
+    if (tree === null) return;
 
     const [header, ...parts] = result.parts!;
-    expect(header).toMatchObject({ kind: 'header', node: null, diagnostics: [] });
-    expect(parts.map((part) => part.node)).toEqual(tree!.statements);
-    expect(parts.map((part) => part.kind)).toEqual(tree!.statements.map((node) => node.kind));
+    expect(header).toMatchObject({ kind: 'header', node: null });
+    expect(parts.map((part) => part.node)).toEqual(tree.statements);
+    expect(parts.map((part) => part.kind)).toEqual(tree.statements.map((node) => node.kind));
     parts.forEach(({ name, node }) => {
       if (node !== null && 'name' in node) expect(name).toBe(node.name.value);
     });
@@ -261,8 +279,8 @@ describe('a sound plan', () => {
       ['// b', 3, 'same-line-after'],
       ['/* c */', 5, 'inside'],
       ['// in the root', 6, 'inside'],
-      ['// the end', null, expect.any(String)], // what `where` says with no part is left open
-      ['/* and\n   more */', null, expect.any(String)],
+      ['// the end', null, 'before'],
+      ['/* and\n   more */', null, 'before'],
     ]);
   });
 
@@ -275,12 +293,26 @@ describe('a sound plan', () => {
     ]);
   });
 
-  it('gives part null for a comment after the last part, also inside the braces of the definitions', () => {
+  it('gives part null for a comment on a later line than the last part, also inside the braces of the definitions', () => {
     for (const end of ['define "R": "X"\n\n// z\n', `definitions { codesystem "C": 'c'\n// z\n}\n`, `definitions { codesystem "C": 'c'\n}\n// z`]) {
       const result = check(HEADER + end);
       expect(result.comments).toHaveLength(1);
-      expect(result.comments[0]).toMatchObject({ part: null });
+      expect(result.comments[0]).toMatchObject({ part: null, where: 'before' });
       expect(slice(HEADER + end, result.comments[0]!.span)).toBe('// z');
+    }
+  });
+
+  it('gives a comment at the end of the last line of the last part to that part', () => {
+    for (const [end, part] of [
+      ['define "R": "X" // z', 1],
+      ['define "R": "X"\n  and "Y" // z\n', 1],
+      ['define "R": "X" /* z */\n', 1],
+      // The closing brace is in no part, so the comment still stands on the last line of the definition.
+      [`definitions { codesystem "C": 'c' } // z\n`, 1],
+      ['define "R": and // z\n', 1], // also when the part is broken
+      ['nonclinical // z', 0],
+    ] as const) {
+      expect(comments(HEADER + end, check(HEADER + end))).toEqual([[expect.stringContaining('z'), part, 'same-line-after']]);
     }
   });
 
@@ -392,7 +424,6 @@ describe('a mistake in one part', () => {
   it('breaks the header alone, with its include lines', () => {
     const result = check(TEA.replace("library Tea version '1'", "library Tea version 1"));
     expect(result.parts![0]).toMatchObject({ kind: null, node: null, diagnostics: result.diagnostics });
-    // That the short name `Shapes` is known here is not fixed: the card speaks of a sound include, and this one is.
     expect(outline(result)).toEqual(['codesystem CS', 'valueset VS', 'define Kettle on', 'define Cup clean', 'recommendation Pour', 'root Morning', 'define Last']);
   });
 
@@ -421,12 +452,82 @@ describe('a mistake in one part', () => {
     expect(partTexts(text, result)[1]).toBe('define "D": "A');
   });
 
+  it('never loses a mistake that stands just past the end of its part', () => {
+    // The quote is never closed, and the ':' is missing. The second is placed after the quote the parser adds.
+    const quote = check(`${HEADER}define "D\ndefine "Next": "A"\n`);
+    expect(quote.diagnostics).toHaveLength(2);
+    expect(quote.parts![1]!.diagnostics).toEqual(quote.diagnostics);
+    expect(quote.parts![2]!.diagnostics).toEqual([]);
+
+    // The root "A" is not closed, which is reported at the `root` after it. "B" reads well.
+    const root = check(`${HEADER}root "A" when "X" {\n  recommend "P"\nroot "B" when "Y" { recommend "Q" }\n`);
+    expect(outline(root)).toEqual(['broken A', 'root B']);
+    expect(root.diagnostics).toHaveLength(1);
+    expect(root.parts![1]!.diagnostics).toEqual(root.diagnostics);
+
+    // A character that is no word, after the last word.
+    const stray = partsOf(`${HEADER}define "D": "A" #\ndefine "Next": "A"\n`, FILE);
+    expect(stray.diagnostics).toHaveLength(1);
+    expect(stray.parts![1]!.diagnostics).toEqual(stray.diagnostics);
+    expect(stray.parts![2]!.diagnostics).toEqual([]);
+  });
+
   it('does not put a mistake of the definitions section itself in a part', () => {
     const text = `${HEADER}definitions {\ncodesystem "C": 'c'\ndefine "D": "A"\n`;
     const result = check(text);
     expect(result.diagnostics).toHaveLength(1);
     expect(result.parts!.flatMap((part) => part.diagnostics)).toEqual([]);
     expect(result.parts!.map((part) => part.name).slice(1)).toEqual(['C', 'D']);
+  });
+});
+
+describe('a part whose words can be read, but that has a mistake', () => {
+  /** Spaces in the place of some text, so that everything else stays where it was. */
+  const without = (text: string, gone: string): string => {
+    expect(text.split(gone)).toHaveLength(2);
+    return text.replace(gone, ' '.repeat(gone.length));
+  };
+
+  it.each([
+    ['a clause is missing', without(TEA, 'review clinician'), 'MISSING_CLAUSE'],
+    ['a clause is written twice', TEA.replace('/* c */', 'direction for'), 'REPEATED_CLAUSE'],
+  ])('keeps its kind and its node, and has the mistake: %s', (_what, text, code) => {
+    const { tree, diagnostics } = parseProgram(text, FILE);
+    expect(diagnostics).toMatchObject([{ code, rule: 'Pour' }]);
+    const result = check(text);
+    expect(result.parts!.slice(1).map((part) => part.node)).toEqual(tree!.statements);
+    expect(result.parts![5]).toMatchObject({ kind: 'recommendation', name: 'Pour' });
+    expect(result.parts!.map((part) => part.diagnostics)).toEqual([[], [], [], [], [], diagnostics, [], []]);
+  });
+
+  it.each([
+    ['another statement inside the braces', `definitions { codesystem "C": 'c'  \ndefine "D": "A" }\n`, `definitions { codesystem "C": 'c' }\ndefine "D": "A"  \n`, 1],
+    ['a definition outside them', `              codesystem "C": 'c'  \ndefine "D": "A"\n`, `definitions { codesystem "C": 'c' }\ndefine "D": "A"\n`, 0],
+  ])('keeps them on the wrong side of the braces of the definitions: %s', (_what, wrong, right, at) => {
+    const result = checkNodes(HEADER + wrong, HEADER + right, []);
+    expect(result.diagnostics).toHaveLength(1);
+    expect(result.parts!.slice(1).map((part) => part.diagnostics)).toEqual(at === 0 ? [result.diagnostics, []] : [[], result.diagnostics]);
+  });
+
+  it('is so for the header', () => {
+    for (const gone of ["version '1'\nnonclinical", "Shapes version '1'"]) {
+      const text = TEA.replace(gone, gone.replace("version '1'", '           '));
+      const result = check(text);
+      expect(result.diagnostics).toMatchObject([{ code: 'MISSING_CLAUSE' }]);
+      expect(result.parts![0]).toMatchObject({ kind: 'header', node: null, diagnostics: result.diagnostics });
+      expect(result.parts!.slice(1).map((part) => part.node)).toEqual(parseProgram(text, FILE).tree!.statements);
+    }
+  });
+
+  it('has its mistake also when another part is broken, which parseProgram then reports alone', () => {
+    // Only the part's own diagnostics are asked here. The card says both that the whole text's are exactly those of
+    // `parseProgram`, which leave this mistake out, and that they hold every mistake of a part.
+    const missing = without(TEA, 'review clinician');
+    const alone = parseProgram(missing, FILE);
+    const result = partsOf(missing.replace('"Last": "Kettle on"', '"Last": and "Kettle on"'), FILE);
+    expect(result.parts![5]).toEqual({ ...partsOf(missing, FILE).parts![5], node: alone.tree!.statements[4], diagnostics: alone.diagnostics });
+    expect(result.parts![7]).toMatchObject({ kind: null, name: 'Last', node: null });
+    expect(result.parts![7]!.diagnostics).toHaveLength(1);
   });
 });
 
