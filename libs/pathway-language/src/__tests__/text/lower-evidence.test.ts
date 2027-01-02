@@ -327,6 +327,9 @@ describe('P6.38: evidence keeps its errors and their order when a reading shares
       'UNDEFINED_REFERENCE 14:20',
     ]);
   });
+  it("'during earlier' is refused for evidence here, and not by the parser", () => {
+    expect(places({ admit: "admit episode any, encounter any, kind 'ClinicianDocumented'" }, ['during earlier "P"'])).toEqual(['NOT_AVAILABLE_YET 16:3', 'NOT_AVAILABLE_YET 13:17']);
+  });
   it('the policy of a reading is not one for evidence', () => {
     expect(places({ policy: "policy 'single-quantity' version '1'" })).toEqual(['NOT_AVAILABLE_YET 8:3']);
   });

@@ -176,6 +176,15 @@ describe('the record type', () => {
     const source = reading({ records: TYPE('demo-model/Other') }, value);
     refused(source, `NOT_AVAILABLE_YET ${at(source, 'records')}`);
   });
+  it.each<[string, Changes, string[]]>([
+    ['a kind that epic/Measurement does not allow', { records: TYPE('epic/Measurement'), admit: KIND('PatientReport') }, []],
+    ['a field that epic/Measurement does not have', { records: TYPE('epic/Measurement') }, ['value nope']],
+    ['epic/BloodPressure, which has two numbers, with no value', { records: TYPE('epic/BloodPressure') }, []],
+    ['epic/Allergy, which has no number, and a kind it does not allow', { records: TYPE('epic/Allergy') }, []],
+  ])('an Epic type has the one error at the type: %s', (_, changes, extra) => {
+    const source = reading(changes, ...extra);
+    refused(source, `NOT_AVAILABLE_YET ${at(source, 'records')}`);
+  });
   it('an error of another clause is still reported beside it', () => {
     const source = reading({ records: TYPE('demo-model/Other'), unit: "unit 'mg/dL' step 0" });
     refused(source, `NOT_AVAILABLE_YET ${at(source, 'records')}`, `SYNTAX_ERROR ${at(source, 'unit', '0')}`);
@@ -208,6 +217,10 @@ describe('the field, the kind, the policy and the corrections', () => {
   });
   it.each(['0', '2', '1.0'])("policy 'single-quantity' version '%s': NOT_AVAILABLE_YET at the policy", (version) => {
     const source = reading({ policy: `policy 'single-quantity' version '${version}'` });
+    refused(source, `NOT_AVAILABLE_YET ${at(source, 'policy')}`);
+  });
+  it.each(['0', '1'])("a policy with a name that is not known, version '%s': NOT_AVAILABLE_YET at the policy, as for evidence", (version) => {
+    const source = reading({ policy: `policy 'other' version '${version}'` });
     refused(source, `NOT_AVAILABLE_YET ${at(source, 'policy')}`);
   });
   it('another corrections rule is refused as it is for evidence', () => {
@@ -289,6 +302,29 @@ describe('after an error of the parser', () => {
   it("'episode any' beside 'encounter same'", () => {
     const source = reading({ admit: "admit episode any, encounter same, kind 'Measured'" });
     expect(lower(source)).toEqual({ contract: null, errors: [`NOT_AVAILABLE_YET ${at(source, 'admit', 'any')}`], parser: ['SYNTAX_ERROR'] });
+  });
+
+  // Every other form is reported by the parser alone.
+  it.each<[string, string]>([
+    ["'admit episode earlier'", reading({ admit: "admit episode earlier, encounter any, kind 'Measured'" })],
+    ["'advances daily' without 'while'", reading({}, 'advances daily')],
+    ["'reaches' beside 'value'", reading({}, 'value "value"', 'reaches 10 weeks on target while "Ev"')],
+    ["a blank unit, ''", reading({ unit: "unit '' step 1" })],
+    ["a blank unit, ' '", reading({ unit: "unit ' ' step 1" })],
+  ])('%s: no contract, and no second error', (_, source) => expect(lower(source)).toEqual({ contract: null, errors: [], parser: ['SYNTAX_ERROR'] }));
+  it("'during earlier': the one error here is that of 'admit episode any', which it goes with", () => {
+    const source = reading({ admit: "admit episode any, encounter any, kind 'Measured'" }, 'during earlier "P"');
+    expect(lower(source)).toEqual({ contract: null, errors: [`NOT_AVAILABLE_YET ${at(source, 'admit', 'any')}`], parser: ['SYNTAX_ERROR'] });
+  });
+
+  // These leave a tree that looks right. What is returned is left open: P6.43 uses no contract from a program with an error.
+  it.each<[string, string, string]>([
+    ['a clause written twice', reading({}, 'unit weeks step 1'), 'REPEATED_CLAUSE'],
+    ['a kind written twice', reading({ admit: KIND('Measured', 'Measured') }), 'SYNTAX_ERROR'],
+    ["'established when'", reading({}, "established when assertion = 'Affirmed'"), 'SYNTAX_ERROR'],
+  ])('%s: nothing is thrown, and nothing is reported a second time', (_, source, code) => {
+    const { errors, parser } = lower(source);
+    expect({ errors, parser }).toEqual({ errors: [], parser: [code] });
   });
 
   it.each(['"Nope"', '"Ev"'])("concept in %s, which `resolveNames` reports: no contract, and no second error", (name) => {
