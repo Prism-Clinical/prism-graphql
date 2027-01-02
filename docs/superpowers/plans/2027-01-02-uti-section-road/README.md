@@ -6,7 +6,7 @@ Each card has one behavior, about a page of text and at most five source files. 
 
 - **First version of the UTI section:** P6.36 to P6.59. It can offer a drug, and every result says that allergies were not checked. It can't be published.
 - **Finished UTI section:** P6.60 to P6.64. It is finished only when the default allergy check works in it.
-- **Later:** P6.65 to P6.109. None of these is needed for the section.
+- **Later:** P6.65 to P6.111. None of these is needed for the section.
 
 "Safety none because" blocks publication from its own card (P6.54) on, until a clinician has confirmed it. So no step of this road makes a plan publishable without an allergy check.
 
@@ -15,7 +15,7 @@ Each card has one behavior, about a page of text and at most five source files. 
 | Choice | State | Cards |
 |---|---|---|
 | Alternatives are a "pick one" that an author declares, and the provider can always pick none | Approved 2027-01-02 | P6.74 |
-| A plan works out gestational age from the pregnancy timeframe it names, by default. An author can turn that off | Approved 2027-01-02, if it is the industry standard. ACOG Committee Opinion 700 sets the age from the due date, so it is. The defaults for the careful cases are being reviewed, and the owner has still to confirm them | P6.88, P6.89 |
+| A plan works out gestational age from the pregnancy timeframe it names, by default. An author can turn that off | Approved 2027-01-02, if it is the industry standard. ACOG Committee Opinion 700 sets the age from the due date, so it is. The owner confirmed the [defaults for the careful cases](age-from-a-timeframe.md) on 2027-01-02, after a second review had changed them | P6.88, P6.89, P6.110, P6.111 |
 | A lab value is an exact number or a range, such as ">100,000". A plan acts on a range only if every number in it gives the same answer. Otherwise the provider is asked. Authors see the effect on each limit | Approved 2027-01-02. Rules R-RNG-1 to R-RNG-12 in the [design](../../specs/2027-01-02-ppl-number-ranges-design.md) | P6.73, P6.100 to P6.107 |
 
 No card up to P6.64 depends on any of the three. The section needs no measured number except gestational age. Urine culture counts belong to the diagnosis section.
@@ -107,8 +107,8 @@ For every example writer: when a comparison of two `bigint` values fails and Jes
 | P6.82 | The table that shows a reviewer the nearest value on each side of a limit. A nearest value below the lowest number a reading can have, such as -1 day for `>= 0 days`, doesn't exist: the table says "no value", and never prints it. It takes that number from where P6.73 puts it, or puts it there if it comes first | 41 |
 | P6.83 to P6.85 | The start of a named timeframe, its end, and a start that is missing | P6.7n |
 | P6.86, P6.87 | `during current` and `during` an earlier timeframe | 83 to 85 |
-| P6.88 | **Approved.** Age from the plan's named timeframe, by default, and the author's way to turn it off. An age that rests on the last period alone is used, and the result says so | 44, 83 |
-| P6.89 | **Waiting for the owner to confirm its defaults.** The cases that give no age or ask the provider: an old or ended pregnancy, due dates that disagree, a written-down age that differs. A plan can change each | 69, 86, 88 |
+| P6.88 | **Approved.** The age from the plan's [named timeframe](age-from-a-timeframe.md), by default, and the author's way to turn it off. An old or ended timeframe gives none, and there is none when the plan knows that it isn't going on now | 44, 83 to 86 |
+| P6.89 | **Approved, needs a small design.** The clinic chose a date: it is used, and a start that differs is shown | 88 |
 | P6.90 | An age at an event, which also counts back (R-AT-2). `advancedTo` can't count back, so it needs a function of its own | 65 |
 | P6.91 | The date on which a result next changes | 47 |
 | P6.92 | Blood pressure: two numbers from one record | 44 |
@@ -129,6 +129,8 @@ For every example writer: when a comparison of two `bigint` values fails and Jes
 | P6.107 | An author sees what each sign gives, in the limit table, before any patient is run. It uses the same lowest number as P6.73 | 73, 82, 103 |
 | [P6.108](P6.108.md) | The number of calendar days since an event | `docs/ppl-time-since-event` |
 | P6.109 | **Approved 2027-01-02.** `missing time`: a plan says whether the provider is asked for a time of day that the chart lacks. By default the provider is asked where it matters (TIME R-AGE-6 to R-AGE-8 on `docs/ppl-time-since-event`). Changes the grammar. Probably several cards once it is written: reading the clause, trying every time of the day, and the provider's answer | P6.7d, P6.7e, and the cards that run a limit in hours (72, and events, which have no card yet) |
+| P6.110 | **Approved.** The author's note on a start, such as "from the last period only". Changes the grammar | 88 |
+| P6.111 | **Approved, needs a small design.** Nothing was chosen and the starts differ: each is tried, the disagreement is shown, and the provider is asked only where it changes the answer | 69, 89, P6.11 |
 
 P6.100 to P6.104 have their full text, because the numbers review wrote them. P6.101, P6.102 and P6.104 can run side by side after P6.100. P6.102 takes the grammar only when no card of the UTI section is waiting for it. P6.100 must not hold up P6.38 to P6.44.
 
