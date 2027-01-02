@@ -191,11 +191,11 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P5.9 | JSON compiler deleted | P5.1, P5.2, P5.8 | R | locked |
 | P5.10 | JSON files, dependency and CI steps removed | P5.9 | | built 2027-01-01 on `feat/ppl-remove-json-files`; `--json` is kept as printed output only |
 | P5.11 | Check that keeps JSON out; owner accepts | P5.10 | R | built 2027-01-01 on `feat/ppl-remove-json-files`, three gaps closed on `fix/ppl-no-json-check`. **Accepted by the owner 2027-01-01 ("Yes.", 23:50Z): phase 5, the JSON removal, is finished.** Tests may still use JSON in memory; the stricter form can be asked for |
-| P6.1 | Every record accounted for | P5.11 | R | locked |
+| P6.1 | Every record accounted for | P5.11 | R | built 2027-01-01 on `feat/ppl-record-accounting` (87d83dc0, with later review fixes on that branch) |
 | P6.2 | Set-aside records printed | P6.1 | | built 2027-01-01 on `feat/ppl-accounting-shown` (59a08e7c); rejected items printed too on `feat/ppl-text-only` |
 | P6.2a | What the result leaves out: withdrawals, rejected items, records of an undecided item | P6.2 | | built 2027-01-01 on `feat/ppl-accounting-gaps` (df0fb5b1) |
 | P6.3 | Policy version 1: records that disagree | P6.1 | R | built 2027-01-01 on `feat/ppl-disagree-v1` (94f34ec1); off until P6.8 |
-| P6.4 | `settles` clause compiled | P6.3 | | locked |
+| P6.4 | `settles` clause compiled | P6.3 | | built 2027-01-01 on `feat/ppl-settles` (6a9d3585); off until P6.8 |
 | P6.5 | Ask when an answer can settle it; always ask when records disagree | P6.4 | R | locked |
 | P6.6 | Answer carries the records it settles | P6.5 | | locked |
 | P6.6a | Record selection in one place | P6.1, P6.2a (built before P6.6: it needs none of P6.4 to P6.6) | R | built 2027-01-01 on `feat/ppl-record-selection`; every step passes every record through |
