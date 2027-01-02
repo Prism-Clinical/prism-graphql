@@ -1,0 +1,160 @@
+{
+  "ppl": {
+    "languageVersion": "ppl-1",
+    "capabilityProfileVersion": "ppl-core-v0",
+    "sourceStatus": "C2 EXPERIMENTAL COPY, not an accepted program: the GERD synthetic companion with one authored edit, q.demo retrieve.sources [\"s1\",\"s2\",\"s-assess\"] -> [\"s1\",\"s-assess\"]. Original status: NONCLINICAL engineering companion to the GERD alarm trial. Affirmed/Denied are fictional assertions, not clinical criteria for progressive dysphagia. No clinical interpretation is approved."
+  },
+  "package": {
+    "id": "trial.gerd.synthetic-assessment",
+    "state": "Draft",
+    "nonclinical": true
+  },
+  "valueSets": {
+    "demo-vs/item-x@1": {
+      "expansion": [
+        {
+          "system": "demo-cs",
+          "code": "item-x"
+        }
+      ],
+      "coveredSystems": [
+        "demo-cs"
+      ]
+    }
+  },
+  "applicability": {
+    "id": "applicability",
+    "kind": "Predicate",
+    "expr": {
+      "all": []
+    },
+    "rationale": "Schematic assumption, written explicitly: unconditional scope (the empty conjunction is True). Not a clinical applicability rule."
+  },
+  "nodes": [
+    {
+      "id": "q.demo",
+      "kind": "EvidenceQuery",
+      "subject": "patient",
+      "output": "Evidence<Boolean>",
+      "contract": {
+        "retrieve": {
+          "type": "demo-model/DemoAssessment@0.1",
+          "sources": [
+            "s1",
+            "s-assess"
+          ],
+          "valueSet": "demo-vs/item-x@1"
+        },
+        "corrections": {
+          "authority": "demo-policy/same-source-amend@1"
+        },
+        "admissible": {
+          "episode": {
+            "eq": [
+              {
+                "field": [
+                  "c",
+                  "episode"
+                ]
+              },
+              {
+                "ref": "ctx.episode"
+              }
+            ]
+          },
+          "encounter": {
+            "eq": [
+              {
+                "field": [
+                  "c",
+                  "encounter"
+                ]
+              },
+              {
+                "ref": "ctx.encounter"
+              }
+            ]
+          },
+          "assertionKind": {
+            "in": [
+              "ClinicianDocumented",
+              "PatientReport"
+            ]
+          }
+        },
+        "policy": "explicit-assertion-v0",
+        "establishes": {
+          "eq": [
+            {
+              "field": [
+                "c",
+                "assertion"
+              ]
+            },
+            {
+              "enum": "AssertionValue.Affirmed"
+            }
+          ]
+        },
+        "refutes": {
+          "eq": [
+            {
+              "field": [
+                "c",
+                "assertion"
+              ]
+            },
+            {
+              "enum": "AssertionValue.Denied"
+            }
+          ]
+        },
+        "obligations": [
+          {
+            "disjoint": [
+              "establishes",
+              "refutes"
+            ]
+          }
+        ]
+      },
+      "assessment": {
+        "prompt": "Synthetic GERD exercise: is the demonstration item affirmed in this assessment? This is not a clinical dysphagia assessment.",
+        "answerType": "ReportedAssertion",
+        "answers": {
+          "affirmed": {
+            "enum": "AssertionValue.Affirmed"
+          },
+          "denied": {
+            "enum": "AssertionValue.Denied"
+          }
+        }
+      },
+      "rationale": "The contract of conformance/explicit-assertion-v0/query/q.demo.json, verbatim except that retrieve.sources adds s-assess, the provider-answer channel (provider-assessment-loop B2b-P1): fictional DemoAssessment records, value set demo-vs/item-x@1, policy explicit-assertion-v0, establishes = assertion == Affirmed, refutes = assertion == Denied."
+    },
+    {
+      "id": "p.demo",
+      "kind": "Predicate",
+      "expr": {
+        "evidenceValue": {
+          "ref": "q.demo"
+        }
+      }
+    },
+    {
+      "id": "f.demo",
+      "kind": "Finding",
+      "status": {
+        "all": [
+          {
+            "ref": "applicability"
+          },
+          {
+            "ref": "p.demo"
+          }
+        ]
+      },
+      "label": "Synthetic assessment affirmed — NOT a clinical dysphagia finding"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "name": "@prism/pathway-language",
+  "version": "0.0.0-experimental",
+  "private": true,
+  "description": "EXPERIMENTAL, NONCLINICAL. Isolated Prism Pathway Language (PPL) baseline: the first compiler subset with preview of authoring holes, the S1-S7 evidence pipeline for the explicit-assertion-v0 policy, program execution and preview from raw records, query-level Need identity and existence, a provider-assessment harness, and one fixed Education Recommendation. Not clinically validated; not for patient care. See README.md.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./time": { "types": "./dist/time/index.d.ts", "default": "./dist/time/index.js" },
+    "./clinic-time": { "types": "./dist/clinic-time/index.d.ts", "default": "./dist/clinic-time/index.js" }
+  },
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "jest",
+    "test:s1": "jest src/__tests__/s1",
+    "test:s2": "jest src/__tests__/s2",
+    "test:s3": "jest src/__tests__/s3",
+    "test:compile": "jest src/__tests__/compile src/__tests__/program-examples",
+    "test:execute": "jest src/__tests__/execute src/__tests__/program-examples",
+    "gen:grammar": "antlr-ng -Dlanguage=TypeScript -v false -l false -o src/text/grammar/generated src/text/grammar/Ppl.g4",
+    "try:ppl": "tsc -p tsconfig.build.json && node dist/try/try-ppl.js"
+  },
+  "dependencies": {
+    "antlr4ng": "3.1.0",
+    "canonicalize": "2.1.0"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.0.3",
+    "@types/node": "^22.0.0",
+    "antlr-ng": "1.0.11",
+    "jest": "^29.0.3",
+    "ts-jest": "^29.0.2",
+    "typescript": "^5.0.0"
+  },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "roots": ["src"],
+    "testRegex": "/__tests__/.*\\.test\\.ts$",
+    "transform": {
+      "^.+\\.ts$": ["ts-jest", { "tsconfig": "tsconfig.json" }]
+    }
+  }
+}

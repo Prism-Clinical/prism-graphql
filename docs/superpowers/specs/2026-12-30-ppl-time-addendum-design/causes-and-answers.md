@@ -1,0 +1,12 @@
+### Causes and answers
+
+- **R-CAUSE-1** When an item is unknown because of an event it names, the cause is shown as the event's: "the date of 'Anti-D given' is not known: missing". Such a cause never matches the list of a `known` over the item. So a plan cannot read "no dose on file" as "no result on file".
+- **R-ANS-1** A provider's answer to an item's own question is not a chart record. `episode earlier`, `counts from` and `not within` are not applied to it. Without this, an answer given today would itself be "not from before this episode" or "too early". The exemption lasts only while the event stands as it did when the question was asked. If the event has a new or changed record since, such as another dose change, the answer no longer settles the item, and the question may be asked again. This is about an answer that gives a value. A date that a provider supplies for a record (SPEC R-FIX-1) is judged by these clauses like a date in the chart.
+- **R-ANS-2** Under `episode earlier` there are two questions, and each says which it is. A disagreement inside one episode is about the records listed in that question, and the answer takes the place of those records only (SPEC R-FIX-1). A question about the whole item, asked because nothing is on file or nothing establishes it, is about every earlier episode. There "yes" establishes the fact and "no" refutes it (owner, 2026-12-30, decision 6). The "no" is the provider's own statement, and the only way an `earlier` item becomes "no". A record not listed in the question that later establishes the fact disagrees with the answer: the item is Unknown(Conflicting), and it goes back to the provider. A later record that does not establish the fact, in an episode of its own, changes nothing.
+- **R-ANS-2a** An event's cause does not match the item's `settles` list either. If the dose date is missing, the question to answer is the event's own.
+- **R-ANS-3** On a `reaches` reading the answer is a due date (R-DUE-4).
+
+**The question left open for the owner in the source.** It asks whether a provider should be able to mark one reading as premature, without deleting it, when no rule in the plan caught it. That is a different thing: a provider's statement about a record, made without being asked. It needs a place in the application to make it and a rule for how long it holds. Recommendation: build the plan's clauses first and leave the mark for later (decision 4).
+
+**Not covered:** a level drawn too late, such as 20 hours after the last dose; and a sample collected with no result yet.
+

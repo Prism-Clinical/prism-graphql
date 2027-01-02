@@ -1,0 +1,95 @@
+{
+  "status": "Explanations for observed differences from predictions.json, written AFTER execution. Each entry is pinned to its exact expected and observed values; a different value on either side makes it stale and the observation unexplained. Predictions are never edited.",
+  "explanations": [
+    {
+      "check": "gerd.LA.same.atN2.request",
+      "expected": "requested (exit 0)",
+      "observed": "refused (exit 3): the root snapshot must contain no s-assess (answer-channel) record: B2b-P7 root case",
+      "classification": "incorrect trial prediction",
+      "contract": "B2b-P7 (root snapshot has no s-assess record); try/assess README (one request per trial state); R7 case 159a/b",
+      "explanation": "Incorrect trial prediction. The prediction assumed the runner's `request` command could start a new request state from the genuine snap-2 evaluated at E1/N2. The accepted assessment-loop contract forbids that: a request state's root snapshot must contain no s-assess (answer-channel) record (B2b-P7 root case), and snap-2 holds the N1 answer. Both arms are therefore refused identically before evaluation (exit 3, configuration error, nothing written). This is not a language result: the ordinary evaluation of the same snap-2 at N2 is observed through the plain runner and the public experimentalQueryNeed (atN2.query/need/needKey/disposition, all as predicted): the same-encounter reader has an evidence Need [Inadmissible] keyed to N2 (it would be asked again, case 159a), the episode-only reader has none (case 159b). The experimental runner has no follow-up request on accumulated answer state; that is a runner workflow limit, by design of B2b-P7."
+    },
+    {
+      "check": "gerd.LA.eo.atN2.request",
+      "expected": "no-request (exit 4)",
+      "observed": "refused (exit 3): the root snapshot must contain no s-assess (answer-channel) record: B2b-P7 root case",
+      "classification": "incorrect trial prediction",
+      "contract": "B2b-P7 (root snapshot has no s-assess record); try/assess README (one request per trial state); R7 case 159a/b",
+      "explanation": "Incorrect trial prediction. The prediction assumed the runner's `request` command could start a new request state from the genuine snap-2 evaluated at E1/N2. The accepted assessment-loop contract forbids that: a request state's root snapshot must contain no s-assess (answer-channel) record (B2b-P7 root case), and snap-2 holds the N1 answer. Both arms are therefore refused identically before evaluation (exit 3, configuration error, nothing written). This is not a language result: the ordinary evaluation of the same snap-2 at N2 is observed through the plain runner and the public experimentalQueryNeed (atN2.query/need/needKey/disposition, all as predicted): the same-encounter reader has an evidence Need [Inadmissible] keyed to N2 (it would be asked again, case 159a), the episode-only reader has none (case 159b). The experimental runner has no follow-up request on accumulated answer state; that is a runner workflow limit, by design of B2b-P7."
+    },
+    {
+      "check": "gerd.LA.differences",
+      "expected": [
+        "needKeyBefore",
+        "originEncounter",
+        "atN2.request",
+        "atN2.admissibility",
+        "atN2.query",
+        "atN2.need",
+        "atN2.needKey",
+        "atN2.disposition",
+        "atE2.admissibility",
+        "atE2.needKey"
+      ],
+      "observed": [
+        "needKeyBefore",
+        "originEncounter",
+        "atN2.admissibility",
+        "atN2.query",
+        "atN2.need",
+        "atN2.needKey",
+        "atN2.disposition",
+        "atE2.admissibility",
+        "atE2.needKey"
+      ],
+      "classification": "incorrect trial prediction",
+      "contract": "B2b-P7 (root snapshot has no s-assess record); try/assess README (one request per trial state); R7 case 159a/b",
+      "explanation": "Consequence of the atN2.request deviation for this example: both arms are refused with the identical message, so atN2.request is no longer among the same/eo differences. Every other predicted difference was observed."
+    },
+    {
+      "check": "uti.LA.same.atN2.request",
+      "expected": "requested (exit 0)",
+      "observed": "refused (exit 3): the root snapshot must contain no s-assess (answer-channel) record: B2b-P7 root case",
+      "classification": "incorrect trial prediction",
+      "contract": "B2b-P7 (root snapshot has no s-assess record); try/assess README (one request per trial state); R7 case 159a/b",
+      "explanation": "Incorrect trial prediction. The prediction assumed the runner's `request` command could start a new request state from the genuine snap-2 evaluated at E1/N2. The accepted assessment-loop contract forbids that: a request state's root snapshot must contain no s-assess (answer-channel) record (B2b-P7 root case), and snap-2 holds the N1 answer. Both arms are therefore refused identically before evaluation (exit 3, configuration error, nothing written). This is not a language result: the ordinary evaluation of the same snap-2 at N2 is observed through the plain runner and the public experimentalQueryNeed (atN2.query/need/needKey/disposition, all as predicted): the same-encounter reader has an evidence Need [Inadmissible] keyed to N2 (it would be asked again, case 159a), the episode-only reader has none (case 159b). The experimental runner has no follow-up request on accumulated answer state; that is a runner workflow limit, by design of B2b-P7."
+    },
+    {
+      "check": "uti.LA.eo.atN2.request",
+      "expected": "no-request (exit 4)",
+      "observed": "refused (exit 3): the root snapshot must contain no s-assess (answer-channel) record: B2b-P7 root case",
+      "classification": "incorrect trial prediction",
+      "contract": "B2b-P7 (root snapshot has no s-assess record); try/assess README (one request per trial state); R7 case 159a/b",
+      "explanation": "Incorrect trial prediction. The prediction assumed the runner's `request` command could start a new request state from the genuine snap-2 evaluated at E1/N2. The accepted assessment-loop contract forbids that: a request state's root snapshot must contain no s-assess (answer-channel) record (B2b-P7 root case), and snap-2 holds the N1 answer. Both arms are therefore refused identically before evaluation (exit 3, configuration error, nothing written). This is not a language result: the ordinary evaluation of the same snap-2 at N2 is observed through the plain runner and the public experimentalQueryNeed (atN2.query/need/needKey/disposition, all as predicted): the same-encounter reader has an evidence Need [Inadmissible] keyed to N2 (it would be asked again, case 159a), the episode-only reader has none (case 159b). The experimental runner has no follow-up request on accumulated answer state; that is a runner workflow limit, by design of B2b-P7."
+    },
+    {
+      "check": "uti.LA.differences",
+      "expected": [
+        "needKeyBefore",
+        "originEncounter",
+        "atN2.request",
+        "atN2.admissibility",
+        "atN2.query",
+        "atN2.need",
+        "atN2.needKey",
+        "atN2.disposition",
+        "atE2.admissibility",
+        "atE2.needKey"
+      ],
+      "observed": [
+        "needKeyBefore",
+        "originEncounter",
+        "atN2.admissibility",
+        "atN2.query",
+        "atN2.need",
+        "atN2.needKey",
+        "atN2.disposition",
+        "atE2.admissibility",
+        "atE2.needKey"
+      ],
+      "classification": "incorrect trial prediction",
+      "contract": "B2b-P7 (root snapshot has no s-assess record); try/assess README (one request per trial state); R7 case 159a/b",
+      "explanation": "Consequence of the atN2.request deviation for this example: both arms are refused with the identical message, so atN2.request is no longer among the same/eo differences. Every other predicted difference was observed."
+    }
+  ]
+}

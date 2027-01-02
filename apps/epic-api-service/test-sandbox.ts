@@ -1,6 +1,6 @@
 /**
  * Quick test script for Epic FHIR sandbox connection.
- * Run: EPIC_AUTH_ENABLED=true EPIC_CLIENT_ID=b071ea66-9918-43f2-ae82-9a67a322ca36 npx ts-node test-sandbox.ts
+ * Run: EPIC_AUTH_ENABLED=true EPIC_CLIENT_ID=0836ee66-4bbb-4b20-9e9c-69ffa33c02f2 npx ts-node test-sandbox.ts
  */
 
 import { EpicAuthClient, setAuthClient } from "./src/clients/epic-auth-client";
@@ -10,7 +10,7 @@ async function runTest() {
   console.log("=== Testing Epic FHIR Sandbox Connection ===\n");
 
   const authClient = new EpicAuthClient({
-    clientId: "b071ea66-9918-43f2-ae82-9a67a322ca36",
+    clientId: "0836ee66-4bbb-4b20-9e9c-69ffa33c02f2",
     tokenUrl:
       "https://fhir.epic.com/interconnect-fhir-oauth/oauth2/token",
     privateKeyPath:

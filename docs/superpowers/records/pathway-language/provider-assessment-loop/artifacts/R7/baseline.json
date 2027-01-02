@@ -1,0 +1,142 @@
+{
+  "node": "v20.20.0",
+  "companion": "artifacts/R6/gerd-education.companion.ppl.json (unchanged)",
+  "B1": {
+    "record": "s1/r1@1",
+    "rules": {
+      "encounter": {
+        "outcome": "DoesNotMatch",
+        "reason": "OtherEncounter",
+        "recordEncounter": "N2",
+        "contextEncounter": "N1"
+      },
+      "episode": {
+        "outcome": "Matches",
+        "recordEpisode": "E1"
+      },
+      "assertionKind": {
+        "outcome": "Matches",
+        "recordKind": "ClinicianDocumented"
+      }
+    },
+    "admissibility": {
+      "outcome": "Inadmissible",
+      "reasons": [
+        "OtherEncounter"
+      ],
+      "findings": [],
+      "causes": []
+    },
+    "evidence": {
+      "status": "Unresolved",
+      "causes": [
+        "Inadmissible"
+      ],
+      "candidates": [
+        "s1/r1@1"
+      ]
+    },
+    "need": {
+      "kind": "evidence",
+      "causes": [
+        "Inadmissible"
+      ],
+      "key": {
+        "query": {
+          "package": "trial.r6.gerd.education-companion",
+          "id": "q.gerd.clinician-reported"
+        },
+        "contractDigest": {
+          "scheme": "ppl-query-contract-digest/0",
+          "sha256": "b42fb95e42eae70794cc5a0550d0b899a3c9f4aa49c06996b860f4c512869fd0"
+        },
+        "subject": "P1",
+        "episode": "E1",
+        "encounter": "N1"
+      }
+    }
+  },
+  "B2": {
+    "omitted": [
+      "SOURCE_INVALID at /nodes/0/contract/admissible: missing admissible rule 'encounter'"
+    ],
+    "anyTrue": [
+      "UNSUPPORTED_CONSTRUCT at /nodes/0/contract/admissible/encounter: this subset supports only eq(c.encounter, ctx.encounter) for the encounter rule"
+    ],
+    "nullRule": [
+      "UNSUPPORTED_CONSTRUCT at /nodes/0/contract/admissible/encounter: this subset supports only eq(c.encounter, ctx.encounter) for the encounter rule"
+    ]
+  },
+  "B3": {
+    "evidence": {
+      "status": "Unresolved",
+      "causes": [
+        "Missing"
+      ],
+      "candidates": [
+        "s1/r1@1"
+      ]
+    },
+    "need": {
+      "kind": "deferred",
+      "unresolvedBindings": [
+        "encounter"
+      ]
+    },
+    "identity": {
+      "unresolvedBindings": [
+        "encounter"
+      ]
+    }
+  },
+  "B4": {
+    "N1": {
+      "query": {
+        "package": "trial.r6.gerd.education-companion",
+        "id": "q.gerd.clinician-reported"
+      },
+      "contractDigest": {
+        "scheme": "ppl-query-contract-digest/0",
+        "sha256": "b42fb95e42eae70794cc5a0550d0b899a3c9f4aa49c06996b860f4c512869fd0"
+      },
+      "subject": "P1",
+      "episode": "E1",
+      "encounter": "N1"
+    },
+    "N2": {
+      "query": {
+        "package": "trial.r6.gerd.education-companion",
+        "id": "q.gerd.clinician-reported"
+      },
+      "contractDigest": {
+        "scheme": "ppl-query-contract-digest/0",
+        "sha256": "b42fb95e42eae70794cc5a0550d0b899a3c9f4aa49c06996b860f4c512869fd0"
+      },
+      "subject": "P1",
+      "episode": "E1",
+      "encounter": "N2"
+    }
+  },
+  "checks": [
+    {
+      "id": "B1",
+      "ok": true,
+      "what": "S3 Inadmissible [OtherEncounter]; query Unresolved(Inadmissible); evidence Need keyed on encounter N1"
+    },
+    {
+      "id": "B2",
+      "ok": true,
+      "what": "omitted encounter rule -> SOURCE_INVALID; {any: true} -> UNSUPPORTED_CONSTRUCT"
+    },
+    {
+      "id": "B3",
+      "ok": true,
+      "what": "unknown evaluation encounter -> Need deferred, unresolvedBindings [encounter]; identity likewise"
+    },
+    {
+      "id": "B4",
+      "ok": true,
+      "what": "same digest; keys differ only in encounter"
+    }
+  ]
+}

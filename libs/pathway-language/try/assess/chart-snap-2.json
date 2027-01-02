@@ -1,0 +1,15 @@
+{
+  "coverage": [
+    {
+      "id": "cov-chart-snap-2",
+      "appliesTo": { "snapshot": "snap-2" },
+      "recordType": "demo-model/DemoAssessment@0.1",
+      "subject": "P1",
+      "sources": ["s1", "s2"],
+      "status": "Complete",
+      "attestedBy": "demo-adapter@1"
+    }
+  ],
+  "failures": [],
+  "rejectedItems": []
+}

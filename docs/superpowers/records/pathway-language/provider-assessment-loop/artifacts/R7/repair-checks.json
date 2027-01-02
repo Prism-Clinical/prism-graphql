@@ -1,0 +1,160 @@
+{
+  "node": "v20.20.0",
+  "companion": "artifacts/R6/gerd-education.companion.ppl.json (unchanged)",
+  "RF1": {
+    "contentDigestN1": "42e06b3cc56a0777018abe90b33770e437d74d77705a2767f72e6688132f3d32",
+    "contentDigestN2": "42e06b3cc56a0777018abe90b33770e437d74d77705a2767f72e6688132f3d32",
+    "requestRecordMembers": [
+      "descriptorDigest",
+      "needKey",
+      "originSnapshot",
+      "requestId"
+    ],
+    "needKeyEncounter": {
+      "N1": "N1",
+      "N2": "N2"
+    },
+    "validation": {
+      "N1": {
+        "outcome": "accepted"
+      },
+      "N2": {
+        "outcome": "rejected",
+        "reason": "NoCurrentNeed",
+        "current": {
+          "kind": "evidence",
+          "differs": [
+            "encounter"
+          ]
+        }
+      },
+      "unknown": {
+        "outcome": "rejected",
+        "reason": "NoCurrentNeed",
+        "current": {
+          "kind": "deferred",
+          "unresolvedBindings": [
+            "encounter"
+          ]
+        }
+      }
+    },
+    "conversion": {
+      "recordEncounter": "N1",
+      "extraFieldRejected": "AssessmentConversionConfigurationError: unexpected input field contextEncounter; every record field comes from the accepted response and its compiled query"
+    }
+  },
+  "RF3": {
+    "atN1": "ok",
+    "atN2": "AssessmentReevaluationConfigurationError: the transition appends no accepted response for q.gerd.clinician-reported with subject \"P1\" in this episode and encounter context",
+    "atUnknown": "AssessmentReevaluationConfigurationError: the transition appends no accepted response for q.gerd.clinician-reported with subject \"P1\" in this episode and encounter context"
+  },
+  "RF2": {
+    "answerRecord": {
+      "source": "s-assess",
+      "episode": "E1",
+      "encounter": "N1",
+      "assertion": "Affirmed",
+      "assertionKind": "ClinicianDocumented",
+      "recordType": "demo-model/DemoAssessment@0.1"
+    },
+    "snap2Coverage": [
+      "s1,s2 Complete by demo-adapter@1",
+      "s-assess Complete by assessment-harness@1"
+    ],
+    "sameEncounterAtN1": {
+      "query": "Known(true) [s-assess/ANSWER@1]",
+      "need": {
+        "kind": "none"
+      },
+      "disposition": "Proposed/ELIGIBLE"
+    },
+    "sameEncounterAtN2": {
+      "query": "Unresolved(Inadmissible) candidates [s-assess/ANSWER@1]",
+      "need": {
+        "kind": "evidence",
+        "causes": [
+          "Inadmissible"
+        ],
+        "encounter": "N2",
+        "sha256": "b42fb95e42eae70794cc5a0550d0b899a3c9f4aa49c06996b860f4c512869fd0"
+      },
+      "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+    },
+    "s3AtN2": {
+      "outcome": "Inadmissible",
+      "reasons": [
+        "OtherEncounter"
+      ],
+      "findings": [],
+      "causes": []
+    },
+    "undeclaredCompile": "Compiled",
+    "undeclaredAtN1": {
+      "query": "Unresolved(Missing) candidates []",
+      "need": {
+        "kind": "evidence",
+        "causes": [
+          "Missing"
+        ],
+        "encounter": "N1",
+        "sha256": "e7607361d6c4ba7585d5162f9f677f36520ee0f09a240bd3e60d3c007f6fd08b"
+      },
+      "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+    }
+  },
+  "digests": {
+    "sameEncounter": {
+      "identity": "b42fb95e42eae70794cc5a0550d0b899a3c9f4aa49c06996b860f4c512869fd0",
+      "canonicalize": "b42fb95e42eae70794cc5a0550d0b899a3c9f4aa49c06996b860f4c512869fd0",
+      "sortedStringify": "b42fb95e42eae70794cc5a0550d0b899a3c9f4aa49c06996b860f4c512869fd0"
+    },
+    "episodeOnly": {
+      "canonicalize": "8a9b5a124b86c21f78fa6ef49227b9803825ec278df65f04922a388ba7310817",
+      "sortedStringify": "8a9b5a124b86c21f78fa6ef49227b9803825ec278df65f04922a388ba7310817"
+    },
+    "projectionsDifferOnlyIn": [
+      "admissible"
+    ],
+    "admissibleDiffer": [
+      "encounter"
+    ]
+  },
+  "checks": [
+    {
+      "id": "RF1a",
+      "ok": true,
+      "what": "same snapshot fingerprint at N1 and N2; the trusted request record has no context member (only the key carries the encounter)"
+    },
+    {
+      "id": "RF1b",
+      "ok": true,
+      "what": "same-encounter: N1 accepted; N2 rejected NoCurrentNeed differs [encounter]; unknown rejected NoCurrentNeed deferred [encounter]"
+    },
+    {
+      "id": "RF1c",
+      "ok": true,
+      "what": "B5 accepts no context input; the record encounter (N1) is needKey.encounter"
+    },
+    {
+      "id": "RF3",
+      "ok": true,
+      "what": "B7 accepts the transition only when needKey.encounter equals the supplied known encounter (N1); N2 and unknown are configuration errors"
+    },
+    {
+      "id": "RF2a",
+      "ok": true,
+      "what": "R6 companion: the N1 answer is Known at N1 and Inadmissible (OtherEncounter) at N2, Need keyed N2"
+    },
+    {
+      "id": "RF2b",
+      "ok": true,
+      "what": "negative control: with s-assess undeclared, complete coverage does not admit the answer (Missing, no candidate)"
+    },
+    {
+      "id": "DIG",
+      "ok": true,
+      "what": "companion digest reproduced by two independent canonicalizations; episode-only projection differs only in admissible.encounter, with a distinct digest"
+    }
+  ]
+}

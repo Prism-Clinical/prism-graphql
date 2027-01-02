@@ -1,0 +1,202 @@
+{
+  "status": "R6 predictions, written and committed BEFORE the companions were compiled or any case was run. Never edited after execution; differences are explained in deviations.json.",
+  "basis": "Hand-derived from accepted contracts: the explicit-assertion-v0 evidence contract and the GERD trial README scenario table (query values), the assessment-loop README and B2a/B2b (request/respond, coverage), I7 need.ts semantics (Known -> no Need; Unknown with known bindings -> evidence Need with the evidence causes), R1 §3 rows (disposition), R1 §5 (sketch markers). Not from engine output.",
+  "notation": {
+    "evidence": "Known(true|false) supporting [ids] | Unresolved(causes) candidates [ids]",
+    "component": "True|False supporting [ids] | Unknown(causes) candidates [ids] | Marker[holes]",
+    "base": "True | False | Unknown(causes) | Marker[holes]",
+    "disposition": "Value/REASON, with [qualifications] appended when non-empty | Marker[holes]",
+    "need": "none | evidence[causes] | deferred",
+    "ids": "source/localId@revision; the provider-answer record on s-assess is written s-assess/ANSWER@1 (its localId is a digest; the script checks it is the record the respond step reports)",
+    "appliesTo": "Every expectation applies to BOTH companions unchanged (same mechanism); only identifiers and the concept code differ."
+  },
+  "cases": {
+    "C1": {
+      "title": "No qualifying evidence: empty chart, complete coverage",
+      "scenario": "libs/pathway-language/try/assess/start.json",
+      "confidence": "high",
+      "expect": {
+        "request": "requested (exit 0)",
+        "query": "Unresolved(Missing) candidates []",
+        "need": "evidence[Missing]",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Missing) candidates []",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Missing)",
+        "unresolvedComponents": ["indication"],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      }
+    },
+    "C2": {
+      "title": "Explicit affirmative: one ClinicianDocumented Affirmed record in E1/N1",
+      "scenario": "scenarios/<example>/affirmed.json",
+      "confidence": "high",
+      "expect": {
+        "request": "no-request (exit 4)",
+        "query": "Known(true) supporting [s1/r1@1]",
+        "need": "none",
+        "applicability": "True supporting []",
+        "indication": "True supporting [s1/r1@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "True",
+        "unresolvedComponents": [],
+        "disposition": "Proposed/ELIGIBLE"
+      }
+    },
+    "C3": {
+      "title": "Explicit negative: one ClinicianDocumented Denied record (differs from C1)",
+      "scenario": "scenarios/<example>/denied.json",
+      "confidence": "high",
+      "expect": {
+        "request": "no-request (exit 4)",
+        "query": "Known(false) supporting [s1/r2@1]",
+        "need": "none",
+        "applicability": "True supporting []",
+        "indication": "False supporting [s1/r2@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "False",
+        "unresolvedComponents": [],
+        "disposition": "NotApplicable/NOT_INDICATED"
+      }
+    },
+    "C4": {
+      "title": "Conflicting: Affirmed on s1 and Denied on s2, both admissible",
+      "scenario": "scenarios/<example>/conflicting.json",
+      "confidence": "high",
+      "expect": {
+        "request": "requested (exit 0)",
+        "query": "Unresolved(Conflicting) candidates [s1/r1@1, s2/r2@1]",
+        "need": "evidence[Conflicting]",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Conflicting) candidates [s1/r1@1, s2/r2@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Conflicting)",
+        "unresolvedComponents": ["indication"],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      }
+    },
+    "C5a": {
+      "title": "Excluded by admissibility: the only Affirmed record is a PatientReport (A-ADM admits ClinicianDocumented only)",
+      "scenario": "scenarios/<example>/patient-report.json",
+      "confidence": "high for values; low for the empty candidate list (inadmissible records are not expected to be candidates)",
+      "expect": {
+        "request": "requested (exit 0)",
+        "query": "Unresolved(Inadmissible) candidates []",
+        "need": "evidence[Inadmissible]",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Inadmissible) candidates []",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Inadmissible)",
+        "unresolvedComponents": ["indication"],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      }
+    },
+    "C5b": {
+      "title": "Excluded by authored scope: the only Affirmed record is in encounter N2, not the context encounter N1",
+      "scenario": "scenarios/<example>/other-encounter.json",
+      "confidence": "high for values; low for the empty candidate list",
+      "expect": {
+        "request": "requested (exit 0)",
+        "query": "Unresolved(Inadmissible) candidates []",
+        "need": "evidence[Inadmissible]",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Inadmissible) candidates []",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Inadmissible)",
+        "unresolvedComponents": ["indication"],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      }
+    },
+    "C6": {
+      "title": "Provider-response loop: request on C1's input, answer affirmed, chart adapter attests snap-2 (try/assess/chart-snap-2.json)",
+      "confidence": "high; medium for the exact snap-2 coverage statement list",
+      "expect": {
+        "request": "requested (exit 0)",
+        "needBefore": "evidence[Missing]",
+        "respond": "accepted (exit 0)",
+        "recordedAssertion": "Affirmed",
+        "record": "s-assess/ANSWER@1, ClinicianDocumented, concept trial-r6-cs/<code>, episode E1, encounter N1, author synthetic-provider-1, provenance.acquisition = request id, provenance.sourceRecordRef = response id",
+        "transition": "snap-1 -> snap-2",
+        "snap2Coverage": ["s1,s2 Complete by demo-adapter@1", "s-assess Complete by assessment-harness@1"],
+        "queryBefore": "Unresolved(Missing) candidates []",
+        "queryAfter": "Known(true) supporting [s-assess/ANSWER@1]",
+        "needAfter": "none",
+        "findings": "none declared (the companions have no Finding)",
+        "indicationBefore": "Unknown(Missing) candidates []",
+        "indicationAfter": "True supporting [s-assess/ANSWER@1]",
+        "dispositionBefore": "Unresolved/ELIGIBILITY_UNRESOLVED",
+        "dispositionAfter": "Proposed/ELIGIBLE"
+      }
+    },
+    "C7": {
+      "title": "Accepted answer, unresolved result: as C6 but the chart adapter supplies no snap-2 coverage (try/assess/no-chart-snap-2.json)",
+      "confidence": "high for values; low for the candidate list",
+      "expect": {
+        "respond": "accepted (exit 0)",
+        "recordedAssertion": "Affirmed",
+        "snap2Coverage": ["s-assess Complete by assessment-harness@1"],
+        "queryAfter": "Unresolved(InsufficientEvidence) candidates [s-assess/ANSWER@1]",
+        "needAfter": "evidence[InsufficientEvidence]",
+        "indicationAfter": "Unknown(InsufficientEvidence) candidates [s-assess/ANSWER@1]",
+        "dispositionBefore": "Unresolved/ELIGIBILITY_UNRESOLVED",
+        "dispositionAfter": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      }
+    },
+    "C8": {
+      "title": "Incomplete authoring: the unchanged R1 sketch",
+      "confidence": "high",
+      "expect": {
+        "normalCompile": "CompileFailure: 5 x UNRESOLVED_AUTHORING_HOLE",
+        "previewCompile": "PreviewPackage",
+        "suppliedPreview": "Executed with an empty supplied map (the sketch has no query)",
+        "applicability": "Marker[H-SCOPE]",
+        "indicationLocal": "Marker[H-EDU-INDICATION]",
+        "indication": "Marker[H-EDU-INDICATION, H-SCOPE]",
+        "prerequisites": "Marker[H-EDU-PREREQUISITES]",
+        "exclusions": "Marker[H-EDU-EXCLUSIONS]",
+        "baseEligibility": "Marker[H-EDU-EXCLUSIONS, H-EDU-INDICATION, H-EDU-PREREQUISITES, H-SCOPE]",
+        "unresolvedComponents": [],
+        "safety": "Marker[H-EDU-SAFETY]",
+        "disposition": "Marker[H-EDU-EXCLUSIONS, H-EDU-INDICATION, H-EDU-PREREQUISITES, H-EDU-SAFETY, H-SCOPE]",
+        "runnerRequest": "expected refusal: exit 1 (compile refused; nothing can be asked, so no answer can fill a hole)",
+        "runnerRawPreview": "expected refusal: exit 3 (raw preview needs at least one query; R1-G2)"
+      }
+    }
+  },
+  "edits": {
+    "X1": {
+      "title": "Action text only",
+      "patch": { "pointer": "/nodes/2/action/text", "value": "R6 EDITED TRIAL TEXT: not source wording" },
+      "cases": ["C1", "C2", "C3", "C4", "C5a", "C5b"],
+      "expect": {
+        "changes": "only <rec>.action.text in the outputs",
+        "unchanged": "every other output member (all components, base eligibility, disposition, query evidence, applicability, predicate), every trace entry, the query evidence and the Need, in every listed case"
+      }
+    },
+    "X2": {
+      "title": "One supported eligibility condition: the indication query also admits PatientReport",
+      "patch": { "pointer": "/nodes/0/contract/admissible/assertionKind/in", "value": ["ClinicianDocumented", "PatientReport"] },
+      "cases": ["C1", "C2", "C3", "C4", "C5a", "C5b"],
+      "expect": {
+        "changes": {
+          "C5a": {
+            "request": "no-request (exit 4)",
+            "query": "Known(true) supporting [s1/r1@1]",
+            "need": "none",
+            "indication": "True supporting [s1/r1@1]",
+            "baseEligibility": "True",
+            "unresolvedComponents": [],
+            "disposition": "Proposed/ELIGIBLE"
+          }
+        },
+        "unchanged": "C1, C2, C3, C4 and C5b: identical outputs and trace entries; in C5a applicability, prerequisites and exclusions identical. C5b stays Inadmissible (its record fails the encounter rule, not the assertionKind rule)"
+      }
+    }
+  }
+}

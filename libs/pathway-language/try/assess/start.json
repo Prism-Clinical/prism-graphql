@@ -1,0 +1,46 @@
+{
+  "snapshot": "snap-1",
+  "context": {
+    "subject": "P1",
+    "episode": {
+      "known": "E1"
+    },
+    "encounter": {
+      "known": "N1"
+    }
+  },
+  "records": [],
+  "retractions": [],
+  "coverage": [
+    {
+      "id": "cov-all",
+      "appliesTo": {
+        "snapshot": "snap-1"
+      },
+      "recordType": "demo-model/DemoAssessment@0.1",
+      "subject": "P1",
+      "sources": [
+        "s1",
+        "s2"
+      ],
+      "status": "Complete",
+      "attestedBy": "demo-adapter@1"
+    },
+    {
+      "id": "cov-assess",
+      "appliesTo": {
+        "snapshot": "snap-1"
+      },
+      "recordType": "demo-model/DemoAssessment@0.1",
+      "subject": "P1",
+      "sources": [
+        "s-assess"
+      ],
+      "status": "Complete",
+      "attestedBy": "assessment-harness@1"
+    }
+  ],
+  "failures": [],
+  "rejectedItems": [],
+  "description": "NONCLINICAL synthetic start for the provider-assessment loop: no records, chart coverage (demo-adapter@1) and the empty answer channel (assessment-harness@1) complete for snap-1. Shared by the GERD and UTI synthetic companions."
+}

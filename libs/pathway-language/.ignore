@@ -1,0 +1,5 @@
+# Read by ripgrep and by tools built on it, such as Claude Code's search. Git does not read this file.
+# These files are generated and large. Leaving them out of searches keeps results and context small.
+# They stay tracked, built and checked by CI as before.
+src/text/grammar/generated/
+package-lock.json

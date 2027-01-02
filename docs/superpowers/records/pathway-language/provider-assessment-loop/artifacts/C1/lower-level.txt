@@ -1,0 +1,392 @@
+# C1 lower-level evidence: verbose titles of the six assessment suites (generated; durations stripped)
+# Command (from libs/pathway-language): npm test -- --verbose src/__tests__/compile-assessment.test.ts src/__tests__/assessment-validate.test.ts src/__tests__/assessment-record.test.ts src/__tests__/assessment-snapshot.test.ts src/__tests__/assessment-reevaluation.test.ts src/__tests__/try-assess.test.ts
+
+PASS src/__tests__/assessment-record.test.ts
+  B2b §3 record (PA-002/003 conversion part)
+    ✓ G affirmed → the complete published record, assertion Affirmed (no polarity change for H)
+    ✓ G denied → the complete published record, assertion Denied (no polarity change for H)
+    ✓ H affirmed → the complete published record, assertion Affirmed (no polarity change for H)
+    ✓ H denied → the complete published record, assertion Denied (no polarity change for H)
+    ✓ the published localIds are the B2b-P3 digest of {scheme, requestId, responseId}
+    ✓ actor and scope come from the verified acceptance (trusted actor context, request Need key)
+  B2b §7 anchor
+    ✓ converted W1 (G affirmed) and W2 (H denied) records reproduce the published snap-2 content digests
+  identity
+    ✓ repeat conversion of one acceptance gives equal records (not an append-once guarantee: B6)
+    ✓ a different request or response identity gives a different localId and provenance
+    ✓ IDs that collide under delimiter concatenation stay distinct
+  ownership (PA-032): configuration errors, never evidence
+    ✓ spread copy
+    ✓ structuredClone
+    ✓ JSON round-trip
+    ✓ fabricated literal
+    ✓ null
+    ✓ wrong query, foreign package, identical recompilation
+    ✓ non-authentic package or malformed input
+    ✓ the boundAcceptance error is kept as the cause
+    ✓ duplicate, rejected and malformed outcomes produce no evidence
+  immutability and caller data
+    ✓ the record is detached and deep-frozen; the acceptance and package are unchanged
+PASS src/__tests__/assessment-reevaluation.test.ts
+  before/after for both programs (W0–W2)
+    ✓ G before: Unknown(Missing) and the current evidence Need for the request key (PA-001)
+    ✓ H before: Unknown(Missing) and the current evidence Need for the request key (PA-001)
+    ✓ G affirmed: recorded Affirmed → query Known(true) → Finding True from the authored criteria (PA-002/003)
+    ✓ H affirmed: recorded Affirmed → query Known(false) → Finding False from the authored criteria (PA-002/003)
+    ✓ G denied: recorded Denied → query Known(false) → Finding False from the authored criteria (PA-002/003)
+    ✓ H denied: recorded Denied → query Known(true) → Finding True from the authored criteria (PA-002/003)
+    ✓ request/response provenance can be followed to the supporting evidence record
+    ✓ repeated evaluation of unchanged inputs is deterministic; the Need key is unchanged and equals a fresh evaluation of N (PA-004)
+  a valid answer can leave the query unresolved
+    ✓ G: no new chart coverage → InsufficientEvidence despite a valid answer and harness coverage (PA-005, W3)
+    ✓ H: no new chart coverage → InsufficientEvidence despite a valid answer and harness coverage (PA-005, W3)
+    ✓ PA-006 boundary: B6 rejects a carried snap-1 statement; the evaluator control shows it is not current (evaluator-level)
+    ✓ G: chart conflict stays; the answer overrides nothing (PA-008, W5)
+    ✓ H: chart conflict stays; the answer overrides nothing (PA-008, W5)
+  dependencies and program boundaries
+    ✓ an unrelated unresolved dependency is not cleared by answering the selected query
+    ✓ shared evidence affects both programs under their own criteria (PA-013, evaluator-level, no response)
+    ✓ a G answer record read by H is evidence for H; the G request binding is not an H comparison
+    ✓ unknown bindings: the Need stays deferred, B4 accepts nothing, and no comparison is made in an unknown context (PA-021)
+    ✓ preview packages keep their restriction (PA-022)
+  fault controls the pipeline cannot produce (evaluator-level)
+    ✓ undeclared source: U(Missing), no candidates (PA-007)
+    ✓ wrong encounter: U(Inadmissible), candidate kept (PA-011)
+  verified-transition, program and context binding
+    ✓ copied transition
+    ✓ JSON transition
+    ✓ hand-built child
+    ✓ foreign package
+    ✓ identical recompilation
+    ✓ non-query node
+    ✓ unknown query
+    ✓ other subject
+    ✓ other episode
+    ✓ other encounter
+    ✓ supplied results
+    ✓ rejected, duplicate and malformed responses never become a transition
+    ✓ immutable output; caller context unchanged and unfrozen; no result reused between sides
+PASS src/__tests__/compile-assessment.test.ts
+  valid descriptors (B1-P1/P2)
+    ✓ G compiles normally and in preview with the exact B1 descriptor on its query
+    ✓ H compiles normally and in preview with the exact B1 descriptor on its query
+    ✓ keeps the prompt text exactly, without trimming or normalization
+    ✓ reproduces the B2a-P1 descriptor digests from the compiled descriptors
+    ✓ a query without a descriptor stays valid and its compiled declaration has no assessment member
+    ✓ accepts the README restricted-assertionKind edit, which still admits ClinicianDocumented
+    ✓ counts distinct codes: a duplicated expansion entry is still one code
+  identity boundary (B1-P2, B2b-P1)
+    ✓ adding s-assess gives the B2b contract digests; removing it restores the earlier ones
+    ✓ descriptor-only edits leave the contract digest unchanged, but change the descriptor digest
+  authenticity and immutability
+    ✓ compiled packages stay authentic, detached and deeply frozen
+    ✓ the existing Need entry point accepts the package with a descriptor and computes the B2b key
+  invalid descriptors give precise diagnostics in both modes
+    ✓ missing prompt
+    ✓ non-text prompt
+    ✓ blank prompt
+    ✓ empty prompt
+    ✓ lone surrogate in prompt
+    ✓ unknown member
+    ✓ descriptor hole
+    ✓ missing answerType
+    ✓ non-text answerType
+    ✓ unsupported answerType
+    ✓ missing answers
+    ✓ answers not an object
+    ✓ extra answer token
+    ✓ missing answer token
+    ✓ answer not an object
+    ✓ answer with an extra member
+    ✓ non-text answer target
+    ✓ undefined enum value
+    ✓ target of another enum
+    ✓ Indeterminate target
+    ✓ swapped targets
+    ✓ a descriptor that is not an object
+    ✓ assessment on a Predicate or Finding is an unknown member
+  experimental authoring constraints (B2b-P3, this subset only)
+    ✓ a value set with two codes
+    ✓ a value set with no codes
+    ✓ admissibility without ClinicianDocumented
+    ✓ both constraints failing give two diagnostics
+    ✓ the same contracts without a descriptor still compile
+    ✓ a whole-contract hole cannot show either constraint, so a descriptor beside it fails in both modes
+    ✓ a criterion hole keeps validated settings: preview carries the descriptor; normal compilation reports only the hole
+PASS src/__tests__/assessment-validate.test.ts
+  fixtures reproduce the contract values
+    ✓ N and G snap-2 content digests equal B2b §7; H snap-2 matches its quoted prefix and suffix
+    ✓ G: the Need at N is an evidence Need with exactly the request key (B2b W0)
+    ✓ H: the Need at N is an evidence Need with exactly the request key (B2b W0)
+  accepted (B2a example 1; acceptance part of PA-002/003)
+    ✓ G affirmed → accepted, reportedAssertion Affirmed; a reported assertion only, never a Finding
+    ✓ G denied → accepted, reportedAssertion Denied; a reported assertion only, never a Finding
+    ✓ H affirmed → accepted, reportedAssertion Affirmed; a reported assertion only, never a Finding
+    ✓ H denied → accepted, reportedAssertion Denied; a reported assertion only, never a Finding
+    ✓ member order and whitespace of the submission do not change the payload digest
+    ✓ acceptance does not depend on later resolution: snap-1 chart coverage Incomplete still accepts (example 16, PA-005)
+    ✓ an existing contradicting chart record does not prevent acceptance (W5 pre-answer state, PA-008 acceptance part)
+  request and binding (steps 3, 6, 7; PA-009/010/012)
+    ✓ G: unknown request → UnknownRequest
+    ✓ H: unknown request → UnknownRequest
+    ✓ G: each wrong component is named, in fixed order
+    ✓ H: each wrong component is named, in fixed order
+    ✓ PA-012: G request ID with the H binding → BindingMismatch[query, contractDigest, descriptorDigest]
+    ✓ PA-012: H request ID with the G binding → BindingMismatch[query, contractDigest, descriptorDigest]
+    ✓ a correctly bound G response validated against the current H package → WrongPackage
+    ✓ a correctly bound H response validated against the current G package → WrongPackage
+  program changes after issue (steps 8–10; PA-014)
+    ✓ G, query removed → QueryNotInProgram (example 17)
+    ✓ G, query renamed → QueryNotInProgram (example 17)
+    ✓ G, query re-kinded to a Predicate → QueryNotInProgram (example 17)
+    ✓ H, query removed → QueryNotInProgram (example 17)
+    ✓ H, query renamed → QueryNotInProgram (example 17)
+    ✓ H, query re-kinded to a Predicate → QueryNotInProgram (example 17)
+    ✓ G: criteria swapped → StaleContract (PA-014c, example 5)
+    ✓ H: criteria swapped → StaleContract (PA-014c, example 5)
+    ✓ G: a source added → StaleContract
+    ✓ H: a source added → StaleContract
+    ✓ G: prompt-only edit → StaleDescriptor while the Need key is unchanged (PA-014q, example 6)
+    ✓ H: prompt-only edit → StaleDescriptor while the Need key is unchanged (PA-014q, example 6)
+    ✓ G: descriptor removed → StaleDescriptor (example 18)
+    ✓ H: descriptor removed → StaleDescriptor (example 18)
+  currency (steps 11–12; PA-020/021)
+    ✓ G: current input snap-2, ledger empty → StaleSnapshot (example 13)
+    ✓ H: current input snap-2, ledger empty → StaleSnapshot (example 13)
+    ✓ G: query already Known at snap-1 → NoCurrentNeed{none}
+    ✓ H: query already Known at snap-1 → NoCurrentNeed{none}
+    ✓ G: unknown context → NoCurrentNeed{deferred}, in episode-then-encounter order (example 14, PA-021)
+    ✓ H: unknown context → NoCurrentNeed{deferred}, in episode-then-encounter order (example 14, PA-021)
+    ✓ G: current context differs from the request → NoCurrentNeed{evidence, differs}
+    ✓ H: current context differs from the request → NoCurrentNeed{evidence, differs}
+  authority (step 13; PA-017)
+    ✓ G: no grant for the request subject → Unauthorized
+    ✓ H: no grant for the request subject → Unauthorized
+    ✓ G: self-declared authority in the response is malformed and never authorizes
+    ✓ H: self-declared authority in the response is malformed and never authorizes
+    ✓ a ClinicianDocumented record in the chart grants nothing
+  answer (step 14; PA-015)
+    ✓ G: anything but the exact tokens → AnswerNotInDescriptor
+    ✓ H: anything but the exact tokens → AnswerNotInDescriptor
+  structure (step 2; PA-016)
+    ✓ null → malformed
+    ✓ array → malformed
+    ✓ string → malformed
+    ✓ undefined → malformed
+    ✓ missing answer (example 8) → malformed
+    ✓ missing binding → malformed
+    ✓ missing originSnapshot → malformed
+    ✓ extra role (example 8) → malformed
+    ✓ extra Finding → malformed
+    ✓ extra binding member → malformed
+    ✓ extra needKey member → malformed
+    ✓ extra query member → malformed
+    ✓ extra digest member → malformed
+    ✓ wrong envelope → malformed
+    ✓ empty requestId → malformed
+    ✓ numeric responseId → malformed
+    ✓ empty originSnapshot → malformed
+    ✓ unknown episode binding (example 8) → malformed
+    ✓ numeric query id → malformed
+    ✓ query not an object → malformed
+    ✓ upper-case digest → malformed
+    ✓ short digest → malformed
+    ✓ lone surrogate → malformed
+    ✓ function answer → malformed
+    ✓ non-finite answer → malformed
+    ✓ undefined member → malformed
+    ✓ accessor → malformed
+    ✓ non-enumerable member → malformed
+    ✓ symbol key → malformed
+    ✓ cycle → malformed
+    ✓ too deep → malformed
+    ✓ class instance → malformed
+    ✓ throwing proxy → malformed
+    ✓ trailing hole → malformed
+    ✓ structure is checked before the request lookup and before authority (steps 2 → 3, 13)
+  replay and one answer per request (steps 4–5; PA-018/019)
+    ✓ G: identical resubmission after snap-2 exists → duplicate, not StaleSnapshot (example 10, W7)
+    ✓ H: identical resubmission after snap-2 exists → duplicate, not StaleSnapshot (example 10, W7)
+    ✓ G: same identity, other answer or other trusted actor → ResponseIdCollision (example 11)
+    ✓ H: same identity, other answer or other trusted actor → ResponseIdCollision (example 11)
+    ✓ G: another responseId for an answered request → RequestAlreadyAnswered (example 12)
+    ✓ H: another responseId for an answered request → RequestAlreadyAnswered (example 12)
+    ✓ identical duplicate registry entries are one entry (example 20)
+    ✓ registry entry order never matters
+  configuration errors (step 1 and query-dependent operations)
+    ✓ preview package (PA-022)
+    ✓ copied package
+    ✓ extra input field
+    ✓ duplicate request IDs
+    ✓ malformed request record
+    ✓ request origin not registered
+    ✓ current snapshot not registered
+    ✓ changed content under a registered ID (example 19)
+    ✓ -0 in snapshot content
+    ✓ sparse revisions
+    ✓ same ID, different parent
+    ✓ same ID, different acceptances
+    ✓ acceptance introduced twice
+    ✓ acceptance twice in one list
+    ✓ same identity, two payload digests (example 21)
+    ✓ two responses for one request (example 21)
+    ✓ acceptance of an unknown request
+    ✓ acceptance in the root
+    ✓ structured payload digest (not the approved bare hash)
+    ✓ two roots
+    ✓ unregistered parent
+    ✓ two children
+    ✓ cycle
+    ✓ actor with a self-declared role
+    ✓ actor without grants
+    ✓ accessor in trusted state
+    ✓ B2a F2 contrast: a query-dependent input defect throws only when step 12 is reached
+    ✓ step-1 checks precede the submission: a harness defect throws even for a malformed submission
+  ownership of the accepted result (PA-032)
+    ✓ is deep-frozen
+    ✓ verifies only for the exact package object and query it was validated against
+    ✓ validating against an identical recompilation binds to that object only
+    ✓ non-accepted outcomes and success-shaped objects carry no binding
+  purity: no caller value changes and nothing is created
+    ✓ accepted
+    ✓ malformed
+    ✓ rejected
+    ✓ duplicate
+    ✓ configuration error
+    ✓ step-12 configuration error
+  one stable capture
+    ✓ caller data changed after step 1 (from inside the submission read) does not reach later checks or the step-12 Need
+  strict capture of fingerprinted content and trusted state (B4 review F1)
+    ✓ the ordinary JSON baselines are accepted
+    ✓ extra member on the revision list → step-1 configuration error, also with a malformed submission
+    ✓ extra member on the retraction list → step-1 configuration error, also with a malformed submission
+    ✓ symbol key on a record → step-1 configuration error, also with a malformed submission
+    ✓ symbol key on a coverage statement → step-1 configuration error, also with a malformed submission
+    ✓ symbol key on the snapshot → step-1 configuration error, also with a malformed submission
+    ✓ symbol key on a trusted request → step-1 configuration error, also with a malformed submission
+    ✓ extra member on the request list → step-1 configuration error, also with a malformed submission
+    ✓ symbol key on a registry entry → step-1 configuration error, also with a malformed submission
+    ✓ symbol key on the actor → step-1 configuration error, also with a malformed submission
+    ✓ the hidden member is reported without invoking it, and the caller record keeps it
+    ✓ contexts are not snapshot content: a context defect still surfaces at step 12 (B2a F2 unchanged)
+PASS src/__tests__/assessment-snapshot.test.ts
+  B2b §6/§7 next input (PA-031 snapshot part)
+    ✓ W1: G affirmed → child content, published digest, entry and registry
+    ✓ W2: H denied → child content and the published digest anchor
+    ✓ G denied → Denied, same path, digest of the expected content
+    ✓ H affirmed → Affirmed, same path, digest of the expected content
+    ✓ parent content kept exactly: conflicting chart records and retractions stay, in order; parent untouched
+    ✓ multi-acceptance batch: appended by requestId then responseId in UTF-16 code-unit order
+  batch rules (PA-032, B2b-P6): configuration errors, nothing produced
+    ✓ empty batch
+    ✓ spread copy
+    ✓ JSON copy
+    ✓ fabricated
+    ✓ foreign package member
+    ✓ one copy among valid members
+    ✓ not a plain array
+    ✓ identical recompilation, and a batch for another package object
+    ✓ duplicate, rejected and malformed outcomes produce no child
+    ✓ the same pair twice (two genuine values), and two responses for one request
+    ✓ acceptances already in the ledger, or for an already-answered request
+    ✓ origin snapshot must be the parent
+    ✓ generated key already in the parent
+    ✓ the trusted request record must match the acceptance
+  parent and registry (B2b-P7)
+    ✓ tampered parent content
+    ✓ reused child ID and fork
+    ✓ contradictory registry state
+  answer channel (B2b-P7, P4 basis)
+    ✓ consistent history passes; inherited record copied, new record appended
+    ✓ missing record
+    ✓ extra record
+    ✓ repeated record
+    ✓ second revision of the record
+    ✓ wrong provenance
+    ✓ provenance lost
+    ✓ root rule: any s-assess record in the root is rejected
+    ✓ historical records survive recompilation and another program; new acceptances need current ownership
+  new statements only (B2b-P4, PA-005/006)
+    ✓ chart coverage is never copied or upgraded
+    ✓ parent chart statement carried
+    ✓ parent harness statement carried
+    ✓ harness attests chart
+    ✓ adapter attests the answer channel
+    ✓ harness statement mixed with chart
+    ✓ statement without id
+    ✓ failures and rejected items for another snapshot are rejected too
+  strict input, atomicity, immutability
+    ✓ non-JSON trusted state and content are rejected without invoking getters or functions
+    ✓ -0 is rejected before fingerprinting, in new statements and in parent content
+    ✓ a failing batch leaves caller data unchanged and unfrozen; a success is deep-frozen and detached
+    ✓ unexpected input fields are rejected (no record or statement overrides)
+  B4 replay boundary (PA-018)
+    ✓ after the child exists, an exact resubmission is duplicate and cannot create another child
+  mandatory answer-channel coverage (B2b-P4; review F1)
+    ✓ controls: valid coverage; chart omitted; an extra harness cell beside the required one
+    ✓ omitted
+    ✓ wrong subject
+    ✓ wrong record type
+    ✓ status Unknown
+    ✓ status Incomplete
+    ✓ unrecognized member
+    ✓ unrecognized appliesTo member
+    ✓ missing appliesTo
+    ✓ unstated subject
+    ✓ null subject
+    ✓ non-string record type
+    ✓ a malformed second harness statement beside a valid one
+    ✓ the empty-string subject is a valid subject (need identity §7.4 decision 3): accepted by B4, appended with matching coverage (review F2)
+    ✓ multi-acceptance: every new subject cell must be covered
+    ✓ inherited answer records keep needing coverage on the new snapshot
+    ✓ the coverage requirement is checked after the answer channel: a bad channel reports the channel defect
+PASS src/__tests__/try-assess.test.ts
+  request → response → before/after, both programs and polarities
+    ✓ G affirmed
+    ✓ G denied
+    ✓ H affirmed
+    ✓ H denied
+    ✓ human-readable output separates the acceptance from the Finding and names the current Need
+  valid answers that leave the query unresolved
+    ✓ G: no new chart coverage → InsufficientEvidence (PA-005, W3)
+    ✓ H: no new chart coverage → InsufficientEvidence (PA-005, W3)
+    ✓ G: an existing chart record stays; the answer makes it Conflicting (PA-008, W5)
+    ✓ H: an existing chart record stays; the answer makes it Conflicting (PA-008, W5)
+  responses that record nothing (exit 4, state unchanged)
+    ✓ exact replay of the same command, same --next-snapshot: duplicate, not a file collision (review F2)
+    ✓ exact replay: duplicate, no record or snapshot (PA-018, W7)
+    ✓ changed payload with the same response ID: ResponseIdCollision (PA-019)
+    ✓ wrong request, wrong scope and the other program (PA-009/010/012)
+    ✓ unauthorized synthetic actor; authority never comes from the response
+    ✓ stale question and stale contract (PA-014)
+    ✓ stale snapshot: a request from snap-1 answered after snap-2 exists (PA-020)
+    ✓ a non-token answer (including a would-be refusal) is rejected, never mapped
+  configuration errors (exit 3) and input errors (exit 2) leave no partial history
+    ✓ a pre-existing temporary-looking file is never touched (review F1)
+    ✓ a failed registry write removes only what this run created: the new snapshot; everything else byte-identical (review F1)
+    ✓ tampered trusted state
+    ✓ B6 rejects old chart statements after B4 accepts: nothing is written (PA-006 boundary)
+    ✓ chart statements may not state the answer channel; existing snapshot files are never overwritten
+    ✓ malformed response (exit 4) versus a response file that is not JSON (exit 2)
+    a write that creates its file and then fails leaves nothing behind (re-review F4)
+      ✓ respond: disk full on write 1 (the new snapshot file): exit 2, every state file byte-identical, no partial file
+      ✓ respond: disk full on write 2 (the temporary registry file): exit 2, every state file byte-identical, no partial file
+      ✓ request: disk full on the last state file: exit 2 and no state directory
+  request boundaries
+    ✓ no current Need: nothing to ask
+    ✓ unknown episode: Need deferred, no request fabricated (PA-021)
+    ✓ no authored question
+    ✓ authoring holes: the clinical GERD preview never issues a request; --preview is refused (PA-022)
+    ✓ root rule: a starting scenario with an answer-channel record is a configuration error
+    ✓ an existing non-empty state is never overwritten
+    root harness coverage is required (B2b §4; review F3)
+      ✓ omitted
+      ✓ wrong subject
+      ✓ wrong record type
+      ✓ malformed (Incomplete)
+      ✓ valid empty-channel root: registered with its chart statements intact
+  plain try:ppl is unchanged
+    ✓ normal and preview runs behave as before
+    ✓ a copied trial state is still just trusted files: replay from a copy is a duplicate, never a second record
+Test Suites: 6 passed, 6 total
+Tests:       336 passed, 336 total
