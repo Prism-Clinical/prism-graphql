@@ -17,23 +17,23 @@ Clinical words and limits in the examples are made up. Nothing in the library ma
 - **R-RNG-9, shown.** A range is shown with its sign and the places the source sent. The reason says that every number in it meets, or fails, the limit.
 - **R-RNG-10, before any patient.** For each end of each limit, the compiler can say what `<`, `<=`, `>` and `>=` at that number would give.
 - **R-RNG-11, below zero.** A range with an end below zero is unreadable, as a negative value is. `<5` has no low end and is readable.
+- **R-RNG-12, the lowest number a reading can have.** A reading refuses negative values, so a range without a low end is compared from zero up: `<5` meets `in Interval[0, 10]`, and `<0` is unreadable. The range is still kept and shown as `<5`. The lowest number is stated once, where a reading refuses a value below it, and the comparison and the author's table take it from there. If a reading may one day be negative, all of them change together. (Coordinator, 2027-01-02, from R-READ-4.)
 
 ## Changes to other rules
 
-The texts of these rules are not edited yet. Until they are, this document holds.
+The texts of these rules are not edited yet, except R-FIX-1. Until they are, this document holds.
 
 - **R-EPIC-22 and card P3.1e** (Epic service, not built): a number with one of the four signs, and a range of two numbers, becomes a range. Today the card makes both unreadable.
 - **R-READ-4**, row "give different values": add R-RNG-6. So R-FIX-4 and R-READ-9, which always ask about records that differ, don't apply to values that fit together.
-- **R-FIX-1 and card P6.5:** a question exists today only if the plan's `ask` lists the cause. R-RNG-7 is an exception for the one reason "result not exact enough", as R-FIX-4 is for records that disagree.
+- **R-FIX-1 and card P6.5:** a question exists today only if the plan's `ask` lists the cause. R-RNG-7 is an exception for the one reason "result not exact enough", as R-FIX-4 is for records that disagree. Its text says so since 2027-01-02; the card doesn't yet.
 - **A range under `advances daily`**: unreadable until the work on dates and gestational age says otherwise.
 - P6.31 and P6.32 don't change.
 
 ## Still to settle, before P6.73 is written
 
-1. **Results below a number, where a limit starts at zero.** `<5` against `in Interval[0, 10]` is "not known", because R-RNG-1 never reads a missing low end as zero. Yet a reading refuses every negative value, so the result is certain. This errs on the safe side, but it asks the provider without need. Suggested: a reading, which already refuses negative values, treats zero as the lowest possible number.
-2. **Different units in one reading.** A reading held in days accepts `'d'` and `'wk'`. P6.104 takes values of one unit only and throws for any other. So its caller must convert first, because patient data never stops a run.
-3. **Choosing among records.** `chosenValue` of P6.37 compares exact steps only. P6.73 widens it, and R-RNG-6 then decides where it says `Conflicting` today.
-4. **The words of R-RNG-8** (P6.106).
+1. **Different units in one reading.** A reading held in days accepts `'d'` and `'wk'`. P6.104 takes values of one unit only and throws for any other. So its caller must convert first, because patient data never stops a run.
+2. **Choosing among records.** `chosenValue` of P6.37 compares exact steps only. P6.73 widens it, and R-RNG-6 then decides where it says `Conflicting` today.
+3. **The words of R-RNG-8** (P6.106).
 
 ## Checked
 

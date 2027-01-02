@@ -6,7 +6,7 @@ Each card has one behavior, about a page of text and at most five source files. 
 
 - **First version of the UTI section:** P6.36 to P6.59. It can offer a drug, and every result says that allergies were not checked. It can't be published.
 - **Finished UTI section:** P6.60 to P6.64. It is finished only when the default allergy check works in it.
-- **Later:** P6.65 to P6.107. None of these is needed for the section.
+- **Later:** P6.65 to P6.109. None of these is needed for the section.
 
 "Safety none because" blocks publication from its own card (P6.54) on, until a clinician has confirmed it. So no step of this road makes a plan publishable without an allergy check.
 
@@ -16,7 +16,7 @@ Each card has one behavior, about a page of text and at most five source files. 
 |---|---|---|
 | Alternatives are a "pick one" that an author declares, and the provider can always pick none | Approved 2027-01-02 | P6.74 |
 | A plan works out gestational age from the pregnancy timeframe it names, by default. An author can turn that off | Approved 2027-01-02, if it is the industry standard. ACOG Committee Opinion 700 sets the age from the due date, so it is. The owner heard the defaults for the careful cases and kept them | P6.88, P6.89 |
-| A lab value is an exact number or a range, such as ">100,000". A plan acts on a range only if every number in it gives the same answer. Otherwise the provider is asked. Authors see the effect on each limit | Approved 2027-01-02. Rules R-RNG-1 to R-RNG-11 in the [design](../../specs/2027-01-02-ppl-number-ranges-design.md) | P6.73, P6.100 to P6.107 |
+| A lab value is an exact number or a range, such as ">100,000". A plan acts on a range only if every number in it gives the same answer. Otherwise the provider is asked. Authors see the effect on each limit | Approved 2027-01-02. Rules R-RNG-1 to R-RNG-12 in the [design](../../specs/2027-01-02-ppl-number-ranges-design.md) | P6.73, P6.100 to P6.107 |
 
 No card up to P6.64 depends on any of the three. The section needs no measured number except gestational age. Urine culture counts belong to the diagnosis section.
 
@@ -94,7 +94,7 @@ For every example writer: when a comparison of two `bigint` values fails and Jes
 | P6.70 | The provider can answer with a due date or an age | 65, 69 |
 | P6.71 | `current within`, in days and weeks | 44 |
 | P6.72 | `current within`, in hours | 71 |
-| P6.73 | **Approved.** Ranges count when a plan with a reading runs, and the result shows the sign and the reason (R-RNG-5, 7, 9) | 44, 100, 101, 104 |
+| P6.73 | **Approved.** Ranges count when a plan with a reading runs, and the result shows the sign and the reason (R-RNG-5, 7, 9, 12). It puts the lowest number a reading can have in one exported constant beside `recordSteps`, which then uses it to refuse a negative value, and gives the same one to `rangeMeets`. Test: change that constant in a copy, and the refusal and the comparison both change | 44, 100, 101, 104 |
 | P6.74 | **Approved.** An author declares recommendations as alternatives. Results show one "pick one" group, and the provider can pick none. Whether to group and in what order is the plan's choice. Changes the grammar | 56, 60 |
 | P6.75 | The reviewer's list holds every medication as the author wrote it, with its note | 51 |
 | P6.76 | `goes on when`: a plan goes on past an allergy that is not known, and says so | 63 |
@@ -125,13 +125,15 @@ For every example writer: when a comparison of two `bigint` values fails and Jes
 | [P6.104](P6.104.md) | Values that fit together, such as ">100,000" and "120,000" | 100 |
 | P6.105 | The provider is asked by default when a range is not exact enough, only where the answer could change a result | 69, 73, P6.11 |
 | P6.106 | The plan's own choice for one reading: the provider settles every range, or nothing is asked (R-RNG-8). Its words need a design first | 105 |
-| P6.107 | An author sees what each sign gives, in the limit table, before any patient is run | 82, 103 |
+| P6.107 | An author sees what each sign gives, in the limit table, before any patient is run. It uses the same lowest number as P6.73 | 73, 82, 103 |
+| [P6.108](P6.108.md) | The number of calendar days since an event | `docs/ppl-time-since-event` |
+| P6.109 | **Approved 2027-01-02.** `missing time`: a plan says whether the provider is asked for a time of day that the chart lacks. By default the provider is asked where it matters (TIME R-AGE-6 to R-AGE-8 on `docs/ppl-time-since-event`). Changes the grammar. Probably several cards once it is written: reading the clause, trying every time of the day, and the provider's answer | P6.7d, P6.7e, and the cards that run a limit in hours (72, and events, which have no card yet) |
 
 P6.100 to P6.104 have their full text, because the numbers review wrote them. P6.101, P6.102 and P6.104 can run side by side after P6.100. P6.102 takes the grammar only when no card of the UTI section is waiting for it. P6.100 must not hold up P6.38 to P6.44.
 
 If a drug can be offered but its alternatives are shown as separate recommendations, a provider may read them as "give all of these". So P6.74 is the first of these to take, right after P6.64. Until then the section should say beside its alternatives that one is enough, in the plan's own text.
 
-**Need a design first, so they have no number:** conversions written in a plan; a birth date and an age in years; how far two due dates may differ; counting; comparing with an earlier result; the laboratory's own normal range; percentages; drugs given together; drugs the patient already takes; "as needed" and a maximum dose. Time since an event has [its own review](https://claude.ai/artifact/S2ZKW9qdajq4cNFXEwSBBB), and its cards follow once its design text is mended. The UTI treatment section needs none of these.
+**Need a design first, so they have no number:** conversions written in a plan; a birth date and an age in years; how far two due dates may differ; counting; comparing with an earlier result; the laboratory's own normal range; percentages; drugs given together; drugs the patient already takes; "as needed" and a maximum dose. Time since an event has [its own review](https://claude.ai/artifact/S2ZKW9qdajq4cNFXEwSBBB). Its design text is mended on `docs/ppl-time-since-event`, and only P6.108 and P6.109 are on this list so far. The UTI treatment section needs none of these.
 
 ## What was found while trying the first cards
 
