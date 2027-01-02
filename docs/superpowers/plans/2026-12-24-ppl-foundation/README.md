@@ -201,7 +201,7 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P6.6a | Record selection in one place | P6.1, P6.2a (built before P6.6: it needs none of P6.4 to P6.6) | R | built 2027-01-01 on `feat/ppl-record-selection`; every step passes every record through |
 | P6.7 | Settled records stop counting | P6.6 | R | locked |
 | P6.7a | Approved by the owner 2026-12-30. Per-item disagreement handling: how a care plan writes it, designed and approved by the owner. No code. Added 2026-12-29 from the trial report. Runs beside phase 1 (owner, 2026-12-29), because it shapes the language | P0.8 | R | done |
-| P6.7b | `use latest` and `use first` on evidence | P6.7, P3.1 | R | locked |
+| P6.7b | `use latest` and `use first` on evidence | P6.7, P3.1 | R | part 1 of two built 2027-01-01 on `feat/ppl-every-date` (the "every possible date" function; nothing calls it yet); part 2 not started |
 | P6.7c | `use latest only when … follows …` | P6.7b | R | locked |
 | P6.8 | Programs moved to version 1; version 0 removed | P6.7a, P6.7c | | locked |
 | P6.9 | One function decides what matters | P6.8 | R | locked |
