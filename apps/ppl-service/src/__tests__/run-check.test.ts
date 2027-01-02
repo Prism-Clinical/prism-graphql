@@ -35,6 +35,17 @@ it('refuses the 23rd of 23 checks at once, and ends the others', async () => {
   expect(await runCheck([], { workerFile: worker('echoes') })).toEqual([]);
 });
 
+it('says that it is busy before the one who waits gives up, and the others keep their turn', async () => {
+  const slow = [1, 2].map(() => runCheck([], { timeoutMs: 1000, workerFile: worker('loops') }).catch(() => {}));
+  const started = Date.now();
+  const last = runCheck([], { workerFile: worker('echoes') });
+  await expect(runCheck([], { timeoutMs: 300, answerMs: 600, workerFile: worker('echoes') })).rejects.toThrow(TooBusy);
+  expect(Date.now() - started).toBeLessThan(900);
+  expect(await last).toEqual([]);
+  await Promise.all(slow);
+  expect(await Promise.all([1, 2, 3].map(() => runCheck([], { workerFile: worker('echoes') })))).toEqual([[], [], []]);
+});
+
 it('leaves a place free beside slow jobs, which run one at a time', async () => {
   const slow = [1, 2].map(() => runJob('checkFiles', [KNEE], { timeoutMs: 700, oneAtATime: true, workerFile: worker('loops') }));
   const started = Date.now();

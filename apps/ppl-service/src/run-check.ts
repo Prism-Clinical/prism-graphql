@@ -15,16 +15,23 @@ export class TooBusy extends Error {
 }
 
 const WAITING = 20;
+/** The dashboard gives up after 30 seconds, and then the page could only say that the service cannot be reached. */
+const ANSWER_MS = 28_000;
 
 /** Lets so many run at a time. The others wait for their turn. */
 class Places {
   private readonly waiting: (() => void)[] = [];
   constructor(private free: number) {}
-  async run<T>(work: () => Promise<T>): Promise<T> {
+  /** Throws TooBusy when its turn has not come by `startBy`. */
+  async run<T>(startBy: number, work: () => Promise<T>): Promise<T> {
     if (this.free === 0) {
       if (this.waiting.length >= WAITING) throw new TooBusy();
       // The one that ends hands its place over, so `free` stays as it is.
-      await new Promise<void>((resolve) => this.waiting.push(resolve));
+      await new Promise<void>((resolve, reject) => {
+        const turn = () => { clearTimeout(timer); resolve(); };
+        const timer = setTimeout(() => { this.waiting.splice(this.waiting.indexOf(turn), 1); reject(new TooBusy()); }, startBy - Date.now());
+        this.waiting.push(turn);
+      });
     } else this.free -= 1;
     try {
       return await work();
@@ -43,6 +50,8 @@ export interface RunOptions {
   readonly workerFile?: string;
   /** For a slow job: only one of these runs at a time, so that a place stays free for every other check. */
   readonly oneAtATime?: boolean;
+  /** The longest time that waiting and running may take together. */
+  readonly answerMs?: number;
 }
 
 export const runCheck = (files: readonly SubmittedFile[], options: RunOptions = {}): Promise<CheckResult> => runJob('checkFiles', [files], options);
@@ -52,8 +61,10 @@ export const runCheck = (files: readonly SubmittedFile[], options: RunOptions = 
  * (SUBMIT R-SUB-19).
  */
 export async function runJob<J extends Job>(job: J, args: Parameters<(typeof JOBS)[J]>, options: RunOptions = {}): Promise<ReturnType<(typeof JOBS)[J]>> {
-  const work = () => places.run(() => inWorker<ReturnType<(typeof JOBS)[J]>>({ job, args }, options.timeoutMs ?? 10_000, options.workerFile ?? join(__dirname, 'worker.js')));
-  return options.oneAtATime ? slowPlace.run(work) : work();
+  const timeoutMs = options.timeoutMs ?? 10_000;
+  const startBy = Date.now() + (options.answerMs ?? ANSWER_MS) - timeoutMs;
+  const work = () => places.run(startBy, () => inWorker<ReturnType<(typeof JOBS)[J]>>({ job, args }, timeoutMs, options.workerFile ?? join(__dirname, 'worker.js')));
+  return options.oneAtATime ? slowPlace.run(startBy, work) : work();
 }
 
 async function inWorker<T>(workerData: object, timeoutMs: number, workerFile: string): Promise<T> {
