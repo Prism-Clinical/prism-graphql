@@ -53,3 +53,11 @@ export function withoutHidden(pplText: string): string;
 **Not in this card.** The button on the page, and telling the author what was changed: the page compares the two texts.
 
 *Tried on `feat/ppl-builder-b1` (ecd2d6ed) in a throwaway copy, on 2027-01-02: each row.*
+
+**Settled while it was built.**
+
+- **A backslash that stands before a hidden character** and is not itself part of an escape is written as `\\` by `withoutHidden`. After that the character is treated as usual. Without it, `"a\`, U+200B, `"` would become a name that never ends, `\`, U+200B, `n` would become a line break, and the escape of a hidden character would turn into visible letters. This holds in a text, a name and a quote.
+- U+000B, U+000C and U+0085 are line breaks too.
+- `withoutHidden` leaves ordinary spaces at the ends of a name, because sound text does not change.
+- Half of a character pair becomes U+FFFD in a comment and between words as well, so that nothing goes without being seen.
+- U+2800 (blank braille) is no space. It is "another one".
