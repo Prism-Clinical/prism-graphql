@@ -226,6 +226,7 @@ export { lineTextsOf, type LineText, type TextRange } from './text/line-text';
 export { usesOf, type PartUse } from './text/uses';
 export { CODE_SYSTEMS, SETTING_CHOICES, type SettingChoice } from './text/choices';
 export { factsOf, type PlanFact } from './text/facts';
+export { removalOf, type Removal } from './text/removal';
 export { shownAs, type ShownAs } from './text/shown-as';
 export { withoutHidden, writeName, writeQuote, writeText } from './text/typed';
 export type { PplCode, PplDiagnostic } from './text/diagnostic';
