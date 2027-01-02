@@ -19,7 +19,8 @@ export interface PlanFact {
    * for one `by` by `part`.
    *
    * An empty list does not mean that nothing else uses the fact while any part has a mistake in its `diagnostics`:
-   * a broken part has no uses, and a sound part with a mistake can leave a name out (see `usesOf`).
+   * a broken part has no uses, and a sound part with a mistake can leave a name out (see `usesOf`, which
+   * names two more cases).
    *
    * A use inside the fact is not listed, such as that of the code list by the evidence. So a code list, its expansion
    * and an open item can be removed only together with the evidence, and never because they alone are not listed.

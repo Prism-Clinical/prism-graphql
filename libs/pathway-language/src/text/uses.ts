@@ -22,6 +22,8 @@ export interface PartUse {
  * Nobody can say "nothing uses this" while any part is broken or has a mistake in its `diagnostics`. A broken part
  * has no uses, because its words cannot be read. In a part with a mistake the tree can lack a name: in a form that
  * the language refuses, such as `"A" < "B"`, in the second of two equal clauses, and in a clause that does not belong.
+ * Nor while the plan has other files, or is a part file, because another file can name the part. Nor of the second of
+ * two parts with one name, also of different kinds: every use goes to the first.
  *
  * A broken part does not say what it was meant to be, so a name that no sound part has can point at a broken header
  * or a broken expansion, which no name means. The name of a step, option, choice or inner group is not a part, so

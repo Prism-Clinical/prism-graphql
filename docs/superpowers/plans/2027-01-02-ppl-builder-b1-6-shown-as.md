@@ -74,3 +74,5 @@ export function shownAs(statement: string, clause?: string): ShownAs;
 - A statement that is shown as a whole gives its own answer for every clause name, also for one that it refuses or that nobody knows. So `shownAs('reading at', 'cites')` is not yet `reading`. "As for every clause that its statement refuses" is meant for the statements with `clauses`.
 - `choice` and `option` are not in the table, so `shownAs('option')` is 'text'. A page asks for `choice` inside its route, and does not go further into a choice.
 - The check against `Ppl.g4` does not see a clause that is written in the rule of its own statement, such as `explains`.
+- Nor does it see a new word in an existing clause, such as `ask patient '…'`. Nothing disappears then, because the words stand in the span of a clause. So a form shows the words of a clause that it has no field for.
+- Four forms stop the plan, and neither this table nor `SETTING_CHOICES` says so: a quoted strength, a limit as a condition, a name from a shared file, and the header of a part file. A form also takes `NOT_AVAILABLE_YET` from the compiler, which answers only while every part can be read.
