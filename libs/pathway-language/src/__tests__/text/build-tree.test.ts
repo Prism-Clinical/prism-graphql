@@ -463,6 +463,10 @@ describe('the clause list', () => {
         'reading / reaches',
         'reading / current within',
         'event / ask',
+        // Clinical vocabulary design, 7.2 (P6.35)
+        'medication / dose',
+        'medication / route',
+        'medication / note',
       ].sort(),
     );
   });
