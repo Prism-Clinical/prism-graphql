@@ -89,3 +89,12 @@ export function applyEdits(sourceText: string, fileName: string, edits: readonly
 
 - Taking out a stray can change how the rest is read, for example in `definitions rationale 'r' {`. So `removeStray` goes through the same comparison as every other change.
 - After a lone `!` or `@` a part's text can hold several whole statements. Putting `not` in place of `!` in `define "D": !"T"` with a `finding` behind it gives a `count` of 2. That is a line that could not be read, so it is allowed.
+
+**Settled while the tests were written**
+
+- `parts` in a refusal never holds the part that is being changed, only others.
+- With 'empty' and 'more than one line' the three lists are empty. When another part or a comment is reached too, the answer is 'reaches others', because that says more.
+- `#` typed alone has no word, so it is 'empty'.
+- A file without any line break keeps the line breaks as they were typed.
+- `edits` come in the order of the text and don't overlap.
+- `partsOf` stops its list at 100 mistakes, so mistakes that are in no part are compared with the full list of `cutProgram`.
