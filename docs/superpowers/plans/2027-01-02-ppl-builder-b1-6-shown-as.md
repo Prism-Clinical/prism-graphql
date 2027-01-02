@@ -68,3 +68,9 @@ export function shownAs(statement: string, clause?: string): ShownAs;
 **Not in this card.** The words on the page. Whether the page really has a field for each 'form': each form's own slice checks that against this table. Conditions that a form cannot show (R-BLD-7), and a single value inside a clause, such as `direction against`, which is in `SETTING_CHOICES`.
 
 *Tried on B1.2 (97033b8c) with the list of B1.5 (7ad6c4ef) in a throwaway copy, on 2027-01-02: the table as above passed the checks against `CLAUSES`, the grammar, the unavailable forms and the choices, and no clause in the 34 `.ppl` files of the library's source was missing from it. The plan with every clause compiled as a preview. The first three planted mistakes each failed a test. A new kind of statement and a removed form each failed the type check.*
+
+**Settled while it was built.**
+
+- A statement that is shown as a whole gives its own answer for every clause name, also for one that it refuses or that nobody knows. So `shownAs('reading at', 'cites')` is not yet `reading`. "As for every clause that its statement refuses" is meant for the statements with `clauses`.
+- `choice` and `option` are not in the table, so `shownAs('option')` is 'text'. A page asks for `choice` inside its route, and does not go further into a choice.
+- The check against `Ppl.g4` does not see a clause that is written in the rule of its own statement, such as `explains`.
