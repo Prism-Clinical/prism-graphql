@@ -98,4 +98,12 @@ export function applyEdits(sourceText: string, fileName: string, edits: readonly
 - A file without any line break keeps the line breaks as they were typed.
 - `edits` come in the order of the text and don't overlap.
 - `partsOf` stops its list at 100 mistakes, so mistakes that are in no part are compared with the full list of `cutProgram`.
-- A header that is missing never counts as a new mistake. A header that an edit takes away is seen as a part that is gone. So a statement typed in place of the header is changed, also with a comment before it, and a definition can be added to a text with no word (B2.5).
+- That a text has no first lines never counts as a new mistake, in a part or in none, because it is shown at whatever stands first. First lines that an edit takes away are seen as a part that is gone. So a statement typed in place of the header is changed, and a text without a header can be corrected, added to (B2.5) and cut (B2.6).
+
+**From the review**
+
+- Every word that begins outside the edits is still there, at its place and with the same characters, as with comments. `definitions`, its braces and a brace too many are in no part, so nothing else would miss them: `// c` typed before such a brace hides it.
+- 'reaches others' with three empty lists: a word that is in no part would be gone, or there would be another number of lines than the change should give. The page says: "This would change the braces or the lines around it."
+- A comment that begins inside an edit is never compared. B2.4, B2.6 and B2.9 look after those themselves.
+- Known limits, all in plans with mistakes. Refused, though the author may want it; there is another way for each. (1) Taking out the line between the header and a late `include`, or moving it below. The `include` can be taken out and typed into the header. (2) Typing the missing `}` of a definitions section while a definition stands above it. That one can be taken out first. (3) Taking out the line between a root without its last `}` and the next root. The brace can be typed first. (4) Where a mistake's words depend on the other mistakes of the file, as with `definitions { }` before `library`.
+- An `include` or `parts` line is typed into the header's text, never in place of a statement.
