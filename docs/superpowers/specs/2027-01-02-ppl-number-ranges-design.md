@@ -1,6 +1,6 @@
 # Lab values that can be a range
 
-The owner chose "Yes, exact numbers and ranges" on 2027-01-02: a plan acts on a range only if every number in it gives the same answer, and otherwise the provider is asked. The reasons, with a patient example for every place a number is used, are in the [design note](https://claude.ai/artifact/GBGXGk9GLworN2SNqv1Rck). Nothing is built. The cards are P6.73 and P6.100 to P6.107 in the [list for the UTI section](../plans/2027-01-02-uti-section-road/README.md).
+The owner chose "Yes, exact numbers and ranges" on 2027-01-02: a plan acts on a range only if every number in it gives the same answer, and otherwise the provider is asked. The reasons, with a patient example for every place a number is used, are in the [design note](https://claude.ai/artifact/GBGXGk9GLworN2SNqv1Rck). Nothing is built. The cards are P6.73, P6.100 to P6.107, P6.120 and P6.121 in the [list for the UTI section](../plans/2027-01-02-uti-section-road/README.md).
 
 Clinical words and limits in the examples are made up. Nothing in the library may name one.
 
@@ -18,6 +18,7 @@ Clinical words and limits in the examples are made up. Nothing in the library ma
 - **R-RNG-10, before any patient.** For each end of each limit, the compiler can say what `<`, `<=`, `>` and `>=` at that number would give.
 - **R-RNG-11, below zero.** A range with an end below zero is unreadable, as a negative value is. `<5` has no low end and is readable.
 - **R-RNG-12, the lowest number a reading can have.** A reading refuses negative values, so a range without a low end is compared from zero up: `<5` meets `in Interval[0, 10]`, and `<0` is unreadable. The range is still kept and shown as `<5`. The lowest number is stated once, where a reading refuses a value below it, and the comparison and the author's table take it from there. If a reading may one day be negative, all of them change together. (Coordinator, 2027-01-02, from R-READ-4.)
+- **R-RNG-13, a reading that may be negative.** R-READ-4 makes every negative value unreadable. That stays the default. A plan may say on one reading that its values can be below zero, such as a bone density score of -2.5. That reading then has no lowest number, for an exact value, for a range and for the author's table alike, and R-RNG-11 doesn't apply to it. Cards P6.120 and P6.121.
 
 ## Changes to other rules
 
