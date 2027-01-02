@@ -31,8 +31,8 @@ export function usesOf(parts: readonly PlanPart[]): readonly PartUse[] {
   const named = new Map<string, number>();
   for (const sound of [true, false]) {
     parts.forEach(({ kind, name }, i) => {
-      // An expansion has the name of its value set.
-      if (name !== null && kind !== 'expansion' && (kind !== null) === sound && !named.has(name)) named.set(name, i);
+      // No name means the header, and an expansion has the name of its value set.
+      if (name !== null && kind !== 'header' && kind !== 'expansion' && (kind !== null) === sound && !named.has(name)) named.set(name, i);
     });
   }
   return parts
