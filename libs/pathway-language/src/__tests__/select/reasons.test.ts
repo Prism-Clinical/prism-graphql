@@ -13,7 +13,7 @@ const SRC = join(__dirname, '..', '..');
 const REASONS = Object.keys(SET_ASIDE_REASONS) as SetAsideReason[];
 const WITHDRAWALS = Object.keys(WITHDRAWAL_REASONS) as WithdrawalReason[];
 const record = { revision: { source: 's1', localId: 'r1', revision: '1' } };
-const item = (more: Partial<ItemAccounting>): ItemAccounting => ({ ...accountForUnread('q', 0), ...more });
+const item = (more: Partial<ItemAccounting>): ItemAccounting => ({ ...accountForUnread('q', 0, 0), ...more });
 
 describe('one list of reasons, and one text for each (P6.6a)', () => {
   it('holds every set-aside reason of R-FIX-3 and R-READ-5 with its text', () => {

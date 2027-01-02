@@ -71,7 +71,7 @@ With a birth on 2024-03-10 and a pregnancy from 2026-07-14, run on 2027-01-01:
 All of them hold for any timeframe.
 
 - **R-PREG-1 `period`.** A statement at the top of a plan. It has one or more `starts` lines, at most one `ends` line, and `lasts at most`. Each start and end names an `event` that the plan declares in the usual way, with its own codes, sources and `use`. A start lies on the event, or a length before or after it. The length is a quantity the author writes, or a field of the event's record, such as how long a pregnancy lasted. A due date lies in the future, and a period accepts that. VOCAB R-EVT-6, which makes an event after the run unknown, is about `elapsed` and stays.
-- **R-PREG-2 Order of the `starts` lines.** The first one with a date on file is used, and the result says which. A line whose records disagree does not fall through to the next: the provider is asked, as for every disagreement.
+- **R-PREG-2 Order of the `starts` lines.** The first one with a date on file is used, and the result says which. A line whose records disagree does not fall through to the next: the provider is asked, as for every disagreement, unless the plan says otherwise (FLEX R-FLEX-21).
 - **R-PREG-3 `lasts at most` is required.** It has no default. Without it, an entry that nobody closed would go on for years. A timeframe with no end on file is going on if it can have started no longer ago than this. Otherwise it is over, and its last day is unknown within that length.
 - **R-PREG-4 `one for each <field>`.** For a timeframe that can happen more than once. The field is the one by which records name theirs, as an Epic due date and a birth name their pregnancy. Without the line there is one timeframe.
 - **R-PREG-5 `during current` and `during earlier`.** The current one holds the run date. An earlier one ended before the current one began or, if there is none, before the run date. If two could be current, the provider picks. `through <n> days or weeks after` lets the stretch end that much later, but never into the current one. The clause is optional and is part of the contract's identity. `evidence` takes both forms. `reading` and `event` take `current` only, because two earlier timeframes would give two values (TIME R-HIST-7). It goes with `episode any` and `encounter any`.
@@ -111,7 +111,7 @@ All of them hold for any timeframe.
 |---|---|
 | How an unconfirmed pregnancy works | It is not a special thing. A missing start is a missing fact: what is certain is used, the provider is asked for the rest, and a recommendation that depends on it stays unresolved, as today. Whether she is pregnant is an item of its own in the plan |
 | The 44 weeks | A number in the plan |
-| Several due dates and none chosen | The plan's second `starts` line finds them, they disagree, and a disagreement always goes to the provider |
+| Several due dates and none chosen | The plan's second `starts` line finds them, they disagree, and the provider is asked unless the plan says otherwise (FLEX R-FLEX-21) |
 | Counting back from a birth when the length of the pregnancy is on file | One more `starts` line, if the author wants it |
 
 **Example for the unconfirmed pregnancy.** She comes in pregnant on 1 January 2027. The only entry on file was due on 17 March 2024 and was never closed. With "at most 44 weeks" it is over. A current pregnancy can have begun on 27 February 2026 at the earliest. So a culture of 6 May 2025 is set aside at once, one of 10 December 2026 is in doubt, and the provider is asked for the due date. With 20 April 2027, the December culture counts.
@@ -136,7 +136,7 @@ It reads and stores what Epic says, and works nothing out.
 - **R-PREG-13** New record types, each naming its pregnancy as Epic states it: the due date the clinic chose, every other due date, the last period, and the birth or other end with its date and the length of the pregnancy. A visit's link is kept with it.
 - **R-PREG-14** The clinic's type codes are a required setting with no default. If it is missing or a request fails, the read has a gap and items that need it are unknown.
 - **R-PREG-15** A cancelled entry is a deleted one and is left out, with its due dates. A due date of a pregnancy in progress is documented to have the status `preliminary`. For this type that means "current" and not "not final yet", so the doubt of R-EPIC-24 does not apply to it.
-- **R-PREG-16** How a pregnancy ended is not a field and is never shown. It remains in the stored whole record (EPIC decision 1). Who may see it is part of the access decision that must come before any real record is stored.
+- **R-PREG-16** How a pregnancy ended is not a field and is never shown. *That is the default. Since 2027-01-01 a plan may name it, and the owner has decided who may see it ([FLEX](2027-01-01-ppl-plan-defaults-design.md) section 8, card P6.23).* Prism holds such a record only when a care plan asks for it (EPIC section 5.1). Then it is in the stored text, which is kept whole. Who may see it is part of the access decision that must come before any real record is stored.
 
 | Design | Fit |
 |---|---|

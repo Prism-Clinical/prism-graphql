@@ -422,7 +422,7 @@ export function executePreviewFromRawRecords(pkg: PreviewPackage, input: RawExec
         const notRun = [...['S1', 'S2', 'S3', 'S4', 'S5'].filter((x) => !ran.includes(x)), ...HOLED_QUERY_NOT_RUN];
         results.push({ query: q.id, queryAuthoring: 'Incomplete', snapshotStatements: 'ValidatedNotRead', previewQuery: pq, stagesRun: pq.stagesRun, notRun });
         // The records of an item with an undecided part are accounted for as far as its stages ran (card P6.2a).
-        if (q.contract.kind === 'hole') recordAccounting.push(accountForUnread(q.id, runtime.revisions.length));
+        if (q.contract.kind === 'hole') recordAccounting.push(accountForUnread(q.id, runtime.revisions.length, runtime.retractions.length));
         else {
           const { s1, s4 } = selectWithSettings(q.contract, pkg.valueSets, runtime, fail);
           recordAccounting.push(accountFor(q.id, q.contract.sources, s1, s4, null));

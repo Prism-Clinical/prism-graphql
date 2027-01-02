@@ -14,12 +14,13 @@
  * attributes them (including the EA-083/EA-092 limitation) and must not drive acquisition.
  */
 import { compiledKind, detach } from './compile/registry';
-import type { CompiledPackage } from './compile/types';
+import type { CompiledDeclaration, CompiledPackage, DisagreementKind, SettledCause } from './compile/types';
 import { QuerySelectionConfigurationError, selectForQuery } from './bound';
 import { evaluateWhatMatters } from './execute/execute';
 import { captureInput, NODE_REFS, type RawExecutionInput } from './execute/raw';
 import { NeedIdentityConfigurationError, needIdentity, readFields, type EpisodeOnlyNeedKey, type NeedKey, type UnresolvedBinding } from './identity';
 import type { Cause } from './execute/types';
+import type { DisagreeingRecord } from './s6/base';
 import { QueryEvidenceConfigurationError, queryEvidence, type QueryEvidenceResult } from './s6/evidence';
 
 /**
@@ -31,10 +32,75 @@ export const questionsOnlyWhereTheyMatter = { on: false };
 /**
  * The one exception, and the only place that states it: records that disagree are asked about whether or not the
  * evidence matters (R-FIX-4, R-FIX-6). A default, not a fixed rule: P6.24 lets a care plan say otherwise, here.
- * GAP: the three kinds of disagreement and their own question come with P6.3, P6.5 and P6.7; until then the only
- * sign of a disagreement is the `Conflicting` cause.
+ * Under policy version '1' the disagreement has its own question (`questions`, below); settling it is P6.7.
  */
 export const alwaysAsked = (causes: readonly Cause[]): boolean => causes.includes('Conflicting');
+
+/** The word a care plan writes in `settles` for each cause. `Unavailable` has none: no answer settles it. */
+const SETTLES_WORD: { readonly [C in Exclude<Cause, 'Unavailable'>]: SettledCause } = { Missing: 'missing', Conflicting: 'conflicting', Invalid: 'invalid', Inadmissible: 'inadmissible', InsufficientEvidence: 'indeterminate' };
+
+/**
+ * The question a disagreement puts to the provider who runs the care plan (card P6.5, SPEC R-FIX-4). It lists
+ * the records and never says which is right. `from`: `plan` when the item's `ask` lists `conflicting`, so its
+ * text and answers are used; `default` otherwise (an `ask` written for another problem is never borrowed).
+ */
+export interface DisagreementQuestion {
+  readonly evidence: string;
+  readonly kind: DisagreementKind;
+  /** True when the records disagree only because one might count, or two versions of one record conflict. */
+  readonly possible: boolean;
+  /** Earliest first; a record with no usable date last. */
+  readonly records: readonly DisagreeingRecord[];
+  readonly from: 'default' | 'plan';
+  readonly text: string;
+  readonly answers: readonly string[];
+}
+
+/** Why the item's other problems cannot be put as a question, and so what must be corrected (SPEC R-FIX-1). */
+export interface CannotAsk {
+  /** Current causes that `settles` does not list (all of them when the item has no `ask`). `unavailable` is never listed. */
+  readonly notSettled: readonly (SettledCause | 'unavailable')[];
+  /** Relevant gaps, by label: an answer never covers a gap. */
+  readonly gaps: readonly string[];
+}
+
+export interface Questions {
+  readonly disagreement: DisagreementQuestion | null;
+  readonly cannotAsk: CannotAsk | null;
+}
+
+export const DEFAULT_DISAGREEMENT_ANSWERS = ['Yes', 'No', 'Cannot tell'] as const;
+
+/**
+ * Card P6.5, from one evaluation of one item. Policy version '1' only: under version '0' both members are null
+ * and questions are as they were. Every choice here is a default (owner, 2027-01-01); P6.24 adds the words by
+ * which a care plan says otherwise. The "matters" rule is not applied here.
+ */
+export function questionsOf(pkg: { readonly declarations: readonly CompiledDeclaration[] }, query: string, evaluation: QueryEvidenceResult): Questions {
+  const decl = pkg.declarations.find((d) => d.kind === 'EvidenceQuery' && d.id === query);
+  if (decl?.kind !== 'EvidenceQuery' || !('policyVersion' in decl.contract) || decl.contract.policyVersion !== '1' || evaluation.evidence.status === 'Known') return { disagreement: null, cannotAsk: null };
+  const settles = decl.contract.settles ?? [];
+  const attribution = evaluation.trace.attribution;
+  const conflict = attribution.find((a) => a.kind !== undefined);
+  const own = decl.assessment !== undefined && settles.includes('conflicting');
+  const disagreement: DisagreementQuestion | null = conflict
+    ? {
+        evidence: query,
+        kind: conflict.kind!,
+        possible: conflict.records!.some((r) => r.possible !== undefined),
+        records: conflict.records!,
+        from: own ? 'plan' : 'default',
+        text: own ? decl.assessment!.prompt : `The records ${conflict.records!.some((r) => r.possible !== undefined) ? 'may disagree' : 'disagree'} about: ${query}`,
+        answers: own ? ['Affirmed', 'Denied'] : DEFAULT_DISAGREEMENT_ANSWERS,
+      }
+    : null;
+  // The other problems: every cause but the disagreement itself, and the gaps.
+  const others = attribution.filter((a) => a !== conflict && a.origin.kind !== 'gap');
+  const gaps = [...new Set(attribution.filter((a) => a.origin.kind === 'gap').map((a) => a.label))];
+  const words = [...new Set(others.map((a) => (a.cause === 'Unavailable' ? 'unavailable' : SETTLES_WORD[a.cause])))];
+  const notSettled = words.filter((w) => w === 'unavailable' || !settles.includes(w));
+  return { disagreement, cannotAsk: notSettled.length > 0 || gaps.length > 0 ? { notSettled, gaps } : null };
+}
 
 /** Invalid API input. Never a Need, a deferral or a patient-evidence cause. */
 export class QueryNeedConfigurationError extends Error {}
@@ -60,6 +126,10 @@ export interface QueryNeedResult {
   /** The unchanged experimentalQueryEvidence result of this evaluation: evidence and S6 trace. */
   readonly queryEvidence: QueryEvidenceResult;
   readonly need: QueryNeed;
+  /** Card P6.5, policy version '1': the disagreement question, or null. */
+  readonly disagreement: DisagreementQuestion | null;
+  /** Card P6.5, policy version '1': what must be corrected before the other problems can be asked about, or null. */
+  readonly cannotAsk: CannotAsk | null;
   /** Never decided here; their absence never means "none required". */
   readonly notImplemented: readonly ['Obligations', 'Lifecycle', 'FulfilledBy', 'ProgramMateriality', 'Acquisition'];
 }
@@ -109,7 +179,9 @@ export function queryNeed(input: QueryNeedInput): QueryNeedResult {
 
   const ev = evaluation.evidence;
   let need: QueryNeed;
-  if (ev.status === 'Known' || unasked) need = { kind: 'none' };
+  const questions = questionsOf(pkg, query, evaluation);
+  // SPEC R-FIX-1: with a problem no answer can settle, and no disagreement, there is no question.
+  if (ev.status === 'Known' || unasked || (questions.cannotAsk !== null && questions.disagreement === null)) need = { kind: 'none' };
   else if ('key' in identity) need = { kind: 'evidence', key: identity.key, causes: ev.causes };
   else if ('unresolvedBindings' in identity) need = { kind: 'deferred', unresolvedBindings: identity.unresolvedBindings };
   // Unreachable: a CompiledPackage holds complete contracts only.
@@ -121,6 +193,7 @@ export function queryNeed(input: QueryNeedInput): QueryNeedResult {
     snapshot: evaluation.snapshot,
     queryEvidence: evaluation,
     need,
+    ...questions,
     notImplemented: NOT_IMPLEMENTED,
   } as QueryNeedResult);
 }

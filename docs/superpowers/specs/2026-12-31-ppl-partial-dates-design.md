@@ -114,7 +114,7 @@ Two records of one diagnosis say `2019` and `2019-06-14`, and the plan says the 
 ### Shown
 
 - **R-PDATE-9** A partial date is always shown as what is known: "2019 (month and day not known)" or "December 2026 (day not known)". A first or last possible day is never printed as the record's date.
-- **R-PDATE-10** A number worked out from a partial date is shown as a span: "between 7 and 8 years ago", "before this pregnancy's dating starts", or "20 weeks 0 days to 24 weeks 2 days". When a partial date was enough, the "why" view says so: "any day in 2019 gives the same answer".
+- **R-PDATE-10** A number worked out from a partial date is shown as a span: "between 7 and 8 years ago", "before <name of the reading> starts", or "20 weeks 0 days to 24 weeks 2 days". When a partial date was enough, the "why" view says so: "any day in 2019 gives the same answer".
 
 ### Asked about
 

@@ -22,7 +22,7 @@ All approved on 2026-12-29 or 2026-12-30. Each is taken as given. The last colum
 | Every source line is accounted for. This was this document's option O1 | IMPROVE R-VIEW-2 | The plan states the lines it covers. A covered line that nothing cites, and that is not marked `not a rule`, blocks publication. Section 8.3 |
 | A plan may act on a fact that is not known, if it says how. The compiler lists every rule that may do so, and the clinician confirms each | IMPROVE R-KNOWN-5, R-VIEW-3 | A new part. Section 8.1 |
 | A plan may let the date decide between records. Before publication a clinician confirms every such item, and an unconfirmed one blocks publication. Where the confirmation is recorded was left to this document | DIS R-DIS-14, decision 4; TIME section 9.1 | A new part, and new fields in the approval record. Sections 8.2 and 11 |
-| When records disagree and the plan says nothing, the provider is asked, and only the provider settles it | SPEC R-FIX-4, 2026-12-29 | The words in section 4 |
+| When records disagree and the plan says nothing, the provider is asked, and only the provider settles it. The plan may say otherwise | SPEC R-FIX-4, 2026-12-29; FLEX section 9, 2027-01-01 | The words in section 4 |
 | Advice for or against, the source's own strength wording, and who decides | IMPROVE R-DIR-1 to R-DEC-1 | More result words. Section 4 |
 | One recommendation can override another | IMPROVE R-OVR-1 to R-OVR-6 | Wording, and one more patient. Sections 4 and 6.2 |
 | Roots, steps, stops, groups and `one of`. A step may carry its own `cites` and `rationale` | SHAPE as cut down in IMPROVE section 7; SHAPE R-SHAPE-5a | The "why" view shows the route. Sections 6.2 and 7.1 |

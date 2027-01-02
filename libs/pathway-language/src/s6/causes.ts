@@ -20,7 +20,8 @@ import type { DefectSubject, NodeRef, RecordKey, RevisionRef } from '../s1/types
 import { CONTEXT_CAUSES } from '../s3/scope';
 import type { ContextCause } from '../s3/types';
 import { possibleClasses } from '../s5/possible-classes';
-import { compareNodes, type DisagreeingRecord } from './base';
+import { queryContract } from '../bound';
+import { compareNodes, disagreementOrder, type DisagreeingRecord } from './base';
 import { gapRelevance, type GapId } from './gaps';
 import { materiality, MaterialityConfigurationError, type MaterialityInput, type MaterialityResult } from './materiality';
 
@@ -118,6 +119,40 @@ export function causeAttribution(input: CauseAttributionInput): CauseAttribution
   // Context findings: one entry per (binding, cause, reason), every affected revision in refs.
   const context = new Map<string, { binding: 'encounter' | 'episode'; cause: Cause; reason: string; refs: NodeRef[] }>();
 
+  /**
+   * Policy version '1' (card P6.5, point f; FLEX R-FLEX-5): records that disagree only because one of them might
+   * be admitted, or because two versions of one record conflict, are a disagreement too. The status is step B's,
+   * unchanged; this adds the `Conflicting` cause beside the records' own causes, with the kind and every record,
+   * the uncertain ones marked. No record is said to be right. Every unresolved record is looked at, material or
+   * not: beside a relevant gap the item is already undecided, so a record that might do neither is never material,
+   * and the two records disagree all the same. Returns the uncertain records of the disagreement, whose own causes
+   * are then added as a material record's are.
+   */
+  const possibleDisagreement = (): readonly RecordKey[] => {
+    if (queryContract(input.package, input.query, (m) => { throw new CauseAttributionConfigurationError(m); }, input.s4).policyVersion !== '1') return [];
+    if (b.stepA.baseCauses.some((c) => c.cause === 'Conflicting')) return [];
+    const { dated, order } = disagreementOrder(input.s4);
+    const CLASSES = ['Supporting', 'Refuting', 'NonInformative'] as const;
+    const definite = b.stepA.keys.flatMap((k) => (k.node && CLASSES.includes(k.role as never) ? [{ node: k.node, classes: [k.role as DisagreeingRecord['class']], reasons: null as null | readonly string[] }] : []));
+    const uncertain = b.records.flatMap((m) => {
+      const k = input.s4.keys.find((x) => x.key.source === m.key.source && x.key.localId === m.key.localId)!;
+      return possibleClasses({ ...own, key: k }).possibilities.flatMap(({ possibility: p, contributes }) => {
+        const classes = CLASSES.filter((c) => contributes.some((x) => x.class === c));
+        return p.kind === 'node' && classes.length > 0 ? [{ key: k.key, node: p.node, classes, reasons: k.unresolvedBy.length > 0 ? k.unresolvedBy : ['ClassUnknown'] }] : [];
+      });
+    });
+    const all = [...definite, ...uncertain];
+    // Two different records (or versions) that could have different classes.
+    const pairs = all.flatMap((x, i) => all.slice(i + 1).flatMap((y) => x.classes.flatMap((cx) => y.classes.filter((cy) => cy !== cx).map((cy) => [cx, cy] as const))));
+    if (uncertain.length === 0 || pairs.length === 0) return [];
+    const has = (one: string, other: string) => pairs.some((p) => p.includes(one as never) && p.includes(other as never));
+    const kind = has('Supporting', 'Refuting') ? 'established-refuted' : has('Supporting', 'NonInformative') ? 'established-indeterminate' : 'refuted-indeterminate';
+    const records = all.map((x): DisagreeingRecord => ({ node: x.node, class: x.classes[0]!, ...dated(x.node), ...(x.reasons ? { possible: { reasons: x.reasons, classes: x.classes } } : {}) })).sort(order);
+    add({ cause: 'Conflicting', stage: 'S6', reason: 'PossibleAssertionConflict', origin: { kind: 'query' }, refs: definite.map((x) => x.node).sort(compareNodes), kind, records });
+    return uncertain.map((x) => x.key);
+  };
+  const disagreeing = possibleDisagreement();
+
   // 1. Base causes (step A), origin `query`.
   for (const c of b.stepA.baseCauses) {
     const e = { cause: c.cause, stage: 'S6' as const, reason: c.reason, origin: { kind: 'query' as const } };
@@ -133,7 +168,7 @@ export function causeAttribution(input: CauseAttributionInput): CauseAttribution
   // 3. Every material record's origin causes, over ALL its possible currents (not only the
   //    possibility or class that made it material).
   for (const m of b.records) {
-    if (!m.material) continue;
+    if (!m.material && !disagreeing.some((k) => k.source === m.key.source && k.localId === m.key.localId)) continue;
     const k = input.s4.keys.find((x) => x.key.source === m.key.source && x.key.localId === m.key.localId);
     if (!k) throw new Error('invariant: a material record is a key of the bound S4 result');
     for (const d of k.inheritedS1Defects) {

@@ -1,6 +1,6 @@
 # Reading full Epic records into the pathway language
 
-Date: 2026-12-31. Status: **approved by the owner 2027-01-01, all five decisions as recommended. Nothing is built.** Branch `docs/ppl-epic-full-records`, from `docs/ppl-clinic-date-cards` at f5489a2c. Short name: EPIC. Rules: R-EPIC.
+Date: 2026-12-31. Status: **approved by the owner 2027-01-01, all five decisions as recommended. Changed by the owner later that day: only the records that a care plan asks for are read and kept (section 5.1). Nothing is built.** Branch `docs/ppl-epic-full-records`, from `docs/ppl-clinic-date-cards` at f5489a2c. Short name: EPIC. Rules: R-EPIC.
 
 **Verified** means run or read for this design. **Judgement** means my view.
 
@@ -8,7 +8,7 @@ Date: 2026-12-31. Status: **approved by the owner 2027-01-01, all five decisions
 
 - Every number can be kept exactly as Epic sent it, with a newer version of Node and no added library.
 - Epic gives no version number for a record, so Prism has to work one out from the record's content.
-- Prism keeps each Epic record whole. A care plan sees a small set of named fields taken from it.
+- Prism reads and keeps only the records that a care plan asks for, and keeps each of those whole. A care plan sees a small set of named fields taken from it.
 - A care plan is given only what Epic says now. Earlier versions stay in Prism's store.
 - A reading that is not complete is marked so. It never looks like "nothing found".
 
@@ -40,6 +40,7 @@ Verified on 2026-12-31 with read-only requests to Epic's public test system, for
 ```
 Epic's reply, as text
   1. reply reader    pages, warnings, numbers as text
+     only what the plans ask for goes on (section 5.1)
   2. record store    each version once, whole, with the time first stored
   3. record reader   named fields, each present, absent or unreadable
   4. the engine      records, rejected items, and how complete the read was
@@ -90,7 +91,21 @@ The weakness is on the safe side. A provider's supplied date belongs to one vers
 - **R-EPIC-8** A second table holds each read: what was asked, when, whether it was complete, and which versions it returned.
 - **R-EPIC-9** The text is encrypted at rest and is never written to a log, as `docs/PHI_CLASSIFICATION.md` requires for names and diagnoses.
 
-This fills the gap in today's clinical snapshots, which know when they were read and not when a record first arrived. The snapshots stay as they are, for the screens. Records already in them are not copied across, because their first time is not known.
+This fills the gap in today's clinical snapshots, which know when they were read and not when a record first arrived. The snapshots stay as they are, for the screens, until the rebuild of the services. They hold whole parts of a chart whether or not a plan asks for them, and the rebuild ends that (FLEX section 8.4). Records already in them are not copied across, because their first time is not known.
+
+### 5.1 Only what a care plan asks for
+
+**The owner, 2027-01-01:** "if there are records that are not specifically asked for in a given care plan that's written up, then we don't care about it, right? But if they are, then we do. And that depends on the authorship. So really, it's not a call that we need to make at all because the authorship will be asking for it. Not us." And: "it's not that we want to keep the data, it's that we want to make the recommendation and have all of the necessary information."
+
+This holds for every kind of record. It has no exception for pregnancy or for anything else, and no list of sensitive subjects.
+
+- **R-EPIC-28 What a plan asks for.** Every item of a plan that selects records asks for a source, a record type and the codes of its value sets. Prism requests the kinds of record that the plans ask for and no others. Of what arrives it keeps the records that an item asks for, and drops the rest before anything is stored. What is dropped is in no table, result or log. The read says only how many were dropped.
+- **R-EPIC-29 When it is not certain, the record is kept.** A record is dropped only when the engine would certainly have put it aside as being about something else. That is the engine's own step for matching codes, and not a second rule beside it. A record with no code, an unreadable one, or one only in code systems that the plan's list does not cover is kept, because it may be what the plan asks for. So dropping a record never changes an answer.
+- The search itself is not narrowed by code. Otherwise a record whose code is missing would stay out without a word, and the read would look complete. *(Judgement)*
+- **R-EPIC-30 Several plans, and a plan added later.** One read serves all the plans that run together: it asks for everything that any of them asks for, so that all see the chart at one moment. Each plan is given only the records that it asks for itself. A plan may use an earlier read only if that read asked for everything the plan asks for, with the same value sets. Otherwise Epic is read again before the plan runs. A record dropped earlier is found then, because Epic still has it.
+- **R-EPIC-31 What could not be read.** If something that a plan asks for could not be read, or was never asked for by the read in use, that plan is told. Its items on that kind of record are not known, with "could not be read" or "was not read" as the cause, and never "nothing on file". Other plans and other kinds of record are not affected.
+- A record that an item asks for is kept whole, as decision 1 says. Its other fields stay in the encrypted text. No plan, result or screen shows one that no plan names.
+- A record that was kept earlier and whose codes have changed, so that no plan asks for it now, is not given to a run. The new version is not kept. The read names its ID as "now about something else", and not as withdrawn.
 
 **Which versions reach a care plan**
 
@@ -100,7 +115,7 @@ This fills the gap in today's clinical snapshots, which know when they were read
 | B. Every version, linked as corrections | The run shows the history | Prism would have to invent who made the correction and by what right. Without that, the engine takes two versions as records that disagree |
 
 - **R-EPIC-10** Two versions of one Epic record are never both given to a run.
-- **R-EPIC-11** A record that a later complete read no longer returns is not given to a run. The store keeps it and shows when it was last seen. If the read was not complete, a missing record is not taken as withdrawn, and the run knows the read has a gap (section 7).
+- **R-EPIC-11** A record that a later complete read, which asked for it, no longer returns is not given to a run. The store keeps it and shows when it was last seen. If the read was not complete, a missing record is not taken as withdrawn, and the run knows the read has a gap (section 7).
 
 ## 6. The record model
 
@@ -118,7 +133,7 @@ First record types, in this order. The names are proposals.
 | `epic/BloodPressure` | Vital signs with the two standard parts | `systolic`, `diastolic`, `status` | `effectiveDateTime` | `issued` |
 | `epic/ProblemListEntry` | Problems on the problem list | `clinicalStatus`, `verificationStatus`, `resolved` | `onsetDateTime` | `recordedDate` |
 | `epic/VisitDiagnosis` | Visit diagnoses | The same three | `onsetDateTime` | `recordedDate` |
-| `epic/Allergy` | Allergies | `clinicalStatus`, `verificationStatus`, `criticality` | `onsetDateTime` | `recordedDate` |
+| `epic/Allergy` | Allergies | `clinicalStatus`, `verificationStatus`, `criticality`, `reaction`, `severity` ([FLEX](2027-01-01-ppl-plan-defaults-design.md) R-FLEX-8) | `onsetDateTime` | `recordedDate` |
 
 *(Changed by the owner on 2027-01-01: problems and visit diagnoses were one type, `epic/Problem`, with a field `category`. See [EUSE](2027-01-01-ppl-epic-use-design.md) R-EUSE-7.)*
 
@@ -190,7 +205,7 @@ Later: medication orders, whose drug code is in a second Epic record that must b
 
 The owner answered "yes to all" to these five, each as recommended.
 
-1. **Keep each Epic record whole?** Recommended: yes, encrypted. The other choice keeps only the fields in use, and cannot recover the rest later.
+1. **Keep each Epic record whole?** *(Since later that day: each record that a care plan asks for. The rest is not kept, section 5.1.)* Recommended: yes, encrypted. The other choice keeps only the fields in use, and cannot recover the rest later.
 2. **Give a care plan only Epic's current version of a record?** Recommended: yes, with earlier versions kept in the store. Prism makes the version number itself.
 3. **Keep every code on a record, and match if any one fits?** Recommended: yes. This changes approved card P3.1.
 4. **Leave a lab result sent as text, such as "13.9" with no unit, unread, and ask the provider?** Recommended: yes. It was half the lab results in the test data, so it means more questions. The other choice is to borrow a unit from elsewhere in the record, which is a guess.
@@ -204,7 +219,9 @@ Written on 2027-01-01 in phase 3 of the [foundation plan](../plans/2026-12-24-pp
 |---|---|---|
 | P3.1, changed | A record has a list of codes | As before |
 | P3.1c Epic reply reader | Node 24, numbers as text, pages, warnings, the fingerprint | Nothing |
-| P3.1d Epic record store | The two tables, encryption, first-stored time | P3.1c |
+| P3.11d What a care plan asks for (new, 2027-01-01) | The list of a plan, and the test whether a record may be on it, in the library | P3.11b |
+| P3.1h Only what the plans ask for (new, 2027-01-01) | Requests and keeps only that, in the Epic service | P3.1b, P3.1c, P3.11d |
+| P3.1d Epic record store | The two tables, encryption, first-stored time | P3.1c, P3.1h |
 | P3.11a A record with several codes | The engine carries and matches them all | P3.11 |
 | P3.11b Epic record types | The lists of fields, in the library | P3.1, P3.11a |
 | P3.1e Epic records built | Whole records from a stored read, in the Epic service | P3.1b, P3.1d, P3.11b |

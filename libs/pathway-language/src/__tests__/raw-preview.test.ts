@@ -28,7 +28,7 @@ import {
 import { executeRawTyped as experimentalExecuteFromRawRecords, previewRawTyped as previewFromRaw } from './support/typed-records';
 import { PROGRAM_EXAMPLES } from './support/history';
 import { location } from './support/programs';
-import { COMPLETE, CTX, REFUTING, SUPPORTING, T, evidence, pkg as compiled, rev, snap, source as text, type J, type Rule } from './support/s6-records';
+import { COMPLETE, CTX, REFUTING, SUPPORTING, T, evidence, pkg as compiled, retract, rev, snap, source as text, type J, type Rule } from './support/s6-records';
 import { executeTyped, previewTyped } from './support/typed-records';
 import { evaluatePreviewQueryTyped, resolveTyped } from './support/typed-records';
 
@@ -361,6 +361,9 @@ describe('raw-input preview: partial query results, traces, identity and ownersh
     // Nothing is "used" and nothing "contributed to unknown": an undecided part is not patient uncertainty.
     expect(lines(EST_HOLE)).toEqual([0, 's1/r1: notJudged', 's1/r6: setAside (otherTypeOrPatient)', 's1/r7: setAside (wrongEpisode)', 's9/r5: setAside (sourceNotDeclared)']);
     expect(lines(WHOLE)).toEqual([4]);
+    // The withdrawals that were sent are counted too: none of them was read either.
+    const unread = holed(previewOne(WHOLE, input(records, undefined, [retract('x1', 'r1')]))).recordAccounting[0]!;
+    expect([unread.recordsNotRead, unread.withdrawalsNotRead, unread.withdrawals]).toEqual([4, 1, []]);
     expect(run(EST_HOLE, records).rejectedItems).toEqual([]);
   });
 });
