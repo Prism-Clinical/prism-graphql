@@ -28,7 +28,7 @@ export function removalOf(parts: readonly PlanPart[], part: number): Removal | n
 - A code system and a source stay, also when nothing uses them any more. An author may have them for the next fact.
 - `usedBy` is asked of `usesOf`, for all parts that go. It never holds one of them.
 - `certain` looks at the `diagnostics` of every part.
-- **The page warns and does not refuse.** While `usedBy` is not empty it names those lines with links and says: "These lines use it, and will have a mistake until you change them." The author can still remove it. While `certain` is false it says that it can't be told whether more use it, and the author can go on as well.
+- **The page warns and does not refuse.** While `usedBy` is not empty it names those lines with links and says: "These lines use it, and will have a mistake until you change them." The author can still remove it. While `certain` is false it says that it can't be told whether more use it, and why, in the words of B3b.3. The author can go on as well.
 
 **Examples the tests must hold**
 

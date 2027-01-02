@@ -22,7 +22,10 @@ Lane: the screens. Needs: B1.2, B1.3, B1.4 and B1.6, and B3b.2 on the page. Free
 - The fact says which answer counts as yes. If it is not "Affirmed", it says so in the outline too: "yes means: Denied".
 - A `define` with `not`, or with more than the value, is under "Rules", as today. If it names an evidence that is inside a fact, that fact says "Also used by".
 - A mark or a mistake in any part of a fact is on its line. A mistake is counted once.
-- Every chosen line says "Used by", with links. While any line has a mistake it adds: "More may use it. That can be told when the mistakes are put right."
+- Every chosen line says "Used by", with links. It never says "nothing uses this" when that can't be told, and it gives the reason, or each of them:
+  - Any line has a mistake: "More may use it. That can be told when the mistakes are put right."
+  - The plan is in several files, or this text is one of them (`parts` or `part` in the first lines): "Another file of this plan may use it. Only this file was looked at."
+  - Another line has the same name: "Another line is also named Fever. What uses that name is listed at the first of them." This stands at each of these lines, with links to the others. An expansion and its code list have one name on purpose, and don't count.
 - A recommendation says "Ruled out when … applies, also when that one is itself ruled out by another" for each one that overrides it. "Applies" means that its own rule and needs are met and nothing of its own rules it out.
 - A line with a clause that no form will show says "has a part without a form" once there are forms. Until then nothing is marked, because every line is text.
 - A fact that is broken in one part falls apart into lines. The page doesn't call a name gone that is now a line of its own.
@@ -38,6 +41,8 @@ Lane: the screens. Needs: B1.2, B1.3, B1.4 and B1.6, and B3b.2 on the page. Free
 | `define "X": not "E".value` beside the fact | A rule, and the fact is also used by X |
 | A fact with open codes | One line, marked as open |
 | One clause of its evidence can't be read | Lines of their own, and no name is called gone |
+| A line that nothing names, in a plan with `parts`, and in a part file | The sentence about other files, and not "nothing uses this" |
+| A `define` and a finding with one name, and a rule that uses it | Each of the two says that the other has its name. The uses are at the first |
 | A recommendation that another overrides | Named, with a link, in the words above |
 | A rule that 2,000 lines use, and a source that 2,000 lines cite | The facts are shown as usual |
 | 2,000 names for one evidence | The outline line by line, with the sentence, within the worker's memory and 10 seconds |
