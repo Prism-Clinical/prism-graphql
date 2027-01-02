@@ -98,3 +98,4 @@ export function applyEdits(sourceText: string, fileName: string, edits: readonly
 - A file without any line break keeps the line breaks as they were typed.
 - `edits` come in the order of the text and don't overlap.
 - `partsOf` stops its list at 100 mistakes, so mistakes that are in no part are compared with the full list of `cutProgram`.
+- A header that is missing never counts as a new mistake. A header that an edit takes away is seen as a part that is gone. So a statement typed in place of the header is changed, also with a comment before it, and a definition can be added to a text with no word (B2.5).
