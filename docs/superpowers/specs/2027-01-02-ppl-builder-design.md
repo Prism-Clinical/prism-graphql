@@ -107,7 +107,7 @@ Knee pain after a fall   version 0.4, draft, saved 14:02          [Check and sub
 - **R-BLD-33 Shared code lists.** If other facts use the same code list, the form names them. A change of the codes then asks: for all of them, or for this fact only, which makes a copy. *(Tried: with a shared list, one "yes" made both facts yes.)* The copy gets an identifier of its own, because PPL refuses two lists with one identifier *(tried)*. Two names can also share one `evidence` *(tried: it compiles)*. That is treated in the same way: the form names the others, and asks whether a change is for all of them. In the outline, a part that is in several facts is a line of its own, marked "shared by 3 facts", and each of these facts links to it. So every statement is in the outline once.
 - **R-BLD-34 Several codes and a question.** PPL refuses a question about a fact with two codes or more. *(Tried.)* The [language card](../plans/2027-01-02-ppl-builder-language-card.md) changes that, and should be ready before B5. If it is not, the form says so beside the field, and the author chooses: leave the question out, or keep one code. A question also needs "a clinician's record counts", and the form says that when it is taken off.
 - **R-BLD-13 Renaming** changes the name everywhere in the plan at once. Test patients that name it are listed, because they must be changed too.
-- **R-BLD-14 Removing** something that is in use is refused, with links to what uses it. Removing a fact removes its codes, its evidence and its rule together, if nothing else uses them. While any part of the plan has a mistake, the page never says "nothing uses this". It says: "It cannot be told whether something uses this until the mistakes are put right." The author can still remove it after that notice. The reason is that not only an unreadable part can hide a use: a part that can be read leaves out some names too, such as those of a clause that is there twice.
+- **R-BLD-14 Removing** something that is in use is warned about, and not refused. The page names the lines that use it, with links, and says that they will have a mistake. The author can still remove it. Removing a fact removes its codes, its evidence and its rule together, if nothing else uses them. While any part of the plan has a mistake, the page never says "nothing uses this". It says: "It cannot be told whether something uses this until the mistakes are put right." The author can still remove it after that notice. The reason is that not only an unreadable part can hide a use: a part that can be read leaves out some names too, such as those of a clause that is there twice.
 - **R-BLD-15** Names that the builder makes, such as "Has an open wound (records)", are visible and can be changed.
 
 - **R-BLD-35 Wording of the conditions.** A word that hides "not known" is never used. Groups are always written with brackets.
@@ -187,7 +187,7 @@ The table is what the library says today. The form takes the choices from the li
   - Every other part must also still be read as before: in the same place, and without a new mistake. *(Tried: one stray `}` in a definition leaves the text of every other part as it was, and breaks all definitions after it.)*
   - It holds for a form and for PPL text typed into one part. The refusal names the parts that the typed text reaches, and the author's text stays in the field. *(Tried: a note that starts with `/*` and is closed by a later comment made a whole recommendation disappear, and the plan still compiled.)*
   - Typed text with a mistake inside its own part is saved (R-BLD-21), if all the rest is the same.
-  - Text typed into one part stays one part. To add another, "Add" is used.
+  - Text typed into one part stays one part. To add another, "Add" is used. **A part that could not be read** may become several, because it often is several: a mistyped first word joins a statement to the one before it. Every other part and comment must still be the same, and the page says how many lines there are now.
   - When the whole file is edited, any change may be meant. So it is saved, and the page lists which parts are gone, new and changed, with undo beside it.
 
 The grammar does not change. Where a form would be better with a new word in the language, such as keeping the question of a fact whose codes are open, that is proposed to the thread that owns the language.
@@ -234,7 +234,7 @@ Each can be changed.
 1. Plain words on the forms, with the PPL text one click away.
 2. Every change is saved at once. There is no save button for a draft.
 3. Undo ends when the page closes. The newest 200 earlier texts and the last of each day stay on the server. Submissions are the history for good.
-4. Removing something that is in use is refused. The builder does not offer to remove what uses it too.
+4. Removing something that is in use is warned about, and not refused. The builder does not offer to remove what uses it too.
 5. Conditions are made from pick lists. Typing one as text is always possible.
 6. Starting from the source document and starting from an empty form are both there.
 7. Codes are typed or pasted at first. There is no search.
@@ -317,7 +317,7 @@ Each makes one kind of change in a text and leaves all the rest to the character
 | [B2.7](../plans/2027-01-02-ppl-builder-b2-7-what-goes.md) | What goes with a line, and what still uses it (R-BLD-14) | B1.3, B1.4 |
 | [B2.8](../plans/2027-01-02-ppl-builder-b2-8-rename.md) | Rename a line everywhere (R-BLD-13) | B1.3 |
 | [B2.9](../plans/2027-01-02-ppl-builder-b2-9-move-line.md) | Move a line | B2.6 |
-| [B3b.2](../plans/2027-01-02-ppl-builder-b3b-2-change-line.md) | The page: change the text of one line | B2.1, B2.2, B2.3 |
+| [B3b.2](../plans/2027-01-02-ppl-builder-b3b-2-change-line.md) | The page: change the text of one line | B2.1, B2.2, B2.3, and B2.5 for a plan without first lines |
 | [B3b.3](../plans/2027-01-02-ppl-builder-b3b-3-facts.md) | The page: one line for one fact, and what uses a line | B1.2, B1.3, B1.4, B1.6, B3b.2 |
 
 B2.1, B2.3, B2.7 and B2.8 can be built at the same time. B2.2 follows B2.1. Then B2.4, B2.5, B2.6 and B3b.2 can be built at the same time. B2.9 and B3b.3 come last. Each card of B2 has a file of its own, and they share only `src/index.ts`, where each adds one line.

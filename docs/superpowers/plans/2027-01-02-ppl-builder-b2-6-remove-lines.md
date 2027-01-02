@@ -24,6 +24,12 @@ export function removeLines(sourceText: string, fileName: string, parts: readonl
 - When no definition is left, the words `definitions`, `{` and `}` go as well, because PPL refuses an empty section. Comments in it stay, unless they were named.
 - This function doesn't ask whether something is in use. B2.7 tells the page that.
 
+**What the page shows before it removes**
+
+- Every comment **inside** the part, because it goes along.
+- For each comment beside or before the part that the author leaves: the line before which it will stand then. `partsOf` of the new text says it.
+- When the part can't be read and holds a line that looks like a statement of its own (R-BLD-42): "This also removes: Same-day review." It is part of the text that goes.
+
 **Examples the tests must hold**
 
 | Case | Result |

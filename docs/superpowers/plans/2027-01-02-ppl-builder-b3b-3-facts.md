@@ -13,7 +13,7 @@ Lane: the screens. Needs: B1.2, B1.3, B1.4 and B1.6, and B3b.2 on the page. Free
 - For each fact: the lines that it is made of, which answer counts as yes and which as no, and what else names one of them.
 - For each line: the lines that use it, and the names of its clauses that `shownAs` calls 'text' or not yet available.
 - No more than 20 names of each, and the count of all.
-- **Before it asks for the facts,** it counts how many parts name each part, from `usesOf`. If the squares of these numbers add up to more than 300,000, it leaves the facts out, and the page says: "So many facts share one part that they are shown line by line." The list of `factsOf` grows with the square of that number. With 2,000 names for one evidence, a text of 47 KB, it needs more memory than the worker has, and the outline of a plan that works today would be lost.
+- **Before it asks for the facts,** it counts how many parts name each **evidence, code list and open item**, from `usesOf`. Only their users are in the list of `factsOf`. A rule or a source that hundreds of lines use costs nothing there. If the squares of these numbers add up to more than 300,000, it leaves the facts out, and the page says: "So many facts share one part that they are shown line by line." The list of `factsOf` grows with the square of that number. With 2,000 names for one evidence, a text of 47 KB, it needs more memory than the worker has, and the outline of a plan that works today would be lost.
 
 **The page**
 
@@ -23,7 +23,7 @@ Lane: the screens. Needs: B1.2, B1.3, B1.4 and B1.6, and B3b.2 on the page. Free
 - A `define` with `not`, or with more than the value, is under "Rules", as today. If it names an evidence that is inside a fact, that fact says "Also used by".
 - A mark or a mistake in any part of a fact is on its line. A mistake is counted once.
 - Every chosen line says "Used by", with links. While any line has a mistake it adds: "More may use it. That can be told when the mistakes are put right."
-- A recommendation says "Withheld when … is offered" for each one that overrides it.
+- A recommendation says "Ruled out when … applies, also when that one is itself ruled out by another" for each one that overrides it. "Applies" means that its own rule and needs are met and nothing of its own rules it out.
 - A line with a clause that no form will show says "has a part without a form" once there are forms. Until then nothing is marked, because every line is text.
 - A fact that is broken in one part falls apart into lines. The page doesn't call a name gone that is now a line of its own.
 
@@ -38,7 +38,8 @@ Lane: the screens. Needs: B1.2, B1.3, B1.4 and B1.6, and B3b.2 on the page. Free
 | `define "X": not "E".value` beside the fact | A rule, and the fact is also used by X |
 | A fact with open codes | One line, marked as open |
 | One clause of its evidence can't be read | Lines of their own, and no name is called gone |
-| A recommendation that another overrides | Named, with a link |
+| A recommendation that another overrides | Named, with a link, in the words above |
+| A rule that 2,000 lines use, and a source that 2,000 lines cite | The facts are shown as usual |
 | 2,000 names for one evidence | The outline line by line, with the sentence, within the worker's memory and 10 seconds |
 | A fact is chosen, and a change makes it two lines | The line of the `define` stays chosen |
 
@@ -46,4 +47,4 @@ Lane: the screens. Needs: B1.2, B1.3, B1.4 and B1.6, and B3b.2 on the page. Free
 
 **Not in this card.** Changing codes for one fact only (B5), removing (after B2.6 and B2.7), and the forms.
 
-*Read on `feat/ppl-builder-b1` (ecd2d6ed) and the two outline branches on 2027-01-02. Nothing of the page was tried. Tried in a worker with 256 MB: 500 names for one evidence give an answer of 5 MB, and 2,000 end it. The limit of 300,000 is a choice: 500 names stay under it, 600 don't.*
+*Read on `feat/ppl-builder-b1` (ecd2d6ed) and the two outline branches on 2027-01-02. Nothing of the page was tried. Tried in a worker with 256 MB: 500 names for one evidence give an answer of 5 MB, and 2,000 end it. The limit of 300,000 is a choice: 500 names stay under it, 600 don't. A `define` used 2,000 times adds nothing to the list. Run with three recommendations, A over B over C: B and C are both withheld. With B ruled out by a rule of its own, C is proposed.*

@@ -12,7 +12,7 @@ Lane: the builder. Needs: B1.3 and B1.4. Frees: "Remove" on the page. Can run be
 export interface Removal {
   /** The part itself and what goes with it, by place. For `removeLines` (B2.6). */
   readonly parts: readonly number[];
-  /** Other parts that name one of them, by place. Empty, and `certain`: it can be removed. */
+  /** Other parts that name one of them, by place. They will have a mistake when these are removed. */
   readonly usedBy: readonly number[];
   /** False while any part of the plan has a mistake, because a use can be hidden then. */
   readonly certain: boolean;
@@ -28,7 +28,7 @@ export function removalOf(parts: readonly PlanPart[], part: number): Removal | n
 - A code system and a source stay, also when nothing uses them any more. An author may have them for the next fact.
 - `usedBy` is asked of `usesOf`, for all parts that go. It never holds one of them.
 - `certain` looks at the `diagnostics` of every part.
-- The page refuses while `usedBy` is not empty. While `certain` is false it says that it can't be told, and the author may still go on.
+- **The page warns and does not refuse.** While `usedBy` is not empty it names those lines with links and says: "These lines use it, and will have a mistake until you change them." The author can still remove it. While `certain` is false it says that it can't be told whether more use it, and the author can go on as well.
 
 **Examples the tests must hold**
 
