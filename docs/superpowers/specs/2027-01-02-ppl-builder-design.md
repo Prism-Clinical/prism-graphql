@@ -91,7 +91,7 @@ Knee pain after a fall   version 0.4, draft, saved 14:02          [Check and sub
 
 **Shown as PPL text at first:** everything else that PPL can do today, such as findings and `overrides`. Each gets a form in a later slice.
 
-- **R-BLD-27 Not available yet.** Some parts can be written in PPL, but have no effect yet, and one of them stops the whole plan from being tested and submitted. *(Tried for `settles`.)* Today these are timeframes, readings and their limits, what settles a disagreement, `one of` and others. The library keeps the list. Such a line says "not available in the language yet, and stops the plan from being tested". Nothing offers to add one.
+- **R-BLD-27 Not available yet.** Some parts can be written in PPL, but have no effect yet, and one of them stops the whole plan from being tested and submitted. *(Tried for `settles`.)* Today these are timeframes, readings and their limits, `one of` and others. What an answer settles (`settles`) works only under version `'1'` of the policy *(tried)*, so the form offers it only there. The library keeps the list. Such a line says "not available in the language yet, and stops the plan from being tested". Nothing offers to add one.
 
 ### 5.2 Rules for the forms
 
@@ -139,8 +139,9 @@ Knee pain after a fall   version 0.4, draft, saved 14:02          [Check and sub
 | `records` | The type of record that counts | yes | one type so far |
 | `sources` | Where a record may come from, and whether the provider's answer counts | no | what the library lists |
 | `admit` | From this episode; from this visit or any; written by a clinician, reported by the patient | yes | this visit or any, and who it comes from. Another episode is not available yet |
-| `established`, `refuted` | This answer counts as yes, this one as no | yes | turned round |
-| `corrections`, `policy` | How a corrected record is treated; how records become yes, no or not known | yes | one of each so far |
+| `established`, `refuted` | This answer counts as yes, this one as no | yes | turned round, or the answer "Indeterminate" for one of them |
+| `corrections` | How a corrected record is treated | yes | one so far |
+| `policy` | How records become yes, no or not known | yes | two versions. Under the second, a question must say what its answer settles (`settles`), and `use agreed` can be written |
 
 The table is what the library says today. The form takes the choices from the library (section 7), so a choice appears when the language gains it. **If the plan does not list the source for answers, the provider's answer does not count, and the form says so beside the question.** *(Tried by the reviewer: without `s-assess` the answer is accepted and recorded, the fact stays not known, and the same question stays open.)*
 
@@ -276,11 +277,11 @@ B1 is cut into small cards of one behavior each, for the language side.
 | [B1.1](../plans/2027-01-02-ppl-builder-b1-parts.md) | A plan's text is cut into its parts with their comments, also when one part is broken. **Built and reviewed** (`feat/ppl-builder-parts`, dca742c4) | nothing |
 | [B1.2](../plans/2027-01-02-ppl-builder-b1-2-clauses.md) | A sound part says which clauses it has and where, so that a form can show what it has no field for (R-BLD-25). The header gets its name | B1.1 |
 | [B1.3](../plans/2027-01-02-ppl-builder-b1-3-uses.md) | Every place where one part names another (R-BLD-2, 14, 25) | B1.1 |
-| B1.4 | Which parts are one fact, which answer counts as yes, and what is shared (R-BLD-32, 33) | B1.3 |
-| B1.5 | The choices for each setting, the common code systems with their addresses, and what is not available yet (section 5.4, R-BLD-12, 27) | nothing |
+| [B1.4](../plans/2027-01-02-ppl-builder-b1-4-facts.md) | Which parts are one fact, which answer counts as yes, and what is shared (R-BLD-32, 33) | B1.3 |
+| [B1.5](../plans/2027-01-02-ppl-builder-b1-5-choices.md) | The choices for each setting, the common code systems with their addresses, and what is not available yet (section 5.4, R-BLD-12, 27) | nothing |
 | B1.6 | The check that fails when the language has a statement or clause that is neither in a form nor listed as shown in text | B1.2, B1.5 |
 
-B1.2, B1.3 and B1.5 can be built at the same time. They share one file, `src/index.ts`, where each adds its exports.
+B1.2, B1.3 and B1.5 can be built at the same time, and B1.4 as soon as B1.3 is there. They share one file, `src/index.ts`, where each adds its exports.
 
 **The name of the header** is the library's name (decided here on 2027-01-02). The line of the plan is then named like every other line, and it has its name also when the first lines can't be read.
 
