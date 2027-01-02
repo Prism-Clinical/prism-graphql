@@ -11,9 +11,14 @@
  *
  * The days that are tried are few: the run date, the day of each dated record and the days beside it, the first
  * and last day of each record known to the year or month, each given day, and one day earlier than all of them.
- * This list is complete for the `use` step, where only the records that no other is later (or earlier) than count.
- * A card that fills another step adds the days on both sides of each edge its clause has, and runs the random
- * test of `src/__tests__/select/every-date.test.ts` again.
+ * Undated records of one kind with the same days are tried together, on one day at a time (review of part 1,
+ * 2027-01-02). So the work grows with the kinds of undated record and not with their number.
+ *
+ * Both the list of days and "together" are complete for the `use` step only, where just the records that no other
+ * is later (or earlier) than count: spreading a group over several days leaves the same kind on its last (or
+ * first) day. A card that fills another step adds the days on both sides of each edge its clause has, tries a
+ * group on several days at once if its clause can tell the members apart, and runs the random tests of
+ * `src/__tests__/select/every-date.test.ts` again.
  */
 import { addDays, isRefused, order, recordDate, type CalendarDate, type RecordDate } from '../time';
 
@@ -44,14 +49,21 @@ export type EveryDate<R> =
   | { readonly answer: 'same'; readonly outcome: string; readonly setAsideEvery: readonly R[] }
   /** The date matters: the outcomes that some date gives, in text order. */
   | { readonly answer: 'differs'; readonly outcomes: readonly string[]; readonly setAsideEvery: readonly R[] }
-  /** Too many arrangements to try. The caller treats the item as one whose date matters: never a yes or a no. */
-  | { readonly answer: 'notDecided' };
+  /**
+   * Too many arrangements to try. The item is never a yes or a no, and its reason is `why`: there were too many
+   * dates to check. That is not "the date matters", which nobody found out.
+   */
+  | { readonly answer: 'notDecided'; readonly why: typeof TOO_MANY_DATES };
+
+/** The reason an item has when the limit is reached. */
+export const TOO_MANY_DATES = 'too many dates to check';
 
 /**
  * The most arrangements that are tried. Past it the answer is `notDecided`, which holds a plan back and never
  * gives a wrong yes or no.
- * ponytail: the count grows with the days that matter and the undated records of different kinds. Thirty undated
- * records beside two dated ones are 49 arrangements; raise this, or judge by kind, if real items reach it.
+ * ponytail: the count is the days that matter, multiplied once for each kind of undated record (a kind with other
+ * days counts as another). Five dated records and three such kinds are 4,913 arrangements; four are past the
+ * limit. Raise it, or try only the days on which a group can be the latest or the first, if real items reach it.
  */
 export const EVERY_DATE_LIMIT = 20_000;
 
@@ -62,29 +74,6 @@ const day = (date: CalendarDate): RecordDate => {
 };
 const earlier = (a: CalendarDate, b: CalendarDate): boolean => order(day(a), day(b)) === 'earlier';
 const later = (a: CalendarDate, b: CalendarDate): boolean => order(day(a), day(b)) === 'later';
-
-/** The subsets of `days` with one to `most` members, each in the order of `days`. */
-function subsets(days: readonly CalendarDate[], most: number): CalendarDate[][] {
-  const out: CalendarDate[][] = [];
-  const grow = (from: number, chosen: CalendarDate[]): void => {
-    if (chosen.length > 0) out.push(chosen);
-    if (chosen.length === most) return;
-    for (let i = from; i < days.length; i += 1) grow(i + 1, [...chosen, days[i]!]);
-  };
-  grow(0, []);
-  return out;
-}
-
-/** How many subsets `subsets` would give, counted without making them, and no further than `limit`. */
-function countSubsets(days: number, most: number, limit: number): number {
-  let total = 0;
-  let choose = 1; // C(days, k)
-  for (let k = 1; k <= Math.min(days, most) && total <= limit; k += 1) {
-    choose = (choose * (days - k + 1)) / k;
-    total += choose;
-  }
-  return total;
-}
 
 /**
  * Whether the item gives the same outcome for every date its undated records could have (R-TIME-8). `judge` works
@@ -119,12 +108,11 @@ export function forEveryDate<R>(records: readonly Placed<R>[], run: CalendarDate
   const open = [...groups.values()];
   let arrangements = 1;
   for (const group of open) {
-    arrangements *= countSubsets(group.days.length, group.members.length, EVERY_DATE_LIMIT);
-    if (arrangements > EVERY_DATE_LIMIT) return { answer: 'notDecided' };
+    arrangements *= group.days.length;
+    if (arrangements > EVERY_DATE_LIMIT) return { answer: 'notDecided', why: TOO_MANY_DATES };
   }
-  const choices = open.map((group) => subsets(group.days, group.members.length));
 
-  // ---- Every arrangement: each group on each set of days it could be on.
+  // ---- Every arrangement: each group on each day it could be on.
   const outcomes = new Set<string>();
   const always = new Set<R>(records.map((r) => r.record));
   const dates = new Map<R, RecordDate>(fixed.map((r) => [r.record, r.when.at]));
@@ -135,9 +123,8 @@ export function forEveryDate<R>(records: readonly Placed<R>[], run: CalendarDate
   };
   const arrange = (index: number): void => {
     if (index < open.length) {
-      for (const on of choices[index]!) {
-        // One member on each chosen day; the rest share the first, which adds no day.
-        open[index]!.members.forEach((member, i) => dates.set(member, day(on[Math.min(i, on.length - 1)] ?? on[0]!)));
+      for (const on of open[index]!.days) {
+        for (const member of open[index]!.members) dates.set(member, day(on));
         arrange(index + 1);
       }
       return;
@@ -145,9 +132,7 @@ export function forEveryDate<R>(records: readonly Placed<R>[], run: CalendarDate
     const judged = judge(dateOf);
     outcomes.add(judged.outcome);
     const aside = new Set(judged.setAside);
-    for (const { record } of fixed) if (!aside.has(record)) always.delete(record);
-    // A member stands for its group: if one is kept on some day, any of them could be.
-    for (const group of open) if (group.members.some((m) => !aside.has(m))) group.members.forEach((m) => always.delete(m));
+    for (const { record } of records) if (!aside.has(record)) always.delete(record);
   };
   arrange(0);
 

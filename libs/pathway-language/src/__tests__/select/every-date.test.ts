@@ -5,7 +5,7 @@
  * The random test compares the function with a search that tries every day for every undated record. The search
  * is written here, with its own dates and its own "later", and shares no helper with the function.
  */
-import { EVERY_DATE_LIMIT, forEveryDate, replacedByUse, type EveryDate, type Placed, type When } from '../../select';
+import { EVERY_DATE_LIMIT, forEveryDate, replacedByUse, TOO_MANY_DATES, type EveryDate, type Placed, type When } from '../../select';
 import { isRefused, possibleDays, readDate, readPartialDate, recordDate, type CalendarDate, type RecordDate, type Refused } from '../../time';
 
 type Use = 'latest' | 'first';
@@ -118,12 +118,33 @@ describe('every date: the cases with one direction', () => {
     expect(run([{ id: 'n', cls: 'no', when: at('2026-03-05') }, { id: 'y', cls: 'yes', when: across }], RUN)).toMatchObject({ answer: 'differs', outcomes: ['no', 'yes'] });
   });
 
+  // Review of part 1 (2027-01-02): these two ordinary charts reached the limit when each group was tried on every set of days.
+  it('five dated and six undated records that all say "yes" give "yes"', () => {
+    const dated = ['2026-01-05', '2026-02-10', '2026-03-15', '2026-04-20', '2026-05-25'].map((date, i) => ({ id: `d${i}`, cls: 'yes' as const, when: at(date) }));
+    const undated = Array.from({ length: 6 }, (_, i) => ({ id: `u${i}`, cls: 'yes' as const, when: ANY }));
+    const latest = run([...dated, ...undated], RUN, 'latest');
+    expect(latest).toMatchObject({ answer: 'same', outcome: 'yes' });
+    // Every date leaves the four earlier dated records replaced by the last one; an undated record can be the latest.
+    expect(ids(latest)).toEqual(['d0', 'd1', 'd2', 'd3']);
+    const first = run([...dated, ...undated], RUN, 'first');
+    expect(first).toMatchObject({ answer: 'same', outcome: 'yes' });
+    expect(ids(first)).toEqual(['d1', 'd2', 'd3', 'd4']);
+  });
+
+  it('three dated records beside three undated "yes" and three undated "no" are decided: the date matters', () => {
+    const dated = ['2026-01-05', '2026-02-10', '2026-03-15'].map((date, i) => ({ id: `d${i}`, cls: 'yes' as const, when: at(date) }));
+    const undated = Array.from({ length: 6 }, (_, i) => ({ id: `u${i}`, cls: i < 3 ? ('yes' as const) : ('no' as const), when: ANY }));
+    expect(run([...dated, ...undated], RUN)).toMatchObject({ answer: 'differs', outcomes: ['disagreement', 'no', 'yes'] });
+  });
+
   it('answers "not decided" past the limit, and never a yes or a no', () => {
     const records = Array.from({ length: 12 }, (_, i) => ({ id: `u${i}` }));
     const placed: Placed<{ id: string }>[] = [{ record: { id: 'd' }, when: at('2026-03-05'), kind: 'dated' }, ...records.map((record, i) => ({ record, when: ANY, kind: `kind ${i}` }))];
     let calls = 0;
     const result = forEveryDate(placed, cal(RUN), () => ((calls += 1), { outcome: 'x', setAside: [] }));
-    expect(result).toEqual({ answer: 'notDecided' });
+    // The reason says that there were too many dates to check. It does not say that the date matters.
+    expect(result).toEqual({ answer: 'notDecided', why: 'too many dates to check' });
+    expect(TOO_MANY_DATES).toBe('too many dates to check');
     expect(calls).toBe(0);
     expect(EVERY_DATE_LIMIT).toBeGreaterThan(1000);
   });
@@ -211,6 +232,35 @@ function search(item: readonly Drawn[], use: Use): { outcomes: string[]; setAsid
   visit(0);
   return { outcomes: [...outcomes].sort(), setAsideEvery: [...(always ?? [])].sort() };
 }
+
+describe('every date: a group of undated records is tried on one day at a time', () => {
+  it('agrees with the search, which puts every record on every day, for 400 items with up to five undated records', () => {
+    const next = seeded(20270102);
+    const pick = <T>(list: readonly T[]): T => list[Math.floor(next() * list.length)]!;
+    let groups = 0;
+    for (let n = 0; n < 400; n += 1) {
+      const use: Use = pick(['latest', 'first']);
+      const item: Drawn[] = [];
+      for (let i = Math.floor(next() * 3); i > 0; i -= 1) {
+        const date = pick(['2026-01-29', '2026-01-30', '2026-02-01', '2026-02-02', '2026-02-03']);
+        const hour = pick([null, null, 9, 14]);
+        item.push({ id: `d${i}`, cls: pick(['yes', 'no']), when: at(date, hour ?? undefined), days: [date], hour });
+      }
+      // Few days each, so that the search can try five records; often the same kind and days, which is a group.
+      for (let i = 2 + Math.floor(next() * 4); i > 0; i -= 1) {
+        const kind = OPEN[pick(['2026-02', '2026-02', 'given'])]!;
+        item.push({ id: `u${i}`, cls: pick(['yes', 'yes', 'no']), when: kind.when, days: kind.days, hour: null });
+      }
+      const result = run(item, RANDOM_RUN, use);
+      const label = `item ${n} (${use}): ${item.map((r) => `${r.id} ${r.cls} ${r.days[0]}..${r.days.at(-1)}${r.hour === null ? '' : ` ${r.hour}h`}`).join('; ')}`;
+      if (result.answer === 'notDecided') throw new Error(`the limit was reached: ${label}`);
+      expect({ label, outcomes: result.answer === 'same' ? [result.outcome] : result.outcomes, setAsideEvery: ids(result).sort() }).toEqual({ label, ...search(item, use) });
+      const open = item.filter((r) => !('at' in r.when));
+      if (new Set(open.map((r) => `${r.cls} ${r.days.length}`)).size < open.length) groups += 1;
+    }
+    expect(groups).toBeGreaterThan(200);
+  });
+});
 
 describe('every date: 1,000 random items against a search of every combination', () => {
   it('agrees on the outcomes and on the records set aside for every date', () => {
