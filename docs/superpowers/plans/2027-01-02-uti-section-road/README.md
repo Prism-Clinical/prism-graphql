@@ -6,7 +6,7 @@ Each card has one behavior, about a page of text and at most five source files. 
 
 - **First version of the UTI section:** P6.36 to P6.59. It can offer a drug, and every result says that allergies were not checked. It can't be published.
 - **Finished UTI section:** P6.60 to P6.64. It is finished only when the default allergy check works in it.
-- **Later:** P6.65 to P6.99. None of these is needed for the section.
+- **Later:** P6.65 to P6.107. None of these is needed for the section.
 
 "Safety none because" blocks publication from its own card (P6.54) on, until a clinician has confirmed it. So no step of this road makes a plan publishable without an allergy check.
 
@@ -16,9 +16,7 @@ Each card has one behavior, about a page of text and at most five source files. 
 |---|---|---|
 | Alternatives are a "pick one" that an author declares, and the provider can always pick none | Approved 2027-01-02 | P6.74 |
 | A plan works out gestational age from the pregnancy timeframe it names, by default. An author can turn that off | Approved 2027-01-02, if it is the industry standard. ACOG Committee Opinion 700 sets the age from the due date, so it is. The owner heard the defaults for the careful cases and kept them | P6.88, P6.89 |
-| A result such as ">100,000" keeps the lab's words and counts when every number it can mean gives the same answer. Otherwise it is not known, and the provider is asked only if the plan has a question for that. A plan can change this | **Waiting.** A provisional yes on 2027-01-02. The owner then asked whether results need ranges as values (greater than, less than, intervals). The numbers thread is writing a note on that | P6.73 |
-
-P6.73 is not written until the owner has answered that note. It is the only card here that depends on it: P6.31, P6.32 and P6.41 are about the limits a plan writes and about exact numbers.
+| A lab value is an exact number or a range, such as ">100,000". A plan acts on a range only if every number in it gives the same answer. Otherwise the provider is asked. Authors see the effect on each limit | Approved 2027-01-02. Rules R-RNG-1 to R-RNG-11 in the [design](../../specs/2027-01-02-ppl-number-ranges-design.md) | P6.73, P6.100 to P6.107 |
 
 No card up to P6.64 depends on any of the three. The section needs no measured number except gestational age. Urine culture counts belong to the diagnosis section.
 
@@ -57,7 +55,7 @@ P6.46 and P6.48 make results easier to read. The section can be written without 
 
 **What three of these cards must settle**, found when P6.31 and P6.33 joined:
 
-- **P6.42 owns numbers that can't be read.** `recordSteps` throws for a number that is not exact, and patient data must never stop a run. The record builder already refuses such a number, so no record it makes gets that far. P6.42 still checks before it calls `recordSteps`, and makes the value unreadable (`Invalid`), whatever its unit is. Its test passes a hand-made field past the builder: not a number, and past the ceiling, each in the reading's unit and in another one.
+- **P6.42 owns numbers that can't be read.** If P6.100 has joined first, it also takes a range as unreadable until P6.73. `recordSteps` throws for a number that is not exact, and patient data must never stop a run. The record builder already refuses such a number, so no record it makes gets that far. P6.42 still checks before it calls `recordSteps`, and makes the value unreadable (`Invalid`), whatever its unit is. Its test passes a hand-made field past the builder: not a number, and past the ceiling, each in the reading's unit and in another one.
 - **P6.38 refuses every unit that would make `recordSteps` throw.** The parser already refuses `hours` and other words. Left for P6.38 are a step of zero and a step in another unit, such as `unit days step 1 'h'`.
 - **P6.47 turns days into steps.** P6.33 works in days and a reading in steps, and they are equal only when the step is one day. P6.47 asks `advancedTo` for the days that were added (recorded value 0), multiplies them by the steps in one day, and adds the result to the recorded steps. If a day is not a whole number of steps, as with `unit weeks step 1 week`, `advances daily` is an error for the author at that clause. Tests: a step of 1 day, of 0.5 day and of 1 week. P6.65 (`reaches`) does the same.
 - **P6.47 also settles what `advancedTo` leaves open.** The order is: `recordSteps` first, so a negative recorded value is already `Invalid`; then the growing of each record; then `chosenValue`, because `agreed` compares the values after growing (R-READ-4). `chosenValue` refuses a record from later on the run date, which `advancedTo` counts. All four reasons of `advancedTo` become `Invalid` (R-ADV-2), and the result keeps the reason. It adds the test that P6.33 lacks: a record before the run date whose UTC hour is 13 or later.
@@ -96,7 +94,7 @@ For every example writer: when a comparison of two `bigint` values fails and Jes
 | P6.70 | The provider can answer with a due date or an age | 65, 69 |
 | P6.71 | `current within`, in days and weeks | 44 |
 | P6.72 | `current within`, in hours | 71 |
-| P6.73 | **Waiting for the note on ranges as values.** A result such as ">100,000" is compared as a range, and counts when all of it gives the same answer. It changes the text of R-EPIC-22. The card must settle whether ">100,000" and "120,000" agree under `use agreed`; the numbers review suggests no | 44 |
+| P6.73 | **Approved.** Ranges count when a plan with a reading runs, and the result shows the sign and the reason (R-RNG-5, 7, 9) | 44, 100, 101, 104 |
 | P6.74 | **Approved.** An author declares recommendations as alternatives. Results show one "pick one" group, and the provider can pick none. Whether to group and in what order is the plan's choice. Changes the grammar | 56, 60 |
 | P6.75 | The reviewer's list holds every medication as the author wrote it, with its note | 51 |
 | P6.76 | `goes on when`: a plan goes on past an allergy that is not known, and says so | 63 |
@@ -120,6 +118,16 @@ For every example writer: when a comparison of two `bigint` values fails and Jes
 | P6.97 | Months and years in `current within` | 71 |
 | P6.98 | Choosing a drug by the reaction (P6.20) | 77 |
 | P6.99 | The allergy check tried on a stored Epic record | 63, the Epic service |
+| [P6.100](P6.100.md) | A record can hold a range, such as "more than 100,000" | 36 |
+| [P6.101](P6.101.md) | A range against a limit: yes, no or not known | 31, 32, 100 |
+| [P6.102](P6.102.md) | A case file can write a range. Changes the grammar | 35, 100 |
+| [P6.103](P6.103.md) | What each sign gives at each end of a limit | 101 |
+| [P6.104](P6.104.md) | Values that fit together, such as ">100,000" and "120,000" | 100 |
+| P6.105 | The provider is asked by default when a range is not exact enough, only where the answer could change a result | 69, 73, P6.11 |
+| P6.106 | The plan's own choice for one reading: the provider settles every range, or nothing is asked (R-RNG-8). Its words need a design first | 105 |
+| P6.107 | An author sees what each sign gives, in the limit table, before any patient is run | 82, 103 |
+
+P6.100 to P6.104 have their full text, because the numbers review wrote them. P6.101, P6.102 and P6.104 can run side by side after P6.100. P6.102 takes the grammar only when no card of the UTI section is waiting for it. P6.100 must not hold up P6.38 to P6.44.
 
 If a drug can be offered but its alternatives are shown as separate recommendations, a provider may read them as "give all of these". So P6.74 is the first of these to take, right after P6.64. Until then the section should say beside its alternatives that one is enough, in the plan's own text.
 
@@ -153,4 +161,4 @@ They were tried on 2027-01-02 in a throwaway copy of `feat/ppl-every-date` (38ea
 | P6.7o, start and end of a timeframe | 83 to 85 |
 | P6.7p, `during` | 86, 87 |
 
-P6.21 and P6.22 wait for P6.8 and for the Epic service in their old text. Nothing up to P6.64 does. Before a real record type can be used, these are still needed: P6.6, P6.7, P6.7b part 2, P6.7c, P6.7g, P6.7h, the rest of P6.7i, and P6.8. Two later Epic cards need a small change before they are built: P3.1e must keep the "more than" sign of a result, and P3.1f must check whether a clinic's Epic sends a recorded gestational age.
+P6.21 and P6.22 wait for P6.8 and for the Epic service in their old text. Nothing up to P6.64 does. Before a real record type can be used, these are still needed: P6.6, P6.7, P6.7b part 2, P6.7c, P6.7g, P6.7h, the rest of P6.7i, and P6.8. Two later Epic cards need a small change before they are built: P3.1e must turn a result with one of the four signs into a range (the design above), and P3.1f must check whether a clinic's Epic sends a recorded gestational age.
