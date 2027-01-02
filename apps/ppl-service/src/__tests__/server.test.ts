@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
-import type { Server } from 'node:http';
+import { request, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import type { Pool } from 'pg';
 import { checkFiles } from '../check';
 import { Drafts } from '../drafts';
@@ -94,6 +95,15 @@ it('refuses too many files and too much text before any check runs', async () =>
   expect(check).toHaveBeenCalledTimes(2);
 });
 
+it('reads no packed request, because its length says nothing about its size', async () => {
+  const check = jest.fn(async (files: Parameters<typeof checkFiles>[0]) => checkFiles(files));
+  await start({ runCheck: check });
+  const { port } = servers.at(-1)!.address() as AddressInfo;
+  const response = await fetch(`http://127.0.0.1:${port}/graphql`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Encoding': 'gzip' }, body: gzipSync(JSON.stringify({ operationName: 'Check', variables: { files: [{ name: 'a', text: 'x'.repeat(300_000) }] } })) });
+  expect([response.status, await response.json()]).toEqual([415, { errors: [{ message: 'The request could not be read.' }] }]);
+  expect(check).not.toHaveBeenCalled();
+});
+
 it('works on eight large requests at a time, and still answers the small ones', async () => {
   let release = () => {};
   const held = new Promise<void>((done) => { release = done; });
@@ -104,6 +114,16 @@ it('works on eight large requests at a time, and still answers the small ones', 
   while (begun < 8) await new Promise((done) => setTimeout(done, 10));
   const more = await large();
   expect([more.status, more.errors]).toEqual([503, [{ message: 'Too many large files are being worked on. Try again in a moment.' }]]);
+  // The dashboard gives its own error when the answer comes before it has passed everything on.
+  const { port } = servers.at(-1)!.address() as AddressInfo;
+  let answered = 0;
+  const slow = request({ port, host: '127.0.0.1', path: '/graphql', method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': 300_000 } }, (response) => { answered = response.statusCode!; response.resume(); });
+  slow.write('x'.repeat(100_000));
+  await new Promise((done) => setTimeout(done, 300));
+  expect(answered).toBe(0);
+  slow.end('x'.repeat(200_000));
+  while (answered === 0) await new Promise((done) => setTimeout(done, 10));
+  expect(answered).toBe(503);
   expect((await ask('Check', { files: [{ name: 'a', text: 'x' }] })).errors).toBeUndefined();
   release();
   expect((await Promise.all(eight)).map(({ status }) => status)).toEqual(Array(8).fill(200));

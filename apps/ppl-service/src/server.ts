@@ -57,7 +57,8 @@ function fewLarge(): RequestHandler {
     // Without a length it could be any size.
     if (Number(req.headers['content-length'] ?? Infinity) <= LARGE) { next(); return; }
     if (now >= MAX_LARGE) {
-      res.status(503).json({ errors: [{ message: 'Too many large files are being worked on. Try again in a moment.' }] });
+      // Read to the end and thrown away first: the dashboard makes its own error of an answer that comes before.
+      req.once('end', () => { res.status(503).json({ errors: [{ message: 'Too many large files are being worked on. Try again in a moment.' }] }); });
       req.resume();
       return;
     }
@@ -326,7 +327,7 @@ export async function createServer({ store, drafts, runCheck, runJob, libraryBui
   const app = express();
   app.disable('x-powered-by');
   app.get('/health', (_req, res) => { res.json({ status: 'pass' }); });
-  app.post('/graphql', fewLarge(), express.json({ limit: MAX_REQUEST }), onlyOurs, expressMiddleware(apollo));
+  app.post('/graphql', fewLarge(), express.json({ limit: MAX_REQUEST, inflate: false }), onlyOurs, expressMiddleware(apollo));
   const refuse: ErrorRequestHandler = (error, _req, res, _next) => {
     const message = error.type === 'entity.too.large' ? TOO_LARGE : 'The request could not be read.';
     res.status(error.status ?? 500).json({ errors: [{ message }] });
