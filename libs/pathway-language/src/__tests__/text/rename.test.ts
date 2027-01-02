@@ -167,7 +167,7 @@ describe('the rest of the text stays', () => {
   });
   it('a byte-order mark, also when the line stands on the first line', () => {
     renames(`\uFEFF${MARKED}`, 1);
-    renames(`\uFEFFppl 2 library X version '1' define §: true define "E": § or §`, 1);
+    renames(`\uFEFF${'ppl 2'} library X version '1' define §: true define "E": § or §`, 1);
   });
   it('a plan that begins with the line itself', () => {
     const marked = 'define §: true\ndefine "E": §\n';
