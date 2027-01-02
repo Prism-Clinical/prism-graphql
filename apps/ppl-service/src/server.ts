@@ -12,7 +12,7 @@ import { FirstSeen } from './first-seen';
 import { OPERATIONS } from './operations';
 import type { runJob } from './run-check';
 import { CheckCrashed, CheckTimeout, TooBusy } from './run-check';
-import { StoreFull, TestsChanged, TextRemoved, type Store, type Submission, type SubmissionSummary } from './store';
+import { StoreFull, TestsChanged, TextRemoved, type Store, type StoredTest, type Submission, type SubmissionSummary } from './store';
 
 const MAX_BYTES = 2_097_152;
 /** Tests run at every opening of their page, so a set that is kept may take half of what a check may take. */
@@ -25,7 +25,7 @@ class Refused extends Error {}
 const SHOWN = [Refused, CheckTimeout, CheckCrashed, TooBusy, StoreFull, TestsChanged, TextRemoved];
 
 export interface ServiceParts {
-  readonly store: Pick<Store, 'save' | 'list' | 'get' | 'addTests'>;
+  readonly store: Pick<Store, 'save' | 'list' | 'get' | 'addTests' | 'removeTest'>;
   readonly runCheck: (files: readonly SubmittedFile[], options?: { readonly timeoutMs?: number }) => Promise<CheckResult>;
   readonly runJob: typeof runJob;
   readonly libraryBuild: string;
@@ -74,7 +74,7 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
     if (!submission || !texts) throw new Refused('This plan cannot be tested, because it or one of its documents is not there.');
     // The same file again is no new test.
     const added = files.filter((file) => !submission.tests.some((test) => test.text === file.text));
-    return { known: submission.tests.length, added, result: await run([...texts, ...added]) };
+    return { known: submission.testChanges, added, result: await run([...texts, ...added]) };
   };
   /** Two submissions of one plan. Another plan's would only look like a change. */
   const two = async (before: string, after: string): Promise<[Submission, Submission]> => {
@@ -103,7 +103,7 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
     if (files.length === 0 && result.canSave) throw new Refused('This submission has all of these test patients already, so nothing was added.');
     const gone = removedTests(source, false) + (withLater ? removedTests(source, true) : 0);
     const hints = gone === 0 ? [] : [`${gone} test ${gone === 1 ? 'patient was' : 'patients were'} left out, because an operator removed the text.`];
-    return { known: target.tests.length, files, check: { ...result, hints: [...hints, ...result.hints] } };
+    return { known: target.testChanges, files, check: { ...result, hints: [...hints, ...result.hints] } };
   };
   const planOf = async (id: string): Promise<{ readonly submission: Submission; readonly texts: readonly SubmittedFile[] }> => {
     const submission = await store.get(id);
@@ -112,6 +112,10 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
     return { submission, texts };
   };
   const shown = <T extends SubmissionSummary>(submission: T) => ({ ...submission, createdAt: submission.createdAt.toISOString() });
+
+  const shownTest = ({ authorName: addedBy }: { authorName: string }, { authorName, createdAt, ...test }: StoredTest) => ({
+    ...test, withPlan: authorName === null, authorName: authorName ?? addedBy, createdAt: createdAt.toISOString(),
+  });
 
   const firstSeen = new FirstSeen();
 
@@ -144,9 +148,8 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
           const texts = textsOf(submission, []);
           return texts && check(texts);
         },
-        tests: (submission: Submission) => submission.tests.map(({ authorName, createdAt, ...test }) => ({
-          ...test, withPlan: authorName === null, authorName: authorName ?? submission.authorName, createdAt: createdAt.toISOString(),
-        })),
+        tests: (submission: Submission) => submission.tests.map((test) => shownTest(submission, test)),
+        removedTests: (submission: Submission) => submission.removedTests.map((test) => ({ ...shownTest(submission, test), removedAt: test.removedAt.toISOString() })),
         tested: (submission: Submission, { later }: { later: boolean }) => {
           const tests = group(submission, later);
           const texts = tests.length === 0 ? null : textsOf(submission, tests);
@@ -171,6 +174,10 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
           if (result.canSave) await store.addTests(id, known, added, 'file', author);
           return { check: result, saved: result.canSave };
         },
+        removeTest: async (_: unknown, { id, test, authorName }: { id: string; test: string; authorName: string }) => {
+          if (!(await store.removeTest(id, test, nameOf(authorName)))) throw new Refused('This test patient is not there any more. Load the page again.');
+          return true;
+        },
         takeTests: async (_: unknown, { id, from, withLater, authorName }: { id: string; from: string; withLater: boolean; authorName: string }) => {
           const author = nameOf(authorName);
           const { known, files, check: result } = await tooSlowToKeep(taken(id, from, withLater, KEEP_MS));
@@ -194,7 +201,7 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
           if (submission.tests.some((test) => test.text === file.text)) throw new Refused('This patient is a test already.');
           // The mark is set here, and the page cannot choose it (SUBMIT R-SUB-13).
           const origin = !fromResult && firstSeen.cameFirst(submission, patient) ? 'before' : 'after';
-          await store.addTests(id, submission.tests.length, [file], origin, author);
+          await store.addTests(id, submission.testChanges, [file], origin, author);
           return { problem: null, origin };
         },
       },

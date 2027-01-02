@@ -27,6 +27,7 @@ export interface SubmissionSummary {
 export type Origin = 'file' | 'before' | 'after';
 
 export interface StoredTest {
+  readonly id: string;
   readonly name: string;
   readonly origin: Origin;
   readonly text: string | null;
@@ -37,10 +38,20 @@ export interface StoredTest {
   readonly takenFrom: { readonly version: string; readonly number: number } | null;
 }
 
+/** It no longer runs, and the page says who removed it. */
+export interface RemovedTest extends StoredTest {
+  /** As typed. */
+  readonly removedBy: string;
+  readonly removedAt: Date;
+}
+
 export interface Submission extends SubmissionSummary {
   readonly files: readonly StoredFile[];
   /** Added at any time, in the order they came. */
   readonly tests: readonly StoredTest[];
+  readonly removedTests: readonly RemovedTest[];
+  /** Goes up with every test that is added or removed. */
+  readonly testChanges: number;
 }
 
 export interface NewSubmission {
@@ -64,10 +75,10 @@ export class TextRemoved extends Error {
   }
 }
 
-/** Somebody else added tests between the check and the save. */
+/** Somebody else added or removed tests between the check and the save. */
 export class TestsChanged extends Error {
   constructor() {
-    super('Somebody added test patients at the same moment. Nothing was saved. Try again.');
+    super('Somebody added or removed test patients at the same moment. Nothing was saved. Try again.');
   }
 }
 
@@ -91,14 +102,20 @@ export class Store {
     return this.change((client) => this.insert(client, input));
   }
 
-  /** Adds tests to a submission. `known` is how many it had when they were checked together. */
+  /** Adds tests to a submission. `known` is its `testChanges` when they were checked together. */
   addTests(id: string, known: number, files: readonly { readonly name: string; readonly text: string }[], origin: Origin, authorName: string, takenFrom: string | null = null): Promise<void> {
     return this.change(async (client) => {
-      const { rows } = await client.query('SELECT 1 FROM test WHERE submission_id = $1', [id]);
-      if (rows.length !== known) throw new TestsChanged();
+      if (await testChanges(client, id) !== known) throw new TestsChanged();
       await this.insertTests(client, id, files, origin, authorName, takenFrom);
       await this.checkRoom(client);
     });
+  }
+
+  /** False when the submission has no such test, or has it no longer. */
+  async removeTest(id: string, test: string, removedBy: string): Promise<boolean> {
+    if (!UUID.test(id) || !UUID.test(test)) return false;
+    const { rowCount } = await this.change((client) => client.query('UPDATE test SET removed_at = now(), removed_by = $3 WHERE submission_id = $1 AND id = $2 AND removed_at IS NULL', [id, test, removedBy]));
+    return rowCount === 1;
   }
 
   /** One change at a time, all of it or none of it. */
@@ -131,7 +148,7 @@ export class Store {
     for (const file of files) {
       const sha256 = await this.keepText(client, file);
       // clock_timestamp, because now() is the same for the whole transaction and the order would be lost.
-      await client.query('INSERT INTO test (submission_id, name, sha256, origin, author_name, taken_from, created_at) VALUES ($1, $2, $3, $4, $5, $6, clock_timestamp()) ON CONFLICT (submission_id, sha256) DO NOTHING', [id, file.name, sha256, origin, authorName, takenFrom]);
+      await client.query('INSERT INTO test (submission_id, name, sha256, origin, author_name, taken_from, created_at) VALUES ($1, $2, $3, $4, $5, $6, clock_timestamp()) ON CONFLICT (submission_id, sha256) WHERE removed_at IS NULL DO NOTHING', [id, file.name, sha256, origin, authorName, takenFrom]);
     }
   }
 
@@ -178,10 +195,22 @@ export class Store {
   }
 }
 
-async function contentOf(from: Pool | PoolClient, id: string): Promise<Pick<Submission, 'files' | 'tests'>> {
+async function testChanges(from: Pool | PoolClient, id: string): Promise<number> {
+  const { rows } = await from.query<{ changes: string }>('SELECT count(*) + count(removed_at) AS changes FROM test WHERE submission_id = $1', [id]);
+  return Number(rows[0]!.changes);
+}
+
+async function contentOf(from: Pool | PoolClient, id: string): Promise<Pick<Submission, 'files' | 'tests' | 'removedTests' | 'testChanges'>> {
+  // Counted first: a test that comes in between then makes a later save fail, and is never overlooked.
+  const changes = await testChanges(from, id);
   const files = await from.query<StoredFile>('SELECT f.name, f.role, f.sha256, t.text FROM submission_file f JOIN file_text t USING (sha256) WHERE f.submission_id = $1 ORDER BY f.position', [id]);
-  const tests = await from.query<StoredTest>(`SELECT c.name, c.origin, t.text, c.author_name AS "authorName", c.created_at AS "createdAt",
+  const { rows: tests } = await from.query<StoredTest & { readonly removedBy: string | null; readonly removedAt: Date | null }>(`SELECT c.id, c.name, c.origin, t.text, c.author_name AS "authorName", c.created_at AS "createdAt",
+            c.removed_by AS "removedBy", c.removed_at AS "removedAt",
             CASE WHEN s.id IS NULL THEN NULL ELSE json_build_object('version', s.version, 'number', s.number) END AS "takenFrom"
        FROM test c JOIN file_text t USING (sha256) LEFT JOIN submission s ON s.id = c.taken_from WHERE c.submission_id = $1 ORDER BY c.created_at, c.id`, [id]);
-  return { files: files.rows, tests: tests.rows };
+  return {
+    files: files.rows, testChanges: changes,
+    tests: tests.flatMap(({ removedBy, removedAt, ...test }) => (removedAt === null ? [test] : [])),
+    removedTests: tests.filter((test): test is RemovedTest => test.removedAt !== null),
+  };
 }

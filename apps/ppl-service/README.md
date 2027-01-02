@@ -11,6 +11,7 @@ Design: [SUBMIT](../../docs/superpowers/specs/2027-01-01-ppl-submit-and-test-des
 | `src/files.ts` | What a file is, and how much one request may hold: 64 files, 20,000 lines, 2 MB |
 | `src/check.ts` | Compiles a plan with its documents, and runs its test patients, at most 100. Messages are the compiler's own, and the result is at most 2 MB |
 | `db/002_tests.sql` | The test patients of a submission. They are kept beside it, because a submission never changes. Those that came with the plan and those added later run apart, at most 100 and 5 seconds each, so that nobody can use up the author's own |
+| `db/004_removed_tests.sql` | A test that somebody removed no longer runs. Its row stays, with who removed it and when |
 | `src/compare.ts` | Compares two submissions of a plan by lines, by what the rules say, and by results with the records behind them, and writes tests for another version |
 | `src/form.ts` | The facts of a plan as a form, and a made-up patient from the answers |
 | `src/first-seen.ts` | Remembers, in memory and as digests, which expected results came before Prism showed the result of a patient |
@@ -28,7 +29,7 @@ npm --prefix libs/pathway-language run build
 npm --prefix apps/ppl-service ci
 npm --prefix apps/ppl-service run build
 # once, on an empty database:
-psql "$PPL_DATABASE_URL" -v ON_ERROR_STOP=1 -f apps/ppl-service/db/001_submissions.sql -f apps/ppl-service/db/002_tests.sql -f apps/ppl-service/db/003_taken_tests.sql
+psql "$PPL_DATABASE_URL" -v ON_ERROR_STOP=1 -f apps/ppl-service/db/001_submissions.sql -f apps/ppl-service/db/002_tests.sql -f apps/ppl-service/db/003_taken_tests.sql -f apps/ppl-service/db/004_removed_tests.sql
 PPL_DATABASE_URL=postgres://… npm --prefix apps/ppl-service start
 ```
 
@@ -49,5 +50,7 @@ If somebody submitted a real patient's data or anything else that must go:
 ```sql
 UPDATE file_text SET text = NULL WHERE sha256 = '…';
 ```
+
+Removing a test patient on the page is something else: it no longer runs, and its text stays readable there.
 
 The submission stays in the list and says that its text was removed. Submitting the same text again is refused, for a plan, a document or a test.

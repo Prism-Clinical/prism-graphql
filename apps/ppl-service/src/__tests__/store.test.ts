@@ -92,7 +92,7 @@ it('keeps the cases of a submission as its tests, and not among its files', asyn
   const store = new Store(pool);
   const saved = await store.save(input({ files: [...input().files, { name: 'a.pplcase', role: 'case', text: 'case "a"' }] }));
   expect(saved.files.map((f) => f.name)).toEqual(['knee.ppl', 'knee.txt']);
-  expect(saved.tests).toEqual([{ name: 'a.pplcase', origin: 'file', text: 'case "a"', authorName: null, createdAt: expect.any(Date), takenFrom: null }]);
+  expect(saved.tests).toEqual([{ id: expect.any(String), name: 'a.pplcase', origin: 'file', text: 'case "a"', authorName: null, createdAt: expect.any(Date), takenFrom: null }]);
   expect(await store.get(saved.id)).toEqual(saved);
 });
 
@@ -112,6 +112,29 @@ it('keeps nothing when somebody else added tests since the check', async () => {
   expect(both.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected']);
   expect(both.find((r) => r.status === 'rejected')).toMatchObject({ reason: expect.any(TestsChanged) });
   expect(await count('test')).toBe(1);
+});
+
+it('removes a test, keeps who did it, and lets the same text come back', async () => {
+  const store = new Store(pool);
+  const { id, tests: [a] } = await store.save(input({ files: [...input().files, { name: 'a.pplcase', role: 'case', text: 'case "a"' }] }));
+  const other = await store.save(input());
+  expect(await store.removeTest(other.id, a!.id, 'Bo')).toBe(false);
+  expect(await store.removeTest(id, 'nonsense', 'Bo')).toBe(false);
+  expect(await store.removeTest(id, a!.id, 'Bo')).toBe(true);
+  expect(await store.removeTest(id, a!.id, 'Cy')).toBe(false);
+  expect(await store.get(id)).toMatchObject({ tests: [], removedTests: [{ id: a!.id, text: 'case "a"', removedBy: 'Bo', removedAt: expect.any(Date) }], testChanges: 2 });
+  await store.addTests(id, 2, [test('a', 'case "a"')], 'file', 'Bo');
+  expect(await store.get(id)).toMatchObject({ tests: [{ name: 'a' }], removedTests: [{ name: 'a.pplcase' }] });
+});
+
+it('keeps nothing when one test was removed and another added since the check', async () => {
+  const store = new Store(pool);
+  const { id } = await store.save(input());
+  await store.addTests(id, 0, [test('a', 'case "a"')], 'file', 'Bo');
+  const { tests, testChanges } = (await store.get(id))!;
+  await store.removeTest(id, tests[0]!.id, 'Bo');
+  await store.addTests(id, 2, [test('b', 'case "b"')], 'file', 'Bo');
+  await expect(store.addTests(id, testChanges, [test('c', 'case "c"')], 'file', 'Bo')).rejects.toThrow(TestsChanged);
 });
 
 it('counts tests towards the limit', async () => {

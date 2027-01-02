@@ -10,6 +10,6 @@ export async function testPool(): Promise<Pool> {
   const { rows } = await pool.query<{ name: string }>('SELECT current_database() AS name');
   if (!rows[0]!.name.startsWith('verify_')) throw new Error(`These tests drop tables, so they run only on a database named verify_…, and this is ${rows[0]!.name}.`);
   await pool.query('DROP TABLE IF EXISTS test, submission_file, submission, file_text');
-  for (const file of ['001_submissions', '002_tests', '003_taken_tests']) await pool.query(readFileSync(join(__dirname, `../../db/${file}.sql`), 'utf8'));
+  for (const file of ['001_submissions', '002_tests', '003_taken_tests', '004_removed_tests']) await pool.query(readFileSync(join(__dirname, `../../db/${file}.sql`), 'utf8'));
   return pool;
 }

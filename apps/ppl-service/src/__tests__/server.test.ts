@@ -184,6 +184,25 @@ describe('test patients', () => {
     expect((await ask('AddTests', { id, files: added(second), authorName: 'Bo' })).errors![0]!.message).toBe('An operator removed the text of "more.pplcase", so it cannot be saved again. Nothing was saved.');
   });
 
+  it('runs a removed one nowhere, and says who removed it', async () => {
+    const ask = await start();
+    const id = await saveOne(ask);
+    await ask('AddTests', { id, files: added(second), authorName: 'Bo' });
+    const { tests } = await content(ask, id);
+    for (const { id: test } of tests) expect((await ask('RemoveTest', { id, test, authorName: ' Cy ' })).data.removeTest).toBe(true);
+    const removed = [{ name: 'knee.pplcase', withPlan: true, authorName: 'A' }, { name: 'more.pplcase', withPlan: false, authorName: 'Bo' }].map((t) => ({ ...t, removedBy: 'Cy', removedAt: expect.stringMatching(/Z$/) }));
+    expect(await content(ask, id)).toMatchObject({ tests: [], removedTests: removed, tested: null });
+    expect((await later(ask, id)).tested).toBeNull();
+    expect((await ask('Content', { id })).data.submission.tests).toEqual([]);
+    const other = (await ask('Submit', { files: FILES, authorName: 'A' })).data.submit.submission.id;
+    for (const late of [false, true]) expect((await ask('CompareResults', { before: id, after: other, later: late })).data.compareResults).toMatchObject({ patients: [], removed: 0 });
+    expect((await ask('TryTaken', { id: other, from: id, withLater: true })).errors![0]!.message).toBe('That submission has no such test patients.');
+    expect((await ask('RemoveTest', { id, test: tests[0].id, authorName: 'Cy' })).errors![0]!.message).toBe('This test patient is not there any more. Load the page again.');
+    expect((await ask('RemoveTest', { id, test: tests[0].id, authorName: ' ' })).errors![0]!.message).toBe('Enter your name.');
+    expect((await ask('AddTests', { id, files: added(second), authorName: 'Bo' })).data.addTests.saved).toBe(true);
+    expect(names((await later(ask, id)).tested)).toEqual(['nothing serious']);
+  });
+
   it('leaves the tests of the author alone when a stranger adds a hundred', async () => {
     const ask = await start();
     const id = await saveOne(ask);
