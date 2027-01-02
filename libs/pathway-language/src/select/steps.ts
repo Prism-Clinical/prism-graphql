@@ -3,14 +3,17 @@
  * S1 to S4 have applied `sources`, `concept in`, `corrections` and `admit`. One ordered table and one function
  * that applies it, so that a clause means one thing for an evidence item, a reading and an event.
  *
- * In this slice every step passes every record through, so no result changes. A later card fills one step here
- * and adds none anywhere else: P6.7m the status, the time clauses the next three, P6.7b and P6.7c `use`, and
- * P6.7 the provider's answer.
+ * The status step sets aside a record entered in error or cancelled (card P6.123). Every other step still passes
+ * every record through. A later card fills one step here and adds none anywhere else: P6.7m the results that are
+ * not final, in the status step, the time clauses the next three, P6.7b and P6.7c `use`, and P6.7 the provider's
+ * answer.
  *
  * No step reads, compares or counts a date itself: "later" is `order` of `src/time`, and "after the run" is
  * `isAfterRun` (P3.0a).
  */
 import type { AcceptedAssessment } from '../assessment';
+import type { RecordModel } from '../record/models';
+import type { Field } from '../record/types';
 import type { RecordDate } from '../time';
 import type { SetAsideReason, StepName, StepReason } from './reasons';
 
@@ -18,12 +21,19 @@ import type { SetAsideReason, StepName, StepReason } from './reasons';
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface ItemClauses {}
 
-/** What every step is given besides the records. `classOf` is passed where a step needs a record's class. */
+/** The reasons the status step gives (EPIC R-EPIC-24). */
+export type StatusReason = 'enteredInError' | 'cancelled';
+
+/**
+ * What every step is given besides the records. `classOf` is passed where a step needs a record's class, and
+ * `statusOf` where a record's own status can set it aside: `statusReason` with the row of the record's type.
+ */
 export interface SelectionInput<R> {
   readonly clauses: ItemClauses;
   readonly runDate: RecordDate;
   readonly answers: readonly AcceptedAssessment[];
   readonly classOf?: (record: R) => string;
+  readonly statusOf?: (record: R) => StatusReason | null;
 }
 
 /** What a step says of one record it was offered. Saying nothing of a record keeps it as it was. */
@@ -57,9 +67,44 @@ export interface Selection<R> {
 
 const passes = <R>(name: StepName): Step<R> => ({ name, apply: () => [] });
 
+const STATUS_REASONS: ReadonlyMap<string, StatusReason> = new Map([
+  ['entered-in-error', 'enteredInError'],
+  ['cancelled', 'cancelled'],
+]);
+
+/**
+ * Why the record's own status sets it aside, or null. `fields` is the record as the builder made it. The type's
+ * `setAside` words say which fields to read. Only a present word counts: a status that is missing or can't be read
+ * sets nothing aside, so the later steps still see that record.
+ */
+export function statusReason(model: RecordModel, fields: object): StatusReason | null {
+  for (const { field, words } of model.setAside) {
+    const status = (fields as { readonly [name: string]: Field<unknown> })[field]!;
+    const word = status.state === 'present' ? words.find((w) => w === status.value) : undefined;
+    if (word === undefined) continue;
+    const reason = STATUS_REASONS.get(word);
+    if (!reason) throw new Error(`invariant: '${word}' of ${model.name} sets a record aside and has no reason`);
+    return reason;
+  }
+  return null;
+}
+
+/**
+ * Sets aside each record with a reason, also one in doubt. The `inDoubt` words of a type, such as `preliminary`,
+ * change nothing here: card P6.7m adds them.
+ */
+const status = <R>(): Step<R> => ({
+  name: 'status',
+  apply: (kept, inDoubt, { statusOf }) =>
+    [...kept, ...inDoubt].flatMap((record): Decision<R>[] => {
+      const reason = statusOf?.(record);
+      return reason ? [{ record, state: 'setAside', reason }] : [];
+    }),
+});
+
 /** The steps in their order: a record's own status (EPIC R-EPIC-24), then TIME section 8 with R-DIS-4. */
 export const steps = <R>(): readonly Step<R>[] => [
-  passes('status'),
+  status(),
   passes('currentWithin'),
   passes('countsFrom'),
   passes('notWithin'),

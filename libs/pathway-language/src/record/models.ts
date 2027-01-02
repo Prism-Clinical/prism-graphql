@@ -99,15 +99,16 @@ export const RECORD_MODELS: readonly RecordModel[] = [
     setAside: [{ field: 'verificationStatus', words: ['entered-in-error'] }],
     inDoubt: [],
   },
-  // Made-up types for tests and case files (card P6.36). None has words that set a record aside or leave it in doubt.
+  // Made-up types for tests and case files (card P6.36). None has words that leave a record in doubt, and only an
+  // allergy entered in error is set aside (card P6.123).
   { name: 'demo-model/DemoMeasurement', version: '0.1', fields: { value: QUANTITY }, kinds: ['Measured', 'ClinicianDocumented'], setAside: [], inDoubt: [] },
   { name: 'demo-model/DemoDate', version: '0.1', fields: { target: { is: 'date' } }, kinds: STATED, setAside: [], inDoubt: [] },
   {
     name: 'demo-model/DemoAllergy',
     version: '0.1',
-    fields: { clinicalStatus: choice('active', 'inactive', 'resolved'), verificationStatus: choice('unconfirmed', 'confirmed', 'refuted') },
+    fields: { clinicalStatus: choice('active', 'inactive', 'resolved'), verificationStatus: choice('unconfirmed', 'confirmed', 'refuted', 'entered-in-error') },
     kinds: STATED,
-    setAside: [],
+    setAside: [{ field: 'verificationStatus', words: ['entered-in-error'] }],
     inDoubt: [],
   },
 ];
