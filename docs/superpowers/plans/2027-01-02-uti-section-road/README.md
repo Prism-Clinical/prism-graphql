@@ -6,7 +6,7 @@ Each card has one behavior, about a page of text and at most five source files. 
 
 - **First version of the UTI section:** P6.36 to P6.59. It can offer a drug, and every result says that allergies were not checked. It can't be published.
 - **Finished UTI section:** P6.60 to P6.64. It is finished only when the default allergy check works in it.
-- **Later:** P6.65 to P6.113. None of these is needed for the section.
+- **Later:** P6.65 to P6.115. None of these is needed for the section.
 
 "Safety none because" blocks publication from its own card (P6.54) on, until a clinician has confirmed it. So no step of this road makes a plan publishable without an allergy check.
 
@@ -53,7 +53,7 @@ Lanes: **N** numbers and dates, **M** medications, **A** allergy check, **U** th
 
 P6.46 and P6.48 make results easier to read. The section can be written without them, but a reviewer needs them to judge it.
 
-**What these cards must settle**, found when P6.31 to P6.34 joined:
+**What these cards must settle**, found when the five trial cards joined:
 
 - **P6.42 owns numbers that can't be read.** If P6.100 has joined first, it also takes a range as unreadable until P6.73. `recordSteps` throws for a number that is not exact, and patient data must never stop a run. The record builder already refuses such a number, so no record it makes gets that far. P6.42 still checks before it calls `recordSteps`, and makes the value unreadable (`Invalid`), whatever its unit is. Its test passes a hand-made field past the builder: not a number, and past the ceiling, each in the reading's unit and in another one.
 - **P6.38 refuses every unit that would make `recordSteps` throw.** The parser already refuses `hours` and other words. Left for P6.38 are a step of zero and a step in another unit, such as `unit days step 1 'h'`.
@@ -61,6 +61,9 @@ P6.46 and P6.48 make results easier to read. The section can be written without 
 - **P6.47 turns days into steps.** P6.33 works in days and a reading in steps, and they are equal only when the step is one day. P6.47 asks `advancedTo` for the days that were added (recorded value 0), multiplies them by the steps in one day, and adds the result to the recorded steps. If a day is not a whole number of steps, as with `unit weeks step 1 week`, `advances daily` is an error for the author at that clause. Tests: a step of 1 day, of 0.5 day and of 1 week. P6.65 (`reaches`) does the same: `reachingOn` and `reachingOnRun` count in days too, so with a step of 7 days "38 weeks" is 38 steps but 266 days.
 - **P6.65 refuses a record whose `observed` date is after the run** (R-DUE-3). `reachingOnRun` isn't given that date. `chosenValue` of P6.37 makes such a record `Invalid` under every `use`, so P6.65 passes each record's date on to it, and has a test with a due date written down after the run.
 - **P6.47 also settles what `advancedTo` leaves open.** The order is: `recordSteps` first, so a negative recorded value is already `Invalid`; then the growing of each record; then `chosenValue`, because `agreed` compares the values after growing (R-READ-4). `chosenValue` refuses a record from later on the run date, which `advancedTo` counts. All four reasons of `advancedTo` become `Invalid` (R-ADV-2), and the result keeps the reason. It adds the test that P6.33 lacks: a record before the run date whose UTC hour is 13 or later.
+
+- **P6.51 and P6.52 compare a dose by its exact number.** `50` and `50.0` are the same dose, in the identity of the program and in the search for the same action, as the places of a measured value are in no identity. The unit is compared character for character. The result shows the dose as the author wrote it (P6.55). Test: `50 'mg'` and `50.0 'mg'` have one identity, `50 'mg'` and `50 'g'` two, and two recommendations that differ only in `50` and `50.0` are the same action.
+- **Every card that adds a word to the language, from P6.49 on,** also adds it to `NEW_WORDS` in `text/parse.ts`, with a test that an old name such as `not note` is answered with "put it in quotes". P6.114 does it for the words of P6.35 and P6.39.
 
 For every example writer: when a comparison of two `bigint` values fails and Jest runs several workers, the name of the failing test isn't shown. Compare them as text, or run that file with `-i`.
 
@@ -134,6 +137,10 @@ For every example writer: when a comparison of two `bigint` values fails and Jes
 | P6.111 | **Approved.** Nothing was chosen and the starts differ: each is tried at every limit, the difference is shown, and the provider is asked only where it changes the answer | 69, 89, P6.11 |
 | P6.112 | **Approved.** `current while`: a plan says how it knows that a timeframe isn't going on now. Comes before P6.88 | 83 to 86 |
 | P6.113 | The days of a timeframe at a past event. Waits for a correction to R-PREG-23 | 88, 90 |
+| P6.114 | Clear errors for a medication. A character that a reader can't see is refused in a dose unit and named as that, also U+200B, which is accepted today. `dose 100 mg` is told to quote the unit. The message for `lab test`, `imaging` and `procedure` no longer says that education is the only action. An old unquoted name such as `note` is told to use quotes. One test says that the first of two `dose` clauses is kept. Changes `text/parse` and `text/rules`, not the grammar | 39 |
+| P6.115 | The case writer puts quotes around a library's name, and any other name it writes bare, when it is a word of the language. It takes the words from the grammar, and not from a second list. Changes `case/write` | nothing |
+
+P6.114 and P6.115 are small repairs from the review of P6.35, and fill any free place. P6.114 is best done before P6.59, so that the first author of the section gets clear errors, and P6.115 before P6.57, which changes the same folder.
 
 P6.100 to P6.104 have their full text, because the numbers review wrote them. P6.101, P6.102 and P6.104 can run side by side after P6.100. P6.102 takes the grammar only when no card of the UTI section is waiting for it. P6.100 must not hold up P6.38 to P6.44.
 
