@@ -65,7 +65,7 @@ const stated = (type: string, fields: string) => {
 const errors = (type: string, fields: string) => read(type, fields).diagnostics.map((d) => `${d.code} ${d.message}`);
 
 describe('the three rows', () => {
-  it('are exactly these, the last of the table, and no word of theirs sets a record aside or leaves it in doubt', () => {
+  it('are exactly these, the last of the table, and the one word of theirs that sets a record aside is an allergy entered in error', () => {
     expect(RECORD_MODELS.slice(-3)).toEqual([
       { name: 'demo-model/DemoMeasurement', version: '0.1', fields: { value: { is: 'quantity' } }, kinds: ['Measured', 'ClinicianDocumented'], setAside: [], inDoubt: [] },
       { name: 'demo-model/DemoDate', version: '0.1', fields: { target: { is: 'date' } }, kinds: ['ClinicianDocumented', 'PatientReport'], setAside: [], inDoubt: [] },
@@ -74,10 +74,10 @@ describe('the three rows', () => {
         version: '0.1',
         fields: {
           clinicalStatus: { is: 'choice', allowed: ['active', 'inactive', 'resolved'] },
-          verificationStatus: { is: 'choice', allowed: ['unconfirmed', 'confirmed', 'refuted'] },
+          verificationStatus: { is: 'choice', allowed: ['unconfirmed', 'confirmed', 'refuted', 'entered-in-error'] },
         },
         kinds: ['ClinicianDocumented', 'PatientReport'],
-        setAside: [],
+        setAside: [{ field: 'verificationStatus', words: ['entered-in-error'] }],
         inDoubt: [],
       },
     ]);
@@ -138,8 +138,8 @@ describe('what is refused', () => {
     ['clinicalStatus', "'active', 'inactive', 'resolved'", 'gone'],
     ['clinicalStatus', "'active', 'inactive', 'resolved'", 'Active'],
     ['clinicalStatus', "'active', 'inactive', 'resolved'", 'confirmed'],
-    // A word of `epic/Allergy`, and not of this type: nothing of it sets a record aside.
-    ['verificationStatus', "'unconfirmed', 'confirmed', 'refuted'", 'entered-in-error'],
+    // A word of a problem, and not of an allergy.
+    ['verificationStatus', "'unconfirmed', 'confirmed', 'refuted', 'entered-in-error'", 'provisional'],
   ])("an allergy with %s one of %s, written '%s'", (field, words, word) => {
     expect(errors(ALLERGY, `${field}: '${word}'`)).toEqual([noWord(field, words, word)]);
   });
