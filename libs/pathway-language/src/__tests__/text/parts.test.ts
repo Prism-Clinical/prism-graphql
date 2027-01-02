@@ -520,14 +520,16 @@ describe('a part whose words can be read, but that has a mistake', () => {
   });
 
   it('has its mistake also when another part is broken, which parseProgram then reports alone', () => {
-    // Only the part's own diagnostics are asked here. The card says both that the whole text's are exactly those of
-    // `parseProgram`, which leave this mistake out, and that they hold every mistake of a part.
+    // `parseProgram` looks for missing clauses only when every part can be read, so the list of the whole text, which
+    // `check` holds equal to its list, leaves this one out. The part has it all the same.
     const missing = without(TEA, 'review clinician');
     const alone = parseProgram(missing, FILE);
-    const result = partsOf(missing.replace('"Last": "Kettle on"', '"Last": and "Kettle on"'), FILE);
+    const result = check(missing.replace('"Last": "Kettle on"', '"Last": and "Kettle on"'));
+    expect(alone.diagnostics).toMatchObject([{ code: 'MISSING_CLAUSE' }]);
+    expect(result.diagnostics).toMatchObject([{ code: 'SYNTAX_ERROR', rule: 'Last' }]);
     expect(result.parts![5]).toEqual({ ...partsOf(missing, FILE).parts![5], node: alone.tree!.statements[4], diagnostics: alone.diagnostics });
     expect(result.parts![7]).toMatchObject({ kind: null, name: 'Last', node: null });
-    expect(result.parts![7]!.diagnostics).toHaveLength(1);
+    expect(result.parts![7]!.diagnostics).toEqual(result.diagnostics);
   });
 });
 
