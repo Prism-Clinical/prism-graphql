@@ -25,7 +25,7 @@ export function renameLine(sourceText: string, fileName: string, part: number, n
 **Build**
 
 - Change the name in the statement itself and each use with `to === part` from `usesOf`. An expansion names its value set, so it follows by itself.
-- Write the new name in double quotes, with `\` before `"` and `\`. A name with a line break or a hidden character is refused as one that can't be read. The form cleans it first (B2.3).
+- Write the new name with `writeName` (B2.3), which takes out what a reader can't see and writes the quotes and escapes. What `writeName` wrote is the new name in every comparison below. A name with nothing left is refused as one that can't be read.
 - The same name as before gives the text back unchanged.
 - "Taken" is a name that any other part has, also a broken one, or a step, choice, option or group inside a route, also of the part itself. They all share one set of names. The header and an expansion don't count.
 - **Something may already use the new name although nothing has it.** Then an author is often putting a wrong name right. Make the change and give those parts in `gains`. The page names them and asks: "These lines already say Has a fevr. They will then mean this line." Apart from these uses, `usesOf` must give the same pairs of `from` and `to` as before. A name of a shared file, such as `S."Free"`, is never one of them.
@@ -37,6 +37,8 @@ export function renameLine(sourceText: string, fileName: string, part: number, n
 |---|---|
 | "D", used in a `define`, a finding and twice in one condition | All places, and nothing else |
 | A name with `"` in it | Written with its escape, and every use means the part |
+| A name with a no-break space, a line break or a zero-width character | Written as `writeName` gives it. The same name as another part after that is taken |
+| Nothing, only spaces, and only a zero-width character | The name cannot be read |
 | A value set | Also in its expansion and its evidence |
 | A name that another part has, used or not | Taken |
 | A name of a step, a choice, an option or an inner group | Taken |
@@ -54,3 +56,5 @@ export function renameLine(sourceText: string, fileName: string, part: number, n
 **Not in this card.** Names in the test patients, which the page lists. Steps, options and inner groups, whose names nothing can use.
 
 *Tried on `feat/ppl-builder-b1` (ecd2d6ed) in a throwaway copy, on 2027-01-02: 354 names of 34 plans, there and back, and each row. The corrections after a fresh reading, and their rows, were tried in the same way on the same day.*
+
+*Changed after the review of B2.3: `writeName` gives the name with its quotes, so a form can't clean a bare name before it calls this.*
