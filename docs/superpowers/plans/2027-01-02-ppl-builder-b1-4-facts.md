@@ -66,4 +66,4 @@ V is a code list with its expansion, E an evidence on V, and D is `"E".value`.
 
 **Not in this card.** The words on the page, changing or removing a fact, and two code lists that hold the same code under two names.
 
-*Tried on `feat/ppl-builder-parts` (dca742c4) in a throwaway copy that has the trial version of B1.3, on 2027-01-02: 80 whole programs of the tests with 70 evidence statements gave 68 facts. The two without one name something that the plan does not have. 18 facts share a part, and 13 are open. Each row of the table gave this result.*
+*Tried on `feat/ppl-builder-parts` (dca742c4) in a throwaway copy that has the trial version of B1.3, on 2027-01-02: 80 whole programs of the tests with 70 evidence statements gave 68 facts. Two evidence statements have none: no `define` of their plan reads them. 18 facts share a part, and 13 are open. Each row of the table gave this result.*
