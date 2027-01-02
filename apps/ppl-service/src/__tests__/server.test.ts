@@ -44,7 +44,7 @@ it('saves a plan and gives it back with the same check', async () => {
   const { submission } = (await ask('Submit', { files: FILES, authorName: ' An author ' })).data.submit;
   expect(submission).toMatchObject({ number: 1, library: 'Knee pain after a fall', version: '0.3', authorName: 'An author' });
   expect(new Date(submission.createdAt).toISOString()).toBe(submission.createdAt);
-  expect((await ask('Submission', { id: submission.id })).data).toEqual({ libraryBuild: 'build-1', submission: { ...submission, libraryBuild: 'build-1' } });
+  expect((await ask('Submission', { id: submission.id })).data).toEqual({ libraryBuild: 'build-1', submission: { ...submission, libraryBuild: 'build-1', versionFinished: null } });
   const { data } = await ask('Content', { id: submission.id });
   expect(data.submission.files).toEqual([{ ...FILES[0], role: 'plan' }, { ...FILES[1], role: 'document' }]);
   expect(data.submission.check).toMatchObject({ canSave: true, documents: [{ citedByNone: [1, 3, 9] }] });
@@ -118,6 +118,22 @@ it.each([new CheckTimeout(10_000), new CheckCrashed(), new TooBusy()])('tells th
 it('tells the author when there is no room', async () => {
   const ask = await start({}, 10);
   expect((await ask('Submit', { files: FILES, authorName: 'A' })).errors![0]!.message).toBe('There is no room for new submissions. Ask an operator.');
+});
+
+it('refuses another text under a finished version, at the check already', async () => {
+  const ask = await start();
+  const { id } = (await ask('Submit', { files: FILES, authorName: 'A' })).data.submit.submission;
+  expect((await ask('Submission', { id })).data.submission).toMatchObject({ finishedBy: null, versionFinished: null });
+  expect((await ask('Finish', { id, authorName: ' ' })).errors![0]!.message).toBe('Enter your name.');
+  expect((await ask('Finish', { id, authorName: ' Bo ' })).data.finish).toMatchObject({ id, finishedBy: 'Bo', finishedAt: expect.stringMatching(/Z$/) });
+  expect((await ask('Submission', { id })).data.submission).toMatchObject({ finishedBy: 'Bo', versionFinished: { id } });
+  expect((await ask('Submissions')).data.submissions).toMatchObject([{ finishedBy: 'Bo' }]);
+  const refusal = 'Version 0.3 of this plan is finished, with submission 1, so its text cannot change any more. Raise the version in the plan.';
+  const other = [{ name: 'knee.ppl', text: `${FILES[0]!.text}\n` }, FILES[1]!];
+  expect((await ask('Check', { files: other })).data.check).toMatchObject({ problems: [refusal], canSave: false, library: 'Knee pain after a fall' });
+  expect((await ask('Submit', { files: other, authorName: 'A' })).errors![0]!.message).toBe(refusal);
+  expect((await ask('Check', { files: FILES })).data.check).toMatchObject({ problems: [], canSave: true });
+  expect((await ask('Finish', { id: 'nonsense', authorName: 'Bo' })).errors![0]!.message).toMatch(/cannot be finished/);
 });
 
 describe('test patients', () => {

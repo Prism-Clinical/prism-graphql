@@ -12,7 +12,7 @@ import { FirstSeen } from './first-seen';
 import { OPERATIONS } from './operations';
 import type { runJob } from './run-check';
 import { CheckCrashed, CheckTimeout, TooBusy } from './run-check';
-import { StoreFull, TestsChanged, TextRemoved, type Store, type StoredTest, type Submission, type SubmissionSummary } from './store';
+import { StoreFull, TestsChanged, TextRemoved, VersionFinished, type Store, type StoredTest, type Submission, type SubmissionSummary } from './store';
 
 const MAX_BYTES = 2_097_152;
 /** Tests run at every opening of their page, so a set that is kept may take half of what a check may take. */
@@ -22,10 +22,10 @@ const COMPARE_MS = 25_000;
 
 /** A refusal whose words are for the author. */
 class Refused extends Error {}
-const SHOWN = [Refused, CheckTimeout, CheckCrashed, TooBusy, StoreFull, TestsChanged, TextRemoved];
+const SHOWN = [Refused, CheckTimeout, CheckCrashed, TooBusy, StoreFull, TestsChanged, TextRemoved, VersionFinished];
 
 export interface ServiceParts {
-  readonly store: Pick<Store, 'save' | 'list' | 'get' | 'addTests' | 'removeTest'>;
+  readonly store: Pick<Store, 'save' | 'list' | 'get' | 'addTests' | 'removeTest' | 'finish' | 'finished' | 'checkVersion'>;
   readonly runCheck: (files: readonly SubmittedFile[], options?: { readonly timeoutMs?: number }) => Promise<CheckResult>;
   readonly runJob: typeof runJob;
   readonly libraryBuild: string;
@@ -111,7 +111,8 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
     if (!submission || !texts) throw new Refused('This plan cannot be tested, because it or one of its documents is not there.');
     return { submission, texts };
   };
-  const shown = <T extends SubmissionSummary>(submission: T) => ({ ...submission, createdAt: submission.createdAt.toISOString() });
+  const shown = <T extends SubmissionSummary>(submission: T) => ({ ...submission, createdAt: submission.createdAt.toISOString(), finishedAt: submission.finishedAt?.toISOString() ?? null });
+  const withRoles = (files: readonly SubmittedFile[], result: CheckResult) => files.map((file, i) => ({ ...file, role: result.files[i]!.role }));
 
   const shownTest = ({ authorName: addedBy }: { authorName: string }, { authorName, createdAt, ...test }: StoredTest) => ({
     ...test, withPlan: authorName === null, authorName: authorName ?? addedBy, createdAt: createdAt.toISOString(),
@@ -123,7 +124,15 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
     typeDefs: readFileSync(join(__dirname, '../schema.graphql'), 'utf8'),
     resolvers: {
       Query: {
-        check: (_: unknown, { files }: { files: SubmittedFile[] }) => check(files),
+        check: async (_: unknown, { files }: { files: SubmittedFile[] }) => {
+          const result = await check(files);
+          if (!result.canSave || result.library === null || result.version === null) return result;
+          // Said here already, and not first when the author saves.
+          return store.checkVersion(result.library, result.version, withRoles(files, result)).then(() => result, (error) => {
+            if (!(error instanceof VersionFinished)) throw error;
+            return { ...result, problems: [...result.problems, error.message], canSave: false };
+          });
+        },
         submissions: async (_: unknown, { library }: { library?: string | null }) => (await store.list(library ?? undefined)).map(shown),
         submission: async (_: unknown, { id }: { id: string }) => {
           const found = await store.get(id);
@@ -148,6 +157,10 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
           const texts = textsOf(submission, []);
           return texts && check(texts);
         },
+        versionFinished: async ({ library, version }: Submission) => {
+          const found = await store.finished(library, version);
+          return found && shown(found);
+        },
         tests: (submission: Submission) => submission.tests.map((test) => shownTest(submission, test)),
         removedTests: (submission: Submission) => submission.removedTests.map((test) => ({ ...shownTest(submission, test), removedAt: test.removedAt.toISOString() })),
         tested: (submission: Submission, { later }: { later: boolean }) => {
@@ -163,7 +176,7 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
           if (!result.canSave || result.library === null || result.version === null) return { check: result, submission: null };
           const saved = await store.save({
             library: result.library, version: result.version, authorName: author, libraryBuild,
-            files: files.map((file, i) => ({ ...file, role: result.files[i]!.role })),
+            files: withRoles(files, result),
           });
           return { check: result, submission: shown(saved) };
         },
@@ -173,6 +186,11 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
           // The mark is set here: what comes through this request came with a file (SUBMIT R-SUB-13).
           if (result.canSave) await store.addTests(id, known, added, 'file', author);
           return { check: result, saved: result.canSave };
+        },
+        finish: async (_: unknown, { id, authorName }: { id: string; authorName: string }) => {
+          const done = await store.finish(id, nameOf(authorName));
+          if (done === null) throw new Refused('This version cannot be finished, because the plan or one of its documents is not there.');
+          return shown(done);
         },
         removeTest: async (_: unknown, { id, test, authorName }: { id: string; test: string; authorName: string }) => {
           if (!(await store.removeTest(id, test, nameOf(authorName)))) throw new Refused('This test patient is not there any more. Load the page again.');

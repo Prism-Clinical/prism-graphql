@@ -1,5 +1,5 @@
 import type { Pool } from 'pg';
-import { Store, StoreFull, TestsChanged, TextRemoved, type NewSubmission } from '../store';
+import { Store, StoreFull, TestsChanged, TextRemoved, VersionFinished, type NewSubmission } from '../store';
 import { testPool } from './database';
 
 let pool: Pool;
@@ -84,6 +84,35 @@ it('knows no submission for an id that is none', async () => {
   const store = new Store(pool);
   expect(await store.get('nonsense')).toBeNull();
   expect(await store.get('00000000-0000-4000-8000-000000000000')).toBeNull();
+});
+
+it('keeps one text for a finished version', async () => {
+  const store = new Store(pool);
+  const first = await store.save(input());
+  const other = await store.save(input({ files: [{ name: 'knee.ppl', role: 'plan', text: 'ppl 2 other' }] }));
+  expect(await store.finished('Knee', '0.3')).toBeNull();
+  expect(await store.finish(first.id, 'Bo')).toMatchObject({ id: first.id, finishedBy: 'Bo', finishedAt: expect.any(Date) });
+  expect(await store.finished('Knee', '0.3')).toMatchObject({ id: first.id, number: 1 });
+  const refusal = 'Version 0.3 of this plan is finished, with submission 1, so its text cannot change any more. Raise the version in the plan.';
+  await expect(store.finish(other.id, 'Bo')).rejects.toThrow(refusal);
+  await expect(store.finish(first.id, 'Bo')).rejects.toThrow(VersionFinished);
+  const [plan, document] = input().files;
+  await expect(store.save(input({ files: [{ ...plan!, text: 'ppl 2 ' }, document!] }))).rejects.toThrow(refusal);
+  await expect(store.save(input({ files: [plan!, { ...document!, text: 'Other' }] }))).rejects.toThrow(refusal);
+  await expect(store.save(input({ files: [plan!, { ...document!, name: 'other.txt' }] }))).rejects.toThrow(refusal);
+  await expect(store.save(input({ files: [plan!] }))).rejects.toThrow(refusal);
+  expect(await count('submission')).toBe(2);
+  // The same text with more test patients, in another order and under another file name, is still the same text.
+  expect(await store.save(input({ files: [document!, { ...plan!, name: 'again.ppl' }, { name: 'a', role: 'case', text: 'case "a"' }] }))).toMatchObject({ number: 3, finishedBy: null });
+  expect(await store.save(input({ version: '0.4', files: [{ ...plan!, text: 'ppl 2 new' }] }))).toMatchObject({ number: 1 });
+});
+
+it('finishes nothing that is not there', async () => {
+  const store = new Store(pool);
+  expect(await store.finish('nonsense', 'Bo')).toBeNull();
+  const { id, files } = await store.save(input());
+  await pool.query('UPDATE file_text SET text = NULL WHERE sha256 = $1', [files[0]!.sha256]);
+  expect(await store.finish(id, 'Bo')).toBeNull();
 });
 
 const test = (name: string, text: string) => ({ name, text });

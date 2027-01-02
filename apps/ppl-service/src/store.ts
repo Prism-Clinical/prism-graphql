@@ -21,6 +21,9 @@ export interface SubmissionSummary {
   /** The build of the PPL library that checked it. */
   readonly libraryBuild: string;
   readonly createdAt: Date;
+  /** Who marked its version finished with this text, as typed, and when. */
+  readonly finishedBy: string | null;
+  readonly finishedAt: Date | null;
 }
 
 /** How the expected results of a test came about (SUBMIT R-SUB-13): it came with a file, or was written before or after seeing the result. */
@@ -82,10 +85,17 @@ export class TestsChanged extends Error {
   }
 }
 
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const SUMMARY = 'id, library, version, number, author_name AS "authorName", library_build AS "libraryBuild", created_at AS "createdAt"';
+/** The version means the text of another submission (SUBMIT R-SUB-5). */
+export class VersionFinished extends Error {
+  constructor({ version, number }: SubmissionSummary) {
+    super(`Version ${version} of this plan is finished, with submission ${number}, so its text cannot change any more. Raise the version in the plan.`);
+  }
+}
 
-/** Submissions, kept as text. Nothing here changes or deletes one. */
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const SUMMARY = 'id, library, version, number, author_name AS "authorName", library_build AS "libraryBuild", created_at AS "createdAt", finished_by AS "finishedBy", finished_at AS "finishedAt"';
+
+/** Submissions, kept as text. Nothing here changes the text of one or deletes it. */
 export class Store {
   private readonly maxBytes: number;
   private readonly maxSubmissions: number;
@@ -109,6 +119,34 @@ export class Store {
       await this.insertTests(client, id, files, origin, authorName, takenFrom);
       await this.checkRoom(client);
     });
+  }
+
+  /** Marks the version of a submission finished. Null when there is no such submission with all of its texts. */
+  finish(id: string, finishedBy: string): Promise<SubmissionSummary | null> {
+    return this.change(async (client) => {
+      const found = await this.get(id, client);
+      if (found === null || found.files.some((file) => file.text === null)) return null;
+      const already = await this.finished(found.library, found.version, client);
+      if (already !== null) throw new VersionFinished(already);
+      const { rows } = await client.query<SubmissionSummary>(`UPDATE submission SET finished_at = now(), finished_by = $2 WHERE id = $1 RETURNING ${SUMMARY}`, [id, finishedBy]);
+      return rows[0]!;
+    });
+  }
+
+  /** The submission with which a version was finished, if it was. */
+  async finished(library: string, version: string, from: Pool | PoolClient = this.pool): Promise<SubmissionSummary | null> {
+    const { rows } = await from.query<SubmissionSummary>(`SELECT ${SUMMARY} FROM submission WHERE library = $1 AND version = $2 AND finished_at IS NOT NULL`, [library, version]);
+    return rows[0] ?? null;
+  }
+
+  /** Throws when the version is finished with a plan or documents that are not these. Test patients and the name of the plan's file do not count. */
+  async checkVersion(library: string, version: string, files: NewSubmission['files'], from: Pool | PoolClient = this.pool): Promise<void> {
+    const finished = await this.finished(library, version, from);
+    if (finished === null) return;
+    const { rows } = await from.query<StoredFile>('SELECT role, name, sha256 FROM submission_file WHERE submission_id = $1', [finished.id]);
+    const keys = (all: readonly Omit<StoredFile, 'text'>[]) => JSON.stringify(all.map((f) => [f.role, f.role === 'document' ? f.name : '', f.sha256]).sort());
+    const given = files.filter((f) => f.role !== 'case').map((f) => ({ ...f, sha256: sha256Of(f.text) }));
+    if (keys(rows) !== keys(given)) throw new VersionFinished(finished);
   }
 
   /** False when the submission has no such test, or has it no longer. */
@@ -137,7 +175,7 @@ export class Store {
   }
 
   private async keepText(client: PoolClient, { name, text }: { readonly name: string; readonly text: string }): Promise<string> {
-    const sha256 = createHash('sha256').update(text, 'utf8').digest('hex');
+    const sha256 = sha256Of(text);
     await client.query('INSERT INTO file_text (sha256, text, bytes) VALUES ($1, $2, $3) ON CONFLICT (sha256) DO NOTHING', [sha256, text, Buffer.byteLength(text, 'utf8')]);
     const { rows } = await client.query('SELECT 1 FROM file_text WHERE sha256 = $1 AND text IS NULL', [sha256]);
     if (rows.length > 0) throw new TextRemoved(name);
@@ -164,6 +202,7 @@ export class Store {
   }
 
   private async insert(client: PoolClient, input: NewSubmission): Promise<Submission> {
+    await this.checkVersion(input.library, input.version, input.files, client);
     const { rows } = await client.query<SubmissionSummary>(
       `INSERT INTO submission (library, version, number, author_name, library_build)
        SELECT $1::text, $2::text, coalesce(max(number), 0) + 1, $3, $4 FROM submission WHERE library = $1::text AND version = $2::text
@@ -188,12 +227,14 @@ export class Store {
     return rows;
   }
 
-  async get(id: string): Promise<Submission | null> {
+  async get(id: string, from: Pool | PoolClient = this.pool): Promise<Submission | null> {
     if (!UUID.test(id)) return null;
-    const { rows } = await this.pool.query<SubmissionSummary>(`SELECT ${SUMMARY} FROM submission WHERE id = $1`, [id]);
-    return rows[0] === undefined ? null : { ...rows[0], ...(await contentOf(this.pool, id)) };
+    const { rows } = await from.query<SubmissionSummary>(`SELECT ${SUMMARY} FROM submission WHERE id = $1`, [id]);
+    return rows[0] === undefined ? null : { ...rows[0], ...(await contentOf(from, id)) };
   }
 }
+
+const sha256Of = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
 
 async function testChanges(from: Pool | PoolClient, id: string): Promise<number> {
   const { rows } = await from.query<{ changes: string }>('SELECT count(*) + count(removed_at) AS changes FROM test WHERE submission_id = $1', [id]);

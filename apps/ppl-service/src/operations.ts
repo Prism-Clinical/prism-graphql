@@ -9,7 +9,8 @@ const CHECK = `{
   notShown { rule kind values }
 }`;
 const TEST = 'id name origin text withPlan authorName createdAt takenFrom { version number }';
-const SUMMARY = '{ id library version number authorName libraryBuild createdAt }';
+const LINE = 'id library version number authorName libraryBuild createdAt finishedBy finishedAt';
+const SUMMARY = `{ ${LINE} }`;
 
 /**
  * Every request that the service answers, by name. The care plan pages send the name and the variables, never a
@@ -19,7 +20,8 @@ export const OPERATIONS: Readonly<Record<string, string>> = {
   Check: `query Check($files: [FileInput!]!) { check(files: $files) ${CHECK} }`,
   Submit: `mutation Submit($files: [FileInput!]!, $authorName: String!) { submit(files: $files, authorName: $authorName) { submission ${SUMMARY} check ${CHECK} } }`,
   Submissions: `query Submissions($library: String) { submissions(library: $library) ${SUMMARY} }`,
-  Submission: `query Submission($id: ID!) { libraryBuild submission(id: $id) ${SUMMARY} }`,
+  Submission: `query Submission($id: ID!) { libraryBuild submission(id: $id) { ${LINE} versionFinished { ${LINE} } } }`,
+  Finish: `mutation Finish($id: ID!, $authorName: String!) { finish(id: $id, authorName: $authorName) ${SUMMARY} }`,
   Content: `query Content($id: ID!) { submission(id: $id) { files { name role text } tests { name } check ${CHECK} } }`,
   Tests: `query Tests($id: ID!, $later: Boolean!) { submission(id: $id) { tests { ${TEST} } removedTests { ${TEST} removedBy removedAt } tested(later: $later) ${CHECK} } }`,
   TryTests: `query TryTests($id: ID!, $files: [FileInput!]!) { tryTests(id: $id, files: $files) ${CHECK} }`,

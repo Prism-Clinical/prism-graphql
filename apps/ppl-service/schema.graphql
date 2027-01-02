@@ -28,6 +28,8 @@ type Mutation {
   submit(files: [FileInput!]!, authorName: String!): SubmitResult!
   "The same, and keeps them, unless one cannot be read or they take more than 5 seconds."
   addTests(id: ID!, files: [FileInput!]!, authorName: String!): AddTestsResult!
+  "Marks the version of a submission finished. Another text is then refused under that version. It is not an approval."
+  finish(id: ID!, authorName: String!): SubmissionSummary!
   "Removes a test patient, also one that came with the plan. It is among removedTests from then on, with the name of who removed it."
   removeTest(id: ID!, test: ID!, authorName: String!): Boolean!
   "The same as tryTaken, and keeps them as tests added later. The submission they come from does not change."
@@ -153,6 +155,9 @@ type SubmissionSummary {
   libraryBuild: String!
   "ISO 8601, in UTC."
   createdAt: String!
+  "Who marked the version finished with this text, as typed, and when. Null for every other submission."
+  finishedBy: String
+  finishedAt: String
 }
 
 type Submission {
@@ -163,6 +168,11 @@ type Submission {
   authorName: String!
   libraryBuild: String!
   createdAt: String!
+  "Who marked the version finished with this text, as typed, and when. Null for every other submission."
+  finishedBy: String
+  finishedAt: String
+  "The submission with which this version was finished: this one, another, or none yet."
+  versionFinished: SubmissionSummary
   files: [StoredFile!]!
   tests: [StoredTest!]!
   "Those that somebody removed. They run nowhere."
