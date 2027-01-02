@@ -67,3 +67,9 @@ V is a code list with its expansion, E an evidence on V, and D is `"E".value`.
 **Not in this card.** The words on the page, changing or removing a fact, and two code lists that hold the same code under two names.
 
 *Tried on `feat/ppl-builder-parts` (dca742c4) in a throwaway copy that has the trial version of B1.3, on 2027-01-02: 80 whole programs of the tests with 70 evidence statements gave 68 facts. Two evidence statements have none: no `define` of their plan reads them. 18 facts share a part, and 13 are open. Each row of the table gave this result.*
+
+**What the next cards must know, found in review.**
+
+- Removing (B2): a use inside the fact is not in `alsoUsedBy`. So the code list, its expansion and the open item may go only if the evidence goes too. Decided part by part, a code list would be removed while the evidence that stays still names it.
+- The outline: one part can be in several facts, such as a shared code list. The card for the outline says how a shared part is shown.
+- The outline: with one shared part, the list grows with the square of the number of facts. A made-up file of 64 KB with one evidence under thousands of names needs more than 256 MB. Whoever calls this bounds it or catches it.
