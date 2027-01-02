@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Puts newer commits of the care plan pages live, one step at a time, or takes them back. go-live.sh came before it.
-# Read the page of the go-live first. The newest is ../2027-01-02-ppl-try-and-finish-go-live.md.
+# Read the page of the go-live first. The newest is ../2027-01-02-ppl-outline-go-live.md.
 # Usage: update.sh <settings> <step>     steps: code build service swap | undo-swap undo-service
 set -euo pipefail
 . "$1"
@@ -63,7 +63,7 @@ case $2 in
     npm --prefix "$BUILD" run build
     unused "$TRY_PORT"
     env -C "$BUILD" node node_modules/next/dist/bin/next start -H 127.0.0.1 -p "$TRY_PORT" & tried=$!
-    trap 'kill $tried' EXIT
+    trap 'kill $tried; wait $tried || true' EXIT
     pages "$TRY_PORT" ;;
   service)
     # The database changes here and not in a step of its own: the service that runs now cannot save tests on the changed one.
@@ -76,7 +76,7 @@ case $2 in
     fi
     # First beside the one that runs, on a port of its own. What the environment says goes before the file.
     env -i PATH="$PATH" PORT="$TRY_SERVICE_PORT" node "--env-file=$SECRET" "$SERVICE/dist/index.js" & tried=$!
-    trap 'kill $tried' EXIT
+    trap 'kill $tried; wait $tried || true' EXIT
     newest "http://127.0.0.1:$TRY_SERVICE_PORT/graphql"
     lists "http://127.0.0.1:$TRY_SERVICE_PORT/graphql"
     pm2 delete ppl-service
@@ -87,6 +87,8 @@ case $2 in
     # Through the dashboard as well, whose pages are still the earlier ones.
     pages "$DASHBOARD_PORT" ;;
   swap)
+    # The new pages need the new service.
+    newest "http://127.0.0.1:$SERVICE_PORT/graphql"
     # Either one is left by a swap that stopped. Copying onto it would put a mixed build live.
     for left in "$BEFORE" "$DASHBOARD_REPO/.next.new"; do
       [[ ! -e $left ]] || { echo "$left exists already. See \"If a step stops half way\" on the page of the first go-live." >&2; exit 1; }

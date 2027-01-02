@@ -97,7 +97,7 @@ The copy of the database from before is `ppl_db-before-211284f5-1798892494.sql`,
 
 [The outline](2027-01-02-ppl-outline-go-live.md) is the go-live after this one, and uses `update.sh` as it is.
 
-Two changes to `update.sh` come after all three go-lives, each with its own check:
+Two changes to `update.sh` were made after all three go-lives, on 2027-01-02, and tried on the test copy:
 
-- `swap` first checks that the new service is running. Until then, run it only after `service` has ended without an error.
-- `service` directly after another `service` waits for the private port. Until then it can refuse for a moment, and passes when it is run again.
+- `swap` first checks that the new service is running. With the earlier service it refused, and the pages and the service stayed as they were.
+- `service` and `build` wait until their trial has ended, so the private port is free for the next step. `service` passed five times directly after each other, and it still fails when the new service gives a wrong answer.
