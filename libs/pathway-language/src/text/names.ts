@@ -59,7 +59,8 @@ export const isConditionName = (entry: NameEntry | undefined): boolean => entry 
 /** Whether the plan has other files, which may hold what this one lacks. Nothing reads them yet (P6.27). */
 export const inSeveralFiles = (tree: ProgramNode): boolean => tree.part !== undefined || tree.parts !== undefined;
 
-export function resolveNames(tree: ProgramNode): { readonly names: NameTable; readonly diagnostics: readonly PplDiagnostic[] } {
+/** `references` holds every reference of the tree, whether or not it names something, and each one once. */
+export function resolveNames(tree: ProgramNode): { readonly names: NameTable; readonly references: ReadonlySet<NameRef>; readonly diagnostics: readonly PplDiagnostic[] } {
   const names = new Map<string, NameEntry>();
   const diagnostics: PplDiagnostic[] = [];
   let rule: string | null = null;
@@ -88,6 +89,12 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
 
   // ---- References.
 
+  const references = new Set<NameRef>();
+  /** What a reference names in this file. Every reference is looked up here, and so recorded. */
+  const entryOf = (ref: NameRef): NameEntry | undefined => {
+    references.add(ref);
+    return ref.from ? undefined : names.get(ref.value);
+  };
   const shortNames = new Set(tree.includes?.map((include) => include.shortName.value));
   /** A name of a shared file, which is read and refused (P6.26). True when `ref` is one. */
   const shared = (ref: NameRef): boolean => {
@@ -100,8 +107,8 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
   };
   /** The entry a reference names when it is one of `kinds`; otherwise null, with the error reported. */
   const lookup = (ref: NameRef, kinds: readonly NameKind[], wanted: string): NameEntry | null => {
+    const entry = entryOf(ref);
     if (shared(ref)) return null;
-    const entry = names.get(ref.value);
     if (entry === undefined) {
       if (shortNames.has(ref.value)) {
         report('UNDEFINED_REFERENCE', ref.span, `"${ref.value}" is the short name of a shared file. To use something from that file, write its name after a dot, as in "${ref.value}"."Name".`);
@@ -128,7 +135,7 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
 
   /** A name that stands alone as a condition. */
   const conditionName = (ref: NameRef): void => {
-    const entry = ref.from ? undefined : names.get(ref.value);
+    const entry = entryOf(ref);
     if (entry === undefined || CONDITION_KINDS.includes(entry.kind)) return void (entry ?? lookup(ref, [], ''));
     const name = `"${ref.value}"`;
     if (entry.kind === 'evidence') report('TYPE_MISMATCH', ref.span, `${name} is evidence, not a condition. Write ${name}.value to read it.`);
@@ -141,13 +148,13 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
       case 'reference':
         return conditionName(node.name);
       case 'evidenceValue': {
+        const entry = entryOf(node.name);
         if (node.member.value !== 'value') {
           // R-LANG-14. The name is still looked up, so a misspelt name is reported as well.
           report('TYPE_MISMATCH', node.member.span, `Only .value may follow a name, and this is .${node.member.value}.`);
-          if (node.name.from || !names.has(node.name.value)) lookup(node.name, [], '');
+          if (entry === undefined) lookup(node.name, [], '');
           return;
         }
-        const entry = node.name.from ? undefined : names.get(node.name.value);
         if (entry === undefined) return void lookup(node.name, [], '');
         if (entry.kind !== 'evidence') report('TYPE_MISMATCH', node.name.span, `.value reads evidence, and "${node.name.value}" is ${WHAT[entry.kind]}. Name it without .value.`);
         return;
@@ -184,7 +191,7 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
       citations(stop.cites);
     }
     // What a `recommend` names must be a recommendation; `lowerRoutes` says so with the route's own code (P2.7a).
-    node.recommends.forEach((recommend) => (!recommend.name.from && names.has(recommend.name.value)) || lookup(recommend.name, [], ''));
+    node.recommends.forEach((recommend) => entryOf(recommend.name) ?? lookup(recommend.name, [], ''));
     node.children.forEach(routeNode);
   };
 
@@ -284,5 +291,5 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
     }
   }
 
-  return { names, diagnostics };
+  return { names, references, diagnostics };
 }
