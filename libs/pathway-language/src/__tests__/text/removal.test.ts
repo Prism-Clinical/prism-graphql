@@ -556,7 +556,7 @@ function cutAndCompare(text: string, parts: readonly PlanPart[], part: number): 
   const words = first.kind === 'header' ? text.slice(indexOf(text, first.span.start), indexOf(text, first.span.end)) : '';
   // Without comments, names and quoted text, in which these words would not count.
   const header = words.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, ' ');
-  const names = parts.flatMap(({ kind, name }) => (kind === 'header' || kind === 'expansion' ? [] : [name]));
+  const names = parts.flatMap(({ kind, name }) => (kind === 'header' || kind === 'expansion' || name === null ? [] : [name]));
   expect(certain).toBe(/\blibrary\b[^]*\bversion\b/.test(header) && !/\bparts\b/.test(header) && new Set(names).size === names.length);
   const stays = parts.map((_, i) => i).filter((i) => !gone.includes(i));
   const after = partsIn(without(text, parts, gone));
