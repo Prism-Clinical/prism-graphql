@@ -3,8 +3,6 @@
  *
  * The expected values are two tables written by hand from the card: what one entry is, and what two entries give.
  * Neither is worked out by a function that could share a mistake with the code.
- *
- * Two points the card leaves open are not decided here. Each is marked OPEN.
  */
 import { absent, malformed, present, type Field } from '../../index';
 import { checkAllergy, type AllergyCheck, type AllergyEntry, type EntryWas } from '../../select/allergy';
@@ -66,14 +64,8 @@ const CLINICAL: { readonly [word: string]: Field<string> } = {
 const VERIFICATION: { readonly [word: string]: Field<string> } = {
   unconfirmed: present('unconfirmed'), confirmed: present('confirmed'), refuted: present('refuted'), absent, malformed: bad,
 };
-/**
- * OPEN 1: the card calls an entry about another substance 'another', and an entry that is inactive or refuted
- * 'set-aside'. It does not say which word an entry gets that is both. The check is the same with either word.
- */
-const EITHER = 'another or set-aside';
-type Cell = EntryWas | typeof EITHER;
-const [s, c, a, o, M, I, e] = ['stops', 'clears', 'set-aside', 'another', 'Missing', 'Invalid', EITHER] as const;
-const ONE_ENTRY: { readonly [K in About]: { readonly [clinical: string]: readonly Cell[] } } = {
+const [s, c, a, o, M, I] = ['stops', 'clears', 'set-aside', 'another', 'Missing', 'Invalid'] as const;
+const ONE_ENTRY: { readonly [K in About]: { readonly [clinical: string]: readonly EntryWas[] } } = {
   //                      unconfirmed, confirmed, refuted, absent, malformed
   listed: {
     active: /*    */ [s, s, a, s, I],
@@ -90,11 +82,11 @@ const ONE_ENTRY: { readonly [K in About]: { readonly [clinical: string]: readonl
     malformed: /* */ [I, I, a, I, I],
   },
   another: {
-    active: /*    */ [o, o, e, o, o],
-    inactive: /*  */ [e, e, e, e, e],
-    resolved: /*  */ [e, e, e, e, e],
-    absent: /*    */ [o, o, e, o, o],
-    malformed: /* */ [o, o, e, o, o],
+    active: /*    */ [o, o, o, o, o],
+    inactive: /*  */ [o, o, o, o, o],
+    resolved: /*  */ [o, o, o, o, o],
+    absent: /*    */ [o, o, o, o, o],
+    malformed: /* */ [o, o, o, o, o],
   },
   unreadable: {
     active: /*    */ [I, I, a, I, I],
@@ -119,7 +111,7 @@ type Case = (typeof EVERY)[number];
 
 /** For the check, an entry that is set aside and one about another substance are the same: neither says anything. */
 type Weight = 'stops' | 'clears' | 'nothing' | 'Missing' | 'Invalid';
-const weight = ({ is }: Case): Weight => (is === 'set-aside' || is === 'another' || is === EITHER ? 'nothing' : is);
+const weight = ({ is }: Case): Weight => (is === 'set-aside' || is === 'another' ? 'nothing' : is);
 
 // One entry alone: [read complete, read incomplete].
 const ALONE: { readonly [K in Weight]: readonly [Verdict, Verdict] } = {
@@ -151,21 +143,11 @@ const PAIRS: { readonly [pair: string]: readonly [Verdict, Verdict] } = {
 const pairOf = (x: Case, y: Case): readonly [Verdict, Verdict] =>
   (PAIRS[`${weight(x)}+${weight(y)}`] ?? PAIRS[`${weight(y)}+${weight(x)}`])!;
 
-/**
- * OPEN 2: an entry that stops the drug, beside a "none known" that is in doubt because a status is missing. The
- * card says that one entry that stops the drug is enough, which gives "stopped", and that "none known" beside it
- * makes the check Conflicting. It does not say whether that holds for a "none known" that clears nothing.
- */
-const isOpen = (x: Case, y: Case): boolean =>
-  [[x, y], [y, x]].some(([p, q]) => p!.is === 'stops' && q!.about === 'none-known' && q!.is === 'Missing');
-
 describe('one entry, over every mix of substance and status', () => {
   it.each(EVERY.map((one) => [one.name, one] as const))('%s', (_name, one) => {
-    const allowed = one.is === EITHER ? ['another', 'set-aside'] : [one.is];
     [COMPLETE, INCOMPLETE].forEach((readComplete, i) => {
       const check = checkAllergy([one.entry], readComplete);
-      expect(check.entries).toHaveLength(1);
-      expect(allowed).toContain(check.entries[0]);
+      expect(check.entries).toEqual([one.is]);
       expect(verdict(check)).toEqual(says(ALONE[weight(one)][i]!));
     });
   });
@@ -181,7 +163,7 @@ describe('every pair of entries, in both orders, over every mix of substance and
   it('there are 10,000 of them', () => expect(pairs).toHaveLength(10_000));
 
   it('the check is the one in the table', () => {
-    expect(failing((x, y, r) => isOpen(x, y) || text(verdict(checkAllergy([x.entry, y.entry], r))) === text(says(pairOf(x, y)[r ? 0 : 1])))).toEqual([]);
+    expect(failing((x, y, r) => text(verdict(checkAllergy([x.entry, y.entry], r))) === text(says(pairOf(x, y)[r ? 0 : 1])))).toEqual([]);
   });
 
   it('the order never changes the check, and the entries change places with it', () => {
@@ -217,6 +199,8 @@ describe('three entries or more', () => {
     ['a conflict keeps the other causes when the read is complete', [listed, noneKnown, unreadable, noClinical], COMPLETE, ['Conflicting', 'Invalid', 'Missing']],
     ['one that stops, beside every kind of doubt', [listed, unreadable, noClinical, another], INCOMPLETE, 'stopped'],
     ['a refuted "none known" makes no conflict', [listed, refuted('none-known'), another], COMPLETE, 'stopped'],
+    ['a "none known" with no verification status makes no conflict', [listed, entry('none-known', present('active'), absent), another], COMPLETE, 'stopped'],
+    ['a "none known" with no clinical status makes no conflict', [listed, entry('none-known', absent), another], INCOMPLETE, 'stopped'],
     ['an unreadable "none known" makes no conflict', [listed, entry('none-known', present('active'), bad), another], COMPLETE, 'stopped'],
     ['each cause is named once', [unreadable, unreadable, noClinical, noClinical], COMPLETE, ['Invalid', 'Missing']],
     ['none known, beside entries that say nothing', [noneKnown, another, refuted('listed'), entry('unreadable', present('resolved'))], COMPLETE, 'clear'],
