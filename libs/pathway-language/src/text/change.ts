@@ -29,7 +29,7 @@ export type Changed = { readonly text: string } | { readonly refused: Refusal };
 /** `count`: how many parts stand now where `part` stood, beginning at the same index. */
 export type LineChanged = { readonly text: string; readonly count: number } | { readonly refused: Refusal };
 
-type Edit = TextRange & { readonly text: string };
+export type Edit = TextRange & { readonly text: string };
 /** The old index of each new part, or null for one that the change is about. */
 type Was = readonly (number | null)[];
 
@@ -84,12 +84,12 @@ export function applyEdits(sourceText: string, fileName: string, edits: readonly
   return refused === null ? { text } : { refused };
 }
 
-const refuse = (reason: Refusal['reason'], diagnostics: readonly PplDiagnostic[] = []): { readonly refused: Refusal } => ({
+export const refuse = (reason: Refusal['reason'], diagnostics: readonly PplDiagnostic[] = []): { readonly refused: Refusal } => ({
   refused: { reason, parts: [], comments: [], diagnostics },
 });
 
 /** White space as the language has it. `trim` would also take a no-break space, which the author is to be told of. */
-function withoutSpaceAround(typed: string): string {
+export function withoutSpaceAround(typed: string): string {
   const isSpace = (at: number): boolean => ' \t\r\n'.includes(typed.charAt(at));
   let [from, to] = [0, typed.length];
   while (from < to && isSpace(from)) from += 1;
@@ -97,13 +97,13 @@ function withoutSpaceAround(typed: string): string {
   return typed.slice(from, to);
 }
 
-function hasNoWord(typed: string, fileName: string): boolean {
+export function hasNoWord(typed: string, fileName: string): boolean {
   const cut = cutProgram(typed, fileName);
   // An open comment does more than nothing: it takes in what stands behind it.
   return !('refused' in cut) && cut.all.length === 0 && !cut.openComment;
 }
 
-function withEdits(sourceText: string, edits: readonly Edit[]): string {
+export function withEdits(sourceText: string, edits: readonly Edit[]): string {
   let at = 0;
   const pieces = edits.flatMap(({ from, to, text }) => {
     const kept = sourceText.slice(at, from);
