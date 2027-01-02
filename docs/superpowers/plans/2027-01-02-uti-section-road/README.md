@@ -4,9 +4,9 @@ This list merges the card lists of three reviews of 2027-01-02: [numbers](https:
 
 Each card has one behavior, about a page of text and at most five source files. Only the first five and a few later ones have their full text here, because the text of a later card depends on what the earlier ones turn out to be. Whoever plans the next cards writes them from the line in this list and the design it rests on.
 
-- **First version of the UTI section:** P6.36 to P6.59, P6.116, P6.123 to P6.125 and P6.127. It can offer a drug, and every result says that allergies were not checked. It can't be published.
+- **First version of the UTI section:** P6.36 to P6.59, P6.116, P6.123 to P6.125, P6.127 and P6.128. It can offer a drug, and every result says that allergies were not checked. It can't be published.
 - **Finished UTI section:** P6.60 to P6.64, and P6.123. It is finished only when the default allergy check works in it.
-- **Later:** P6.65 to P6.126, without P6.116 and P6.123 to P6.125. P6.127 isn't among them. None of these is needed for the section.
+- **Later:** P6.65 to P6.126, without P6.116 and P6.123 to P6.125. P6.127 and P6.128 aren't among them. None of these is needed for the section.
 
 "Safety none because" blocks publication from its own card (P6.54) on, until a clinician has confirmed it. So no step of this road makes a plan publishable without an allergy check.
 
@@ -36,9 +36,10 @@ Lanes: **N** numbers and dates, **M** medications, **A** allergy check, **U** th
 | [P6.42](P6.42.md) | A patient's records give the value of a reading, its cause or a gap. Also mends the kind `Measured` | 36, 37, 38, 124, 127 | new `reading/evaluate`; `s3/assertion-kind`, `bound`, `s6/gaps` | N |
 | [P6.125](P6.125.md) | Every record of a reading is accounted for, before the first run with one | 42 | `account` | N |
 | [P6.43](P6.43.md) | Readings and limits stand in the compiled program, and it is still refused. An author gets every error inside them | 41 | `text/lower-declarations`, `text/compile`, `compile/types`; a few lines in `compile/markers`, `matters`, `text/analyze`, `execute/execute`, `case/run` | N |
-| P6.44 | A plan with a reading and a limit runs | 42, 43, 125 | `execute/`, `text/not-available`, `need` | N |
-| P6.45 | The same in a preview, where other parts are still undecided | 44 | `execute/raw` | N |
-| P6.46 | The result shows the value, its date, its unit and the reason | 44 | `execute/`, `try/` | N |
+| [P6.44](P6.44.md) | A plan with a reading and a limit runs. A preview still refuses it | 43, 125 | `execute/raw`, `execute/execute`, `execute/types`; a few lines in `execute/from-records`, `need`, `case/run`, `text/compile` | N |
+| P6.128 | A provider's answer is worked into a plan that also has a reading. Today `reevaluateAssessmentTransition` takes no run date, so from P6.44 on it refuses such a plan. It gets the run date of the case, and hands it to both runs and to `queryNeed`, as `validateAssessmentResponse` does | 44 | `assessment`, `assessment-reevaluation`, `try/try-assess` | N |
+| P6.45 | The same in a preview, where other parts are still undecided. It takes `notYet` of P6.43 out, and the cause of an unknown reading stands beside an undecided item as that of evidence does | 44 | `execute/raw` | N |
+| P6.46 | The result shows the value, its date, its unit and the reason. In `try-ppl` the chain of a result names its readings and their records, and no longer says `evidence: none` | 44 | `execute/`, `try/` | N |
 | P6.47 | A recorded value grows by one day each day (`advances daily`) | 33, 44 | `reading/evaluate`, `text/lower-reading`, `compile/types` | N |
 | P6.48 | The result shows that sum: recorded value, days added, value today | 46, 47 | `execute/`, `try/` | N |
 | [P6.49](P6.49.md) | The parser reads a dose in parts, such as 500 mg of one drug and 125 mg of another | 39 | grammar, `text/tree`, `rules`, `names` | M, G |
@@ -51,7 +52,7 @@ Lanes: **N** numbers and dates, **M** medications, **A** allergy check, **U** th
 | P6.56 | **The first drug is offered**, and the result says that the plan does not check allergies for it, with the author's reason | 54, 55 | `recommendation`, `execute/raw`, `text/not-available`, `try/` | M |
 | P6.57 | A case states the expected drug, dose, route, frequency and duration | 53, 55 | grammar, `case/` | M, G |
 | P6.58 | A case states the value of a reading, and `38 weeks` in a case is read as a length of time | 44, 57 | grammar, `case/` | N, G |
-| **P6.59** | **The UTI treatment section, first version**, with made-up patients | 45, 47, 52, 56, 57, 58, 116 | a program and its cases only | U |
+| **P6.59** | **The UTI treatment section, first version**, with made-up patients | 45, 47, 52, 56, 57, 58, 116, 128 | a program and its cases only | U |
 | [P6.116](P6.116.md) | A "no" about one code is not a "no" about the whole list. Today "no kidney infection" makes "any urinary infection" a no, which can hide a real infection. By default the fact is now not known, under policy version '1'. Agreed by the coordinator on 2027-01-02 | the disagreement follow-up (e9f16d1d) | `s6/base`, `account`, `select/reasons` | U |
 
 The section writes `policy 'explicit-assertion' version '1'` on every item, because version '0' keeps the old "no". It doesn't need P6.117 and P6.118, but is better with them: after P6.116 a plain "no" about a list of several codes comes from the provider's answer to a question about that list. Without P6.118, its made-up patients deny each code.
