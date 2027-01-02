@@ -210,3 +210,23 @@ describe('an interval with both ends at one value, or with no value, is not refu
     'in Interval(266 days, 267 days)', // No whole day lies between them.
   ])('%s: no value meets it', (text) => expect(metBy(text)).toEqual([]));
 });
+
+// Card P6.41: the two reasons to throw, which P6.32 left without a test.
+describe('a limit that no correct program holds throws', () => {
+  const quantity = (value: string): QuantityNode => ({ ...(parse('>= 7 days').value as QuantityNode), value });
+  const interval = (low: string, high: string): IntervalNode => ({ ...(parse('in Interval[7 days, 8 days]').value as IntervalNode), low: quantity(low), high: quantity(high) });
+  // The ceiling is 20 digits before the point and 8 after it.
+  const PAST = ['1.123456789', '123456789012345678901'];
+
+  it.each(PAST)('a number past the ceiling: %s', (value) => {
+    expect(() => limitInSteps({ operator: '>=', value: quantity(value) }, DAYS)).toThrow('not an exact number');
+    expect(() => limitInSteps({ operator: 'in', value: interval(value, '8') }, DAYS)).toThrow('not an exact number');
+    expect(() => limitInSteps({ operator: 'in', value: interval('7', value) }, DAYS)).toThrow('not an exact number');
+  });
+  it("an operator that does not go with its value: 'in' with one quantity, and a comparison with an interval", () => {
+    expect(() => limitInSteps({ operator: 'in', value: quantity('7') }, DAYS)).toThrow('does not go with');
+    for (const operator of ['<', '<=', '>', '>='] as const) {
+      expect(() => limitInSteps({ operator, value: interval('7', '8') }, DAYS)).toThrow('does not go with');
+    }
+  });
+});
