@@ -14,7 +14,7 @@ export interface Removal {
   readonly parts: readonly number[];
   /** Other parts that name one of them, by place. Empty, and `certain`: it can be removed. */
   readonly usedBy: readonly number[];
-  /** False while any part of the plan has a mistake, because a use can be hidden then. */
+  /** False while a use can be hidden: a part has a mistake, the plan has other files, or two parts have one name. */
   readonly certain: boolean;
 }
 /** Null for the header, and for an index that is not there. */
@@ -28,7 +28,10 @@ export function removalOf(parts: readonly PlanPart[], part: number): Removal | n
 - For every other part, only the part itself goes. An `evidence` that is chosen by itself is used by its `define`, and so is not free.
 - A code system and a source stay, also when nothing uses them any more. An author may have them for the next fact.
 - `usedBy` is asked of `usesOf`, for all parts that go. It never holds one of them.
-- `certain` looks at the `diagnostics` of every part.
+- `certain` is true only when all three hold (the last two were found in the review of B1.1 to B1.6 together):
+  - no part has a mistake in its `diagnostics`;
+  - the plan is in one file: its first part is a header that has a `version` clause and no `parts` clause. Otherwise another file of the plan can use the part, or there is no header to tell it by. A part file has no `version`;
+  - no two parts have one name, leaving out the header and expansions. `usesOf` gives every use to the first of them, so the other looks unused.
 - The page refuses while `usedBy` is not empty. While `certain` is false it says that it can't be told, and the author may still go on.
 
 **Examples the tests must hold**
@@ -45,6 +48,9 @@ export function removalOf(parts: readonly PlanPart[], part: number): Removal | n
 | A fact whose codes are open | The open item goes along, unless another fact is open for the same reason |
 | A citation that a rule cites | Itself, used by the rule |
 | A clause is missing in some other part | `certain` is false |
+| The header has `parts "More"`; the text is a part file, `part "More" of A`; it has no header | `certain` is false |
+| `valueset "VS"`, an evidence "VS" on it, and `define "D": "VS".value` | `certain` is false, for each of them |
+| A header with `include`, a broken header's name or an expansion's name equal to a part's | The name alone does not make `certain` false |
 | For every fact of every `.ppl` file in `src/`, and of the plans above, with nothing in `usedBy` | Removing these parts gives no new name that means nothing |
 
 **Planted mistake.** Look at the code list without looking at the evidence. The row with `not` must fail.
