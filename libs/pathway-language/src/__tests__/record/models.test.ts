@@ -225,7 +225,15 @@ describe('the guard', () => {
     const words = new RegExp(['\\bfh' + 'ir\\b', 'resource' + 'Type', 'value' + 'Quantity'].join('|'), 'i');
     const files = (readdirSync(SRC, { recursive: true }) as string[]).filter((file) => /\.(ts|g4)$/.test(file) && !file.startsWith('__tests__') && !file.includes('generated'));
     expect(files.length).toBeGreaterThan(50);
-    expect(files.filter((file) => words.test(readFileSync(join(SRC, file), 'utf8')))).toEqual([]);
+    // The address of a code system is data, which a plan writes too, and the list of common ones holds three with
+    // this word (card B1.5). So exactly such quoted addresses are taken out of that one file first. The guard is
+    // there so that the engine never depends on the layout of Epic's records.
+    const address = /'http:\/\/hl7\.org\/fhir\/sid\/[a-z0-9-]+'/g;
+    const textOf = (file: string) => {
+      const text = readFileSync(join(SRC, file), 'utf8');
+      return file === join('text', 'choices.ts') ? text.replace(address, '') : text;
+    };
+    expect(files.filter((file) => words.test(textOf(file)))).toEqual([]);
   });
   it('the fields of a type are the common ones and then its own', () => {
     expect(modelFields(RECORD_MODELS[3]!)).toEqual(['key', 'revision', 'recordType', 'subject', 'supersedes', 'episode', 'encounter', 'concept', 'author', 'provenance', 'assertionKind', 'clinicalStatus', 'verificationStatus', 'resolved']);

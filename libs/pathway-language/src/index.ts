@@ -221,6 +221,7 @@ export { compileText, compileTextPreview } from './text/compile';
 export type { TextCompileOptions, TextCompileResult, TextPreviewResult } from './text/compile';
 export { publicationBlockers } from './publication';
 export { partsOf, type PlanComment, type PlanPart } from './text/parts';
+export { CODE_SYSTEMS, SETTING_CHOICES, type SettingChoice } from './text/choices';
 export type { PplCode, PplDiagnostic } from './text/diagnostic';
 export type { Position, Span } from './text/span';
 export type {
