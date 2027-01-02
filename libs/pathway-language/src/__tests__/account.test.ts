@@ -225,7 +225,7 @@ describe('what the result leaves out (card P6.2a)', () => {
       { id: 'rej-now', appliesTo: { snapshot: s.id }, reason: 'UnparseableItem', sources: ['s-elsewhere'] },
       { id: 'rej-then', appliesTo: { snapshot: 'snap-0' }, reason: 'UnparseableItem', sources: ['s-elsewhere'] },
     ];
-    const input = (rejectedItems: J[]) => ({ ...CTX, revisions: [SUPPORTING] as JsonValue[], retractions: [], snapshot: { ...s, rejectedItems } as never });
+    const input = (rejectedItems: J[]) => ({ ...CTX, revisions: [SUPPORTING] as Held[], retractions: [], snapshot: { ...s, rejectedItems } as never });
     const result = experimentalExecuteFromRawRecords(PKG, input(items));
     expect(result.rejectedItems).toEqual([
       { id: 'rej-now', reason: 'UnparseableItem', current: true },
