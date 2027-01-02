@@ -13,7 +13,7 @@
 
 Neither file has a copyright or licence notice of its own, and the source has no `NOTICE` file at that commit. The header of `cql.g4` says CQL version 1.5.
 
-The grammar has 89 rules: 34 copied, 10 copied and changed, and 45 added. The tests check these lists against `Ppl.g4`.
+The grammar has 101 rules: 34 copied, 10 copied and changed, and 57 added. The tests check these lists against `Ppl.g4`.
 
 ## Copied from CQL
 
@@ -115,6 +115,8 @@ All from `cql.g4`.
 | `findingClause` |
 | `recommendationDeclaration` |
 | `recommendationClause` |
+| `medicationClause` |
+| `doseAmount` |
 | `conditionList` |
 | `rejectedSymbol` |
 | `selectionClause` |
@@ -178,7 +180,9 @@ The grammar started as the trial grammar, `libs/pathway-language/trial/Ppl.g4` a
 | `caseStatement` | P3.3: new, for case files. P3.4: also `none` after a word |
 | `caseTuple` | P3.3: new, for case files |
 | `caseValue` | P3.3: new, for case files. P3.16a: a `-` may stand before a quantity; `quantity` itself stays as in CQL |
-| `recommendationClause` | P1.8: gains `direction`, `strength`, `overrides`, `indicated by routes`, `safety none` and `review clinician with patient`. It makes `direction`, `for`, `against`, `strength`, `routes`, `overrides` and `patient` words of the language |
+| `recommendationClause` | P1.8: gains `direction`, `strength`, `overrides`, `indicated by routes`, `safety none` and `review clinician with patient`. It makes `direction`, `for`, `against`, `strength`, `routes`, `overrides` and `patient` words of the language. P6.35: `action` also takes `medication`, a name and `medicationClause` |
+| `medicationClause` | P6.35: new. `dose`, `route` and `note` of `action medication`. With the change in `recommendationClause` it makes `medication`, `dose`, `route` and `note` words of the language |
+| `doseAmount` | P6.35: new. One `quantity`, or `Interval[low, high]` with both ends and square brackets only |
 | `rootDeclaration` | P1.8a: new. `root "Name" when <condition> { … }` (care-plan shape design, section 6). A root, step, option, choice and group take `rationale` and `cites` before the opening brace (owner, 2026-12-30) |
 | `rootGroup` | P1.8a: new. `group "Label" { … }` around roots at the top level |
 | `nodeItem` | P1.8a: new. `step`, `choice … one of`, `group`, `stop when` and `recommend` inside a node |

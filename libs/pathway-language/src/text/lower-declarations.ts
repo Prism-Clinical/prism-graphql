@@ -200,6 +200,8 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
   };
 
   const recommendation = (node: RecommendationNode): Declaration<'Recommendation'> | null => {
+    const action = node.action !== null && 'text' in node.action ? node.action : null;
+    if (node.action !== null && action === null) unavailable('medication', node.action.kind.span);
     if (node.direction?.value === 'against') unavailable('direction against', node.direction.span);
     if (node.strength?.words) unavailable('quoted strength', node.strength.span);
     if (node.review?.withPatient) unavailable('clinician with patient', node.review.span);
@@ -222,7 +224,7 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
         report('NOT_AVAILABLE_YET', node.safety.span, `Only the safety statement '${id}' version '${version}' is available so far. It says that no checks are declared; it is not clinical clearance.`);
       }
     }
-    if (failed || node.action === null || indication === null || prerequisites === null || exclusions === null || safety === null || node.review === null || node.direction === null || node.strength === null) {
+    if (failed || action === null || indication === null || prerequisites === null || exclusions === null || safety === null || node.review === null || node.direction === null || node.strength === null) {
       return null;
     }
     // A recommendation has one citation list; its action carries the same one (R-LANG-9).
@@ -230,7 +232,7 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
     return {
       kind: 'Recommendation',
       id: node.name.value,
-      action: { kind: 'Education', text: node.action.text.value, cites: cited },
+      action: { kind: 'Education', text: action.text.value, cites: cited },
       indication,
       prerequisites,
       exclusions,

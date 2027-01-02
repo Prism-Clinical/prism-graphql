@@ -198,7 +198,7 @@ function readPiece(tokens: readonly Token[], header: boolean, following: Token |
   if (written === 'allergy' && offending === tokens[0]) {
     return { at, end, message: "'allergy' is not available yet. It comes with medication actions, which are not built.", code: 'NOT_AVAILABLE_YET' };
   }
-  const kind = written === 'lab' && next === 'test' ? 'lab test' : ['medication', 'imaging', 'procedure'].includes(written) ? written : null;
+  const kind = written === 'lab' && next === 'test' ? 'lab test' : ['imaging', 'procedure'].includes(written) ? written : null;
   if (kind !== null && previous?.text === 'action') {
     const last = kind === 'lab test' ? all[index + 1]! : offending;
     return { at, end: endOf(last), message: `The action kind '${kind}' is not available yet. The only action kind today is 'education'.`, code: 'NOT_AVAILABLE_YET' };

@@ -387,7 +387,7 @@ recommendationDeclaration
 // [PPL] Direction, strength, overrides and the second reviewer are from the language improvements design,
 // sections 3 and 4; 'indicated by routes' is from the care-plan shape design.
 recommendationClause
-    : 'action' 'education' STRING                                                   #recommendationAction
+    : 'action' ('education' STRING | 'medication' STRING medicationClause*)          #recommendationAction
     | 'direction' ('for' | 'against')                                               #recommendationDirection
     | 'strength' (STRING | 'none')                                                  #recommendationStrength
     | 'indicated' 'when' expression                                                 #recommendationIndicated
@@ -397,6 +397,19 @@ recommendationClause
     | 'overrides' reference (',' reference)*                                        #recommendationOverrides
     | 'safety' (STRING 'version' versionSpecifier | undecidedReference | 'none')    #recommendationSafety
     | 'review' 'clinician' ('with' 'patient')?                                      #recommendationReview
+    ;
+
+// [PPL] A route and a unit are any words the author writes (clinical vocabulary design 7.2, as card P6.35 changes it).
+medicationClause
+    : 'dose' doseAmount     #medicationDose
+    | 'route' STRING        #medicationRoute
+    | 'note' STRING         #medicationNote
+    ;
+
+// [PPL] Both ends of a dose range belong to it, so a round bracket is an error here.
+doseAmount
+    : quantity
+    | 'Interval' '[' quantity ',' quantity ']'
     ;
 
 // [PPL] 'list' marks a whole undecided list, so the parser never needs the declared type (R-UND-7).

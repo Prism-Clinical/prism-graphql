@@ -227,6 +227,7 @@ describe('P2.6 forms that are read but not available yet: one refusal test for e
     'quoted strength': REC({ strength: "strength 'Strong'" }),
     'clinician with patient': REC({ review: 'review clinician with patient' }),
     'safety none': REC({ safety: 'safety none' }),
+    medication: REC({ action: "action medication 'X' dose 5 'mg' route 'oral' note 'N'" }),
     reading: `reading "Rd": "E" at "Ev"\n`,
     event: EVENT,
     known: `known "K": "E" false when missing\n`,
