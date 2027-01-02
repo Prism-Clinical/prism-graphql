@@ -227,6 +227,15 @@ export class Store {
     return rows;
   }
 
+  /**
+   * The newest submission of a library that has or had tests, or null. One whose tests somebody removed hides those
+   * before it: an older one would bring back what was taken out.
+   */
+  async newestWithTests(library: string): Promise<Submission | null> {
+    const { rows } = await this.pool.query<{ id: string }>('SELECT id FROM submission s WHERE library = $1 AND EXISTS (SELECT 1 FROM test WHERE submission_id = s.id) ORDER BY created_at DESC, number DESC LIMIT 1', [library]);
+    return rows[0] ? this.get(rows[0].id) : null;
+  }
+
   async get(id: string, from: Pool | PoolClient = this.pool): Promise<Submission | null> {
     if (!UUID.test(id)) return null;
     const { rows } = await from.query<SubmissionSummary>(`SELECT ${SUMMARY} FROM submission WHERE id = $1`, [id]);

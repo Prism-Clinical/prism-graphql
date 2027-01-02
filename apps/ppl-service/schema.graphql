@@ -30,7 +30,7 @@ type Query {
 }
 
 type Mutation {
-  "Checks the files again and keeps them, unless the check finds an error. With takeTests it takes the test patients of the newest submission of the plan along, as takeTests does."
+  "Checks the files again and keeps them, unless the check finds an error. With takeTests it takes the test patients of the newest submission of the plan that has any along, as takeTests does."
   submit(files: [FileInput!]!, authorName: String!, takeTests: Boolean!): SubmitResult!
   "The same, and keeps them, unless one cannot be read or they take more than 5 seconds."
   addTests(id: ID!, files: [FileInput!]!, authorName: String!): AddTestsResult!
