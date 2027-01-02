@@ -41,7 +41,7 @@ Lanes: **N** numbers and dates, **M** medications, **A** allergy check, **U** th
 | P6.48 | The result shows that sum: recorded value, days added, value today | 46, 47 | `execute/`, `try/` | N |
 | P6.49 | The parser reads a dose in parts, such as 500 mg of one drug and 125 mg of another | 39 | grammar, `text/tree`, `rules`, `names` | M, G |
 | P6.50 | Dose, frequency or duration may be `undecided` | 49 | grammar, `text/tree`, `rules`, `names` | M, G |
-| P6.51 | A medication stands in the compiled program and its identity with every field, and is still refused | 43, 49, 50 | `text/lower-declarations`, `compile/types`, `identity` | M |
+| P6.51 | A medication stands in the compiled program and its identity with every field, and is still refused | 43, 49, 50 | `text/lower-declarations`, `compile/types`, `identity`, `text/analyze` | M |
 | P6.52 | "Same action" compares every field of a medication | 49 | `text/lower-routes` | M |
 | P6.53 | The parser reads `safety none because '<reason>'`, and case files keep their word `because` | 50 | grammar, `text/tree`, `rules`, `build-tree` | A, G |
 | P6.54 | It compiles and blocks publication. A program with a medication is still refused | 51, 53 | `text/lower-declarations`, `compile/types`, `publication` | A |
@@ -67,6 +67,8 @@ P6.46 and P6.48 make results easier to read. The section can be written without 
 - **P6.47 also settles what `advancedTo` leaves open.** The order is: `recordSteps` first, so a negative recorded value is already `Invalid`; then the growing of each record; then `chosenValue`, because `agreed` compares the values after growing (R-READ-4). `chosenValue` refuses a record from later on the run date, which `advancedTo` counts. All four reasons of `advancedTo` become `Invalid` (R-ADV-2), and the result keeps the reason. It adds the test that P6.33 lacks: a record before the run date whose UTC hour is 13 or later.
 
 - **P6.51 and P6.52 compare a dose by its exact number.** `50` and `50.0` are the same dose, in the identity of the program and in the search for the same action, as the places of a measured value are in no identity. The unit is compared character for character. The result shows the dose as the author wrote it (P6.55). Test: `50 'mg'` and `50.0 'mg'` have one identity, `50 'mg'` and `50 'g'` two, and two recommendations that differ only in `50` and `50.0` are the same action.
+- **P6.49 puts a dose in parts in the `dose` clause,** and not in the grammar rule `doseAmount`. Since P6.39 `duration` uses that rule too, so a duration in parts would otherwise be read. Test: `duration 5 days, 2 days` is refused.
+- **P6.51 counts a value set named in a medication as used.** The warnings in `text/analyze.ts` skip everything under `action` (`NOT_NAMES`), so a value set that only `drug in` names gets "is not used". P6.51 lets them see the names in a medication, those of a dose in parts included, and still not its texts: a note or a drug name that spells the name of a declaration is not a use. Test both. The warnings are not connected until P6.8, so nothing shows this today.
 - **Every card that adds a word to the language, from P6.49 on,** also adds it to `NEW_WORDS` in `text/parse.ts`, with a test that an old name such as `not note` is answered with "put it in quotes". P6.114 does it for the words of P6.35 and P6.39.
 
 For every example writer: when a comparison of two `bigint` values fails and Jest runs several workers, the name of the failing test isn't shown. Compare them as text, or run that file with `-i`.
