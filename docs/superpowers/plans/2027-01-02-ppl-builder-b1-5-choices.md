@@ -50,6 +50,7 @@ export const CODE_SYSTEMS: readonly { readonly name: string; readonly address: s
 **Build**
 
 - Take every name, version, kind and value from the constant that the compiler uses. Write out only the words of the grammar.
+- A clause that holds a list (`admit`, `sources`, `settles`) gives one item of it as `text`, such as `encounter any` or `missing`. Every other clause gives the whole clause, such as `use agreed`.
 - The list has no default and no advice. What a new fact starts with belongs to the form.
 - What an author words freely is not a choice: another source, a quoted strength, conditions, an open question. A comment says so.
 - Clauses that do not work at all yet, such as `current within`, are not choices. B1.6 counts them.
