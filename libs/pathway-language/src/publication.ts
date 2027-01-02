@@ -3,8 +3,8 @@ import type { TextCompileResult, TextPreviewResult } from './text/compile';
 
 /**
  * EXPERIMENTAL, NONCLINICAL. What blocks the publication of a text program (card P6.16; R-UND-2, R-FIX-7): every
- * error, every undecided item, every citation that was not checked and every file that may be a part
- * of the plan and was not used, in one list in the order of R-FILE-7. An empty list
+ * error, every undecided item, every citation that was not checked, every file that may be a part
+ * of the plan and was not used, and every part with nothing in it, in one list in the order of R-FILE-7. An empty list
  * says only that nothing on this list was found. It says nothing of whether the program is clinically right.
  *
  * The list is read from the compile result alone. A citation is checked only when the compiler was given the
@@ -12,7 +12,7 @@ import type { TextCompileResult, TextPreviewResult } from './text/compile';
  * checked. Without `documents` the result does not say, and neither does this list.
  */
 export function publicationBlockers(result: TextCompileResult | TextPreviewResult): readonly PplDiagnostic[] {
-  const blocking = result.diagnostics.filter((d) => d.severity === 'error' || d.code === 'CITATION_NOT_CHECKED' || d.code === 'FILE_NOT_USED');
+  const blocking = result.diagnostics.filter((d) => d.severity === 'error' || d.code === 'CITATION_NOT_CHECKED' || d.code === 'FILE_NOT_USED' || d.code === 'PART_EMPTY');
   // A normal compilation reports each undecided item as an error. A preview accepts them, so they are read from its package.
   const reported = new Set(blocking.filter((d) => d.code === 'UNDECIDED_ITEM').map((d) => d.rule));
   const undecided: PplDiagnostic[] =

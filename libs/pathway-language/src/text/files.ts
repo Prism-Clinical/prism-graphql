@@ -1,7 +1,7 @@
 import { quote } from '../quote';
 import { compareCodePoints } from '../s1/resolve';
 import { inOrder, lineOf, type PplCode, type PplDiagnostic } from './diagnostic';
-import { parseProgram, readHeader, type FileHeader } from './parse';
+import { holdsPlanStatement, parseProgram, readHeader, type FileHeader } from './parse';
 import type { Position, Span } from './span';
 import type { IncludeNode, ProgramNode, TextNode } from './tree';
 
@@ -80,7 +80,8 @@ export function readPlan(text: string, name: string, supplied: readonly SourceFi
     }
     if (header.part === null) {
       // A plan or a shared file. It is used only if the plan includes it, so a caller may supply a whole folder
-      // (R-FILE-16). One that has this plan's own name may be a part whose first lines are wrong, so it is named.
+      // (R-FILE-16). One that has this plan's own name may be a part whose first lines are wrong, so it is named. So
+      // are some of the others, below, when the includes are known.
       if (header.library.value !== library) libraries.push({ file, header });
       else if (file.text !== text) notUsed(file, header, `This is another file of the library ${library}, and nothing in it was used. If it is a part of this plan, begin it with part "…" of ${library}, and list it in the main file.`);
       continue;
@@ -152,6 +153,23 @@ export function readPlan(text: string, name: string, supplied: readonly SourceFi
     }
   }
 
+  // ---- What was left out, and may be a piece of this plan that begins with the wrong line. Its exclusions would be lost.
+
+  for (const { file, header } of libraries) {
+    // Without the main file's name and its includes there is nothing to compare with.
+    if (main.tree === null || library === null) break;
+    const name = header.library.value;
+    const include = included.find((one) => one.include.library.value === name && one.version === header.version);
+    // Of a version that the plan uses, other texts are reported above.
+    if (include !== undefined) continue;
+    const fix = `If it is a part of this plan, begin it with part "…" of ${library}, and list it in the main file. If not, do not supply it.`;
+    if (holdsPlanStatement(file.text)) {
+      notUsed(file, header, `The file of the library ${name} holds what only a plan can have, such as a recommendation, a root or an applicability, and this plan is ${library}, so nothing in it was used. ${fix}`);
+    } else if (name.toLowerCase().startsWith(library.toLowerCase()) && !earlierIncludes.some((one) => one.library.value === name)) {
+      notUsed(file, header, `The library ${name} begins with the name of this plan, ${library}, and the plan does not include it, so nothing in it was used. ${fix}`);
+    }
+  }
+
   // ---- The limits of a whole plan (R-FILE-8). Those of one file are the parser's.
 
   const all: readonly SourceFile[] = [{ name, text }, ...parts.values(), ...included.map(({ file }) => file), ...others];
@@ -190,6 +208,15 @@ export function readPlan(text: string, name: string, supplied: readonly SourceFi
     // A file that cannot be read may be the part that is missing.
     if (!unreadable) for (const of of listed) if (take(of) === undefined) report('PART_NOT_SUPPLIED', of.span, `The part "${of.value}" was not supplied. Nothing can be said of the plan without it, because it may hold an exclusion. Supply its file as well.`);
     for (const file of unlisted) report('PART_NOT_LISTED', file.part.span, `"${file.part.value}" is a part of this plan, and ${quote(name, "'")} does not list it. Add it there, after 'parts', or do not supply this file.`, main.tree.parts?.span);
+  }
+
+  // ---- A part with nothing in it may be a file that was cut off.
+
+  for (const { file, tree } of read) {
+    if (inPlan.includes(file as Part) && tree?.part !== undefined && tree.statements.length === 0) {
+      const { part } = tree;
+      diagnostics.push({ code: 'PART_EMPTY', severity: 'warning', span: part.span, rule: null, message: `The file of the part "${part.name.value}" has nothing after its first lines, so it adds nothing to the plan. If the file was cut off, supply all of it. If not, take the part out of 'parts'.` });
+    }
   }
 
   // ---- One definitions section in the whole plan (R-FILE-4, R-LANG-18).

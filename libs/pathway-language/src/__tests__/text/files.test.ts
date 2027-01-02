@@ -67,7 +67,8 @@ describe('a split plan is the plan in one file (R-FILE-3)', () => {
   /** Everything a result says, without where it says it. Diagnostics are compared as a set: another split lists them in another order. */
   const meaning = (result: ReturnType<typeof both>[number]) => ({
     outcome: result.outcome,
-    diagnostics: result.diagnostics.map((d) => `${d.code} ${d.severity} [${d.rule}]`).sort(),
+    // A way of splitting may leave a part with nothing in it, which has a warning of its own.
+    diagnostics: result.diagnostics.filter((d) => d.code !== 'PART_EMPTY').map((d) => `${d.code} ${d.severity} [${d.rule}]`).sort(),
     package: 'package' in result ? withoutPositions(result.package) : null,
     digests:
       'package' in result

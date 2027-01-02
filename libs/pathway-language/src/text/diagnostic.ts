@@ -9,6 +9,7 @@ export type PplCode =
   | 'PART_NOT_LISTED'
   | 'FILE_CONFLICT'
   | 'FILE_NOT_USED'
+  | 'PART_EMPTY'
   | 'SHARED_FILE_NOT_SUPPLIED'
   | 'NOT_SHAREABLE'
   | 'INCLUDE_NOT_USED'

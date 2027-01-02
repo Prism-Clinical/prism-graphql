@@ -140,6 +140,58 @@ describe('a file that was supplied and not used is named, and blocks publication
     expect(at(show(result.diagnostics))).toEqual([`FILE_NOT_USED ${place}`]);
     expect(publicationBlockers(result)).toEqual(result.diagnostics);
   });
+
+  const other = (name: string, rest: string) => compile(text, file('f', `ppl 2\nlibrary ${name} version '1'\n${rest}`));
+  it.each([
+    ['a recommendation', recommendation('R', { indicated: 'indicated when "A"' })],
+    ['a root, which may hold a stop', 'root "S" when "A" { stop when "B" recommend "R" }\n'],
+    ['a group', 'group "G" { }\n'],
+    ['an applicability, which narrows the plan', 'applicability "Not on dialysis": not "Dialysis"\n'],
+    ['a recommendation in a file with syntax errors', 'define and and\nrecommendation "R"\n'],
+    ['a recommendation after a quote that is not closed', `define "D": 'x\nrecommendation "R" action education 'y'\n`],
+    ['a recommendation between two quotes that pair up', `define "D": 'x\nrecommendation "R"\n// the patient's note\n`],
+    ['a recommendation in a file that is too large', `${'// filler\n'.repeat(14_000)}recommendation "R"\n`],
+  ])('another library that holds %s', (_what, rest) => {
+    const result = other('Knee', rest);
+    expect(result.outcome).toBe('Compiled');
+    expect(show(result.diagnostics)).toEqual([expect.stringMatching(/^FILE_NOT_USED f:2:9 \[null\] The file of the library Knee holds what only a plan can have, such as a recommendation, a root or an applicability, and this plan is UTI/)]);
+    expect(publicationBlockers(result)).toEqual(result.diagnostics);
+  });
+
+  it("another library whose name begins with the plan's", () => {
+    for (const name of ['UTI.exclusions', 'uti.exclusions', '"UTI exclusions"', 'UTI2']) {
+      const result = other(name, 'define "D": true\n');
+      expect(show(result.diagnostics)).toEqual([expect.stringMatching(/^FILE_NOT_USED f:2:9 \[null\] The library UTI.* begins with the name of this plan, UTI, and the plan does not include it/i)]);
+      expect(publicationBlockers(result)).toEqual(result.diagnostics);
+    }
+  });
+
+  it('a shared file is not named for what it mentions, nor is another version of a library that the plan includes', () => {
+    // The words in quotes, in a comment and as part of another word.
+    expect(other('Shared.UTI', `// recommendation "R"\ndefine "root": "group" and "recommendation"\n  rationale 'a recommendation'\nevidence "subgroup"\n`).diagnostics).toEqual([]);
+    expect(compile(text, file('f', `\uFEFF${shared(`define "A": true\n  rationale 'age group'\n`)}`)).diagnostics).toEqual([]);
+    const files = ['3', '4'].map((version) => file(version, shared('define "A": true\n', version, 'UTI.shared')));
+    const included = compile(text.replace(SCOPE, `include UTI.shared version '3'\napplicability "In scope": shared."A"\n`), ...files);
+    expect(included).toMatchObject({ outcome: 'Compiled', diagnostics: [] });
+    // Unless that version holds a recommendation.
+    const wrong = compile(text.replace(SCOPE, `include UTI.shared version '3'\napplicability "In scope": shared."A"\n`), files[0]!, file('4', `${files[1]!.text}recommendation "R"\n`));
+    expect(at(show(wrong.diagnostics))).toEqual(['FILE_NOT_USED 4:2:9']);
+  });
+
+  it('when the name of the plan cannot be read, that is the only message', () => {
+    expect(at(show(compile(`ppl 2\nlibrary "U\\qI" version '1'\n${SCOPE}`, file('f', shared('recommendation "R"\n', '1', 'nullable'))).diagnostics))).toEqual(['SYNTAX_ERROR main.ppl:2:11']);
+  });
+
+  it('a listed part with nothing in it', () => {
+    const parts = text.replace(SCOPE, `parts "Advice"\n${SCOPE}`);
+    for (const rest of ['', '// Cut off here\n']) {
+      const result = compile(parts, file('f', `ppl 2\npart "Advice" of UTI\n${rest}`));
+      expect(result.outcome).toBe('Compiled');
+      expect(at(show(result.diagnostics))).toEqual(['PART_EMPTY f:2:1']);
+      expect(publicationBlockers(result)).toEqual(result.diagnostics);
+    }
+    expect(compile(parts, file('f', 'ppl 2\npart "Advice" of UTI\ndefine "D": true\n')).diagnostics).toEqual([]);
+  });
 });
 
 describe('only what the plan names takes part (R-FILE-14)', () => {

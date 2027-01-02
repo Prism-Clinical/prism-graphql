@@ -326,6 +326,23 @@ export function readHeader(sourceText: string, fileName: string): FileHeader | n
   return sound && !('at' in header && !header.atEnd) ? { library: { span: { ...library[0]!.span, end: library.at(-1)!.span.end }, value: library.map(({ value }) => value).join('.') }, version, part } : null;
 }
 
+/** Words that begin what only a plan may have and what can narrow it. Any other use of them is in quotes. */
+const PLAN_WORDS: readonly string[] = ['recommendation', 'root', 'group', 'applicability'];
+const ANY_PLAN_WORD = new RegExp(`\\b(${PLAN_WORDS.join('|')})\\b`, 'u');
+
+/**
+ * Whether a file holds a recommendation, a route to one or an applicability, which only a plan may have. An exclusion
+ * stands in one of these. The file is not parsed, and it may be wrong in any way: when its quotes cannot be trusted, or
+ * it is too large to be read, each of the words counts wherever it stands.
+ */
+export function holdsPlanStatement(sourceText: string): boolean {
+  if (!ANY_PLAN_WORD.test(sourceText)) return false;
+  const scan = scanSource(sourceText, '');
+  if (scan.diagnostics.length > 0 || scan.unclosed.length > 0) return true;
+  const { tokens, badCharacters } = readTokens(sourceText, []);
+  return badCharacters.length > 0 || tokens.some((token) => PLAN_WORDS.includes(token.text!));
+}
+
 const MAX_DIAGNOSTICS = 100;
 
 /**

@@ -52,7 +52,7 @@ Names are in double quotes and text values in single quotes. `evidence` says whi
 
 **Definitions shared by several plans.** A shared file is an ordinary library: `library Obstetrics version '3'`, and then definitions. A plan names it after its own `library` lines, `include Obstetrics version '3' called OB`, and uses what it defines as `OB."At term"`. Without `called`, the short name is the last part of the library's name. The version must match exactly, and there is no "latest". A shared file may hold code systems, value sets, expansions, citations, evidence, conditions (`define`), periods, readings, events and `known` rules. Everything else belongs to one plan and is refused there, never skipped; `src/text/shareable.ts` is the one list. The plan gets what it names and what that reads, and nothing else of the file: the rest is checked for errors and asks no question. The package names a shared definition with the library's full name, such as `Obstetrics."At term"`. The caller supplies the file in `files` as well, with the documents that it cites: `{ name, text, documents }`. `checkSharedFile(text, 'ob.ppl', documents)` checks one with no plan.
 
-**A file that was supplied and not used.** If it is a part of another plan, or has this plan's own library name, it may be a file of this plan with a spelling mistake in its first lines, and it may hold an exclusion. So it is the warning `FILE_NOT_USED`, and it blocks publication. A library that the plan does not include is ignored, so a caller may supply a whole folder of shared files.
+**A file that was supplied and not used.** It may be a file of this plan with a mistake in its first lines, and it may hold an exclusion. So it is the warning `FILE_NOT_USED`, and it blocks publication, when it is a part of another plan, has this plan's own library name, holds a recommendation, a root, a group or an applicability, or has a library name that begins with the plan's (`KNEE.exclusions` beside the plan `KNEE`, in capital letters or not). Any other library that the plan does not include is ignored, so a caller may supply a whole folder of shared files. A part with nothing in it may be a file that was cut off: that is `PART_EMPTY`, which also blocks publication.
 
 **A case** (`*.pplcase`) states one patient's records, what the sources covered, and the results the author expects, for example [`try/scenarios/refuted.pplcase`](try/scenarios/refuted.pplcase). Expected results are compared after the run and never change it.
 
@@ -81,7 +81,8 @@ Every diagnostic has a code, a place in the source (`file:line:column`), and a p
 | `PART_NOT_SUPPLIED` | error | The main file lists a part, and its file was not supplied |
 | `PART_NOT_LISTED` | error | A part of this plan was supplied, and the main file does not list it |
 | `FILE_CONFLICT` | error | One part, or one version of a shared file, was supplied with two texts, or two files of the plan have one name |
-| `FILE_NOT_USED` | warning | A supplied file is a part of another plan, or another file with this plan's library name, so nothing in it was used. It blocks publication |
+| `FILE_NOT_USED` | warning | A supplied file that may belong to this plan, and nothing in it was used. It blocks publication |
+| `PART_EMPTY` | warning | The file of a part has nothing after its first lines. It blocks publication |
 | `SHARED_FILE_NOT_SUPPLIED` | error | The plan includes a shared file, and no file of that library and exact version was supplied |
 | `NOT_SHAREABLE` | error | A shared file holds something that belongs to one plan, a plan changes a shared definition, or a plan that is not `nonclinical` includes a file that is |
 | `INCLUDE_NOT_USED` | warning | Nothing in the plan uses the shared file that it includes |
