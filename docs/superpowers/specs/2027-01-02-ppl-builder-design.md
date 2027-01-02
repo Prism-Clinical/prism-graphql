@@ -182,7 +182,7 @@ The grammar does not change. Where a form would be better with a new word in the
 
 ## 8. The service
 
-`ppl-service` gains two tables: `draft` (its name, a running number for R-BLD-19, the submission it came from, times) and `draft_file` (the draft, the running number from which it holds, the file's name, its kind and its text). The marks and waiting settings are kept in the same way, as one more file that is never submitted. So each earlier text is kept once, and a document of a megabyte is not copied with each change. The operations are `drafts`, `draft`, `newDraft`, `changeDraft`, `earlierDrafts` and `removeDraft`. `changeDraft` takes the name of the file, and one change or a whole text from the PPL view. It runs in the same worker, with the same limits as a check. Drafts and their earlier texts count toward the limits of R-SUB-25.
+`ppl-service` gains three tables: `draft` (its name and the submission it came from), `draft_change` (each text that is kept, with a running number for R-BLD-19 and its time) and `draft_file` (the draft, the running number from which it holds, the file's name, its kind and its text). The marks and waiting settings are kept in the same way, as one more file that is never submitted. So each earlier text is kept once, and a document of a megabyte is not copied with each change. The operations are `drafts`, `draft`, `newDraft`, `changeDraft`, `earlierDrafts` and `removeDraft`. `changeDraft` takes the name of the file, and one change or a whole text from the PPL view. It runs in the same worker, with the same limits as a check. Drafts and their earlier texts count toward the limits of R-SUB-25.
 
 ## 9. Build order
 
@@ -192,7 +192,7 @@ Each slice can be used by itself and is reviewed before the next one builds on i
 |---|---|---|
 | B1 | Library: comments, a tree for the sound statements, the parts of a statement with every clause (R-BLD-25), when it is one fact (R-BLD-32), the lists of choices | Nothing visible |
 | B2 | Library: changes to a text in a named file, with R-BLD-24 and R-BLD-29 | Nothing visible |
-| B3a | Drafts as a list of files, with their earlier texts, edited as whole PPL text (R-BLD-18 to R-BLD-20, 22, 37). Needs nothing of B1 or B2 | An author can write and keep a draft on the site |
+| B3a | Drafts as a list of files, with their earlier texts, edited as whole PPL text (R-BLD-18 to R-BLD-20, 22, 37). Needs nothing of B1 or B2. **Built on 2027-01-02, not reviewed, not live** ([plan](../plans/2027-01-02-ppl-builder-b3a-drafts.md)) | An author can write and keep a draft on the site |
 | B3b | The outline, with each part edited as PPL text (R-BLD-1 to R-BLD-6, 21, 25, 26 to 28) | The plan can be read and changed part by part |
 | B4 | Forms: the plan, source documents and their new versions (R-BLD-36), sources, open questions | |
 | B5 | Forms: facts, rules with names, conditions (R-BLD-11, 12, 30 to 35). The language card comes first | |

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Puts newer commits of the care plan pages live, one step at a time, or takes them back. go-live.sh came before it.
-# Read ../2027-01-02-ppl-update-go-live.md first.
-# Usage: update.sh <settings> <step>     steps: code build database service swap save | undo-swap undo-service
+# Read the page of the go-live first. The newest is ../2027-01-02-ppl-try-and-finish-go-live.md.
+# Usage: update.sh <settings> <step>     steps: code build service swap save | undo-swap undo-service
 set -euo pipefail
 . "$1"
 SERVICE=$LIVE/prism-graphql-$SERVICE_COMMIT/apps/ppl-service
@@ -20,13 +20,19 @@ answers() { # answers <address> <status> [text that the answer must hold] [more 
 }
 lists() { answers "$1" 200 '{"data":{"submissions":' -H 'Content-Type: application/json' -d '{"operationName":"Submissions"}'; }
 newest() { # newest <address>: a request that only the new service answers
-  answers "$1" 200 '{"data":{"submission":null}}' -H 'Content-Type: application/json' -d "$NEW_REQUEST"
+  answers "$1" 200 "$NEW_ANSWER" -H 'Content-Type: application/json' -d "$NEW_REQUEST"
 }
 pages() { answers "http://127.0.0.1:$1/" 200 && answers "http://127.0.0.1:$1/care-plans" 200 'Submit a care plan' && lists "http://127.0.0.1:$1/care-plans/api/graphql"; }
 start() { # start <folder of the service>: as go-live.sh starts it
   env -i HOME="$HOME" PATH="$PATH" PM2_HOME="$PM2_HOME" NODE_OPTIONS=--max-old-space-size=384 \
     pm2 start "$1/dist/index.js" --name ppl-service --cwd "$1" \
     --max-memory-restart 1200M --exp-backoff-restart-delay 100 --node-args "--env-file=$SECRET"
+}
+
+dump() { # dump <word>: a copy of the database, which only this user can read
+  local copy=$LIVE/ppl_db-$1-$SERVICE_COMMIT-$(date +%s).sql
+  (umask 077; $ADMIN_DUMP ppl_db > "$copy")
+  tail -5 "$copy" | grep -q 'dump complete' && echo "copy $copy"
 }
 
 case $2 in
@@ -45,16 +51,11 @@ case $2 in
     env -C "$BUILD" node node_modules/next/dist/bin/next start -H 127.0.0.1 -p "$TRY_PORT" & tried=$!
     trap 'kill $tried' EXIT
     pages "$TRY_PORT" ;;
-  database)
-    umask 077
-    copy=$LIVE/ppl_db-before-$SERVICE_COMMIT.sql
-    [[ ! -e $copy ]] || { echo "$copy exists already" >&2; exit 1; }
-    $ADMIN_DUMP ppl_db > "$copy"
-    # All of them or none. The service that runs now does not know the new tables, and goes on.
-    { echo 'SET ROLE ppl;'; for file in $MIGRATIONS; do cat "$SERVICE/db/$file.sql"; done; } | $ADMIN_PSQL -q -1 -v ON_ERROR_STOP=1 -d ppl_db
-    $ADMIN_PSQL -d ppl_db -c '\dt'
-    lists "http://127.0.0.1:$SERVICE_PORT/graphql" ;;
   service)
+    # The database changes here and not in a step of its own: the service that runs now cannot save tests on the changed one.
+    dump before
+    # All of it or none. A second run stops here, because the columns are there already.
+    { echo 'SET ROLE ppl;'; for file in $MIGRATIONS; do cat "$SERVICE/db/$file.sql"; done; } | $ADMIN_PSQL -q -1 -v ON_ERROR_STOP=1 -d ppl_db
     # First beside the one that runs, on a port of its own. What the environment says goes before the file.
     env -i PATH="$PATH" PORT="$TRY_SERVICE_PORT" node "--env-file=$SECRET" "$SERVICE/dist/index.js" & tried=$!
     trap 'kill $tried' EXIT
@@ -85,8 +86,13 @@ case $2 in
     pages "$DASHBOARD_PORT" ;;
   undo-service) # after undo-swap, because the new pages need the new service
     pm2 delete ppl-service || true
+    # The earlier service needs the earlier rules. What only the new one knows, such as who removed a test, is then in the copy only.
+    dump undone
+    $ADMIN_PSQL -q -1 -v ON_ERROR_STOP=1 -d ppl_db < "$(dirname "$0")/$UNDO_MIGRATIONS" && undone=yes || undone=no
+    # Started in either case: it can at least show the plans.
     start "$SERVICE_BEFORE"
-    lists "http://127.0.0.1:$SERVICE_PORT/graphql" ;;
+    lists "http://127.0.0.1:$SERVICE_PORT/graphql"
+    [[ $undone == yes ]] || { echo 'NOT undone in the database: saving a plan with tests fails until it is' >&2; exit 1; } ;;
   save)
     cp -p "$PM2_HOME/dump.pm2" "$PM2_HOME/dump.pm2.$(date +%s)"
     pm2 save ;;

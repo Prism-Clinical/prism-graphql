@@ -61,6 +61,6 @@ On 2027-01-02, on a test copy with its own PostgreSQL, its own pm2, private port
 
 `feat/care-plan-changes` holds `feat/care-plan-submit`, so after this it is the branch to merge into `master` before the next ordinary update of the dashboard. The address limit and the server's own certificate are open as before.
 
-## For the next update
+## The next update
 
-`db/004_removed_tests.sql` replaces a rule on the table `test`, and the service at `9a2299b0` cannot save tests on the changed database. So in that update `database` and `service` are run in one go, one right after the other, and the same holds for the way back: the undo of the service has to put the old rule back first. `update.sh` does not do this yet. Write both into the script and try them on a test copy before that go-live.
+[Slices 5 to 5c](2027-01-02-ppl-try-and-finish-go-live.md). The script has changed for it: the database is part of the step `service`. The script that was used here is in the history, at `261c2a4f`.

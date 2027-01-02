@@ -1,0 +1,24 @@
+# For the real server: trying a patient (slice 5), the finished mark (5a), removing a test patient (5b), tests carried along (5c). If a commit changes, try the steps again on a test copy first.
+LIVE=/home/claude/live
+GRAPHQL_REPO=/home/claude/workspace/prism-graphql
+DASHBOARD_REPO=/home/claude/workspace/prism-admin-dashboard
+SERVICE_COMMIT=4c7de20d
+DASHBOARD_COMMIT=7e455ad
+MIGRATIONS='004_removed_tests 005_finished'
+# In the folder of update.sh. undo-service runs it before the service that runs now starts again.
+UNDO_MIGRATIONS=undo-004-005.sql
+# The folder of the service that runs now.
+SERVICE_BEFORE=/home/claude/live/prism-graphql-9a2299b0/apps/ppl-service
+# What only the new service and the new pages have.
+NEW_REQUEST='{"operationName":"Form","variables":{"id":"none"}}'
+NEW_ANSWER='This plan cannot be tested'
+NEW_PAGE=try
+SERVICE_PORT=4018
+TRY_SERVICE_PORT=4019
+TRY_PORT=3018
+DASHBOARD_PORT=3001
+DASHBOARD_PROCESS=admin-dashboard
+ADMIN_PSQL='sudo -u postgres psql'
+ADMIN_DUMP='sudo -u postgres pg_dump'
+DB_PORT=5432
+export PM2_HOME=/home/claude/.pm2
