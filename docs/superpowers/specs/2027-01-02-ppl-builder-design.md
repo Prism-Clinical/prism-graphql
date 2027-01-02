@@ -1,6 +1,6 @@
 # The care plan builder: design
 
-**Status: approved by the owner on 2027-01-02, on the condition of a review by somebody new to it.** [That review](https://claude.ai/artifact/NRmsj8ZBNS1FasxFi2aefE) says: safe to build after thirteen fixes. All thirteen are in this text, and section 12 says where. The reviewer checks the first seven again before anything is built. Short name: BUILD. Rules: R-BLD-1 to R-BLD-38.
+**Status: approved by the owner on 2027-01-02, on the condition of a review by somebody new to it.** [That review](https://claude.ai/artifact/NRmsj8ZBNS1FasxFi2aefE) says: safe to build after thirteen fixes. All thirteen are in this text, and section 12 says where. The reviewer checked the first seven again on the same day: the first step can start. Short name: BUILD. Rules: R-BLD-1 to R-BLD-38.
 
 It continues section 10 of [SUBMIT](2027-01-01-ppl-submit-and-test-design.md): stage 2, after submitting and testing.
 
@@ -70,6 +70,7 @@ Knee pain after a fall   version 0.4, draft, saved 14:02          [Check and sub
 - **R-BLD-5** The PPL text of a line is one click away, and so is the whole file. Text typed there and a form have the same effect, within R-BLD-24 and R-BLD-29.
 - **R-BLD-6** The outline and the forms work with the keyboard alone, and on a phone.
 - **R-BLD-25 A form holds everything too.** A form shows each clause of its statement. A clause that it has no field for, and a comment inside the statement, stand in the form as PPL text, and can be edited or removed there. The line of the outline then says "has a part without a form". *(Tried: with `overrides "Same-day review"` in the walking aid sheet, a patient who cannot put weight on the knee and uses an aid no longer gets the same-day review. A form that left the clause out would hide that.)*
+  **A form also names what other parts do to it**, such as "Withheld when the walking aid sheet is offered", with a link to the part that does it.
 - **R-BLD-26 A finding** says in its line that it is shown to every patient, also to those the plan is not for. *(Tried: "who it is for" limits recommendations only.)*
 
 ## 5. Forms
@@ -95,7 +96,7 @@ Knee pain after a fall   version 0.4, draft, saved 14:02          [Check and sub
 ### 5.2 Rules for the forms
 
 - **R-BLD-7 Conditions** are built from facts and rules with "all of these", "any of these" and "not". A group may stand in a group. A condition that the form cannot show is shown as PPL text in the same place.
-- **R-BLD-8 A new plan has no silent answers.** It starts with who it is for as an open question. So do what a recommendation needs and what rules it out (`requires undecided list`, `excluded when undecided list`). "Nothing" is an answer that the author chooses with one click. An empty field is an open question or a visible mistake, never an assumed "none" or "everyone".
+- **R-BLD-8 A new plan has no silent answers.** It starts with who it is for as an open question. So do what a recommendation needs and what rules it out (`requires undecided list`, `excluded when undecided list`). "Nothing" is an answer that the author chooses with one click. While what rules a recommendation out is open, PPL refuses a plan in which another one overrides it *(read in `lower-routes.ts`)*, and the page shows that message at both. An empty field is an open question or a visible mistake, never an assumed "none" or "everyone".
 - **R-BLD-9 Flexibility first.** Every setting that is written in the file is seen in the form, in plain words, and can be changed wherever the language allows. Section 5.4 lists them. Where the language has one choice so far, the form shows it and says so.
 - **R-BLD-30 Filled in by Prism.** A setting that the builder fills in is marked until the author changes it or presses "These are right". The marks are kept with the draft, also for another day and another author. "Check and submit" lists what is still marked. It does not stop the author. What came with a submitted plan is not marked.
 - **R-BLD-10** No form knows a condition, a drug or a question by name. Lists, such as the types of record, come from the library.
@@ -103,7 +104,7 @@ Knee pain after a fall   version 0.4, draft, saved 14:02          [Check and sub
 - **R-BLD-31 What an open fact stops.** The page names each recommendation, finding and rule that has no result yet, and the open item that is the reason. A result that was not compared is never counted under "no result changed". *(Tried: with the wound's codes open, the same-day review and the advice sheet have no result for any patient, not even for one who cannot put weight on the knee. A better answer is built in the language and stays off until P6.8. The page shows what the library says, so it follows by itself.)*
 - **R-BLD-12** Codes are typed or pasted. The code system is chosen from a list with its exact address, such as `http://snomed.info/sct` for SNOMED CT. The list comes from the library. Another one can be typed. It then carries a visible note: "Not on the list. Records match only if they carry exactly this address." Beside the codes and beside the test results stands: "Test patients use the codes of this plan, so a passing test does not show that real records will match." *(Tried: with another name for the system, every fact stays Unknown.)* The builder does not say whether a code is the right one. Looking codes up in a terminology server comes later.
 - **R-BLD-32 When it is one fact.** A fact on the screen is a code list, an `evidence` and a `define`. They are one line only if the `define` is exactly the value of that evidence and nothing more. Otherwise each is a line of its own, and a `define` with `not` is shown as the rule that it is. The form always says which answer counts as yes and which as no, because a plan can turn them round. *(Tried: with `not`, a patient whose wound was denied gets a same-day review.)*
-- **R-BLD-33 Shared code lists.** If other facts use the same code list, the form names them. A change of the codes then asks: for all of them, or for this fact only, which makes a copy. *(Tried: with a shared list, one "yes" made both facts yes.)*
+- **R-BLD-33 Shared code lists.** If other facts use the same code list, the form names them. A change of the codes then asks: for all of them, or for this fact only, which makes a copy. *(Tried: with a shared list, one "yes" made both facts yes.)* The copy gets an identifier of its own, because PPL refuses two lists with one identifier *(tried)*. Two names can also share one `evidence` *(tried: it compiles)*. That is treated in the same way: the form names the others, and asks whether a change is for all of them.
 - **R-BLD-34 Several codes and a question.** PPL refuses a question about a fact with two codes or more. *(Tried.)* The [language card](../plans/2027-01-02-ppl-builder-language-card.md) changes that, and should be ready before B5. If it is not, the form says so beside the field, and the author chooses: leave the question out, or keep one code. A question also needs "a clinician's record counts", and the form says that when it is taken off.
 - **R-BLD-13 Renaming** changes the name everywhere in the plan at once. Test patients that name it are listed, because they must be changed too.
 - **R-BLD-14 Removing** something that is in use is refused, with links to what uses it. Removing a fact removes its codes, its evidence and its rule together, if nothing else uses them.
@@ -141,11 +142,11 @@ Knee pain after a fall   version 0.4, draft, saved 14:02          [Check and sub
 | `established`, `refuted` | This answer counts as yes, this one as no | yes | turned round |
 | `corrections`, `policy` | How a corrected record is treated; how records become yes, no or not known | yes | one of each so far |
 
-The table is what the library says today. The form takes the choices from the library (section 7), so a choice appears when the language gains it. A question whose answer does not count, because the source for answers is not listed, is pointed out. *(Read in the code, not tried: an accepted answer is a record of the source `s-assess`.)*
+The table is what the library says today. The form takes the choices from the library (section 7), so a choice appears when the language gains it. **If the plan does not list the source for answers, the provider's answer does not count, and the form says so beside the question.** *(Tried by the reviewer: without `s-assess` the answer is accepted and recorded, the fact stays not known, and the same question stays open.)*
 
 ## 6. Drafts, mistakes and tests
 
-- **R-BLD-18** A draft has a name, a list of files and the submission it came from, if any. Each file is a PPL text, a source document or test patients, and each change names its file. Beside the files it keeps only the marks of R-BLD-30 and the waiting settings of R-BLD-11. Every change is saved on the server at once. The page says "saved", or that saving failed and that the change is not kept.
+- **R-BLD-18** A draft has a name, a list of files and the submission it came from, if any. Each file is a PPL text, a source document or test patients, and each change names its file. Beside the files it keeps only the marks of R-BLD-30 and the waiting settings of R-BLD-11. Both are kept with each earlier text too, so that going back brings back the ones that belong to it. Every change is saved on the server at once. The page says "saved", or that saving failed and that the change is not kept.
 - **R-BLD-19** If a draft was changed in another window or by somebody else, the later save is refused. The page shows that text and offers to keep the author's own text as another draft. Nothing is overwritten in silence.
 - **R-BLD-37 Several PPL files** in one plan work when P6.26 to P6.30 are finished. Until then a draft holds one, and opening a plan with more says: "This plan has several PPL files. The builder can't open it yet." Nothing is opened in part.
 - **R-BLD-20** Undo and redo work for as long as the page is open. The server also keeps the earlier texts of a draft: the newest 200, and the last one of each day. An author can look at them and go back to one, which is a change like any other. Removing a draft removes them too.
@@ -171,6 +172,7 @@ The table is what the library says today. The form takes the choices from the li
 | **A check that fails** when the language has a statement or clause that is neither in a form nor listed as shown in text | Missing |
 
 - **R-BLD-24** After each change the library reads the new text and compares: the changed part is what was asked, and every other statement **and every other comment** is the same as before, to the character. If not, the change is refused and the draft stays as it was.
+  - Every other part must also still be read as before: in the same place, and without a new mistake. *(Tried: one stray `}` in a definition leaves the text of every other part as it was, and breaks all definitions after it.)*
   - It holds for a form and for PPL text typed into one part. The refusal names the parts that the typed text reaches, and the author's text stays in the field. *(Tried: a note that starts with `/*` and is closed by a later comment made a whole recommendation disappear, and the plan still compiled.)*
   - Typed text with a mistake inside its own part is saved (R-BLD-21), if all the rest is the same.
   - Text typed into one part stays one part. To add another, "Add" is used.
@@ -180,7 +182,7 @@ The grammar does not change. Where a form would be better with a new word in the
 
 ## 8. The service
 
-`ppl-service` gains two tables: `draft` (its name, a running number for R-BLD-19, the submission it came from, the marks and waiting settings, times) and `draft_file` (the draft, the running number from which it holds, the file's name, its kind and its text). So each earlier text is kept once, and a document of a megabyte is not copied with each change. The operations are `drafts`, `draft`, `newDraft`, `changeDraft`, `earlierDrafts` and `removeDraft`. `changeDraft` takes the name of the file, and one change or a whole text from the PPL view. It runs in the same worker, with the same limits as a check. Drafts and their earlier texts count toward the limits of R-SUB-25.
+`ppl-service` gains two tables: `draft` (its name, a running number for R-BLD-19, the submission it came from, times) and `draft_file` (the draft, the running number from which it holds, the file's name, its kind and its text). The marks and waiting settings are kept in the same way, as one more file that is never submitted. So each earlier text is kept once, and a document of a megabyte is not copied with each change. The operations are `drafts`, `draft`, `newDraft`, `changeDraft`, `earlierDrafts` and `removeDraft`. `changeDraft` takes the name of the file, and one change or a whole text from the PPL view. It runs in the same worker, with the same limits as a check. Drafts and their earlier texts count toward the limits of R-SUB-25.
 
 ## 9. Build order
 
@@ -190,7 +192,8 @@ Each slice can be used by itself and is reviewed before the next one builds on i
 |---|---|---|
 | B1 | Library: comments, a tree for the sound statements, the parts of a statement with every clause (R-BLD-25), when it is one fact (R-BLD-32), the lists of choices | Nothing visible |
 | B2 | Library: changes to a text in a named file, with R-BLD-24 and R-BLD-29 | Nothing visible |
-| B3 | Drafts as a list of files, with their earlier texts, and the outline with editing as PPL text (R-BLD-18 to R-BLD-22, 26 to 28, 37) | An author can write and keep a draft on the site |
+| B3a | Drafts as a list of files, with their earlier texts, edited as whole PPL text (R-BLD-18 to R-BLD-20, 22, 37). Needs nothing of B1 or B2 | An author can write and keep a draft on the site |
+| B3b | The outline, with each part edited as PPL text (R-BLD-1 to R-BLD-6, 21, 25, 26 to 28) | The plan can be read and changed part by part |
 | B4 | Forms: the plan, source documents and their new versions (R-BLD-36), sources, open questions | |
 | B5 | Forms: facts, rules with names, conditions (R-BLD-11, 12, 30 to 35). The language card comes first | |
 | B6 | Forms: recommendations, who it is for (section 5.4) | **A plan without routes can be built with forms only** |
@@ -254,3 +257,18 @@ Three details differ from what the review proposes, each to keep its aim:
 - **What is needed and what rules it out** (7) start as open questions and not as a marked default "none". A "none" that nobody chose is a clinical answer.
 
 Found while checking: a comment can stand inside a statement (R-BLD-25), a plan can turn yes and no round without `not` (R-BLD-32), and a question's answer counts only if the plan lists the source for answers (section 5.4).
+
+The second check, on the same day, closed the three details, and added a sentence each to R-BLD-18, 24, 25 and 33. It also tried what was only read before: an answer does not count without its source.
+
+## 13. The cards of B1
+
+B1 is cut into small cards of one behavior each, for the language side. Only the [first](../plans/2027-01-02-ppl-builder-b1-parts.md) has its full text, because the later ones depend on what it turns out to be.
+
+| Card | One behavior | Needs |
+|---|---|---|
+| B1.1 | A plan's text is cut into its parts with their comments, also when one part is broken | nothing |
+| B1.2 | A sound part is cut into its clauses and the comments inside it, so that a form can show what it has no field for (R-BLD-25) | B1.1 |
+| B1.3 | For each part: which parts it uses, which use it, and what others do to it, such as `overrides` (R-BLD-2, 14, 25) | B1.1 |
+| B1.4 | Which parts are one fact, which answer counts as yes, and what is shared (R-BLD-32, 33) | B1.3 |
+| B1.5 | The choices for each setting, the common code systems with their addresses, and what is not available yet (section 5.4, R-BLD-12, 27) | nothing |
+| B1.6 | The check that fails when the language has a statement or clause that is neither in a form nor listed as shown in text | B1.2, B1.5 |

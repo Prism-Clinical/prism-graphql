@@ -34,6 +34,7 @@ Most diagnoses have several codes, a urinary tract infection too. So an author m
 | Two codes, a chart record with the second code | It counts, and nothing is asked |
 | A chart record and an answer that differ | A disagreement, as with one code |
 | "Any infection" {A, B} answered yes, beside "kidney infection" {B} | The second stays not known |
+| "Kidney infection" {B} answered no, beside "any infection" {A, B} | The second stays not known. Nobody asked about A |
 | Two items with the same value set | One answer counts for both, as with one code |
 | A record with the reserved system from a chart source | It is not an answer. It is treated as a code of a system that is not covered |
 | No codes (`codes none`) with a question | Refused as today, with a message that fits |
@@ -43,7 +44,8 @@ Most diagnoses have several codes, a urinary tract infection too. So an author m
 
 **Not in this card.** Epic types, answers from another episode (P6.7i), other answers than yes and no, and the builder's form.
 
-**Two things to check while there**
+**Also build: a warning.** A question in a plan whose `sources` do not list `'s-assess'` is answered for nothing. The answer is accepted and recorded, the item stays not known, and the same question stays open *(tried by the reviewer of the builder)*. So the compiler warns at `ask`. It is a warning and not an error, because the plan still runs. The made-up knee plan is such a plan.
 
-- With a question in the plan and no `'s-assess'` in `sources`, an answer does not seem to count, and nothing warns the author. The made-up knee plan is such a plan. *(Read, not tried.)* If so, a warning is worth a line in the list of small repairs.
-- The `NOT_AVAILABLE_YET` of a question without the kind `'ClinicianDocumented'` stays. The builder explains it.
+**For the language thread to decide first: a "no" about one code.** Today a record that says "no" for code B makes every item no whose list holds B, also one that lists A and B *(tried: nobody had said anything about A, and the advice sheet was offered)*. The answer about {B} in the table above is the same case. The reviewer's proposal, and ours: by default such a "no" leaves an item with several codes not known, and a plan may choose otherwise. This concerns chart records and plans without a question too, so it may need a card of its own. Then the row above waits for it.
+
+**Stays as it is:** the refusal of a question without the kind `'ClinicianDocumented'`. The builder explains it.
