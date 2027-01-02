@@ -14,7 +14,10 @@ export interface Refusal {
     /** No word was typed. */
     | 'empty'
     | 'more than one line'
-    /** `parts`, `comments` or `diagnostics` say what. */
+    /**
+     * `parts`, `comments` or `diagnostics` say what. With all three empty it is a word that is in no part, such as a
+     * brace, or the number of parts is another one than the change should give.
+     */
     | 'reaches others';
   /** Indexes in the old text: what would be gone, different, or have a new mistake. */
   readonly parts: readonly number[];
@@ -110,6 +113,10 @@ function withEdits(sourceText: string, edits: readonly Edit[]): string {
   return pieces.join('') + sourceText.slice(at);
 }
 
+interface Placed {
+  readonly from: number;
+  readonly words: string;
+}
 /** What is compared of a text. */
 interface Reading {
   readonly parts: readonly {
@@ -121,7 +128,9 @@ interface Reading {
     readonly name: string | null;
     readonly mistakes: readonly string[];
   }[];
-  readonly comments: readonly { readonly from: number; readonly words: string }[];
+  readonly comments: readonly Placed[];
+  /** Every word of the file, also those in no part: `definitions`, its braces, and a brace too many. */
+  readonly all: readonly Placed[];
   /** Every mistake of the file, and those of them that are in no part. */
   readonly mistakes: ReadonlySet<string>;
   readonly inNoPart: readonly PplDiagnostic[];
@@ -137,10 +146,11 @@ function read(text: string, fileName: string): Reading | { readonly refused: Ref
     parts: parts.map(({ kind, name, diagnostics: own }, i) => {
       const { from, to, strays } = lines[i]!;
       // The count of the mistakes that are not listed changes when any of them comes or goes.
-      const mistakes = own.filter(({ message }) => !/^This part has \d+ more problems, from here on/.test(message)).map(mistakeKey);
+      const mistakes = own.filter((mistake) => !/^This part has \d+ more problems, from here on/.test(mistake.message) && !isOfFirstLines(mistake)).map(mistakeKey);
       return { from, to, words: text.slice(from, strays.at(-1)?.to ?? to), kind, name, mistakes };
     }),
     comments: withPlaces(text, cut.comments),
+    all: withPlaces(text, cut.all),
     mistakes: new Set([...asDiagnostics([...found], cut.pieces, fileName).values()].map(mistakeKey)),
     inNoPart: mistakesInNoPart(found, cut, parts, fileName),
   };
@@ -149,20 +159,26 @@ function read(text: string, fileName: string): Reading | { readonly refused: Ref
 /** A mistake without the line numbers in its message, which change when lines are added above. */
 const mistakeKey = ({ code, message }: PplDiagnostic): string => `${code} ${message.replace(/\bon line \d+/g, 'on line')}`;
 
+/**
+ * That a text has no first lines is shown at whatever stands first, in words that depend on it. It is left out of the
+ * comparison: first lines that an edit takes away are missed as a part.
+ */
+const isOfFirstLines = ({ message }: PplDiagnostic): boolean => /^Expected .* at the start of the file|^The file is empty/.test(message);
+
 function mistakesInNoPart(found: ReadonlySet<Problem>, cut: Cut, parts: readonly PlanPart[], fileName: string): PplDiagnostic[] {
   const inPieces = new Set(cut.results.flatMap(({ reported, hidden }, i) => (cut.pieces[i]!.length === 0 ? [] : [...reported, ...hidden])));
   // `partsOf` also gives a part the mistakes that only stand in it, such as a missing header at its first word.
   const placed = ({ span, message }: PplDiagnostic): string => `${span.start.line}:${span.start.column} ${message}`;
   const inParts = new Set(parts.flatMap(({ diagnostics }) => diagnostics.map(placed)));
   const others = [...found].filter((problem) => !inPieces.has(problem));
-  return [...asDiagnostics(others, cut.pieces, fileName).values()].filter((diagnostic) => !inParts.has(placed(diagnostic)));
+  return [...asDiagnostics(others, cut.pieces, fileName).values()].filter((diagnostic) => !inParts.has(placed(diagnostic)) && !isOfFirstLines(diagnostic));
 }
 
-/** The comments with their places in the text, which is walked once, because a plan can be one long line. */
-function withPlaces(text: string, comments: readonly Token[]): Reading['comments'] {
+/** Words or comments with their places in the text, which is walked once, because a plan can be one long line. */
+function withPlaces(text: string, tokens: readonly Token[]): Placed[] {
   let at = text.startsWith('\uFEFF') ? 1 : 0;
   let [line, column] = [1, 0];
-  return comments.map((token) => {
+  return tokens.map((token) => {
     while (line < token.line || column < token.column) {
       const character = String.fromCodePoint(text.codePointAt(at)!);
       at += character.length;
@@ -205,12 +221,16 @@ function compare(old: Reading, now: Reading, edits: readonly Edit[], was: Was): 
     return same ? [] : [index];
   });
 
-  const wordsAt = new Map(now.comments.map(({ from, words }) => [from, words]));
-  const comments = old.comments.flatMap(({ from, words }, i) => {
-    const place = placeNow(from);
-    return place === null || wordsAt.get(place) === words ? [] : [i];
-  });
+  /** Indexes of what stood outside the edits and is not there any more. */
+  const lost = (before: readonly Placed[], after: readonly Placed[]): number[] => {
+    const wordsAt = new Map(after.map(({ from, words }) => [from, words]));
+    return before.flatMap(({ from, words }, i) => {
+      const place = placeNow(from);
+      return place === null || wordsAt.get(place) === words ? [] : [i];
+    });
+  };
+  const comments = lost(old.comments, now.comments);
   const diagnostics = now.inNoPart.filter((mistake) => !old.mistakes.has(mistakeKey(mistake)));
-  if (inOrder && parts.length + comments.length + diagnostics.length === 0) return null;
+  if (inOrder && parts.length + comments.length + diagnostics.length + lost(old.all, now.all).length === 0) return null;
   return { reason: 'reaches others', parts, comments, diagnostics };
 }
