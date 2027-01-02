@@ -17,7 +17,7 @@ export interface PlanPart {
   readonly span: Span;
   /** As in the tree of `parseProgram`. Null for a broken part and the header. One that is not null may still have a mistake. */
   readonly node: StatementNode | null;
-  /** Every mistake of this part, such as a missing clause. They are in the `diagnostics` of the whole text as well. */
+  /** Every mistake of this part, such as a missing clause. */
   readonly diagnostics: readonly PplDiagnostic[];
 }
 export interface PlanComment {
@@ -39,7 +39,8 @@ export function partsOf(sourceText: string, fileName: string): {
 
 - Parts stand in the order of the text. `diagnostics` is exactly what `parseProgram` gives. Each part also carries those inside its span.
 - A part is broken only when its words can't be read. One whose words can be read, but that has a clause missing or stands on the wrong side of the braces of `definitions`, keeps its kind and node.
-- A mistake is never lost: a part with a mistake always has it in its own `diagnostics`, also when its place is just past the end of the part. A later form must not look fine when its part isn't.
+- Every mistake of a part is in its own `diagnostics`. Those of the whole text are `parseProgram`'s, which looks for missing clauses only when every part can be read. So a page that shows mistakes takes them from the parts as well.
+- So a part with a mistake always has it, also when its place is just past the end of the part. A later form must not look fine when its part isn't.
 - A comment at the end of the last line of a part belongs to that part, also when it is the last part of the text.
 - A name in a broken part is given when it can be read.
 - `include` and `parts` lines belong to the header. Short names from a sound `include` are known in every part.
@@ -55,6 +56,7 @@ export function partsOf(sourceText: string, fileName: string): {
 | Two broken parts | Each has its own diagnostic |
 | `// a` above a rule; `// b` at the end of its last line; `/* c */` between its clauses | before; same-line-after; inside |
 | A rule with a clause missing | Its kind and node, and the mistake in its `diagnostics` |
+| One broken part, and another with a clause missing | Each has its own mistake. The whole text's `diagnostics` hold only what `parseProgram` gives: the broken part's |
 | A comment at the end of the last line of the last part | That part, same-line-after |
 | A comment on a later line than the last part | `part: null`, before |
 | `/*` never closed | `parts: null`, with its place |
@@ -66,4 +68,4 @@ export function partsOf(sourceText: string, fileName: string): {
 
 *Tried on `feat/ppl-trial` (a3d2b184) in a throwaway copy: all 426 statements of 35 programs, each built from its own piece, equal those in the whole tree.*
 
-*Corrected on 2027-01-02, before the building began: the example writer found that the card did not say what a statement with a missing clause is, where a comment on the last line belongs, and what `where` is without a part.*
+*Corrected on 2027-01-02, before the building began: the example writer found that the card did not say what a statement with a missing clause is, where a comment on the last line belongs, what `where` is without a part, and what the whole text reports when one part is broken and another has a clause missing.*
