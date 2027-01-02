@@ -458,7 +458,16 @@ export type ConditionListNode =
   | { readonly kind: 'conditions'; readonly span: Span; readonly conditions: readonly ConditionNode[] };
 
 /** One quantity, or a range with both its ends. A range is kept as written; nothing picks a value inside it (R-MED-2). */
-export type DoseNode = QuantityNode | { readonly kind: 'range'; readonly span: Span; readonly low: QuantityNode; readonly high: QuantityNode };
+export type DoseAmountNode = QuantityNode | { readonly kind: 'range'; readonly span: Span; readonly low: QuantityNode; readonly high: QuantityNode };
+
+/** One part of a dose: how much of which value set of drugs. */
+export type DosePartNode = { readonly span: Span; readonly amount: DoseAmountNode; readonly of: NameRef };
+
+/**
+ * One amount, or parts in the order they are written in (R-MED-4). `65 'mg' of "Iron"` is a list of one part, and not
+ * the same as `65 'mg'`. Nothing is added up or converted.
+ */
+export type DoseNode = DoseAmountNode | { readonly kind: 'parts'; readonly span: Span; readonly parts: readonly DosePartNode[] };
 
 /** A whole number above zero, as written: how many times (R-MED-1). */
 export interface CountNode {

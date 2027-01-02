@@ -268,7 +268,6 @@ describe('P6.35 what the parser refuses', () => {
   });
 
   it.each([
-    'dose 500 \'mg\' of "Amoxicillin", 125 \'mg\' of "Clavulanate"',
     "dose 500 'mg' : 125 'mg'",
     "dose as written 'one tablet'",
     'allergy "Penicillin"',

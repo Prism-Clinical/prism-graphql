@@ -13,7 +13,7 @@
 
 Neither file has a copyright or licence notice of its own, and the source has no `NOTICE` file at that commit. The header of `cql.g4` says CQL version 1.5.
 
-The grammar has 102 rules: 34 copied, 10 copied and changed, and 58 added. The tests check these lists against `Ppl.g4`.
+The grammar has 103 rules: 34 copied, 10 copied and changed, and 59 added. The tests check these lists against `Ppl.g4`.
 
 ## Copied from CQL
 
@@ -117,6 +117,7 @@ All from `cql.g4`.
 | `recommendationClause` |
 | `medicationClause` |
 | `doseAmount` |
+| `dosePart` |
 | `frequencyTimes` |
 | `conditionList` |
 | `rejectedSymbol` |
@@ -182,8 +183,9 @@ The grammar started as the trial grammar, `libs/pathway-language/trial/Ppl.g4` a
 | `caseTuple` | P3.3: new, for case files |
 | `caseValue` | P3.3: new, for case files. P3.16a: a `-` may stand before a quantity; `quantity` itself stays as in CQL |
 | `recommendationClause` | P1.8: gains `direction`, `strength`, `overrides`, `indicated by routes`, `safety none` and `review clinician with patient`. It makes `direction`, `for`, `against`, `strength`, `routes`, `overrides` and `patient` words of the language. P6.35: `action` also takes `medication`, a name and `medicationClause` |
-| `medicationClause` | P6.35: new. `dose`, `route` and `note` of `action medication`. With the change in `recommendationClause` it makes `medication`, `dose`, `route` and `note` words of the language. P6.39: gains `drug in`, `frequency` and `duration`, and makes `drug`, `frequency` and `once` words of the language |
+| `medicationClause` | P6.35: new. `dose`, `route` and `note` of `action medication`. With the change in `recommendationClause` it makes `medication`, `dose`, `route` and `note` words of the language. P6.39: gains `drug in`, `frequency` and `duration`, and makes `drug`, `frequency` and `once` words of the language. P6.49: a `dose` also takes parts, `500 'mg' of "A", 125 'mg' of "B"` |
 | `doseAmount` | P6.35: new. One `quantity`, or `Interval[low, high]` with both ends and square brackets only. P6.39: a `duration` takes one too; the rule's text did not change |
+| `dosePart` | P6.49: new. An amount `of` a value set, one part of a `dose`. The first part is in `medicationClause` |
 | `frequencyTimes` | P6.39: new. One number, or `Interval[low, high]` of two numbers, with square brackets only |
 | `rootDeclaration` | P1.8a: new. `root "Name" when <condition> { … }` (care-plan shape design, section 6). A root, step, option, choice and group take `rationale` and `cites` before the opening brace (owner, 2026-12-30) |
 | `rootGroup` | P1.8a: new. `group "Label" { … }` around roots at the top level |

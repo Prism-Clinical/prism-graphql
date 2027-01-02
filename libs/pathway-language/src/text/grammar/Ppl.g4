@@ -402,7 +402,7 @@ recommendationClause
 // [PPL] A route and a unit are any words the author writes (clinical vocabulary design 7.2, as card P6.35 changes it).
 medicationClause
     : 'drug' 'in' reference                                 #medicationDrug
-    | 'dose' doseAmount                                     #medicationDose
+    | 'dose' doseAmount ('of' reference (',' dosePart)*)?   #medicationDose
     | 'route' STRING                                        #medicationRoute
     | 'frequency' ('once' | frequencyTimes 'per' quantity)  #medicationFrequency
     | 'duration' ('none' | doseAmount)                      #medicationDuration
@@ -413,6 +413,12 @@ medicationClause
 doseAmount
     : quantity
     | 'Interval' '[' quantity ',' quantity ']'
+    ;
+
+// [PPL] One part of a dose in parts (R-MED-4). medicationClause reads the first part itself: with a choice between an
+// amount and a part there, the parser would look ahead over the whole amount and word its errors less well.
+dosePart
+    : doseAmount 'of' reference
     ;
 
 // [PPL] How many times, one number or a range with both its ends. rules.ts checks that each is a whole number.
