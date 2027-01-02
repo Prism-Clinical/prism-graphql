@@ -11,10 +11,10 @@ import type { ExplicitAssertionSettings } from './types';
 
 const same = (field: 'episode' | 'encounter'): IdValue => ({ eq: [{ field: ['c', field] }, { ref: `ctx.${field}` }] });
 
-/** `episode: 'same'` is eq(c.episode, ctx.episode); `encounter: 'any'` is today's episode-only rule. */
+/** `episode: 'same'` is eq(c.episode, ctx.episode), `'any'` is card P6.61; `encounter: 'any'` is today's episode-only rule. */
 export function legacyAdmissibleRules(admissible: ExplicitAssertionSettings['admissible']): { readonly episode: IdValue; readonly encounter: IdValue } {
   const { episode, encounter } = admissible;
-  if (episode !== 'same') throw new Error(`invariant: episode rule ${quote(episode)} has no engine form`);
+  if (episode !== 'same' && episode !== 'any') throw new Error(`invariant: episode rule ${quote(episode)} has no engine form`);
   if (encounter !== 'same' && encounter !== 'any') throw new Error(`invariant: encounter rule ${quote(encounter)} has no engine form`);
-  return { episode: same('episode'), encounter: encounter === 'any' ? { anyInEpisode: true } : same('encounter') };
+  return { episode: episode === 'any' ? { anyEpisode: true } : same('episode'), encounter: encounter === 'any' ? { anyInEpisode: true } : same('encounter') };
 }

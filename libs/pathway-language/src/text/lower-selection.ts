@@ -42,7 +42,7 @@ export function refuseNotYet(node: SelectionNode, report: Report): void {
   node.notWithin.forEach((clause) => unavailable('not within', clause.span));
   if (node.during) unavailable('during', node.during.span);
   const episode = node.admit?.episode ?? null;
-  if (episode !== null && episode.value !== 'same') unavailable(`admit episode ${episode.value}`, episode.span);
+  if (episode?.value === 'earlier') unavailable('admit episode earlier', episode.span);
 }
 
 /** The kinds that `admit` may name. A message names `recordType` with them, unless it is null. */
@@ -51,8 +51,8 @@ export type Selection = Pick<ExplicitAssertionSettings, 'sources' | 'valueSet' |
 
 /**
  * `sources`, `concept in`, `corrections` and `admit` as the settings the engine takes. With no `kinds`, the kinds are
- * not checked. Null when a part is missing or wrong. What is wrong in a name is reported by `resolveNames`, and an
- * `episode` other than `same` by `refuseNotYet`.
+ * not checked. Null when a part is missing or wrong. What is wrong in a name is reported by `resolveNames`, `episode
+ * earlier` by `refuseNotYet`, and `episode any` beside `encounter same` by the parser (R-HIST-6).
  */
 export function lowerSelection(node: SelectionNode, names: NameTable, kinds: KindRule | null, report: Report): Selection | null {
   const authorityRule = onlyOne(node.corrections, DEMO_AUTHORITY_RULE, 'the corrections rule', report);
@@ -69,11 +69,12 @@ export function lowerSelection(node: SelectionNode, names: NameTable, kinds: Kin
     report('TYPE_MISMATCH', kind.span, `${quote(kind.value, "'")} ${message}`);
   }
 
-  if (authorityRule === null || pin === null || node.sources === null || written === null || wrong.length > 0 || encounter === null || episode?.value !== 'same') return null;
+  if (authorityRule === null || pin === null || node.sources === null || written === null || wrong.length > 0 || encounter === null || episode === null || episode.value === 'earlier') return null;
+  if (episode.value === 'any' && encounter.value === 'same') return null;
   return {
     sources: node.sources.values.map((source) => source.value),
     valueSet: pin,
     authorityRule,
-    admissible: { episode: 'same', encounter: encounter.value, assertionKinds: written.values.map((kind) => kind.value) },
+    admissible: { episode: episode.value, encounter: encounter.value, assertionKinds: written.values.map((kind) => kind.value) },
   };
 }

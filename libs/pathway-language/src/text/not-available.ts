@@ -15,7 +15,8 @@ export const NOT_AVAILABLE_FORMS = {
   'current within': "'current within'",
   'counts from': "'counts from'",
   'not within': "'not within'",
-  'admit episode any': "'admit episode any'",
+  // An answer would be a record of the run's episode, and would count in every later one too (R-EUSE-2).
+  'ask with episode any': "An 'ask' beside 'admit episode any'",
   'admit episode earlier': "'admit episode earlier'",
   // Evidence, a reading or an event (P6.7n). P6.7p gives it its effect.
   during: "'during'",

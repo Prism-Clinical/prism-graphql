@@ -50,6 +50,8 @@ export function lowerEvidence(node: EvidenceNode, names: NameTable, report: Repo
   if (node.ask && listed === null && versionOne) refuse('MISSING_CLAUSE', node.ask.span, "This 'ask' has no 'settles'. Under policy version '1' a question says which causes its answer settles, for example: settles missing, indeterminate.");
   const settles = listed === null || !versionOne ? null : SETTLED_CAUSES.filter((cause) => listed.causes.some((w) => w.value === cause));
   refuseNotYet(node, refuse);
+  // A reading refuses every `ask`, so this one is here and not in `refuseNotYet`.
+  if (node.ask && node.admit?.episode?.value === 'any') unavailable('ask with episode any', node.ask.span);
 
   // ---- The settings.
   const policy = node.policy && pinnedId(node.policy.id, node.policy.version, refuse);

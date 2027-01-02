@@ -111,7 +111,11 @@ export interface EpisodeCheckInput {
   readonly s1: S1Result;
   readonly valueSet: string;
   readonly expansion: ValueSetExpansion;
-  /** The compiled setting `admissible.episode` (card P3.11): `'same'`. Any other value is a configuration error. */
+  /**
+   * The compiled setting `admissible.episode` (card P3.11): `'same'` admits records of the evaluation's episode.
+   * With `'any'` (card P6.61) the rule is not consulted: outcome `NotConsulted`, no findings, and neither the
+   * record's nor the context's episode is compared. Any other value is a configuration error.
+   */
   readonly rule: EpisodeRule;
   readonly contextEpisode: EpisodeBinding;
 }
@@ -127,7 +131,9 @@ export type EpisodeFinding =
 export type EpisodeOutcome =
   | { readonly outcome: 'Matches'; readonly recordEpisode: string }
   | { readonly outcome: 'DoesNotMatch'; readonly reason: 'OtherEpisode'; readonly recordEpisode: string; readonly contextEpisode: string }
-  | { readonly outcome: 'Unresolved'; readonly findings: readonly EpisodeFinding[] };
+  | { readonly outcome: 'Unresolved'; readonly findings: readonly EpisodeFinding[] }
+  /** `episode any` (card P6.61): not consulted. Neutral in §2.7; no findings, no episode read. */
+  | { readonly outcome: 'NotConsulted' };
 
 /** As PossibleEncounterScope. Out-of-domain nodes are NOT episode mismatches. */
 export type PossibleEpisodeScope =
@@ -160,7 +166,7 @@ export interface KeyEpisodeScope {
 /** Detached and deep-frozen. Deliberately no key-level admissibility decision. */
 export interface EpisodeCheckResult {
   readonly experimental: 'nonclinical-s3-episode-v0';
-  readonly check: 'same-episode';
+  readonly check: 'same-episode' | 'any-episode';
   readonly valueSet: string;
   readonly contextEpisode: EpisodeBinding;
   readonly keys: readonly KeyEpisodeScope[];

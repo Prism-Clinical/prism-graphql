@@ -40,7 +40,7 @@ export interface EnumCriterion {
   readonly location: string;
 }
 
-export type EpisodeRule = 'same';
+export type EpisodeRule = 'same' | 'any';
 export type EncounterRule = 'same' | 'any';
 
 /**
@@ -78,8 +78,9 @@ export interface ExplicitAssertionSettings {
   readonly valueSet: string;
   readonly authorityRule: string;
   /**
-   * Which records count (P2.5). `episode: 'same'` admits records of the evaluation's episode. `encounter: 'same'`
-   * admits those of its encounter, and `'any'` does not consult the encounter (today's episode-only rule).
+   * Which records count (P2.5). `episode: 'same'` admits records of the evaluation's episode, and `'any'`
+   * does not consult the episode (card P6.61). `encounter: 'same'` admits those of its encounter, and `'any'` does
+   * not consult the encounter (today's episode-only rule).
    */
   readonly admissible: { readonly episode: EpisodeRule; readonly encounter: EncounterRule; readonly assertionKinds: readonly string[] };
   readonly location: string;

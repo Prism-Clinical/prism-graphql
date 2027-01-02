@@ -1,6 +1,6 @@
 /**
- * EXPERIMENTAL, NONCLINICAL. One S3 admissibility check: same-episode scope (contract §2.2, §2.5).
- * Not the S3 result.
+ * EXPERIMENTAL, NONCLINICAL. One S3 admissibility check: same-episode scope (contract §2.2, §2.5),
+ * or no episode scope under `episode any` (card P6.61). Not the S3 result.
  *
  * Pure: no I/O, no clock, no input mutation. Runs S2 on the supplied S1 (one snapshot) and reads
  * the payloads S1 retained. Episode membership is never inferred from dates, encounters or
@@ -24,7 +24,7 @@ import {
 /** Invalid program, rule or configuration input. Never used for patient-evidence problems. */
 export class EpisodeCheckConfigurationError extends Error {}
 
-const RULE = exactRule('same');
+const RULE = exactRule('same', 'any');
 const INPUT_FIELDS = ['s1', 'valueSet', 'expansion', 'rule', 'contextEpisode'];
 const own = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
 /**
@@ -74,11 +74,20 @@ export function checkEpisodeScope(input: EpisodeCheckInput): EpisodeCheckResult 
     throw new EpisodeCheckConfigurationError(m);
   });
   const { s1, valueSet, expansion, contextEpisode } = input;
+  // Validated under both rules: a malformed episode of the run is a configuration error.
   checkContext(contextEpisode);
+  const anyEpisode = input.rule === 'any';
   const { valueSet: pin, keys } = scopeKeys(s1, valueSet, expansion, (p, payload): PossibleEpisodeScope =>
     p.candidacy === 'OutOfDomain'
       ? { kind: 'node', node: p.node, candidacy: 'OutOfDomain', episode: { outcome: 'NotEvaluated', reason: 'OutOfDomain' } }
-      : { kind: 'node', node: p.node, candidacy: p.candidacy, s2Findings: p.candidacy === 'Unresolved' ? p.findings : [], episode: compare(payload, contextEpisode) },
+      : {
+          kind: 'node',
+          node: p.node,
+          candidacy: p.candidacy,
+          s2Findings: p.candidacy === 'Unresolved' ? p.findings : [],
+          // Under `any` neither the payload's nor the context's episode is read.
+          episode: anyEpisode ? { outcome: 'NotConsulted' } : compare(payload, contextEpisode),
+        },
   );
-  return detach({ experimental: 'nonclinical-s3-episode-v0', check: 'same-episode', valueSet: pin, contextEpisode, keys });
+  return detach({ experimental: 'nonclinical-s3-episode-v0', check: anyEpisode ? 'any-episode' : 'same-episode', valueSet: pin, contextEpisode, keys });
 }
