@@ -53,6 +53,8 @@ export interface PlanOutline {
    * not available yet, in any line, so more mistakes can appear when that one is put right.
    */
   readonly allChecked: boolean;
+  /** True when there are so many mistakes that some in no line may be missing here. */
+  readonly tooMany: boolean;
   /** Mistakes that are in no line (BUILD R-BLD-40). */
   readonly messages: readonly Message[];
   /** Comments after the last line. */
@@ -91,7 +93,7 @@ const hasSource = (node: StatementNode): boolean => some(node, (each) => Array.i
 
 /** Every line of a plan, also of one with mistakes, for the page that shows a draft. It reads the plan and runs no patient. */
 export function outlineOf(files: readonly SubmittedFile[], options: { readonly maxResult?: number } = {}): PlanOutline {
-  const none: PlanOutline = { problem: null, readable: false, allChecked: false, lines: [], messages: [], comments: [], errorCount: 0, warningCount: 0 };
+  const none: PlanOutline = { problem: null, readable: false, allChecked: false, tooMany: false, lines: [], messages: [], comments: [], errorCount: 0, warningCount: 0 };
   // The first file of a draft is its plan, also while its first line is being typed.
   const [plan, ...others] = files;
   if (plan === undefined) return { ...none, problem: 'There is no plan.' };
@@ -133,7 +135,7 @@ export function outlineOf(files: readonly SubmittedFile[], options: { readonly m
   });
   for (const found of [...diagnostics, ...compiled]) {
     // Each line lists its own mistakes, so the sentence that the library puts in place of those after the 100th is wrong here.
-    // ponytail: one after the 100th that is in no line is shown only when there are fewer.
+    // One after the 100th that is in no line is then missing, and `tooMany` says so.
     if (parts !== null && MORE_IN_FILE.test(found.message)) continue;
     const at = (parts ?? []).findIndex((part, i) => !isBefore(found.span.start, part.span.start) && isBefore(found.span.start, ends[i]!));
     add(found, at < 0 ? null : at);
@@ -190,6 +192,7 @@ export function outlineOf(files: readonly SubmittedFile[], options: { readonly m
     problem: null,
     readable: parts !== null,
     allChecked: parts !== null && !diagnostics.some((each) => each.severity === 'error'),
+    tooMany: parts !== null && diagnostics.some(({ message }) => MORE_IN_FILE.test(message)),
     lines,
     messages: found.filter((each) => each.lines.size === 0).map((each) => messageOf(each.found)),
     comments: comments.filter((comment) => comment.part === null).map(({ span }) => ({ line: span.start.line, text: cut(span.start, span.end) })),

@@ -337,6 +337,8 @@ type Outline {
   readable: Boolean!
   "False while a line has a mistake in its writing: names, sources and what is not available yet are then looked at in no line."
   allChecked: Boolean!
+  "True when there are so many mistakes that some in no line may be missing here."
+  tooMany: Boolean!
   lines: [OutlineLine!]!
   messages: [Message!]!
   comments: [OutlineComment!]!

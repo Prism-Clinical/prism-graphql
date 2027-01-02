@@ -36,7 +36,7 @@ export const OPERATIONS: Readonly<Record<string, string>> = {
   KeepPatient: 'mutation KeepPatient($id: ID!, $patient: PatientInput!, $fromResult: Boolean!, $authorName: String!) { keepPatient(id: $id, patient: $patient, fromResult: $fromResult, authorName: $authorName) { problem origin } }',
   Drafts: `query Drafts { drafts ${DRAFT} }`,
   Draft: `query Draft($id: ID!, $number: Int) { draft(id: $id, number: $number) { id name number changedAt from { id library version number } files { name kind text } } }`,
-  Outline: `query Outline($id: ID!, $number: Int!) { outline(id: $id, number: $number) { problem readable allChecked lines { section kind name fromLine toLine text open noSource swallowed messages ${MESSAGE} comments { line text where } route { depth kind name condition line } } messages ${MESSAGE} comments { line text } errorCount warningCount } }`,
+  Outline: `query Outline($id: ID!, $number: Int!) { outline(id: $id, number: $number) { problem readable allChecked tooMany lines { section kind name fromLine toLine text open noSource swallowed messages ${MESSAGE} comments { line text where } route { depth kind name condition line } } messages ${MESSAGE} comments { line text } errorCount warningCount } }`,
   EarlierDrafts: 'query EarlierDrafts($id: ID!) { earlierDrafts(id: $id) { number changedAt files } }',
   NewDraft: `mutation NewDraft($name: String!, $files: [FileInput!], $submission: ID) { newDraft(name: $name, files: $files, submission: $submission) ${DRAFT} }`,
   ChangeDraft: 'mutation ChangeDraft($id: ID!, $known: Int!, $files: [FileEdit!]!) { changeDraft(id: $id, known: $known, files: $files) { saved number changedAt } }',

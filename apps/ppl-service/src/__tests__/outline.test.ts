@@ -220,6 +220,13 @@ it('lists and counts every mistake of more than a hundred lines', () => {
   }
 });
 
+it('says when a mistake that is in no line can be missing, because there are more than a hundred', () => {
+  const plan = (rules: number) => outlineOf([{ name: 'x.ppl', text: `${H}definitions { }\n${Array.from({ length: rules }, (_, i) => `define "A${i}": #\n`).join('')}definitions { }\n` }]);
+  expect(plan(50)).toMatchObject({ tooMany: false, messages: { length: 3 } });
+  // The two of the second section are after the hundredth.
+  expect(plan(150)).toMatchObject({ tooMany: true, messages: { length: 1 } });
+});
+
 it('is fast for a line with very many comments', () => {
   const text = `${H}define "A": true ${'/**/'.repeat(31_000)}\n`;
   const start = Date.now();
