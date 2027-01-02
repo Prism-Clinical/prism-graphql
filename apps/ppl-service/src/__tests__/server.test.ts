@@ -299,6 +299,13 @@ describe('two submissions of a plan', () => {
     expect((await tests(second)).tests).toMatchObject([{ name: 'wound.pplcase', withPlan: true }, { name: 'nothing.pplcase', withPlan: false, takenFrom: { version: '0.4', number: 1 } }]);
     const without = (await ask('Submit', { files, authorName: 'Cy', takeTests: false })).data.submit;
     expect([without.notes, (await tests(without.submission.id)).tests]).toEqual([[], []]);
+    // That one has no tests, so the next one takes those of the one before it. An author who removes them all means it.
+    expect((await ask('Check', { files })).data.check.takenAlong).toEqual({ version: '0.4', number: 2, files: 2 });
+    for (const { id } of (await ask('Submissions')).data.submissions) {
+      const kept = (await tests(id)).tests as { id: string }[];
+      if (id === second) for (const test of kept) await ask('RemoveTest', { id, test: test.id, authorName: 'Cy' });
+    }
+    expect((await ask('Check', { files })).data.check.takenAlong).toBeNull();
   });
 
   it('are saved also when the tests cannot come along, and say why', async () => {
@@ -313,6 +320,17 @@ describe('two submissions of a plan', () => {
     await ask('Submit', { files: [...FILES, wound], authorName: 'A' });
     refuse.how = 'slow';
     expect((await ask('Submit', { files, authorName: 'A' })).data.submit.notes[0]).toMatch(/were not taken along\. .* took longer than 5 seconds/);
+  });
+
+  it('are never called unsaved when the store fails after the plan is in it', async () => {
+    const failing = new Store(pool);
+    failing.addTests = () => Promise.reject(new Error('password=hunter2'));
+    const ask = await start({ store: failing });
+    await ask('Submit', { files: [...FILES, wound], authorName: 'A' });
+    const { data, errors } = await ask('Submit', { files: [next, FILES[1]!], authorName: 'A' });
+    expect(errors).toBeUndefined();
+    expect(data.submit.submission.version).toBe('0.4');
+    expect(data.submit.notes).toEqual(['The test patients of version 0.3, submission 1, were not taken along. Something went wrong. You can take them over on the page of its test patients.']);
   });
 
   it('say how many tests an operator removed', async () => {

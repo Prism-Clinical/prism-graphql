@@ -25,11 +25,14 @@ class Refused extends Error {}
 const SHOWN = [Refused, CheckTimeout, CheckCrashed, TooBusy, StoreFull, TestsChanged, TextRemoved, VersionFinished];
 
 export interface ServiceParts {
-  readonly store: Pick<Store, 'save' | 'list' | 'get' | 'addTests' | 'removeTest' | 'finish' | 'finished' | 'checkVersion'>;
+  readonly store: Pick<Store, 'save' | 'list' | 'get' | 'newestWithTests' | 'addTests' | 'removeTest' | 'finish' | 'finished' | 'checkVersion'>;
   readonly runCheck: (files: readonly SubmittedFile[], options?: { readonly timeoutMs?: number }) => Promise<CheckResult>;
   readonly runJob: typeof runJob;
   readonly libraryBuild: string;
 }
+
+/** The name only: a message could hold text of a file. */
+const logFailure = (error: unknown): void => console.error(`request failed: ${error instanceof Error ? ((error as NodeJS.ErrnoException).code ?? error.name) : 'unknown'}`);
 
 /** Puts the query of a known name in place, and refuses everything else. */
 const onlyOurs: RequestHandler = (req, res, next) => {
@@ -105,10 +108,9 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
     const leftOut = gone === 0 ? [] : [`${gone} test ${gone === 1 ? 'patient was' : 'patients were'} left out, because an operator removed the text.`];
     return { known: target.testChanges, files, leftOut, check: { ...result, hints: [...leftOut, ...result.hints] } };
   };
-  /** The newest submission of a plan, with the test files that the next one takes along. A file that the author gives under the same name takes its place. */
+  /** The newest submission of a plan that has tests, for the next one to take them along. A file that the author gives under the same name takes its place. */
   const alongWith = async (library: string, files: readonly SubmittedFile[]) => {
-    const [newest] = await store.list(library);
-    const from = newest && (await store.get(newest.id));
+    const from = await store.newestWithTests(library);
     const given = files.map((file) => file.name);
     const count = from ? from.tests.filter((test) => test.text !== null && !given.includes(test.name)).length : 0;
     return from && count > 0 ? { from, given, count } : null;
@@ -122,8 +124,10 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
       await store.addTests(id, known, files, 'file', author, from.id);
       return leftOut;
     } catch (error) {
-      if (!SHOWN.some((kind) => error instanceof kind)) throw error;
-      return not((error as Error).message);
+      if (SHOWN.some((kind) => error instanceof kind)) return not((error as Error).message);
+      // Said as a note too. As an error, it would look as if the plan was not saved.
+      logFailure(error);
+      return not('Something went wrong. You can take them over on the page of its test patients.');
     }
   };
   const planOf = async (id: string): Promise<{ readonly submission: Submission; readonly texts: readonly SubmittedFile[] }> => {
@@ -259,7 +263,7 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
       if (SHOWN.some((kind) => original instanceof kind)) return { message: (original as Error).message, extensions: { code: 'REFUSED' } };
       // A mistake in the query itself, before any resolver ran.
       if (formatted.extensions?.code !== 'INTERNAL_SERVER_ERROR') return { message: formatted.message, extensions: { code: formatted.extensions?.code } };
-      console.error(`request failed: ${original instanceof Error ? ((original as NodeJS.ErrnoException).code ?? original.name) : 'unknown'}`);
+      logFailure(original);
       return { message: 'Something went wrong.', extensions: { code: 'INTERNAL_SERVER_ERROR' } };
     },
   });
