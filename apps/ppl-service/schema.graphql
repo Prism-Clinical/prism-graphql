@@ -188,17 +188,23 @@ type LineChange { before: Int after: Int text: String! }
 type ResultChanges {
   "Why the results cannot be compared."
   problems: [String!]!
+  "What the rules of both plans say to the provider, such as the action, where it differs. No patient is needed to see it."
+  stated: [RuleChange!]!
   patients: [PatientChange!]!
+  "Test patients that are not among them, because an operator removed their text."
+  removed: Int!
 }
 type PatientChange {
   file: String!
   name: String!
   "Why it did not run on a plan. Such a patient shows nothing about what changed."
   notRun: [String!]!
-  differences: [ResultChange!]!
+  "Rules that are undecided in both plans. They gave no result."
+  notCompared: [String!]!
+  differences: [RuleChange!]!
 }
-"In the words of an expect line. Null when that plan has no such rule."
-type ResultChange { rule: String! before: String after: String }
+"A result, in the words of an expect line, or with the same result a part of what is behind it or said by the rule. Null when that plan has no such rule or part."
+type RuleChange { rule: String! part: String before: String after: String }
 
 type AddTestsResult { check: CheckResult! saved: Boolean! }
 

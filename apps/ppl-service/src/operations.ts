@@ -24,7 +24,7 @@ export const OPERATIONS: Readonly<Record<string, string>> = {
   TryTests: `query TryTests($id: ID!, $files: [FileInput!]!) { tryTests(id: $id, files: $files) ${CHECK} }`,
   AddTests: `mutation AddTests($id: ID!, $files: [FileInput!]!, $authorName: String!) { addTests(id: $id, files: $files, authorName: $authorName) { saved check ${CHECK} } }`,
   CompareTexts: `query CompareTexts($before: ID!, $after: ID!) { compareTexts(before: $before, after: $after) { name status changed lines { before after text } } }`,
-  CompareResults: `query CompareResults($before: ID!, $after: ID!, $later: Boolean!) { compareResults(before: $before, after: $after, later: $later) { problems patients { file name notRun differences { rule before after } } } }`,
+  CompareResults: `query CompareResults($before: ID!, $after: ID!, $later: Boolean!) { compareResults(before: $before, after: $after, later: $later) { problems stated { rule part before after } patients { file name notRun notCompared differences { rule part before after } } removed } }`,
   TryTaken: `query TryTaken($id: ID!, $from: ID!, $withLater: Boolean!) { tryTaken(id: $id, from: $from, withLater: $withLater) ${CHECK} }`,
   TakeTests: `mutation TakeTests($id: ID!, $from: ID!, $withLater: Boolean!, $authorName: String!) { takeTests(id: $id, from: $from, withLater: $withLater, authorName: $authorName) { saved check ${CHECK} } }`,
 };

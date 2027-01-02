@@ -226,7 +226,7 @@ describe('two submissions of a plan', () => {
     const { patients } = (await ask('CompareResults', { before, after, later: false })).data.compareResults;
     expect(patients).toMatchObject([{ name: 'an open wound', notRun: [] }]);
     expect(patients[0].differences.map((d: { rule: string }) => d.rule)).toContain('Same-day review');
-    expect((await ask('CompareResults', { before, after, later: true })).data.compareResults).toEqual({ problems: [], patients: [] });
+    expect((await ask('CompareResults', { before, after, later: true })).data.compareResults).toEqual({ problems: [], stated: [], patients: [], removed: 0 });
   });
 
   it('can share their tests: tried first, then kept with where they came from', async () => {
@@ -239,8 +239,18 @@ describe('two submissions of a plan', () => {
     expect((await ask('TakeTests', { id, from, withLater: false, authorName: 'Bo' })).data.takeTests.saved).toBe(true);
     expect(await later()).toMatchObject({ tests: [{ name: 'wound.pplcase', withPlan: false, authorName: 'Bo', takenFrom: { version: '0.3', number: 1 } }], tested: { cases: [{ status: 'failed' }] } });
     expect((await later()).tests[0].text).toBe(wound.text.replace("version '0.3'", "version '0.4'"));
-    await ask('TakeTests', { id, from, withLater: false, authorName: 'Bo' });
+    expect((await ask('TakeTests', { id, from, withLater: false, authorName: 'Bo' })).errors![0]!.message).toBe('This submission has all of these test patients already, so nothing was added.');
     expect((await later()).tests).toHaveLength(1);
+  });
+
+  it('say how many tests an operator removed', async () => {
+    const ask = await start();
+    const [from, id] = await both(ask);
+    await ask('AddTests', { id: from, files: [nothing], authorName: 'A' });
+    await pool.query("UPDATE file_text SET text = NULL WHERE text LIKE '%case \"an open wound%'");
+    expect((await ask('CompareResults', { before: from, after: id, later: false })).data.compareResults).toMatchObject({ patients: [], removed: 1 });
+    const taken = (await ask('TryTaken', { id, from, withLater: true })).data.tryTaken;
+    expect(taken).toMatchObject({ cases: [{ name: 'nothing serious' }], hints: ['1 test patient was left out, because an operator removed the text.'] });
   });
 
   it('are refused when they are two plans, when one is missing, and when a text was removed', async () => {
