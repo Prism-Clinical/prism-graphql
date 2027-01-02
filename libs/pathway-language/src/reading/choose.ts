@@ -50,21 +50,21 @@ const wholeDay = (date: CalendarDate): RecordDate => {
 };
 
 /**
- * The records that are replaced whatever the missing dates are: another one with a full, usable date is later than
- * every day they can be (under `first`, earlier). They never change the answer, and leaving them out before any day
- * is tried keeps the days few.
+ * The records that are replaced whatever the missing dates are: the nearest day of another one is later than every
+ * day they can be (under `first`, earlier). They never change the answer, and leaving them out before any day is
+ * tried keeps the days few.
  */
 function certainlyReplaced<R>(placed: readonly Placed<R>[], use: 'latest' | 'first'): Set<R> {
-  const full = placed.flatMap(({ when }) => ('at' in when ? [when.at] : []));
-  /** The last day it can be under `latest`, and the first under `first`. Null where nothing is certain. */
-  const edgeOf = (when: When): RecordDate | null => {
+  /** The first or the last day it can be, or its full date. Null where nothing is certain. */
+  const edgeOf = (when: When, edge: 'first' | 'last'): RecordDate | null => {
     if ('at' in when) return when.at;
-    if (when.days === 'any' || !('first' in when.days)) return null;
-    return wholeDay(use === 'latest' ? when.days.last : when.days.first);
+    return when.days === 'any' || !('first' in when.days) ? null : wholeDay(when.days[edge]);
   };
+  const [near, far, replaces] = use === 'latest' ? (['first', 'last', 'later'] as const) : (['last', 'first', 'earlier'] as const);
+  const nearest = placed.flatMap(({ when }) => edgeOf(when, near) ?? []);
   const isReplaced = (when: When): boolean => {
-    const edge = edgeOf(when);
-    return edge !== null && full.some((other) => order(other, edge) === (use === 'latest' ? 'later' : 'earlier'));
+    const farthest = edgeOf(when, far);
+    return farthest !== null && nearest.some((other) => order(other, farthest) === replaces);
   };
   return new Set(placed.filter(({ when }) => isReplaced(when)).map(({ record }) => record));
 }
@@ -97,7 +97,8 @@ export function chosenValue<R>(records: readonly Counted<R>[], use: 'agreed' | '
   const everyDay = tried.answer === 'same' ? answers.get(tried.outcome)! : null;
   // A conflict between full dates is there whatever the missing dates are, unless every day replaces it.
   const conflict = valuesOf(open.filter(({ record, when }) => 'at' in when && !leftOut.has(record)).map(({ record }) => record)).size > 1;
-  const conflictEveryDay = everyDay?.state === 'unknown' && everyDay.causes.includes('Conflicting');
+  // So is one that every day gives, even if some days also have a value that cannot be read.
+  const conflictEveryDay = tried.answer !== 'notDecided' && [...answers.values()].every((answer) => answer.state === 'unknown' && answer.causes.includes('Conflicting'));
   return {
     from: records.filter((record) => !leftOut.has(record)).map(({ record }) => record),
     notChosen: records.filter((record) => leftOut.has(record)).map(({ record }) => record),
