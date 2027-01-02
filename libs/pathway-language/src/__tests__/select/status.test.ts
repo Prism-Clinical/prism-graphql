@@ -177,8 +177,8 @@ describe('the status step', () => {
     expect(out.records.map(show)).toEqual(['kept', 'set aside, cancelled (status)', 'kept', 'set aside, enteredInError (status)']);
     expect(out.records.map(accountOf)).toEqual([null, { status: 'setAside', reason: 'cancelled' }, null, { status: 'setAside', reason: 'enteredInError' }]);
   });
-  it('without statusOf every record is kept, whatever its status', () => {
-    expect(run([error, cancelled, preliminary], undefined, INPUT).records.map(show)).toEqual(['kept', 'kept', 'kept']);
+  it('a statusOf that always gives null keeps every record, whatever its status', () => {
+    expect(run([error, cancelled, preliminary], undefined, { ...INPUT, statusOf: () => null }).records.map(show)).toEqual(['kept', 'kept', 'kept']);
   });
   it('it uses what statusOf says, and looks at no record itself', () => {
     const input: SelectionInput<string> = { ...INPUT, statusOf: (r) => (r === 'b' ? 'cancelled' : null) };

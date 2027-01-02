@@ -6,7 +6,7 @@ type Rec = { readonly id: string };
 const A: Rec = { id: 'a' };
 const B: Rec = { id: 'b' };
 const C: Rec = { id: 'c' };
-const INPUT: SelectionInput<Rec> = { clauses: {}, runDate: recordDate('2027-01-01', null) as RecordDate, answers: [] };
+const INPUT: SelectionInput<Rec> = { clauses: {}, runDate: recordDate('2027-01-01', null) as RecordDate, answers: [], statusOf: () => null };
 const show = (s: Selected<Rec>): string => `${s.record.id}: ${s.state === 'kept' ? 'kept' : s.state === 'setAside' ? `set aside, ${s.reason} (${s.step})` : `in doubt, ${s.cause} (${s.step})`}`;
 const run = (table: readonly Step<Rec>[], records: readonly Rec[] = [A, B, C]) => select(records, INPUT, table);
 
@@ -32,7 +32,7 @@ describe('the table of this slice', () => {
   });
 
   it('serves records that carry no class: no step asks for one unless the caller passes it', () => {
-    expect(select(['x', 'y'], { ...INPUT, classOf: undefined } as SelectionInput<string>).records.map((s) => s.state)).toEqual(['kept', 'kept']);
+    expect(select(['x', 'y'], { ...INPUT, statusOf: () => null, classOf: undefined } as SelectionInput<string>).records.map((s) => s.state)).toEqual(['kept', 'kept']);
   });
 });
 

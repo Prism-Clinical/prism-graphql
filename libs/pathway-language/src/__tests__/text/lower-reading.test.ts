@@ -1,12 +1,13 @@
 /**
  * EXPERIMENTAL, NONCLINICAL. Card P6.38: a `reading` statement becomes a contract, or an error at the exact word
  * (VOCAB R-READ-1, R-READ-2, R-READ-4 without its table, R-READ-8). Every expected value is worked out by hand from
- * the card. Messages are not held, because the card gives codes and places only.
+ * the card. Messages are not held, because the card gives codes and places only. Card P6.127, at the end, holds a few.
  */
 import type { ReadingContract } from '../../compile/types';
 import { limitInSteps } from '../../reading/limit';
 import { recordSteps, stepsOf } from '../../reading/steps';
 import type { HeldIn } from '../../reading/steps';
+import * as models from '../../record/models';
 import { absent, present, quantityOf } from '../../record/build';
 import { lowerDeclarations } from '../../text/lower-declarations';
 import { lowerReading } from '../../text/lower-reading';
@@ -372,4 +373,107 @@ describe('with the cards that use it (P6.41 and P6.42)', () => {
     expect(String(stepsOf({ value: '1.30', unit: { value: 'mg/dL', quoted: true } }, held))).toBe('130'); // 1.30 / 0.01
     expect(both("unit 'mg/dL' step 0.01")).toEqual(['other-unit', 'other-unit']);
   });
+});
+
+describe('card P6.127: a wrong field gets one error, which says how to write the right one', () => {
+  const REACHES = 'reaches 10 weeks on target while "Ev"';
+  const DATE: Changes = { records: TYPE('demo-model/DemoDate'), admit: KIND('ClinicianDocumented') };
+  /** What the parser reports, each as `CODE line:column`. */
+  const parserAt = (source: string) => parseProgram(source, 'x.ppl').diagnostics.map((d) => `${d.code} ${d.span.start.line}:${d.span.start.column}`);
+  /** The messages of `lowerReading`. */
+  const messages = (source: string): string[] => {
+    const { tree } = parseProgram(source, 'x.ppl');
+    const found: string[] = [];
+    lowerReading(tree!.statements.find((s): s is ReadingNode => s.kind === 'reading')!, resolveNames(tree!).names, (_code, _span, message) => found.push(message));
+    return found;
+  };
+
+  describe('a hidden character in the field, written as an escape', () => {
+    // The last but one is one character of two units, U+E0001. The last is a hidden character after the right name.
+    const HIDDEN = [String.raw`value "val\u200bue"`, String.raw`value "val\tue"`, String.raw`value "val\nue"`, String.raw`value "val\u00a0ue"`, String.raw`value "val\udb40\udc01ue"`, String.raw`value "value\u200b"`];
+    it.each(HIDDEN)('%s: the parser reports it, and nothing else does', (value) => {
+      expect(lower(reading({}, value))).toEqual({ contract: null, errors: [], parser: ['HIDDEN_CHARACTER'] });
+    });
+    it.each(HIDDEN)('%s: the error of another clause is still reported', (value) => {
+      const source = reading({ admit: KIND('Nope') }, value);
+      const { contract, errors } = lower(source);
+      expect({ contract, errors }).toEqual({ contract: null, errors: [`TYPE_MISMATCH ${at(source, 'admit', "'Nope'")}`] });
+    });
+    it('the ordinary space is not hidden, so a name with one is still refused here', () => {
+      const source = reading({}, 'value "my value"');
+      refused(source, `UNDEFINED_REFERENCE ${at(source, 'value', '"my value"')}`);
+    });
+  });
+
+  it('a bad escape in the field keeps its second error, because the tree does not show it', () => {
+    const source = reading({}, String.raw`value "val\que"`);
+    expect(lower(source)).toEqual({ contract: null, errors: [`UNDEFINED_REFERENCE ${at(source, 'value', '"')}`], parser: ['SYNTAX_ERROR'] });
+  });
+
+  describe("with 'reaches' nothing is said about a number", () => {
+    it.each(['value nope', 'value subject', 'value "value"'])('%s beside it, before or after: the one error is the parser\'s, at value', (value) => {
+      for (const extra of [[value, REACHES], [REACHES, value]]) {
+        const source = reading({}, ...extra);
+        const { contract, errors } = lower(source);
+        expect({ contract, errors, parser: parserAt(source) }).toEqual({ contract: null, errors: [], parser: [`SYNTAX_ERROR ${at(source, 'value')}`] });
+      }
+    });
+    it('over a type that holds no number: the one error is at reaches', () => {
+      const source = reading(DATE, REACHES);
+      refused(source, `NOT_AVAILABLE_YET ${at(source, 'reaches')}`);
+    });
+    // A 'reaches' that the parser refuses is still one: the author meant a date.
+    it.each([
+      ["without 'while'", ['reaches 10 weeks on target']],
+      ["beside 'value'", [REACHES, 'value nope']],
+      ["beside 'advances daily'", [REACHES, 'advances daily while "Ev"']],
+    ])('over a type that holds no number, %s: nothing more than the parser says', (_, extra) => {
+      expect(lower(reading(DATE, ...extra))).toEqual({ contract: null, errors: [], parser: ['SYNTAX_ERROR'] });
+    });
+    it('the errors of the other clauses are still reported', () => {
+      const source = reading({ ...DATE, admit: KIND('Measured'), unit: 'unit days step 0' }, REACHES);
+      refused(source, `TYPE_MISMATCH ${at(source, 'admit', "'Measured'")}`, `SYNTAX_ERROR ${at(source, 'unit', '0')}`, `NOT_AVAILABLE_YET ${at(source, 'reaches')}`);
+    });
+    it("without it, and with 'advances daily', a type that holds no number is refused at the type", () => {
+      const source = reading(DATE);
+      refused(source, `TYPE_MISMATCH ${at(source, 'records')}`);
+      const daily = reading(DATE, 'advances daily while "Ev"');
+      refused(daily, `TYPE_MISMATCH ${at(daily, 'records')}`, `NOT_AVAILABLE_YET ${at(daily, 'advances')}`);
+    });
+  });
+
+  describe('a message that lists the fields shows each as it must be written', () => {
+    it.each(['value nope', 'value subject'])('%s', (value) => {
+      const found = messages(reading({}, value));
+      expect(found).toHaveLength(1);
+      expect(found[0]).toMatch(/ A reading can take "value"\.$/);
+    });
+
+    // No type a program can use holds two numbers yet, so this one is made up. Its last field needs an escape.
+    describe('of a type with several numbers', () => {
+      const pressure = models.recordModel('epic/BloodPressure@0.1')!;
+      const several: models.RecordModel = { ...pressure, name: 'demo-model/Several', fields: { ...pressure.fields, 'the "third"': { is: 'quantity' } } };
+      beforeEach(() => void jest.spyOn(models, 'recordModel').mockReturnValue(several));
+      afterEach(() => jest.restoreAllMocks());
+
+      it.each<[string, string[]]>([
+        ['a field it does not have', ['value nope']],
+        ['a field that holds no number', ['value status']],
+        ['no field', []],
+      ])('%s', (_, extra) => {
+        const found = messages(reading({ records: TYPE('demo-model/Several') }, ...extra));
+        expect(found).toHaveLength(1);
+        for (const field of ['"systolic"', '"diastolic"', String.raw`"the \"third\""`]) expect(found[0]).toContain(field);
+      });
+      it('a hidden character in the field is not a missing field', () => {
+        expect(messages(reading({ records: TYPE('demo-model/Several') }, String.raw`value "sys\u200btolic"`))).toEqual([]);
+      });
+    });
+  });
+
+  // Right before this card, and held by no test until now.
+  it('kind none is a contract that admits no kind', () => {
+    expect(contractOf(reading({ admit: 'admit episode same, encounter same, kind none' }))).toEqual({ ...CONTRACT, admissible: { ...CONTRACT.admissible, assertionKinds: [] } });
+  });
+  it("a source may hold '@'", () => expect(contractOf(reading({ sources: "sources 's@1'" }))).toEqual({ ...CONTRACT, sources: ['s@1'] }));
 });
