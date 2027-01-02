@@ -1,0 +1,28 @@
+# For the real server: the outline (B3b), on top of update-drafts.settings. If a commit changes, try the steps again on a test copy first.
+LIVE=/home/claude/live
+GRAPHQL_REPO=/home/claude/workspace/prism-graphql
+DASHBOARD_REPO=/home/claude/workspace/prism-admin-dashboard
+SERVICE_COMMIT=bad58cdf
+DASHBOARD_COMMIT=d9069aec
+# This update changes nothing in the database.
+MIGRATIONS=''
+# Always t, so that no step looks for a change.
+MIGRATED='SELECT true'
+# In the folder of update.sh. It changes nothing, and undo-service needs a file to run.
+UNDO_MIGRATIONS=undo-006.sql
+# The folder of the service that runs now.
+SERVICE_BEFORE=/home/claude/live/prism-graphql-211284f5/apps/ppl-service
+# What only the new service has: it knows the question, and there is no such draft.
+NEW_REQUEST='{"operationName":"Outline","variables":{"id":"00000000-0000-4000-8000-000000000000","number":1}}'
+NEW_ANSWER='{"data":{"outline":null}}'
+# The earlier pages have it too. Only the look by hand shows that the outline is there.
+NEW_PAGE=../drafts/new
+SERVICE_PORT=4018
+TRY_SERVICE_PORT=4019
+TRY_PORT=3018
+DASHBOARD_PORT=3001
+DASHBOARD_PROCESS=admin-dashboard
+ADMIN_PSQL='sudo -u postgres psql'
+ADMIN_DUMP='sudo -u postgres pg_dump'
+DB_PORT=5432
+export PM2_HOME=/home/claude/.pm2

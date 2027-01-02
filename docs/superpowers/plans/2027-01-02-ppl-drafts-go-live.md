@@ -89,7 +89,9 @@ A second person rehearsed the steps and lost no draft. They also filled the test
 
 `feat/care-plan-drafts` holds all earlier page branches, so it is then the one to merge into `master` before the next ordinary update of the dashboard.
 
-Two changes to `update.sh` come after both go-lives, each with its own check:
+[The outline](2027-01-02-ppl-outline-go-live.md) is the go-live after this one, and uses `update.sh` as it is.
+
+Two changes to `update.sh` come after all three go-lives, each with its own check:
 
 - `swap` first checks that the new service is running. Until then, run it only after `service` has ended without an error.
 - `service` directly after another `service` waits for the private port. Until then it can refuse for a moment, and passes when it is run again.
