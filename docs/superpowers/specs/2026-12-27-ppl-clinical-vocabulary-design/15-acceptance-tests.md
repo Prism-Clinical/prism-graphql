@@ -20,10 +20,13 @@
 | V16 | `use latest`: the latest value wins; two different values at the same latest time are Conflicting and raise a question; a record with no usable date makes the reading unknown, unless every possible date gives the same outcome, and is never skipped; an unreadable latest record never falls back to an older one | R-READ-4, R-TIME-8 |
 | V17 | Systolic and diastolic readings always come from one record, including when one field is unreadable | R-READ-8 |
 | V18 | `while` true, false and unknown; leaving `while` out is an error | R-ADV-0 |
-| V19 | `elapsed days` and `elapsed hours` agree with the official CQL engine one unit below, at and above each limit, across a clock change and with different offsets | R-EVT-3, R-EVT-5 |
+| V19 | `elapsed days` and `elapsed hours` agree with the official CQL engine, which is given the exact length, one unit below, at and above each limit, across a clock change and with different offsets | R-EVT-3, R-EVT-5 |
+| V19a | `elapsed hours` at one minute before, at, and one minute after the limit, for each operator; 72 hours 59 minutes is outside `<= 72 hours`, as it is outside `current within 72 hours`; a date without a time that is certain, and one that is not | R-EVT-5 |
 | V20 | An event after the run, with no date, with two dates under `agreed`, and with no record each give their cause; none reads as "did not happen" | R-EVT-4, R-EVT-6 |
 | V21 | A culture collected 35 days before the run counts under `current within 5 weeks`; at 36 days it is "too old" | R-TIME-5 |
 | V22 | `current within` on an event is an error, and the message names `.elapsed` | R-TIME-5, R-EVT-1 |
+| V23 | A planned date with and without `accepts later dates`; "not yet" on the day it was given, a few days later while every possible day still gives one result, and later when they differ and the provider is asked again; each operator on an event that lies ahead; each `use` with one that lies ahead beside one that has passed | R-EVT-9 |
+| V24 | Every row of the table in 6.4 | R-EVT-1 to R-EVT-9 |
 
 For each, also undo the change and confirm the test fails.
 

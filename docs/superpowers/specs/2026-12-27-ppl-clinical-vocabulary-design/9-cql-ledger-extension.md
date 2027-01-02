@@ -10,7 +10,7 @@ Baseline as SPEC 6: CQL 1.5.3. R-CQL-1, R-CQL-2 and R-CQL-4 apply to every adopt
 | `Interval[a, b]` with `[`, `]`, `(`, `)` and `in` | Reserved | Adopt with literal ends of one unit, low not above high | Ranges |
 | Date literal `@YYYY-MM-DD` | Reserved | Adopt in case files only, with the date-and-time form for `now` and `observed` | R-CASE-V2 |
 | `Today()`, `Now()` | Left out | Still left out. The run date is CQL's `Today()` by definition (R-TIME-2) | No author need |
-| `+`, `-`, `*`, `/`, `difference in … between` | Reserved | Still reserved. `advances daily` and `elapsed days` are defined by `difference in days between`, and `elapsed hours` by `hours between`, and are tested against them | Owner, Q5; R-EVT-3, R-EVT-5 |
+| `+`, `-`, `*`, `/`, `difference in … between` | Reserved | Still reserved. `advances daily` and `elapsed days` are defined by `difference in days between`, and `elapsed hours` by comparing moments (R-EVT-5), and are tested against CQL | Owner, Q5; R-EVT-3, R-EVT-5 |
 | A bare number compared with a quantity | Valid CQL, gives null | Reject | R-LIM-4 |
 | `months`, `years` | Reserved | Reject | R-LIM-4 |
 | Ratio `a : b` | Reserved | Still reserved | R-MED-4 |

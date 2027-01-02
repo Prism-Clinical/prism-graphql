@@ -39,6 +39,8 @@
 
 **Plans in several files, and shared files 2027-01-01** (branch `docs/ppl-shared-files`). Cards marked [SF] come from FILES = [`2027-01-01-ppl-shared-files-design.md`](../../../specs/2027-01-01-ppl-shared-files-design.md). The owner asked that a plan need not be "one massive file", and decided that shared files hold definitions only to begin with, with a plan for growth (FILES section 8). Five cards are new, P6.26 to P6.30, in one chain. Nothing in a shared file takes part in a plan that does not name it, and what cannot be shared yet is an error and never skipped.
 
+**Time since an event 2027-01-02** (branch `docs/ppl-time-since-event`). Lines marked [TE] in P3.0a and P6.7p come from the first separate review of VOCAB 6.2, whose changes are listed in VOCAB section 16. One small card is written, in [`2027-01-02-time-since-event`](../../2027-01-02-time-since-event/E1.md). The others wait until the UTI treatment section works.
+
 **`NOT_AVAILABLE_YET` [LI].** The spec says "not available yet" without a code. This is that code (IMPROVE section 10). The parser reads a new form into the tree. The compiler refuses it with this code, at the form, until the slice that gives it effect. A form is never accepted and ignored.
 
 Each card follows the same steps: write the listed tests, see them fail, build, see them pass, run the full suite and typecheck, commit, push, stop. Needs and review marks are in the [README table](../README.md#slices-and-status). New test files go in `src/__tests__/`, under a folder matching the source.

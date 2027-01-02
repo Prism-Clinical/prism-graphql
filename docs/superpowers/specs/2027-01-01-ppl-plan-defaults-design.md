@@ -334,7 +334,7 @@ Rows marked † change something that the owner decided earlier.
 | A "yes" does not count while the read is incomplete (SPEC, "Kept on purpose") | It waits | `yes stands when incomplete`. The result says that the read was incomplete |
 | A second choice never comes back when the first is stopped by an allergy † (R-OVR-4) | Nothing is offered | A relation of its own, `instead of "X" when stopped` |
 | A recommendation already given is not given again (R-SHAPE-37) | Once | `again when`, which is designed, and `given when` for what counts as given |
-| A record dated after the run leaves the item unknown (R-TIME-6, R-EVT-6) | As now | `accepts later dates`, for a planned event. A `period` has it already |
+| A record dated after the run leaves the item unknown (R-TIME-6, R-EVT-6) | As now | `accepts later dates`, for a planned event: designed on 2027-01-02 (VOCAB R-EVT-9), no card yet. A `period` has it already |
 | A code that is not on the list does not match, also when the record's text names the condition (P3.11a) | No match | `texts` on a value set, as an `enum` has them |
 | Earlier episodes never give a "no", and one "yes" is enough (R-HIST-4, R-HIST-5) | As now | `refuted when every earlier one is refuted` |
 | A unit must be the plan's own, character for character (R-READ-2, R-EUSE-15) | Unknown | A conversion that the plan writes in `definitions`, with its numbers |

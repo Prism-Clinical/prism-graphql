@@ -20,7 +20,8 @@ Task D decides how patients around a limit are chosen and shown. This is what it
 | `use latest` | "Only the most recent measurement counts" |
 | `use agreed` | "All records must agree. If they do not, the provider is asked" |
 | `E.elapsed >= 1 week` | "7 days or more since E" |
-| `E.elapsed >= 18 hours` | "18 full hours or more since E" |
+| `E.elapsed >= 18 hours` | "18 hours or more since E" |
+| `E.elapsed <= 72 hours` | "At most 72 hours since E, to the minute" |
 | `current within 14 days` | "Only records from the last 14 days count" |
 | No `current within` | "Records of any age count" |
 | `dose Interval[50 'mg', 100 'mg']` | "50 to 100 mg each dose" |
