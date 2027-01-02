@@ -79,3 +79,11 @@ it('a very long word before a quote keeps it fast', () => {
   for (const piece of ['quote', '9', 'a', 'quote line 4']) withoutHidden(`${piece.repeat(Math.floor(130_000 / piece.length))} quote line 4 'a'`);
   expect(performance.now() - start).toBeLessThan(2_000);
 });
+
+it.each(['quote ', 'quote line ', 'quote/* x */line/**/4'])('a quote is known by %s', (words) => {
+  expect(withoutHidden(`${words}'a${NBSP}b'`)).toBe(`${words}'a\\u00a0b'`);
+});
+
+it('a second text right after a quote is an ordinary one', () => {
+  expect(withoutHidden(`quote line 4 'a' 'b${NBSP}c'`)).toBe("quote line 4 'a' 'b c'");
+});

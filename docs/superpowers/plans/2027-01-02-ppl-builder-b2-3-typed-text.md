@@ -61,3 +61,4 @@ export function withoutHidden(pplText: string): string;
 - `withoutHidden` leaves ordinary spaces at the ends of a name, because sound text does not change.
 - Half of a character pair becomes U+FFFD in a comment and between words as well, so that nothing goes without being seen.
 - U+2800 (blank braille) is no space. It is "another one".
+- A text after `quote` is a quote, also while `line` or its number is missing. PPL reports what is missing, but not that a space in the words changed (R-BLD-29).

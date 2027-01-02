@@ -36,8 +36,11 @@ export function writeQuote(value: string): string {
 
 const withoutMarks = (written: string): string => written.slice(1, -1);
 
-/** The words before the text of a quote, at the end of the code before it. `quote` must not be the end of a longer word. */
-const BEFORE_QUOTE = /quote(?=\s+line\s+\d+(?:\.\d+)?\s*$)(?<![A-Za-z_]\w*quote)/;
+/**
+ * The words before the text of a quote, at the end of the code before it. `quote` must not be the end of a longer word.
+ * `line` and its number may still be missing: PPL says so, but nothing would say that the words of the quote changed.
+ */
+const BEFORE_QUOTE = /quote(?=(?:\s+line(?:\s+\d+(?:\.\d+)?)?)?\s*$)(?<![A-Za-z_]\w*quote)/;
 const COMMENT_MARKS = ['//', '/*', '*/'];
 
 /** PPL text without the characters that the source checks refuse. It reads names, texts and comments as `scanSource` does. */
