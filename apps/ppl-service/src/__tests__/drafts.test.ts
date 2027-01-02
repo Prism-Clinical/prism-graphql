@@ -77,7 +77,7 @@ it.each([
   ['what is not text', [plan('b\u0000')], '"knee.ppl" holds characters that are not text, so it cannot be kept.'],
   ['half a character', [plan('b\ud800')], '"knee.ppl" holds characters that are not text, so it cannot be kept.'],
   ['too many lines', [plan('\n'.repeat(20_001))], /^These files have 20,00\d lines together/],
-  ['too much', [{ name: 'a.txt', text: 'x'.repeat(2_000_000) }], 'These files are larger than 2 MB together.'],
+  ['too much', [{ name: 'a.txt', text: 'x'.repeat(2_097_152) }], 'These files are larger than 2 MB together.'],
 ])('refuses %s and keeps the draft as it was', async (_, edits, message) => {
   const { drafts } = made();
   const draft = await start(drafts);
@@ -85,16 +85,16 @@ it.each([
   expect(await drafts.get(draft.id)).toEqual(draft);
 });
 
-it('keeps the newest 200 earlier texts and the last one of each day', async () => {
+it('keeps the newest 200 earlier texts and the last one of each hour', async () => {
   const { drafts } = made();
   const { id } = await start(drafts);
   const write = async (from: number, to: number) => {
     for (let n = from; n < to; n += 1) await drafts.change(id, n, n === 4 ? [{ name: 'knee.txt', text: 'Changed on the first day' }] : [plan(`${n + 1}`)]);
   };
-  // Ten on one day, ten on the next, and the rest today.
+  // Ten in one hour, ten in the next, and the rest now.
   await write(1, 20);
-  await pool.query("UPDATE draft_change SET created_at = '2026-12-30T23:59:59Z' WHERE number <= 10");
-  await pool.query("UPDATE draft_change SET created_at = '2026-12-31T00:00:01Z' WHERE number > 10");
+  await pool.query("UPDATE draft_change SET created_at = '2026-12-30T10:59:59Z' WHERE number <= 10");
+  await pool.query("UPDATE draft_change SET created_at = '2026-12-30T11:00:01Z' WHERE number > 10");
   await write(20, 221);
   const numbers = (await drafts.earlier(id)).map((e) => e.number);
   expect(numbers).toHaveLength(202);
@@ -136,14 +136,18 @@ it('keeps a text away that an operator removed', async () => {
   await expect(drafts.create('Again', [plan('a'), CASE], null)).rejects.toThrow('An operator removed');
 });
 
-it('counts drafts and their earlier texts toward the room', async () => {
+it('counts drafts and their earlier texts toward a room of their own', async () => {
   const { drafts, store } = made({ maxBytes: 3_000, maxSubmissions: 1 });
+  const submission = { library: 'K', version: '1', authorName: 'A', libraryBuild: 'b', files: [{ ...DOCUMENT, role: 'document' as const }] };
   const { id } = await drafts.create('Knee', [plan('a')], null);
   await expect(drafts.create('Another', [plan('a')], null)).rejects.toThrow('There is no room');
-  await expect(store.save({ library: 'K', version: '1', authorName: 'A', libraryBuild: 'b', files: [] })).rejects.toThrow('There is no room');
   await drafts.change(id, 1, [plan('b'.repeat(1_200))]);
-  await expect(drafts.change(id, 2, [plan('c'.repeat(1_200))])).rejects.toThrow('There is no room');
+  await expect(drafts.change(id, 2, [plan('c'.repeat(1_200))])).rejects.toThrow('There is no room for more drafts.');
   expect((await drafts.get(id))!.number).toBe(2);
+  // Full drafts do not stand in the way of a submission, nor the other way round.
+  await store.save(submission);
+  await expect(store.save(submission)).rejects.toThrow('There is no room for new submissions.');
+  expect(await drafts.change(id, 2, [plan('d')])).toMatchObject({ saved: true });
   expect(await drafts.remove(id)).toBe(true);
-  expect(await count('file_text')).toBe(0);
+  expect(await count('file_text')).toBe(1);
 });

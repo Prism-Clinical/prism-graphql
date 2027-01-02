@@ -8,14 +8,15 @@ import { GraphQLError } from 'graphql';
 import type { CheckResult } from './check';
 import type { PatientInput } from './form';
 import { DraftRefused, type Drafts, type DraftSummary, type FileEdit } from './drafts';
-import { roleOf, tooMuch, type SubmittedFile } from './files';
+import { MAX_BYTES, roleOf, TOO_LARGE, tooMuch, type SubmittedFile } from './files';
 import { FirstSeen } from './first-seen';
 import { OPERATIONS } from './operations';
 import type { runJob } from './run-check';
 import { ANSWER_MS, CheckCrashed, CheckTimeout, TooBusy, type RunOptions } from './run-check';
 import { StoreFull, TestsChanged, TextRemoved, VersionFinished, type Store, type StoredTest, type Submission, type SubmissionSummary } from './store';
 
-const MAX_BYTES = 2_097_152;
+/** A character takes up to six bytes in JSON, such as \u0001. So a request that is larger holds more than MAX_BYTES of text. */
+const MAX_REQUEST = 6 * MAX_BYTES + 65_536;
 /** Tests run at every opening of their page, so a set that is kept may take half of what a check may take. */
 const KEEP_MS = 5_000;
 /** Two sets of tests, each on two plans: four times what one set may take, and the texts. */
@@ -305,9 +306,9 @@ export async function createServer({ store, drafts, runCheck, runJob, libraryBui
   const app = express();
   app.disable('x-powered-by');
   app.get('/health', (_req, res) => { res.json({ status: 'pass' }); });
-  app.post('/graphql', express.json({ limit: MAX_BYTES }), onlyOurs, expressMiddleware(apollo));
+  app.post('/graphql', express.json({ limit: MAX_REQUEST }), onlyOurs, expressMiddleware(apollo));
   const refuse: ErrorRequestHandler = (error, _req, res, _next) => {
-    const message = error.type === 'entity.too.large' ? 'These files are larger than 2 MB together.' : 'The request could not be read.';
+    const message = error.type === 'entity.too.large' ? TOO_LARGE : 'The request could not be read.';
     res.status(error.status ?? 500).json({ errors: [{ message }] });
   };
   app.use(refuse);

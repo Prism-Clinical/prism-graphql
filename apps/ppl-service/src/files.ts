@@ -9,11 +9,15 @@ export type FileRole = 'plan' | 'part' | 'case' | 'document';
 const MAX_FILES = 64;
 const MAX_NAME = 200;
 const MAX_LINES = 20_000;
+/** Of the texts themselves, whatever they take in a request. */
+export const MAX_BYTES = 2_097_152;
+export const TOO_LARGE = 'These files are larger than 2 MB together.';
 
 /** Why these files are too much for one request, or null. It is asked before a check starts (SUBMIT R-SUB-19). */
 export function tooMuch(files: readonly SubmittedFile[]): string | null {
   if (files.length > MAX_FILES) return `There are ${files.length} files. At most ${MAX_FILES} can be submitted together.`;
   if (files.some((file) => file.name.length > MAX_NAME)) return `A file name is longer than ${MAX_NAME} characters.`;
+  if (files.reduce((sum, { text }) => sum + Buffer.byteLength(text, 'utf8'), 0) > MAX_BYTES) return TOO_LARGE;
   let lines = 0;
   for (const { text } of files) for (let at = text.indexOf('\n'); at !== -1; at = text.indexOf('\n', at + 1)) lines += 1;
   if (lines > MAX_LINES) return `These files have ${lines.toLocaleString('en-US')} lines together. At most ${MAX_LINES.toLocaleString('en-US')} can be submitted.`;

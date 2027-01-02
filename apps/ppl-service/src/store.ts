@@ -66,8 +66,8 @@ export interface NewSubmission {
 }
 
 export class StoreFull extends Error {
-  constructor() {
-    super('There is no room for more plans. Ask an operator.');
+  constructor(of: 'submissions' | 'drafts') {
+    super(of === 'drafts' ? 'There is no room for more drafts. Remove one that nobody needs, or ask an operator.' : 'There is no room for new submissions. Ask an operator.');
   }
 }
 
@@ -190,15 +190,20 @@ export class Store {
     }
   }
 
-  async checkRoom(client: PoolClient): Promise<void> {
+  /** Submissions and drafts have as much room each, so that drafts nobody finishes never keep a plan from being submitted. */
+  async checkRoom(client: PoolClient, of: 'submissions' | 'drafts' = 'submissions'): Promise<void> {
     // After the rows, so that this save is counted too. 200 bytes stand for what a row takes besides its name.
+    // A text that a submission has as well counts there only.
     // ponytail: adds up every row at each save. Keep a running total if a save ever gets slow.
-    const { rows: held } = await client.query<{ bytes: string; submissions: string }>(
-      `SELECT (SELECT coalesce(sum(bytes), 0) FROM file_text WHERE text IS NOT NULL)
-            + (SELECT coalesce(sum(octet_length(name) + 200), 0) FROM (SELECT name FROM submission_file UNION ALL SELECT name FROM test UNION ALL SELECT name FROM draft_file) named) AS bytes,
-              (SELECT count(*) FROM submission) + (SELECT count(*) FROM draft) AS submissions`,
-    );
-    if (Number(held[0]!.bytes) > this.maxBytes || Number(held[0]!.submissions) > this.maxSubmissions) throw new StoreFull();
+    const submitted = '(EXISTS (SELECT 1 FROM submission_file WHERE sha256 = t.sha256) OR EXISTS (SELECT 1 FROM test WHERE sha256 = t.sha256))';
+    const { rows: held } = await client.query<{ bytes: string; count: string }>(of === 'submissions'
+      ? `SELECT (SELECT coalesce(sum(bytes), 0) FROM file_text t WHERE text IS NOT NULL AND ${submitted})
+              + (SELECT coalesce(sum(octet_length(name) + 200), 0) FROM (SELECT name FROM submission_file UNION ALL SELECT name FROM test) named) AS bytes,
+                (SELECT count(*) FROM submission) AS count`
+      : `SELECT (SELECT coalesce(sum(bytes), 0) FROM file_text t WHERE text IS NOT NULL AND NOT ${submitted})
+              + (SELECT coalesce(sum(octet_length(name) + 200), 0) FROM draft_file) AS bytes,
+                (SELECT count(*) FROM draft) AS count`);
+    if (Number(held[0]!.bytes) > this.maxBytes || Number(held[0]!.count) > this.maxSubmissions) throw new StoreFull(of);
   }
 
   private async insert(client: PoolClient, input: NewSubmission): Promise<Submission> {

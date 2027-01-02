@@ -35,7 +35,6 @@ export interface FileEdit { readonly name: string; readonly text: string | null 
 /** Why a draft cannot be kept like this, in words for the author. */
 export class DraftRefused extends Error {}
 
-const MAX_BYTES = 2_000_000;
 const KEPT = 200;
 const SUMMARY = `d.id, d.name, c.number, c.created_at AS "changedAt",
   CASE WHEN s.id IS NULL THEN NULL ELSE json_build_object('id', s.id, 'library', s.library, 'version', s.version, 'number', s.number) END AS "from"
@@ -60,7 +59,6 @@ function fit(files: readonly DraftFile[]): void {
   if (bad) throw new DraftRefused(`"${bad.name.replaceAll('\u0000', '')}" holds characters that are not text, so it cannot be kept.`);
   const refusal = tooMuch(texts);
   if (refusal !== null) throw new DraftRefused(refusal);
-  if (texts.reduce((sum, { text }) => sum + Buffer.byteLength(text, 'utf8'), 0) > MAX_BYTES) throw new DraftRefused('These files are larger than 2 MB together.');
 }
 
 /** Drafts with their earlier texts (BUILD R-BLD-18 to 20). */
@@ -102,7 +100,7 @@ export class Drafts {
       const { rows } = await client.query<{ id: string }>('INSERT INTO draft (name, from_submission) VALUES ($1, $2) RETURNING id', [name, fromSubmission]);
       const { id } = rows[0]!;
       await this.write(client, id, 1, all);
-      await this.store.checkRoom(client);
+      await this.store.checkRoom(client, 'drafts');
       return (await this.get(id, null, client))!;
     });
   }
@@ -130,7 +128,7 @@ export class Drafts {
       fit([...after.values()]);
       await this.write(client, id, known + 1, differs);
       await this.forget(client, id);
-      await this.store.checkRoom(client);
+      await this.store.checkRoom(client, 'drafts');
       const { changedAt } = (await client.query<{ changedAt: Date }>('SELECT created_at AS "changedAt" FROM draft_change WHERE draft_id = $1 AND number = $2', [id, known + 1])).rows[0]!;
       return { saved: true, number: known + 1, changedAt };
     });
@@ -160,13 +158,13 @@ export class Drafts {
     }
   }
 
-  /** Keeps the present text, the newest 200 earlier ones and the last of each day (UTC). */
+  /** Keeps the present text, the newest 200 earlier ones and the last of each hour, so that one long sitting cannot use them up. */
   private async forget(client: PoolClient, id: string): Promise<void> {
     const { rowCount } = await client.query(
       `DELETE FROM draft_change WHERE draft_id = $1 AND number IN (
          SELECT number FROM (SELECT number, row_number() OVER (ORDER BY number DESC) AS nth,
-                                    row_number() OVER (PARTITION BY (created_at AT TIME ZONE 'UTC')::date ORDER BY number DESC) AS nth_of_day
-                               FROM draft_change WHERE draft_id = $1) all_of_them WHERE nth > ${KEPT + 1} AND nth_of_day > 1)`, [id]);
+                                    row_number() OVER (PARTITION BY date_trunc('hour', created_at, 'UTC') ORDER BY number DESC) AS nth_of_hour
+                               FROM draft_change WHERE draft_id = $1) all_of_them WHERE nth > ${KEPT + 1} AND nth_of_hour > 1)`, [id]);
     if (rowCount === 0) return;
     // A file's text goes when no text that is kept has it.
     const { rows } = await client.query<{ sha256: string | null }>(

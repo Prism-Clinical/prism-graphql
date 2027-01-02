@@ -78,8 +78,10 @@ it('refuses too many files and too much text before any check runs', async () =>
   const check = jest.fn(async (files: Parameters<typeof checkFiles>[0]) => checkFiles(files));
   const ask = await start({ runCheck: check });
   expect((await ask('Check', { files: Array.from({ length: 65 }, (_, i) => ({ name: `${i}`, text: '' })) })).errors![0]!.message).toBe('There are 65 files. At most 64 can be submitted together.');
-  const big = await ask('Check', { files: [{ name: 'a', text: 'x'.repeat(2_097_152) }] });
-  expect([big.status, big.errors]).toEqual([413, [{ message: 'These files are larger than 2 MB together.' }]]);
+  const big = await ask('Check', { files: [{ name: 'a', text: 'x'.repeat(2_097_153) }] });
+  expect(big.errors![0]!.message).toBe('These files are larger than 2 MB together.');
+  const huge = await ask('Check', { files: [{ name: 'a', text: 'x'.repeat(13_000_000) }] });
+  expect([huge.status, huge.errors]).toEqual([413, [{ message: 'These files are larger than 2 MB together.' }]]);
   const long = await ask('Check', { files: [{ name: 'n'.repeat(201), text: '' }] });
   expect(long.errors![0]!.message).toBe('A file name is longer than 200 characters.');
   const lines = await ask('Check', { files: [{ name: 'a', text: '\n'.repeat(15_000) }, { name: 'b', text: '\n'.repeat(5_001) }] });
@@ -87,7 +89,9 @@ it('refuses too many files and too much text before any check runs', async () =>
   expect((await ask('Submit', { files: [{ name: 'n'.repeat(201), text: '' }], authorName: 'A' })).errors![0]!.message).toBe('A file name is longer than 200 characters.');
   expect(check).not.toHaveBeenCalled();
   await ask('Check', { files: [{ name: 'a', text: '\n'.repeat(20_000) }] });
-  expect(check).toHaveBeenCalledTimes(1);
+  // Each quotation mark takes two bytes in the request. Only the text itself counts.
+  expect((await ask('Check', { files: [{ name: 'a', text: '"'.repeat(2_097_152) }] })).errors).toBeUndefined();
+  expect(check).toHaveBeenCalledTimes(2);
 });
 
 it.each([
@@ -119,7 +123,7 @@ it.each([new CheckTimeout(10_000), new CheckCrashed(), new TooBusy()])('tells th
 
 it('tells the author when there is no room', async () => {
   const ask = await start({}, 10);
-  expect((await ask('Submit', { files: FILES, authorName: 'A' })).errors![0]!.message).toBe('There is no room for more plans. Ask an operator.');
+  expect((await ask('Submit', { files: FILES, authorName: 'A' })).errors![0]!.message).toBe('There is no room for new submissions. Ask an operator.');
 });
 
 it('refuses another text under a finished version, at the check already', async () => {

@@ -23,7 +23,7 @@ type Query {
   drafts: [DraftSummary!]!
   "The present text, or the earlier one with this number. Null when it is not kept."
   draft(id: ID!, number: Int): Draft
-  "The earlier texts that are kept, the newest first: 200, and the last one of each day in UTC."
+  "The earlier texts that are kept, the newest first: 200, and the last one of each hour."
   earlierDrafts(id: ID!): [EarlierDraft!]!
   "The build of the PPL library that runs now."
   libraryBuild: String!

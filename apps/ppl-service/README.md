@@ -13,12 +13,12 @@ Design: [SUBMIT](../../docs/superpowers/specs/2027-01-01-ppl-submit-and-test-des
 | `db/002_tests.sql` | The test patients of a submission. They are kept beside it, because a submission never changes. Those that came with the plan and those added later run apart, at most 100 and 5 seconds each, so that nobody can use up the author's own |
 | `db/004_removed_tests.sql` | A test that somebody removed no longer runs. Its row stays, with who removed it and when |
 | `db/005_finished.sql` | The mark that a version is finished. Another text is then refused under that version |
-| `src/drafts.ts`, `db/006_drafts.sql` | Plans that an author is still writing, with their earlier texts: the newest 200 and the last of each day. Unlike a submission they change and can be removed. Design: [BUILD](../../docs/superpowers/specs/2027-01-02-ppl-builder-design.md) |
+| `src/drafts.ts`, `db/006_drafts.sql` | Plans that an author is still writing, with their earlier texts: the newest 200 and the last of each hour. Unlike a submission they change and can be removed. Design: [BUILD](../../docs/superpowers/specs/2027-01-02-ppl-builder-design.md) |
 | `src/compare.ts` | Compares two submissions of a plan by lines, by what the rules say, and by results with the records behind them, and writes tests for another version |
 | `src/form.ts` | The facts of a plan as a form, and a made-up patient from the answers |
 | `src/first-seen.ts` | Remembers, in memory and as digests, which expected results came before Prism showed the result of a patient |
 | `src/run-check.ts`, `src/worker.ts`, `src/jobs.ts` | Runs each check in a worker: 2 at once, 10 seconds, 256 MB. A comparison of results takes up to 25 seconds, and only one runs at a time. Whoever would wait too long to be answered within 28 seconds is told that the service is busy, because the dashboard gives up after 30 |
-| `src/store.ts`, `db/001_submissions.sql` | Keeps every text once, under its SHA-256. 1 GiB in texts and names, 10,000 submissions and drafts together |
+| `src/store.ts`, `db/001_submissions.sql` | Keeps every text once, under its SHA-256. 1 GiB in texts and names, 10,000 submissions. Drafts have as much room of their own |
 | `src/server.ts`, `src/index.ts` | HTTP on `127.0.0.1` |
 
 ## Run it
