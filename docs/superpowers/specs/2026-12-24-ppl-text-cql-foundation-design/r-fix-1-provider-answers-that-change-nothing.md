@@ -12,7 +12,7 @@
 | `conflicting` | Records disagree, or versions of one record do |
 | `invalid` | A matching record has a missing or unreadable field |
 | `inadmissible` | Records exist, but from another episode or encounter, or of a kind not admitted |
-| `indeterminate` | A record neither establishes nor refutes. The engine reports this as InsufficientEvidence with reason `NonInformativeSeen` |
+| `indeterminate` | A record neither establishes nor refutes. The engine reports this as InsufficientEvidence with reason `NonInformativeSeen`, or `DeniesPartOfList` for a "no" about only some codes of the list (P6.116) |
 
 InsufficientEvidence caused by coverage is a gap, not `indeterminate`.
 
