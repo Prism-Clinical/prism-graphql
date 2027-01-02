@@ -43,7 +43,7 @@ Lanes: **N** numbers and dates, **M** medications, **A** allergy check, **U** th
 | P6.47 | A recorded value grows by one day each day (`advances daily`) | 33, 44 | `reading/evaluate`, `text/lower-reading`, `compile/types` | N |
 | P6.48 | The result shows that sum: recorded value, days added, value today | 46, 47 | `execute/`, `try/` | N |
 | [P6.49](P6.49.md) | The parser reads a dose in parts, such as 500 mg of one drug and 125 mg of another | 39 | grammar, `text/tree`, `rules`, `names` | M, G |
-| P6.50 | Dose, frequency or duration may be `undecided` | 49 | grammar, `text/tree`, `rules`, `names` | M, G |
+| [P6.50](P6.50.md) | The dose, the route, how often and how long may each be `undecided` | 49 | grammar, `text/tree`, `rules`, `names`, `undecided` | M, G |
 | P6.51 | A medication stands in the compiled program and its identity with every field, and is still refused | 43, 49, 50 | `text/lower-declarations`, `compile/types`, `identity`, `text/analyze` | M |
 | P6.52 | "Same action" compares every field of a medication | 49 | `text/lower-routes` | M |
 | P6.53 | The parser reads `safety none because '<reason>'`, and case files keep their word `because` | 50 | grammar, `text/tree`, `rules`, `build-tree` | A, G |
@@ -76,6 +76,7 @@ P6.46 and P6.48 make results easier to read. The section can be written without 
 - **P6.47 also settles what `advancedTo` leaves open.** The order is: `recordSteps` first, so a negative recorded value is already `Invalid`; then the growing of each record; then `chosenValue`, because `agreed` compares the values after growing (R-READ-4). `chosenValue` refuses a record from later on the run date, which `advancedTo` counts. All four reasons of `advancedTo` become `Invalid` (R-ADV-2), and the result keeps the reason. It adds the test that P6.33 lacks: a record before the run date whose UTC hour is 13 or later.
 
 - **P6.51 and P6.52 compare a dose by its exact number.** `50` and `50.0` are the same dose, in the identity of the program and in the search for the same action, as the places of a measured value are in no identity. The unit is compared character for character. The result shows the dose as the author wrote it (P6.55). Test: `50 'mg'` and `50.0 'mg'` have one identity, `50 'mg'` and `50 'g'` two, and two recommendations that differ only in `50` and `50.0` are the same action.
+- **P6.51 and `undecided`.** An undecided item named in a medication stands in the compiled medication as the item, and counts as used. It is part of the identity of the program, as other items are. In P6.52, two clauses left to the same item are the same, and an item is never the same as a value.
 - **P6.52 and a dose in parts.** Two recommendations whose parts differ only in their order are the same action. Proposed, for P6.52 to try: compare the parts as a set. The result shows them in the order written.
 - **P6.51 counts a value set named in a medication as used.** The warnings in `text/analyze.ts` skip everything under `action` (`NOT_NAMES`), so a value set that only `drug in` names gets "is not used". P6.51 lets them see the names in a medication, those of a dose in parts included, and still not its texts: a note or a drug name that spells the name of a declaration is not a use. Test both. The warnings are not connected until P6.8, so nothing shows this today.
 - **Every card that adds a word to the language, from P6.49 on,** also adds it to `NEW_WORDS` in `text/parse.ts`, with a test that an old name such as `not note` is answered with "put it in quotes". P6.114 does it for the words of P6.35 and P6.39.
@@ -190,7 +191,7 @@ They were tried on 2027-01-02 in a throwaway copy of `feat/ppl-every-date` (38ea
 
 ## Points that rest on a review, and not yet on an approved rule
 
-- `undecided` for dose, frequency and duration (P6.50), and a range after `per` (P6.80).
+- A range after `per` (P6.80). `undecided` for the dose, the route, how often and how long (P6.50) rests on R-UND-1, which lets it stand wherever a typed value may.
 - Comparing every field for "same action" (P6.52).
 - In P6.40: a recorded active allergy stops the drug also when part of the list could not be read, or when the entry has no verification status. "None known" counts only when it is active, its verification status is on file and isn't `refuted`, and the whole list was read. Each takes the cautious side where the rules are silent. They are defaults, and a plan can write its own lines (R-FLEX-10).
 
