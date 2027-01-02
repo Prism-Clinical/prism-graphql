@@ -136,7 +136,7 @@ For every example writer: when a comparison of two `bigint` values fails and Jes
 | P6.110 | **Approved.** The author's note on a start, such as "from the last period only", shown only when the named records are not on file | 88 |
 | P6.111 | **Approved.** Nothing was chosen and the starts differ: each is tried at every limit, the difference is shown, and the provider is asked only where it changes the answer | 69, 89, P6.11 |
 | P6.112 | **Approved.** `current while`: a plan says how it knows that a timeframe isn't going on now. Comes before P6.88 | 83 to 86 |
-| P6.113 | The days of a timeframe at a past event. Waits for a correction to R-PREG-23 | 88, 90 |
+| P6.113 | The days of a timeframe at a past event, such as the age at a delivery. The plan says from which start it counts | 84, 88, 90 |
 | P6.114 | Clear errors for a medication. A character that a reader can't see is refused in a dose unit and named as that, also U+200B, which is accepted today. `dose 100 mg` is told to quote the unit. The message for `lab test`, `imaging` and `procedure` no longer says that education is the only action. An old unquoted name such as `note` is told to use quotes. One test says that the first of two `dose` clauses is kept. Changes `text/parse` and `text/rules`, not the grammar | 39 |
 | P6.115 | The case writer puts quotes around a library's name, and any other name it writes bare, when it is a word of the language. It takes the words from the grammar, and not from a second list. Changes `case/write` | nothing |
 
