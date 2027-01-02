@@ -84,3 +84,8 @@ export function applyEdits(sourceText: string, fileName: string, edits: readonly
 **Not in this card.** Names that now mean nothing, which the outline shows as mistakes. Adding, removing, and any screen.
 
 *Tried on `feat/ppl-builder-b1` (ecd2d6ed) in a throwaway copy, on 2027-01-02: 433 parts of 34 plans, each with its own text and with a comment before it, and each row. The corrections after a fresh reading, and their rows, were tried in the same way on the same day.*
+
+**From the review of B2.1**
+
+- Taking out a stray can change how the rest is read, for example in `definitions rationale 'r' {`. So `removeStray` goes through the same comparison as every other change.
+- After a lone `!` or `@` a part's text can hold several whole statements. Putting `not` in place of `!` in `define "D": !"T"` with a `finding` behind it gives a `count` of 2. That is a line that could not be read, so it is allowed.
