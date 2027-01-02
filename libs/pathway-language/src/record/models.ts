@@ -24,7 +24,10 @@ export type OwnField =
   /** A list of words of a closed list, each place present, absent or malformed by itself. */
   | { readonly is: 'choices'; readonly allowed: readonly string[] };
 
-/** Words of one field that say something about the whole record. Stated here only; card P6.6a has the step that uses them. */
+/**
+ * Words of one field that say something about the whole record. The status step of
+ * `src/select` uses the `setAside` words. Card P6.7m will use the `inDoubt` words.
+ */
 export type StatusWords = { readonly field: string; readonly words: readonly string[] };
 
 export type RecordModel = {

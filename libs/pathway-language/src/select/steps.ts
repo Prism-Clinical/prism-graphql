@@ -25,15 +25,16 @@ export interface ItemClauses {}
 export type StatusReason = 'enteredInError' | 'cancelled';
 
 /**
- * What every step is given besides the records. `classOf` is passed where a step needs a record's class, and
- * `statusOf` where a record's own status can set it aside: `statusReason` with the row of the record's type.
+ * What every step is given besides the records. `classOf` is passed where a step needs a record's class.
+ * `statusOf` says why a record's own status sets it aside: `statusReason` with the row of the record's type. It is
+ * required, so that no caller forgets it. A caller whose records have no status writes `() => null`.
  */
 export interface SelectionInput<R> {
   readonly clauses: ItemClauses;
   readonly runDate: RecordDate;
   readonly answers: readonly AcceptedAssessment[];
   readonly classOf?: (record: R) => string;
-  readonly statusOf?: (record: R) => StatusReason | null;
+  readonly statusOf: (record: R) => StatusReason | null;
 }
 
 /** What a step says of one record it was offered. Saying nothing of a record keeps it as it was. */
@@ -97,7 +98,7 @@ const status = <R>(): Step<R> => ({
   name: 'status',
   apply: (kept, inDoubt, { statusOf }) =>
     [...kept, ...inDoubt].flatMap((record): Decision<R>[] => {
-      const reason = statusOf?.(record);
+      const reason = statusOf(record);
       return reason ? [{ record, state: 'setAside', reason }] : [];
     }),
 });
