@@ -55,8 +55,8 @@ const digest = (record: EvidenceRecord | EpicRecord) => {
 };
 
 describe('the table', () => {
-  it('has the demo type first and the five Epic types, each at version 0.1', () => {
-    expect(RECORD_MODELS.map(pinnedModel)).toEqual([RECORD_TYPE, ...Object.keys(OWN)]);
+  it('has the demo type first and the five Epic types, then the three made-up types, each at version 0.1', () => {
+    expect(RECORD_MODELS.map(pinnedModel)).toEqual([RECORD_TYPE, ...Object.keys(OWN), 'demo-model/DemoMeasurement@0.1', 'demo-model/DemoDate@0.1', 'demo-model/DemoAllergy@0.1']);
     expect(RECORD_MODELS.find((m) => m.name === 'epic/Measurement')!.kinds).toEqual(['Measured']);
     expect(RECORD_MODELS.find((m) => m.name === 'epic/ProblemListEntry')!.fields).toBe(RECORD_MODELS.find((m) => m.name === 'epic/VisitDiagnosis')!.fields);
   });
