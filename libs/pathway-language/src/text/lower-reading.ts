@@ -10,6 +10,7 @@ import { locationOf } from './lower-conditions';
 import { lowerSelection, pinnedId, refuseNotYet } from './lower-selection';
 import type { NameTable } from './names';
 import { notAvailableYet } from './not-available';
+import { isInvisible } from './source';
 import type { Span } from './span';
 import { hasVisible } from './text';
 import type { Report } from './text';
@@ -109,20 +110,23 @@ export function lowerReading(node: ReadingNode, names: NameTable, report: Report
   const selection = lowerSelection(selected, names, model === undefined ? null : { allowed: model.kinds, recordType }, refuse);
 
   let value: string | null = null;
-  if (model !== undefined) {
+  // With 'reaches' the reading takes its value from a date, so nothing is said about a number.
+  if (model !== undefined && node.reaches === null) {
     const numbers = Object.keys(model.fields).filter((name) => model.fields[name]!.is === 'quantity');
-    const written = sound(node.value);
+    const shown = numbers.map((name) => quote(name)).join(', ');
+    // The parser reports a hidden character that is written as an escape. A bad escape leaves no trace in the tree.
+    const written = sound(node.value, (field) => [...field.value].some(isInvisible));
     if (numbers.length === 0) {
       refuse('TYPE_MISMATCH', selected.records!.span, `A record of type '${recordType}' holds no number, so a reading cannot be taken from it.`);
     } else if (written === null) {
       if (numbers.length === 1) value = numbers[0]!;
-      else if (node.value === null) refuse('MISSING_CLAUSE', selected.records!.span, `A record of type '${recordType}' holds several numbers, so the reading needs 'value' and the field it takes: ${numbers.join(', ')}.`);
+      else if (node.value === null) refuse('MISSING_CLAUSE', selected.records!.span, `A record of type '${recordType}' holds several numbers, so the reading needs 'value' and the field it takes: ${shown}.`);
     } else if (numbers.includes(written.value)) {
       value = written.value;
     } else if (modelFields(model).includes(written.value)) {
-      refuse('TYPE_MISMATCH', written.span, `The field '${written.value}' of a record of type '${recordType}' does not hold a number. A reading can take ${numbers.join(', ')}.`);
+      refuse('TYPE_MISMATCH', written.span, `The field '${written.value}' of a record of type '${recordType}' does not hold a number. A reading can take ${shown}.`);
     } else {
-      refuse('UNDEFINED_REFERENCE', written.span, `A record of type '${recordType}' has no field ${quote(written.value, "'")}. A reading can take ${numbers.join(', ')}.`);
+      refuse('UNDEFINED_REFERENCE', written.span, `A record of type '${recordType}' has no field ${quote(written.value, "'")}. A reading can take ${shown}.`);
     }
   }
 
