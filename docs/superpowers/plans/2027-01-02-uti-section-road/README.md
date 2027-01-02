@@ -46,7 +46,7 @@ Lanes: **N** numbers and dates, **M** medications, **A** allergy check, **U** th
 | [P6.50](P6.50.md) | The dose, the route, how often and how long may each be `undecided` | 49 | grammar, `text/tree`, `rules`, `names`, `undecided` | M, G |
 | [P6.51](P6.51.md) | A medication stands in the compiled program with every field, and is still refused | 50; not at the same time as 43 | `text/lower-medication`, `text/lower-declarations`, `text/compile`, `compile/types`, `compile/markers`; one line in `text/analyze` | M |
 | [P6.52](P6.52.md) | "Same action" compares every field of a medication | 51 | `text/action-key`, `text/lower-routes` | M |
-| P6.53 | The parser reads `safety none because '<reason>'`, and case files keep their word `because` | 50 | grammar, `text/tree`, `rules`, `build-tree` | A, G |
+| [P6.53](P6.53.md) | The parser reads `safety none because '<reason>'`, and case files keep their word `because` | 50 | grammar, `text/tree`, `rules`, `case/parse` | A, G |
 | P6.54 | It compiles and blocks publication. A program with a medication is still refused | 51, 53 | `text/lower-declarations`, `compile/types`, `publication` | A |
 | P6.55 | The result has a place for every field of a medication, as written | 44, 51 | `execute/`, `recommendation` | M |
 | P6.56 | **The first drug is offered**, and the result says that the plan does not check allergies for it, with the author's reason | 54, 55 | `recommendation`, `execute/raw`, `text/not-available`, `try/` | M |
