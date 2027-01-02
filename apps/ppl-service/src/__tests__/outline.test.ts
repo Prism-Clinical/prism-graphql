@@ -151,10 +151,107 @@ it.each([['no words', ''], ['only a comment', '// later']])('has no lines for a 
   expect(of(text)).toMatchObject({ problem: null, readable: true, lines: [], messages: [expect.anything()] });
 });
 
-it('keeps the outline of a text without its first lines', () => {
-  const outline = of('define "A": true\n');
-  expect(short(outline)).toEqual(['rules define A']);
-  expect(outline.errorCount).toBeGreaterThan(0);
+it.each([['', 1], ['\n\n', 3]])('says in a line of the plan that the first lines are missing, and not at the rule below (%j)', (before, at) => {
+  const outline = of(`${before}define "A": true\n`);
+  expect(short(outline)).toEqual(['plan header null', 'rules define A']);
+  expect(outline.lines[0]).toMatchObject({ text: '', messages: [{ line: 1, message: expect.stringContaining("Expected 'ppl' at the start") }] });
+  expect(outline.lines[1]).toMatchObject({ fromLine: at, messages: [] });
+  expect([outline.errorCount, outline.messages]).toEqual([1, []]);
+});
+
+it('keeps an include without the first lines in one line of the plan', () => {
+  const outline = of("include S version '1'\ndefine \"A\": true\n");
+  expect(short(outline)).toEqual(['plan null null', 'rules define A']);
+  expect([outline.errorCount, outline.lines[0]!.messages.length]).toEqual([1, 1]);
+});
+
+it.each(['#', 'definitions { }', '// later'])('says what is wrong in %j, which has no line', (text) => {
+  expect(of(text)).toMatchObject({ readable: true, lines: [], messages: [expect.anything()], errorCount: 1 });
+});
+
+describe('whether everything was checked', () => {
+  const wrongName = KNEE.replace('"Has an open wound" or', '"Has an open wnd" or');
+  const unreadable = (plan: string) => plan.replace("strength none\n  indicated when \"Needs", 'strength\n  indicated when "Needs');
+  it('says so when one line that cannot be read keeps the library from looking at names', () => {
+    expect(of(wrongName)).toMatchObject({ allChecked: true, errorCount: 1 });
+    // The wrong name is still there. This is why the page says that not everything was checked.
+    expect(named(of(unreadable(wrongName)), 'Needs a same-day review').messages).toEqual([]);
+    expect(of(unreadable(wrongName)).allChecked).toBe(false);
+  });
+  it('the same for what is not available yet, and for the sources', () => {
+    const later = KNEE.replace('direction for', 'direction against');
+    expect(of(later)).toMatchObject({ allChecked: true, errorCount: 1 });
+    expect(of(unreadable(later))).toMatchObject({ allChecked: false, errorCount: 1 });
+    expect(outlineOf([{ name: 'knee.ppl', text: unreadable(KNEE) }])).toMatchObject({ allChecked: false, warningCount: 0 });
+  });
+  it('also for a clause that is missing in a line that can be read', () => {
+    expect(of(wrongName.replace('  review clinician\n', ''))).toMatchObject({ allChecked: false });
+  });
+  it.each([['a sound plan', KNEE, true], ['an open comment', `${H}/* x`, false]])('%s', (_, text, checked) => expect(of(text).allChecked).toBe(checked));
+});
+
+describe('the next line, with a mistyped first word', () => {
+  it('is named, without any earlier text', () => {
+    const outline = of(KNEE.replace('recommendation "Same-day', 'recomendation "Same-day'));
+    expect(named(outline, 'Needs a same-day review').swallowed).toBe('Same-day review');
+    expect(outline.lines.filter((line) => line.swallowed !== null)).toHaveLength(1);
+  });
+  it('also below the first lines', () => {
+    expect(outlineOf([{ name: 'x.ppl', text: `${H}defin "A": true\n` }]).lines[0]).toMatchObject({ section: 'plan', swallowed: 'A' });
+  });
+  it.each([
+    ['a clause in the wrong place', "strength none\n  indicated when \"Needs", 'strength\n  cites "Source 4"\n  indicated when "Needs'],
+    ['a word in the middle of a line', 'define "Has an open wound":', 'define nonsense "Has an open wound":'],
+  ])('is not seen in %s', (_, from, to) => {
+    const outline = of(KNEE.replace(from, to));
+    expect(outline.errorCount).toBeGreaterThan(0);
+    expect(outline.lines.every((line) => line.swallowed === null)).toBe(true);
+  });
+});
+
+it('lists and counts every mistake of more than a hundred lines', () => {
+  const many = (count: number) => outlineOf([{ name: 'x.ppl', text: H + Array.from({ length: count }, (_, i) => `define "A${i}": #\n`).join('') }]);
+  for (const count of [100, 101, 102, 300]) {
+    const outline = many(count);
+    expect(outline.messages).toEqual([]);
+    expect(outline.errorCount).toBe(mistakes(outline).size);
+    expect(JSON.stringify(outline)).not.toContain('more problems');
+    expect(outline.lines.filter((line) => line.messages.length > 0)).toHaveLength(count);
+  }
+});
+
+it('is fast for a line with very many comments', () => {
+  const text = `${H}define "A": true ${'/**/'.repeat(31_000)}\n`;
+  const start = Date.now();
+  expect(named(outlineOf([{ name: 'x.ppl', text }]), 'A').comments).toHaveLength(31_000);
+  expect(Date.now() - start).toBeLessThan(3_000);
+}, 60_000);
+
+describe('plans with routes', () => {
+  const ROUTES = read('routes.ppl');
+  const all: [string, string][] = [
+    ['two roots, four deep', ROUTES],
+    ['a group of roots', `${H}group "G" cites "C" {\n  root "R1" when "B" { recommend "X" }\n  root "R2" when not "B" { step "S" when "D" { recommend "Y" } group "Inner" { stop when "E" recommend "X" } }\n}\n`],
+    ['a choice', `${H}root "R" when true {\n  choice "Q" one of {\n    option "1" when "D" { recommend "X" }\n    option "2" when "E" { choice "Q2" one of { option "3" when "F" { recommend "Y" } option "4" when "G" { stop when "H" } } }\n  }\n}\n`],
+    ['everything on one line', `${H}root "R" when "A" and ("B" or not "C") { recommend "X" step "S" when "D" { recommend "X" } stop when "E" recommend "Y" }\n`],
+  ];
+  it.each(all)('%s: every node is there once, in written order, at its own line', (_, text) => {
+    const outline = outlineOf([{ name: 'x.ppl', text }]);
+    const source = text.split('\n');
+    const written = [...text.replace(/\/\/.*/g, '').matchAll(/\b(root|group|step|choice|option|recommend)\s+"([^"]+)"|\b(stop when)\b/g)].map((m) => `${m[1] ?? m[3]} ${m[2] ?? null}`);
+    const shown = outline.lines.flatMap((line) => line.route);
+    expect(shown.map((each) => `${each.kind} ${each.name}`)).toEqual(written);
+    for (const each of shown) expect(source[each.line - 1]).toContain(each.name === null ? 'stop when' : `"${each.name}"`);
+    for (const each of shown) if (each.condition !== null) expect(source[each.line - 1]).toContain(`when ${each.condition}`);
+    // As deep as the braces that are open there.
+    const open = [...text.replace(/\/\/.*/g, '').matchAll(/[{}]|\b(?:root|group|step|choice|option|recommend)\s+"|\bstop when\b/g)].reduce<{ now: number; all: number[] }>((o, [m]) => (m === '{' ? { ...o, now: o.now + 1 } : m === '}' ? { ...o, now: o.now - 1 } : { ...o, all: [...o.all, o.now] }), { now: 0, all: [] });
+    expect(shown.map((each) => each.depth)).toEqual(open.all);
+  });
+  it('keeps the other routes when one cannot be read', () => {
+    const outline = outlineOf([{ name: 'x.ppl', text: ROUTES.replace('stop when "Prophylaxis without screening"', 'stop "Prophylaxis without screening"') }]);
+    expect(named(outline, 'At 36 weeks')).toMatchObject({ section: 'routes', kind: null, route: [] });
+    expect(named(outline, 'In labor').route).toEqual(named(outlineOf([{ name: 'x.ppl', text: ROUTES }]), 'In labor').route);
+  });
 });
 
 it('counts characters outside the first plane as one, and reads Windows line endings', () => {

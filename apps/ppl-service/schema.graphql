@@ -335,6 +335,8 @@ type DraftFile {
 type Outline {
   problem: String
   readable: Boolean!
+  "False while a line has a mistake in its writing: names, sources and what is not available yet are then looked at in no line."
+  allChecked: Boolean!
   lines: [OutlineLine!]!
   messages: [Message!]!
   comments: [OutlineComment!]!
@@ -353,6 +355,8 @@ type OutlineLine {
   "It names something undecided, or is an open question."
   open: Boolean!
   noSource: Boolean!
+  "A name in a line that cannot be read, which looks like the next line with a mistyped first word."
+  swallowed: String
   messages: [Message!]!
   comments: [OutlineComment!]!
   "What is inside a route, in written order."

@@ -38,6 +38,8 @@ export interface OutlineLine {
   readonly comments: readonly { readonly line: number; readonly text: string; readonly where: 'before' | 'inside' | 'after' }[];
   /** Empty for everything but a route. */
   readonly route: readonly RouteLine[];
+  /** A name in a line that cannot be read, which looks like the next line with a mistyped first word (BUILD R-BLD-42). */
+  readonly swallowed: string | null;
 }
 
 export interface PlanOutline {
@@ -46,6 +48,11 @@ export interface PlanOutline {
   /** False when no lines can be told apart. `messages` then says why (BUILD R-BLD-28). */
   readonly readable: boolean;
   readonly lines: readonly OutlineLine[];
+  /**
+   * False while a line has a mistake in its writing. The library then looks at no names, no sources and nothing that is
+   * not available yet, in any line, so more mistakes can appear when that one is put right.
+   */
+  readonly allChecked: boolean;
   /** Mistakes that are in no line (BUILD R-BLD-40). */
   readonly messages: readonly Message[];
   /** Comments after the last line. */
@@ -69,6 +76,8 @@ const NEEDS_SOURCE: readonly string[] = ['applicability', 'evidence', 'reading',
 /** The browser and the service hold the whole answer. */
 const MAX_RESULT = 4_000_000;
 
+const MORE_IN_FILE = /^This file has \d+ more problems, from here on\./;
+
 type Place = PplDiagnostic['span']['start'];
 const isBefore = (a: Place, b: Place): boolean => a.line < b.line || (a.line === b.line && a.column < b.column);
 
@@ -82,7 +91,7 @@ const hasSource = (node: StatementNode): boolean => some(node, (each) => Array.i
 
 /** Every line of a plan, also of one with mistakes, for the page that shows a draft. It reads the plan and runs no patient. */
 export function outlineOf(files: readonly SubmittedFile[], options: { readonly maxResult?: number } = {}): PlanOutline {
-  const none: PlanOutline = { problem: null, readable: false, lines: [], messages: [], comments: [], errorCount: 0, warningCount: 0 };
+  const none: PlanOutline = { problem: null, readable: false, allChecked: false, lines: [], messages: [], comments: [], errorCount: 0, warningCount: 0 };
   // The first file of a draft is its plan, also while its first line is being typed.
   const [plan, ...others] = files;
   if (plan === undefined) return { ...none, problem: 'There is no plan.' };
@@ -92,15 +101,24 @@ export function outlineOf(files: readonly SubmittedFile[], options: { readonly m
 
   const source = plan.text.replace(/^\uFEFF/, '').split(/\r?\n/);
   const messageOf = messageIn(new Map([[plan.name, source]]));
-  const cut = (start: Place, end: Place): string => source.slice(start.line - 1, end.line).map((line, i, all) => {
-    const characters = [...line];
-    return characters.slice(i === 0 ? start.column - 1 : 0, i === all.length - 1 ? end.column - 1 : undefined).join('');
-  }).join('\n');
+  // Each line is taken apart once: one of 128 KB can hold 30,000 comments.
+  const characters: string[][] = [];
+  const cut = (start: Place, end: Place): string => source.slice(start.line - 1, end.line).map((line, i, all) =>
+    (characters[start.line - 1 + i] ??= [...line]).slice(i === 0 ? start.column - 1 : 0, i === all.length - 1 ? end.column - 1 : undefined).join('')).join('\n');
+
+  /** The first word of a part. A line that cannot be read still says in it what it was meant to be. */
+  const wordOf = (part: PlanPart): string => /^only\s+one\b|^\w+/.exec(cut(part.span.start, part.span.end))?.[0].replace(/\s+/, ' ') ?? '';
+  const meantOf = (part: PlanPart): Section | null => { const word = wordOf(part); return Object.hasOwn(SECTION, word) ? SECTION[word as StatementNode['kind']] : null; };
+  const isPlan = (part: PlanPart): boolean => part.kind === 'header' || (part === parts![0] && part.node === null && meantOf(part) === null);
+  // Of a text without its first lines, the library says so at the very start, where another line may stand (BUILD R-BLD-45).
+  const noHeader = parts?.[0] === undefined || isPlan(parts[0]) ? undefined
+    : diagnostics.find(({ span: { start, end } }) => start.line === 1 && start.column === 1 && end.line === 1 && end.column === 1);
 
   // Neither list is complete: the whole text leaves out what it cannot reach yet, and only it knows what names mean (BUILD R-BLD-39).
   const all = new Map<string, { readonly found: PplDiagnostic; readonly lines: Set<number> }>();
   const add = (found: PplDiagnostic, line: number | null): void => {
     const { code, message, span: { start } } = found;
+    if (message === noHeader?.message) return;
     const key = JSON.stringify([code, start.line, start.column, message]);
     const known = all.get(key) ?? { found, lines: new Set<number>() };
     if (line !== null) known.lines.add(line);
@@ -114,6 +132,9 @@ export function outlineOf(files: readonly SubmittedFile[], options: { readonly m
     return part.diagnostics.reduce<Place>((end, { span }) => (part.kind === null && (next === undefined || isBefore(span.start, next)) && isBefore(end, span.end) ? span.end : end), part.span.end);
   });
   for (const found of [...diagnostics, ...compiled]) {
+    // Each line lists its own mistakes, so the sentence that the library puts in place of those after the 100th is wrong here.
+    // ponytail: one after the 100th that is in no line is shown only when there are fewer.
+    if (parts !== null && MORE_IN_FILE.test(found.message)) continue;
     const at = (parts ?? []).findIndex((part, i) => !isBefore(found.span.start, part.span.start) && isBefore(found.span.start, ends[i]!));
     add(found, at < 0 ? null : at);
   }
@@ -132,17 +153,23 @@ export function outlineOf(files: readonly SubmittedFile[], options: { readonly m
     ];
   };
 
+  const names = new Set(parts?.map(({ name }) => name));
+  const swallowed = (part: PlanPart): string | null => {
+    const first = part.kind === null ? part.diagnostics.find((each) => each.severity === 'error')?.span.start : undefined;
+    if (first === undefined || cut({ line: first.line, column: 1 }, first).trim() !== '') return null;
+    const name = /^\w+\s+"([^"]+)"/.exec(cut(first, { line: first.line, column: Infinity }))?.[1];
+    // A clause that is in the wrong place mostly names a line that is there.
+    return name === undefined || names.has(name) ? null : name;
+  };
+
   const lines = (parts ?? []).map((part, i): OutlineLine => {
     const { node } = part;
     const text = cut(part.span.start, ends[i]!);
-    // A line that cannot be read still says in its first words what it was meant to be.
-    const word = /^only\s+one\b|^\w+/.exec(text)?.[0].replace(/\s+/, ' ') ?? '';
-    const meant = Object.hasOwn(SECTION, word) ? SECTION[word as StatementNode['kind']] : null;
+    const word = wordOf(part);
     const misplaced = part.kind === null && (word === 'include' || word === 'parts');
-    const isPlan = part.kind === 'header' || (i === 0 && node === null && meant === null);
     return {
-      section: node !== null ? SECTION[node.kind] : isPlan ? 'plan' : (meant ?? 'other'),
-      kind: misplaced && !isPlan ? word : part.kind,
+      section: node !== null ? SECTION[node.kind] : isPlan(part) ? 'plan' : (meantOf(part) ?? 'other'),
+      kind: misplaced && !isPlan(part) ? word : part.kind,
       name: part.name,
       fromLine: part.span.start.line,
       toLine: ends[i]!.line,
@@ -152,16 +179,21 @@ export function outlineOf(files: readonly SubmittedFile[], options: { readonly m
       messages: found.filter((each) => each.lines.has(i)).map((each) => messageOf(each.found)),
       comments: comments.filter((comment) => comment.part === i).map(({ span, where }) => ({ line: span.start.line, text: cut(span.start, span.end), where: where === 'same-line-after' ? 'after' : where })),
       route: node?.kind === 'root' || node?.kind === 'group' ? routeOf(node) : [],
+      swallowed: swallowed(part),
     };
   });
+  if (noHeader !== undefined) {
+    lines.unshift({ section: 'plan', kind: 'header', name: null, fromLine: 1, toLine: 1, text: '', open: false, noSource: false, messages: [messageOf(noHeader)], comments: [], route: [], swallowed: null });
+  }
 
   const result: PlanOutline = {
     problem: null,
     readable: parts !== null,
+    allChecked: parts !== null && !diagnostics.some((each) => each.severity === 'error'),
     lines,
     messages: found.filter((each) => each.lines.size === 0).map((each) => messageOf(each.found)),
     comments: comments.filter((comment) => comment.part === null).map(({ span }) => ({ line: span.start.line, text: cut(span.start, span.end) })),
-    errorCount: count('error'),
+    errorCount: count('error') + (noHeader === undefined ? 0 : 1),
     warningCount: count('warning'),
   };
   if (JSON.stringify(result).length > (options.maxResult ?? MAX_RESULT)) return { ...none, problem: 'This plan is too large to show its outline.' };
