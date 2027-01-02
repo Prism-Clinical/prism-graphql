@@ -452,7 +452,7 @@ describe('I1 compiler: whole-criterion holes (preview only; evidence-query contr
   it('a complete query compiles exactly as before, in both modes', () => {
     const source = program();
     const c = queryContract(compiled(source));
-    expect(Object.keys(c).sort()).toEqual(['admissible', 'authorityRule', 'establishes', 'kind', 'location', 'recordType', 'refutes', 'sources', 'valueSet']); // P2.5: no `source` copy
+    expect(Object.keys(c).sort()).toEqual(['admissible', 'authorityRule', 'establishes', 'kind', 'location', 'policyVersion', 'recordType', 'refutes', 'settles', 'sources', 'valueSet']); // P2.5: no `source` copy
     expect([c.kind, (c as J)['establishes'], (c as J)['refutes']]).toEqual(['explicit-assertion-v0', criterion(source, 'established'), criterion(source, 'refuted')]);
     const v = previewed(source);
     expect(queryContract(v)).toEqual(c);

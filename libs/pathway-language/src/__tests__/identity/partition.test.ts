@@ -269,7 +269,7 @@ const PROGRAM: Record<keyof CompiledPackage, 'inside' | 'outside'> = {
   experimental: 'outside',
 };
 const DECLARATION: Record<keyof Query, 'inside' | 'outside'> = { kind: 'inside', subject: 'inside', output: 'inside', contract: 'inside', id: 'outside', assessment: 'outside', cites: 'outside', location: 'outside' };
-const CONTRACT: Record<keyof ExplicitAssertionContract, 'inside' | 'outside'> = { kind: 'inside', recordType: 'inside', sources: 'inside', valueSet: 'inside', authorityRule: 'inside', admissible: 'inside', establishes: 'inside', refutes: 'inside', location: 'outside' };
+const CONTRACT: Record<keyof ExplicitAssertionContract, 'inside' | 'outside'> = { kind: 'inside', policyVersion: 'inside', settles: 'inside', recordType: 'inside', sources: 'inside', valueSet: 'inside', authorityRule: 'inside', admissible: 'inside', establishes: 'inside', refutes: 'inside', location: 'outside' };
 const ADMISSIBLE: Record<keyof ExplicitAssertionContract['admissible'], 'inside'> = { episode: 'inside', encounter: 'inside', assertionKinds: 'inside' };
 const CRITERION: Record<keyof ExplicitAssertionContract['establishes'], 'inside' | 'outside'> = { field: 'inside', enumType: 'inside', value: 'inside', location: 'outside' };
 const EXPANSION: Record<keyof ValueSetExpansion, 'inside'> = { id: 'inside', expansion: 'inside', coveredSystems: 'inside' };
@@ -333,11 +333,13 @@ describe('P4.2a every field of what is compiled is in an identity or is listed a
         'settings.establishes.enumType',
         'settings.establishes.field',
         'settings.establishes.value',
+        'settings.policyVersion',
         'settings.kind',
         'settings.recordType',
         'settings.refutes.enumType',
         'settings.refutes.field',
         'settings.refutes.value',
+        'settings.settles',
         'settings.sources[]',
       ].sort(),
       outside: [

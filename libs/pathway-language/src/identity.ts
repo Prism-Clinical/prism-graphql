@@ -12,7 +12,7 @@
 import { contractHoles } from './compile/markers';
 import { compiledKind, detach } from './compile/registry';
 import { legacyAdmissibleRules } from './compile/legacy-rules';
-import type { CompiledDeclaration, CompiledPackage, CompiledProgram, EncounterRule, ExplicitAssertionContract, PreviewPackage } from './compile/types';
+import { SETTLED_CAUSES, type CompiledDeclaration, type CompiledPackage, type CompiledProgram, type EncounterRule, type ExplicitAssertionContract, type PreviewPackage } from './compile/types';
 import { capture } from './execute/raw';
 import { idHash, type IdValue } from './identity/encode';
 import { quote } from './quote';
@@ -114,7 +114,8 @@ export function contractDigestProjection(program: Pick<CompiledProgram, 'languag
     languageVersion: program.languageVersion,
     capabilityProfileVersion: program.capabilityProfileVersion,
     declaration: { kind: decl.kind, subject: decl.subject, output: decl.output },
-    policy: c.kind,
+    // Version '0' is hashed as before. Version '1' is another policy, so it is another identity.
+    policy: c.policyVersion === '0' ? c.kind : `explicit-assertion-v${c.policyVersion}`,
     retrieve: {
       recordType: c.recordType,
       sources: sortedSet(c.sources),
@@ -125,6 +126,8 @@ export function contractDigestProjection(program: Pick<CompiledProgram, 'languag
     admissible: { ...legacyAdmissibleRules(c.admissible), assertionKind: sortedSet(c.admissible.assertionKinds) },
     establishes: criterion(c.establishes),
     refutes: criterion(c.refutes),
+    // Only when a list is written, so every contract without one is hashed as before.
+    ...(c.settles === null ? {} : { settles: SETTLED_CAUSES.filter((cause) => c.settles!.includes(cause)) }),
   };
 }
 

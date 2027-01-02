@@ -419,9 +419,9 @@ describe('multi-query raw preview: ownership, capture, failure and shape', () =>
     const one = preview(program('test.s6a', EST(C).holes!, [query('q', EST(C)), 'define "pv": "q".value']));
     const r = previewTyped(one, ok);
     if (r.scope !== 'one-query-program-preview-from-raw-records' || r.queryAuthoring !== 'Incomplete') throw new Error(r.scope);
-    expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'inspectable', 'markers', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'previewQuery', 'publication', 'query', 'queryAuthoring', 'recordAccounting', 'remainingScope', 'scope', 'snapshot', 'snapshotStatements', 'stagesRun', 'trace'].sort());
+    expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'inspectable', 'markers', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'previewQuery', 'publication', 'query', 'queryAuthoring', 'recordAccounting', 'rejectedItems', 'remainingScope', 'scope', 'snapshot', 'snapshotStatements', 'stagesRun', 'trace'].sort());
     expect([r.query, r.stagesRun, r.notRun]).toEqual(['q', S1_S5, [...HOLED_NOT_RUN, 'Needs', 'Acquisition', 'MultiQuery']]);
-    expect(Object.keys(run(PKG, [SUPPORTING])).sort()).toEqual(['experimental', 'findingAttributes', 'inspectable', 'markers', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'publication', 'queries', 'queryPreviewResults', 'recordAccounting', 'remainingScope', 'scope', 'snapshot', 'trace'].sort());
+    expect(Object.keys(run(PKG, [SUPPORTING])).sort()).toEqual(['experimental', 'findingAttributes', 'inspectable', 'markers', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'publication', 'queries', 'queryPreviewResults', 'recordAccounting', 'rejectedItems', 'remainingScope', 'scope', 'snapshot', 'trace'].sort());
   });
 
   it('17. zero-query programs stay rejected', () => {

@@ -245,7 +245,7 @@ describe('raw-input preview, complete query: patient evidence beside unrelated a
     (records[1]!['key'] as J)['localId'] = 'changed';
     (sn.coverage as unknown as J[]).length = 0;
     expect(JSON.stringify(r)).toBe(before);
-    expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'inspectable', 'markers', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'publication', 'query', 'queryAuthoring', 'queryEvidence', 'recordAccounting', 'remainingScope', 'scope', 'snapshot', 'snapshotStatements', 'stagesRun', 'trace'].sort());
+    expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'inspectable', 'markers', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'publication', 'query', 'queryAuthoring', 'queryEvidence', 'recordAccounting', 'rejectedItems', 'remainingScope', 'scope', 'snapshot', 'snapshotStatements', 'stagesRun', 'trace'].sort());
     expect(r.remainingScope).toMatch(/Programs with zero queries, Needs and acquisition are not executed/);
     expect(JSON.stringify(r)).not.toMatch(/"previewQuery"|"needs"|"acquisition"/);
   });

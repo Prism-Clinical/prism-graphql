@@ -213,7 +213,6 @@ describe('P2.6 forms that are read but not available yet: one refusal test for e
   /** One program for each form. A form that starts to work is removed from the list, and then from here. */
   const SAMPLES: Record<NotAvailableForm, string> = {
     limit: `reading "Rd": "E" at "Ev"\ndefine "L": "Rd".quantity >= 38 weeks\n`,
-    'policy version 1': evidenceWith((c) => c.replace("policy 'explicit-assertion' version '0'", "policy 'explicit-assertion' version '1'")),
     settles: evidenceWith((c) => `${c} ask clinician 'Q?' answers 'Affirmed', 'Denied' settles missing`),
     use: evidenceWith((c) => `${c} use latest`),
     'current within': evidenceWith((c) => `${c} current within 5 weeks`),

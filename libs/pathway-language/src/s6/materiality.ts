@@ -11,6 +11,7 @@
  *
  * Step C (the cause union and attribution), the final Evidence<Boolean> and Needs do not run here.
  */
+import { queryContract } from '../bound';
 import { detach } from '../compile/registry';
 import type { RecordKey } from '../s1/types';
 import type { SelectionStatus } from '../s4/types';
@@ -94,7 +95,9 @@ export function materiality(input: MaterialityInput): MaterialityResult {
   }
   // The row comes from the ORIGINAL base, once. It is never recomputed from a demoted status.
   const row: MaterialityRow = a.base.status === 'Unresolved' ? 'Unresolved' : a.base.value ? 'KnownTrue' : 'KnownFalse';
-  const opposing = OPPOSING[row];
+  // Policy version '1' (SPEC R-FIX-4): a record that might do neither is a possible disagreement with a known base.
+  const versionOne = queryContract(input.package, input.query, (m) => { throw new MaterialityConfigurationError(m); }, input.s4).policyVersion === '1';
+  const opposing: readonly EvidenceClass[] = versionOne && row !== 'Unresolved' ? [...OPPOSING[row], 'NonInformative'] : OPPOSING[row];
 
   const records = a.keys
     .filter((k) => k.status === 'Unresolved' || k.role === 'Unclassified')

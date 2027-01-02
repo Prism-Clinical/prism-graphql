@@ -506,7 +506,7 @@ export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXT
     // T12 (card P6.1): for every fixture that reaches evidence, every record given is accounted for once.
     if (bound && evRes) {
       const evaluation = selectionEvaluation(bound)!;
-      for (const problem of t12Problems(raw.revisions, accountFor(evaluation.settings.sources, evaluation.s1, bound, evRes))) report.failures.push(`T12: ${problem}`);
+      for (const problem of t12Problems(raw.revisions, accountFor(QUERY, evaluation.settings.sources, evaluation.s1, bound, evRes))) report.failures.push(`T12: ${problem}`);
     }
     const boundKeys = new Map<string, KeySelection>((bound?.keys ?? []).map((k) => [`${k.key.source}/${k.key.localId}`, k] as const));
     const boundNodes = new Map<string, Extract<PossibleSelection, { kind: 'node' }>>();

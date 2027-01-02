@@ -108,7 +108,9 @@ Records, for each evidence item (every record sent is listed once)
     contributed to unknown: s1/r1@1, s2/r2@1
 ```
 
-The last section says what happened to every record that was sent (card P6.2). Under each evidence item a record is on one line: `used`, `contributed to unknown`, or `set aside` with the reason. A record sent more than once says how many times. A record that could not be identified is named by its place in the input, and it is never read as a "no". When the case states rejected items (what the source sent and no record could be made of), a section `Rejected items` follows and lists each with its reason, whether or not an evidence item needed it.
+The last section says what happened to every record that was sent (card P6.2). Under each evidence item a record is on one line: `used`, `contributed to unknown`, or `set aside` with the reason. A record sent more than once says how many times. A record that could not be identified is named by its place in the input, and it is never read as a "no". Every withdrawal that was sent is listed with what it did, so a refused one is seen (card P6.2a). For an evidence item with an undecided part, a record that no stage set aside is `not judged`. Rejected items are printed from the result, and one stated for another snapshot says so. When the case states rejected items (what the source sent and no record could be made of), a section `Rejected items` follows and lists each with its reason, whether or not an evidence item needed it.
+
+A program whose evidence is written with `policy 'explicit-assertion' version '1'` treats records of more than one class as a disagreement (card P6.3): the item is `Unresolved(Conflicting)`, and under the cause the command prints the kind (`established-refuted`, `established-indeterminate` or `refuted-indeterminate`) and every record with its class and date, earliest first. A record with no full date is listed last. No record is said to be right. Under version `'0'` nothing changes.
 
 With `--full` three more sections follow.
 

@@ -77,6 +77,8 @@ describe('P2.5 one evidence statement', () => {
     expect(errors).toEqual([]);
     expect(contract).toEqual({
       kind: 'explicit-assertion-v0',
+      policyVersion: '0',
+      settles: null,
       recordType: 'demo-model/DemoAssessment@0.1',
       sources: ['s1', 's2'],
       valueSet: 'vs/x@1',
@@ -178,11 +180,68 @@ describe('P3.11b: a record type of the table that cannot be used yet', () => {
   });
 });
 
+describe("P6.3 policy version '1' and 'use' (SPEC R-FIX-4, DIS R-DIS-1)", () => {
+  const ONE = { policy: "policy 'explicit-assertion' version '1'" };
+  it("version '1' compiles, and differs from version '0' in the policy version only", () => {
+    const zero = lowerOne(evidence());
+    const one = lowerOne(evidence(ONE));
+    expect(one.errors).toEqual([]);
+    expect(one.contract).toEqual({ ...zero.contract, policyVersion: '1' });
+  });
+  it("'use agreed' under version '1' is the same contract as leaving 'use' out", () => {
+    const agreed = lowerOne(evidence(ONE, ['use agreed']));
+    expect(agreed.errors).toEqual([]);
+    expect(agreed.contract).toEqual(lowerOne(evidence(ONE)).contract);
+  });
+  it.each(['use latest', 'use first', 'use latest only when established follows indeterminate'])("'%s' under version '1' is refused until it is built: no form is accepted and ignored", (use) => {
+    const { contract, errors } = lowerOne(evidence(ONE, [use]));
+    expect(errors).toEqual([`NOT_AVAILABLE_YET 16:3 '${use.split(' only')[0]}' is read, but it has no effect yet, so a program that uses it does not compile.`]);
+    expect(contract).toBeNull();
+  });
+  it("'use agreed' under version '0' is refused as before", () => {
+    expect(lowerOne(evidence({}, ['use agreed'])).errors).toEqual(["NOT_AVAILABLE_YET 16:3 'use agreed' is read, but it has no effect yet, so a program that uses it does not compile."]);
+  });
+});
+
+describe("P6.4 'settles' is compiled (SPEC R-FIX-1)", () => {
+  const ONE = { policy: "policy 'explicit-assertion' version '1'" };
+  const ASK = "ask clinician 'Q?' answers 'Affirmed', 'Denied'";
+  const settlesOf = (list: string) => lowerOne(evidence(ONE, [`${ASK} settles ${list}`]));
+
+  it('the list is part of the contract, in one order however it is written', () => {
+    expect(settlesOf('missing, indeterminate').errors).toEqual([]);
+    expect(settlesOf('missing, indeterminate').contract).toMatchObject({ policyVersion: '1', settles: ['missing', 'indeterminate'] });
+    expect(settlesOf('indeterminate, missing').contract).toEqual(settlesOf('missing, indeterminate').contract);
+    expect(settlesOf('missing, conflicting, invalid, inadmissible, indeterminate').contract).toMatchObject({ settles: ['missing', 'conflicting', 'invalid', 'inadmissible', 'indeterminate'] });
+  });
+  it('changing the list changes the contract identity, and reordering it does not', () => {
+    const digest = (list: string) => digestOf(settlesOf(list).contract);
+    expect(digest('indeterminate, missing')).toEqual(digest('missing, indeterminate'));
+    expect(digest('missing')).not.toEqual(digest('missing, indeterminate'));
+    expect(digest('missing')).not.toEqual(digestOf(lowerOne(evidence(ONE)).contract));
+  });
+  it('an item with no question has no list', () => {
+    expect(lowerOne(evidence(ONE)).contract).toMatchObject({ settles: null });
+  });
+  it("an 'ask' without 'settles' under version '1' is MISSING_CLAUSE", () => {
+    const { contract, errors } = lowerOne(evidence(ONE, [ASK]));
+    expect(errors).toEqual(["MISSING_CLAUSE 16:3 This 'ask' has no 'settles'. Under policy version '1' a question says which causes its answer settles, for example: settles missing, indeterminate."]);
+    expect(contract).toBeNull();
+  });
+  it("'settles' under version '0' is an error, as before", () => {
+    expect(lowerOne(evidence({}, [`${ASK} settles missing`])).errors).toEqual(["NOT_AVAILABLE_YET 16:51 'settles' is read, but it has no effect yet, so a program that uses it does not compile."]);
+  });
+  it.each(['', 'missing, missing', 'unlikely', 'established-refuted'])("an empty list, a repeat, an unknown cause and a single kind of disagreement are errors: settles '%s'", (list) => {
+    const { diagnostics } = parseProgram(evidence(ONE, [`${ASK} settles ${list}`]), 'x.ppl');
+    expect(diagnostics.map((d) => d.code)).toEqual(['SYNTAX_ERROR']);
+  });
+});
+
 describe('P2.5 what is refused', () => {
   /** [what, the changed or added clause, the expected error]. Each gives no contract. */
   const refused: [string, Record<string, string>, string[], string][] = [
-    ["policy version '1'", { policy: "policy 'explicit-assertion' version '1'" }, [], "NOT_AVAILABLE_YET 8:3 Policy version '1' is read, but it has no effect yet, so a program that uses it does not compile."],
-    ['another policy', { policy: "policy 'other' version '0'" }, [], "NOT_AVAILABLE_YET 8:3 Only policy 'explicit-assertion' version '0' is available so far, and this is 'other' version '0'."],
+    ["policy version '2'", { policy: "policy 'explicit-assertion' version '2'" }, [], "NOT_AVAILABLE_YET 8:3 Only policy 'explicit-assertion' version '0' or '1' is available so far, and this is 'explicit-assertion' version '2'."],
+    ['another policy', { policy: "policy 'other' version '0'" }, [], "NOT_AVAILABLE_YET 8:3 Only policy 'explicit-assertion' version '0' or '1' is available so far, and this is 'other' version '0'."],
     ['another record type', { records: "records 'demo-model/Other' version '0.1'" }, [], "NOT_AVAILABLE_YET 9:3 Only the record type 'demo-model/DemoAssessment' version '0.1' is available so far, and this is 'demo-model/Other' version '0.1'."],
     ['another corrections rule', { corrections: "corrections 'demo-policy/same-source-amend' version '2'" }, [], "NOT_AVAILABLE_YET 12:3 Only the corrections rule 'demo-policy/same-source-amend' version '1' is available so far, and this is 'demo-policy/same-source-amend' version '2'."],
     ['settles', {}, ["ask clinician 'Q?' answers 'Affirmed', 'Denied' settles missing"], "NOT_AVAILABLE_YET 16:51 'settles' is read, but it has no effect yet, so a program that uses it does not compile."],
@@ -207,7 +266,7 @@ describe('P2.5 what is refused', () => {
 
   it('reports every refusal of one statement in one run', () => {
     const { errors } = lowerOne(evidence({ policy: "policy 'explicit-assertion' version '1'", established: "established when assertion = 'Maybe'" }, ['use first']));
-    expect(errors.map((e) => e.split(' ')[0])).toEqual(['NOT_AVAILABLE_YET', 'NOT_AVAILABLE_YET', 'UNDEFINED_REFERENCE']);
+    expect(errors.map((e) => e.split(' ')[0])).toEqual(['NOT_AVAILABLE_YET', 'UNDEFINED_REFERENCE']);
   });
 
   it('gives no contract and no second error when the parser already reported a missing clause', () => {

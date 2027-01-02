@@ -167,7 +167,7 @@ describe('every record is used, contributed to unknown, or set aside with a reas
   it('the accounting changes no result: the outputs are those of the run without it', () => {
     const { recordAccounting, ...rest } = run([SUPPORTING, NONINF]);
     expect(recordAccounting).toHaveLength(1);
-    expect(Object.keys(rest).sort()).toEqual(['experimental', 'findingAttributes', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'query', 'queryEvidence', 'scope', 'snapshot', 'trace']);
+    expect(Object.keys(rest).sort()).toEqual(['experimental', 'findingAttributes', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'query', 'queryEvidence', 'rejectedItems', 'scope', 'snapshot', 'trace']);
   });
 
   it('every reason has one printed text, and the reasons of R-FIX-3 are all there', () => {
@@ -194,5 +194,43 @@ describe('T12 over the trial scenarios', () => {
       const result = experimentalExecuteFromRawRecords(compiled.package, input);
       for (const item of result.recordAccounting) expect([name, t12Problems(input.revisions as unknown[], item)]).toEqual([name, []]);
     }
+  });
+});
+
+describe('what the result leaves out (card P6.2a)', () => {
+  const CLERK = { actor: 'clerk', permissions: [] };
+  const withdrawals = (revisions: J[], retractions: J[]) => run(revisions, retractions).recordAccounting[0]!.withdrawals.map((w) => `${w.withdrawal.source}/${w.withdrawal.id}: ${w.outcome}${w.reason === null ? '' : ` (${w.reason})`}`);
+
+  it('a withdrawal that is applied is listed with its record', () => {
+    expect(withdrawals([SUPPORTING], [retract('x1', 'r1')])).toEqual(['s1/x1: removed']);
+  });
+
+  it('a refused withdrawal is shown: the record is kept and used, and the result says a withdrawal of it was refused', () => {
+    // Made up: a clerk without permission tries to withdraw Ben's "no asthma" record.
+    expect(evidenceOf([REFUTING], [retract('x1', 'r2', CLERK)])).toMatchObject({ status: 'Known', value: false });
+    expect(account([REFUTING], [retract('x1', 'r2', CLERK)])).toEqual(['s1/r2@1: used']);
+    expect(withdrawals([REFUTING], [retract('x1', 'r2', CLERK)])).toEqual(['s1/x1: refused (Unauthorized)']);
+  });
+
+  it('a withdrawal of a record that does not exist, and one from a source the item does not declare, are listed', () => {
+    expect(withdrawals([SUPPORTING], [retract('x2', 'r99')])).toEqual(['s1/x2: noEffect (TargetKeyOutsideEnvelope)']);
+    const elsewhere = { ...retract('x3', 'r1'), key: { source: 's9', localId: 'r1' } };
+    expect(withdrawals([SUPPORTING], [elsewhere])).toEqual(['s9/x3: notRead (SourceNotDeclared)']);
+    expect(account([SUPPORTING], [elsewhere])).toEqual(['s1/r1@1: used']);
+  });
+
+  it('every rejected item is in the result, also one stated for another snapshot, and it changes no output', () => {
+    const s = snap() as unknown as { id: string };
+    const items = [
+      { id: 'rej-now', appliesTo: { snapshot: s.id }, reason: 'UnparseableItem', sources: ['s-elsewhere'] },
+      { id: 'rej-then', appliesTo: { snapshot: 'snap-0' }, reason: 'UnparseableItem', sources: ['s-elsewhere'] },
+    ];
+    const input = (rejectedItems: J[]) => ({ ...CTX, revisions: [SUPPORTING] as JsonValue[], retractions: [], snapshot: { ...s, rejectedItems } as never });
+    const result = experimentalExecuteFromRawRecords(PKG, input(items));
+    expect(result.rejectedItems).toEqual([
+      { id: 'rej-now', reason: 'UnparseableItem', current: true },
+      { id: 'rej-then', reason: 'UnparseableItem', current: false },
+    ]);
+    expect(result.outputs).toEqual(experimentalExecuteFromRawRecords(PKG, input([])).outputs);
   });
 });
