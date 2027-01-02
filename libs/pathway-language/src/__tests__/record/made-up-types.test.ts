@@ -7,15 +7,15 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseCases } from '../../case/parse';
 import { patientInput } from '../../case/run';
-import { experimentalExecuteFromRecords } from '../../index';
+import { buildMadeUpRecord, experimentalExecuteFromRecords } from '../../index';
 import { reachingOnRun } from '../../reading/reaches';
 import { recordSteps } from '../../reading/steps';
-import { absent, buildEpicRecord, builtKind, malformed, present, quantityOf } from '../../record/build';
+import { absent, buildEpicRecord, builtKind, malformed, present, quantityOf, RecordBuildError } from '../../record/build';
 import { RECORD_MODELS } from '../../record/models';
-import type { AnyRecord, EpicRecord, Field, PartialDate, Quantity, RecordDate } from '../../record/types';
+import type { AnyRecord, CommonRecord, EpicRecord, Field, MadeUpRecord, PartialDate, Quantity, RecordDate } from '../../record/types';
 import { oldRecord, payloadIdentity } from '../../s1/payload';
 import { compileText } from '../../text/compile';
-import { recordDate } from '../../time';
+import { isRefused, recordDate } from '../../time';
 import type { CalendarDate } from '../../time';
 
 const MEASUREMENT = 'demo-model/DemoMeasurement@0.1';
@@ -28,7 +28,7 @@ const OWN: { readonly [type: string]: object } = {
   [ALLERGY]: { clinicalStatus: present('active'), verificationStatus: present('confirmed') },
   'epic/Measurement@0.1': { value: present(quantityOf('1.30', 'mg/dL')), valueText: absent, valueCodes: absent, status: present('final') },
 };
-/** A record made by the one builder there is. The card names no TypeScript type for these records, so none is used here. */
+/** A record of any of the types, with no check of its fields by the type check. For the typed builder, see the end of this file. */
 const make = (type: string, changes: object = {}): EpicRecord =>
   buildEpicRecord({
     key: { source: 's1', localId: 'r1' },
@@ -244,5 +244,57 @@ describe('a run that is given records of these types', () => {
     expect(() => run(targetIn('d1', 'America/New_York'), targetIn('d2', 'America/Chicago'))).toThrow(
       "One run uses one time zone. The field 'target' of the record s1:d1:1 is in 'America/New_York' and The field 'target' of the record s1:d2:1 is in 'America/Chicago'.",
     );
+  });
+});
+
+describe('P6.38: a made-up record has a typed builder', () => {
+  const common = (type: string): CommonRecord => ({
+    key: { source: 's1', localId: 'r1' },
+    revision: '1',
+    recordType: present(type),
+    subject: present('P1'),
+    supersedes: absent,
+    episode: present('E1'),
+    encounter: present('N1'),
+    concept: present([{ system: present('cs'), code: present('c') }]),
+    assertionKind: present('ClinicianDocumented'),
+    author: absent,
+    provenance: absent,
+    observed: absent,
+    recorded: absent,
+    storedAt: absent,
+    unrecognized: [],
+  });
+  const value = present(quantityOf('1.30', 'mg/dL'));
+  const day = recordDate('2027-01-26', null);
+  if (isRefused(day)) throw new Error('2027-01-26 is a date');
+  const target = present(day);
+
+  it('builds one of each type, with no cast, and each is what the one builder makes', () => {
+    const measurement: MadeUpRecord = buildMadeUpRecord({ ...common(MEASUREMENT), assertionKind: present('Measured'), value });
+    const date: MadeUpRecord = buildMadeUpRecord({ ...common(DATE), target });
+    const allergy: MadeUpRecord = buildMadeUpRecord({ ...common(ALLERGY), clinicalStatus: present('active'), verificationStatus: present('confirmed') });
+    expect([measurement, date, allergy].map(builtKind)).toEqual(['EvidenceRecord', 'EvidenceRecord', 'EvidenceRecord']);
+    expect([measurement, date, allergy]).toEqual([make(MEASUREMENT), make(DATE), make(ALLERGY)]);
+    expect([measurement, date, allergy].map((r) => digest(r).digest)).toEqual([make(MEASUREMENT), make(DATE), make(ALLERGY)].map((r) => digest(r).digest));
+  });
+  it('takes a field that is absent or could not be read', () => {
+    expect(buildMadeUpRecord({ ...common(MEASUREMENT), value: absent })).toMatchObject({ value: { state: 'absent' } });
+    expect(buildMadeUpRecord({ ...common(MEASUREMENT), value: malformed('<1.3') })).toMatchObject({ value: { state: 'malformed', kind: 'text', text: '<1.3' } });
+  });
+  it('the type check refuses a field of another kind and a field left out, and so does the builder', () => {
+    const wrong = [
+      // @ts-expect-error: the value of a measurement is a quantity, not text.
+      () => buildMadeUpRecord({ ...common(MEASUREMENT), value: present('1.30') }),
+      // @ts-expect-error: a measurement states its value.
+      () => buildMadeUpRecord({ ...common(MEASUREMENT) }),
+      // @ts-expect-error: the target of a date is a date, not a quantity.
+      () => buildMadeUpRecord({ ...common(DATE), target: value }),
+      // @ts-expect-error: an allergy states both of its statuses.
+      () => buildMadeUpRecord({ ...common(ALLERGY), clinicalStatus: present('active') }),
+      // @ts-expect-error: and the other one alone is no better.
+      () => buildMadeUpRecord({ ...common(ALLERGY), verificationStatus: present('confirmed') }),
+    ];
+    for (const build of wrong) expect(build).toThrow(RecordBuildError);
   });
 });
