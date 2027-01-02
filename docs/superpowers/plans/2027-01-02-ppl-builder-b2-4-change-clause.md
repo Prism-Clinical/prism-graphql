@@ -66,3 +66,14 @@ export function changeClause(sourceText: string, fileName: string, part: number,
 **Not in this card.** What a clause should say, and the order in which a form shows clauses.
 
 *Tried on `feat/ppl-builder-b1` (ecd2d6ed) in a throwaway copy, on 2027-01-02: 1,204 clauses removed and 431 added in 34 plans. Refused were 45 `covers`, 45 `codes`, 34 `explains` and 20 `label`. Each row gave this result. The corrections after a fresh reading, and their rows, were tried in the same way on the same day.*
+
+**Settled while the tests were written**
+
+- A replaced clause that gets another name is refused with 'reaches others' and this part. Nothing typed, or only a comment, is 'empty'.
+- White space around the typed text goes, and its line breaks become those of the file, as in `changeLine`.
+- A new clause in a part without clauses gets the indentation of the part's line and two spaces more.
+- A place fits when the part can be read there and its clauses are the old ones and the new one. So `version '1'` behind `include S` doesn't fit, because the `include` would take it as its own, and the place before the `include` does.
+- When no place fits, the refusal has the mistake of the first place tried, the one behind the last clause.
+- A place is tried with the text of the part alone, not with the whole plan. Only the place that fits goes through `applyEdits`.
+- A removed clause on a shared line leaves the spaces around it.
+- `applyEdits` never compares a comment that begins inside the edit (`lostComments` is for that), and gives three empty lists when there are more parts than expected. Here that is this part's refusal, with its index.
