@@ -1,6 +1,6 @@
 # Putting the outline on goprism.net
 
-**Status: ready and tried on a test copy. Not live, and it needs a yes of its own from Wyeth.** Design: [BUILD](../specs/2027-01-02-ppl-builder-design.md), sections 4 and 6.
+**Status: live since 2027-01-02, 13:01 UTC, with Wyeth's yes of 12:48 UTC for the outline.** See [On the live server](#on-the-live-server). Design: [BUILD](../specs/2027-01-02-ppl-builder-design.md), sections 4 and 6.
 
 It starts from the state after [drafts](2027-01-02-ppl-drafts-go-live.md) are live, and not before.
 
@@ -60,6 +60,12 @@ On 2027-01-02, on a test copy with its own PostgreSQL, its own pm2 and private p
 | The fonts could not be fetched during `build` | `build` stopped. It passed when it was run again |
 
 **Not tried:** a real reboot, a full disk, and the folder check in "Before", because the test copy has its own folders.
+
+## On the live server
+
+All four steps ended without an error, and nothing had to be undone. Afterwards, on goprism.net in a browser, with the made-up knee plan: a draft started from files, its 28 lines without a mistake, from a line to line 94 of the text, a mistake shown at its line and gone after correcting it, and the draft removed. No page error and no failed request. The numbers of plans and tests were the same as before. `pathway-service` and `gateway` were not restarted.
+
+The copy of the database from before is `ppl_db-before-bad58cdf-1798894875.sql`, and the earlier pages are `dashboard-build-before-d9069aec`, both in `/home/claude/live`.
 
 ## Afterwards
 
