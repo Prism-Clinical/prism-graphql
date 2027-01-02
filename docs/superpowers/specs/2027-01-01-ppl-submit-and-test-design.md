@@ -195,9 +195,9 @@ Fixed now, so that stage 1 does not stand in its way:
 | 1 | Outline or drawn diagram | **Outline**, 2027-01-01. It follows the routes of the plan. Choosing a line opens a short form beside its source text. A diagram may come later, for viewing only |
 | 2 | Must a new fact have its codes at once, or may they be left undecided | **May be left**, 2027-01-01, as `undecided` with a reason. Saving and testing the rest works, publication does not |
 | 3 | Where an unfinished plan is kept before it is submitted | **On the server**, 2027-01-01. The owner added that a missing sign-in is no reason to shape a feature. See R-SUB-28 |
-| 4 | Forms for every part of the language at once, or for the common parts first | Asked 2027-01-01. Recommended: the common parts first. The rest is shown and edited in place as PPL text (R-SUB-22) |
+| 4 | Forms for every part of the language at once, or for the common parts first | **The common parts first**, 2027-01-01. The rest is shown and edited in place as PPL text (R-SUB-22) |
 
-It needs four additions to the library: small edits that do not rewrite the file; comments tied to rules; a partial tree after a syntax error, where today there is none; and a check that fails when the language has something that the builder does not show. They wait for the builder's own design.
+The builder's own design is [BUILD](2027-01-02-ppl-builder-design.md). It waits for the owner's approval.
 
 ## 11. Effect on other documents
 
