@@ -35,7 +35,7 @@ export function factsOf(parts: readonly PlanPart[]): readonly PlanFact[];
 - Only sound parts are joined. The reason is that a broken part has no kind. A part that is in no fact is a line of its own.
 - Which answer counts as yes is not a field. It is in the node of the evidence, as `established` and `refuted`. The function never assumes that `Affirmed` is yes.
 - What uses the `define` is not in `alsoUsedBy`, because those are ordinary uses of the fact, which `usesOf` gives.
-- A broken part has no uses, so `alsoUsedBy` can lack one while a part is broken. The page says that, as in B1.3.
+- `alsoUsedBy` can lack a use while any part has a mistake in its `diagnostics`. A broken part has no uses, and a sound part with a mistake can leave a name out, such as one in the second of two equal clauses. So an empty list then does not mean that nothing uses the fact. A comment at the field says so, and the page tells the author (R-BLD-14).
 
 **Examples the tests must hold**
 
