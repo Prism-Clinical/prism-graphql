@@ -222,6 +222,7 @@ export type { TextCompileOptions, TextCompileResult, TextPreviewResult } from '.
 export { publicationBlockers } from './publication';
 export type { PlanClause } from './text/clauses';
 export { partsOf, type PlanComment, type PlanPart } from './text/parts';
+export { lineTextsOf, type LineText, type TextRange } from './text/line-text';
 export { usesOf, type PartUse } from './text/uses';
 export { CODE_SYSTEMS, SETTING_CHOICES, type SettingChoice } from './text/choices';
 export { factsOf, type PlanFact } from './text/facts';
