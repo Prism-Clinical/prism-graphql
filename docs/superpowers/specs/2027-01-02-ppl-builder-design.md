@@ -283,7 +283,7 @@ B1 is cut into small cards of one behavior each, for the language side.
 | [B1.3](../plans/2027-01-02-ppl-builder-b1-3-uses.md) | Every place where one part names another (R-BLD-2, 14, 25) | B1.1 |
 | [B1.4](../plans/2027-01-02-ppl-builder-b1-4-facts.md) | Which parts are one fact, which answer counts as yes, and what is shared (R-BLD-32, 33) | B1.3 |
 | [B1.5](../plans/2027-01-02-ppl-builder-b1-5-choices.md) | The choices for each setting, the common code systems with their addresses, and what is not available yet (section 5.4, R-BLD-12, 27) | nothing |
-| B1.6 | The check that fails when the language has a statement or clause that is neither in a form nor listed as shown in text | B1.2, B1.5 |
+| [B1.6](../plans/2027-01-02-ppl-builder-b1-6-shown-as.md) | The check that fails when the language has a statement or clause that is neither in a form nor listed as shown in text | B1.2, B1.5 |
 
 B1.2, B1.3 and B1.5 can be built at the same time, and B1.4 as soon as B1.3 is there. They share one file, `src/index.ts`, where each adds its exports.
 
