@@ -67,6 +67,12 @@ All four steps ended without an error, and nothing had to be undone. Afterwards,
 
 The copy of the database from before is `ppl_db-before-bad58cdf-1798894875.sql`, and the earlier pages are `dashboard-build-before-d9069aec`, both in `/home/claude/live`.
 
+### The sentence about kept tests
+
+Live since 2027-01-02, 13:21 UTC: the try page said that a kept test cannot be removed there, and now names the page where it can. Pages only, `fix/care-plan-kept-test-sentence` at `623a413`, with `build` and `swap` and its own [settings](2027-01-01-ppl-submit-and-test/update-kept-test-sentence.settings). In a browser on goprism.net: the new sentence, the Remove button on the page it names, and "Start a draft" still opens. No errors.
+
+To go back further than this, run `undo-swap` with these settings first, and then the steps under [Undo](#undo).
+
 ## Afterwards
 
-`feat/care-plan-outline` holds all earlier page branches, so it is then the one to merge into `master` before the next ordinary update of the dashboard.
+`fix/care-plan-kept-test-sentence` holds `feat/care-plan-outline` and all earlier page branches, so it is the one to merge into `master` before the next ordinary update of the dashboard.
