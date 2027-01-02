@@ -298,3 +298,39 @@ describe('P2.5 what is refused', () => {
     expect(lowerOne(source, ['MISSING_CLAUSE'])).toEqual({ contract: null, ask: null, errors: [] });
   });
 });
+
+describe('P6.38: evidence keeps its errors and their order when a reading shares its clauses', () => {
+  const places = (changes: Record<string, string>, extra: string[] = []) => lowerOne(evidence(changes, extra)).errors.map((e) => e.split(' ').slice(0, 2).join(' '));
+  it('a type that is not in the table still has its kinds checked as the demo type has', () => {
+    const { contract, errors } = lowerOne(evidence({ records: "records 'demo-model/Other' version '0.1'", admit: "admit episode same, encounter same, kind 'Measured'" }));
+    expect(errors).toEqual([
+      "NOT_AVAILABLE_YET 9:3 Only the record type 'demo-model/DemoAssessment' version '0.1' is available so far, and this is 'demo-model/Other' version '0.1'.",
+      "TYPE_MISMATCH 13:44 'Measured' is not a kind of record. The kinds are 'ClinicianDocumented' and 'PatientReport'.",
+    ]);
+    expect(contract).toBeNull();
+  });
+  it("'admit episode', the policy, the type, the corrections, the kind and then the criteria", () => {
+    const changes = {
+      policy: "policy 'explicit-assertion' version '2'",
+      records: "records 'demo-model/Other' version '0.1'",
+      corrections: "corrections 'demo-policy/same-source-amend' version '2'",
+      admit: "admit episode any, encounter any, kind 'Rumour'",
+      established: "established when colour = 'Affirmed'",
+    };
+    expect(places(changes, ['current within 5 weeks'])).toEqual([
+      'NOT_AVAILABLE_YET 16:3',
+      'NOT_AVAILABLE_YET 13:17',
+      'NOT_AVAILABLE_YET 8:3',
+      'NOT_AVAILABLE_YET 9:3',
+      'NOT_AVAILABLE_YET 12:3',
+      'TYPE_MISMATCH 13:42',
+      'UNDEFINED_REFERENCE 14:20',
+    ]);
+  });
+  it("'during earlier' is refused for evidence here, and not by the parser", () => {
+    expect(places({ admit: "admit episode any, encounter any, kind 'ClinicianDocumented'" }, ['during earlier "P"'])).toEqual(['NOT_AVAILABLE_YET 16:3', 'NOT_AVAILABLE_YET 13:17']);
+  });
+  it('the policy of a reading is not one for evidence', () => {
+    expect(places({ policy: "policy 'single-quantity' version '1'" })).toEqual(['NOT_AVAILABLE_YET 8:3']);
+  });
+});

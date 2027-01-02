@@ -2,31 +2,19 @@ import { ENUMS, MODEL_FIELDS, POLICY, RECORD_TYPE } from '../compile/catalogue';
 import { SETTLED_CAUSES, type AssessmentDescriptor, type CriterionSlot, type EnumCriterion, type ExplicitAssertionSettings, type QueryContract } from '../compile/types';
 import { quote } from '../quote';
 import { DEMO_MODEL, modelFields, recordModel } from '../record/models';
-import { DEMO_AUTHORITY_RULE } from '../s1/types';
 import { locationOf } from './lower-conditions';
+import { lowerSelection, onlyOne, pinnedId, refuseNotYet } from './lower-selection';
 import type { NameTable } from './names';
 import { notAvailableYet, type NotAvailableForm } from './not-available';
 import type { Span } from './span';
 import type { Report } from './text';
-import type { CriterionNode, EvidenceNode, TextNode, VersionedNode } from './tree';
+import type { CriterionNode, EvidenceNode } from './tree';
 
 /** The one policy of this subset as text writes it: `policy 'explicit-assertion' version '0'`. */
 const POLICY_ID = 'explicit-assertion';
 const POLICY_VERSION = '0';
 
-/**
- * An ID and its version as one pinned identifier, `id@version`, which is how the engine names them (P2.5). With no
- * version the ID is used as written. An ID written with a separate version must not contain `@` (R-LANG-11): the
- * error is at the ID, and the result is null.
- */
-export function pinnedId(id: TextNode, version: TextNode | null, report: Report = () => undefined): string | null {
-  if (version === null) return id.value;
-  if (id.value.includes('@')) {
-    report('SYNTAX_ERROR', id.span, `${quote(id.value, "'")} is written with a separate version, so it must not contain '@'. Write the version only after the word 'version'.`);
-    return null;
-  }
-  return `${id.value}@${version.value}`;
-}
+export { pinnedId };
 
 /**
  * The evidence rule of one `evidence` statement, as the contract the engine takes (P2.5; spec 5.1). It returns null
@@ -49,16 +37,6 @@ export function lowerEvidence(node: EvidenceNode, names: NameTable, report: Repo
     report(code, span, message, related);
   };
   const unavailable = (form: NotAvailableForm, span: Span, shown?: string): void => refuse('NOT_AVAILABLE_YET', span, notAvailableYet(form, shown));
-  /** A versioned ID that must be the one value this subset has. Null when the clause is missing (already reported). */
-  const only = (clause: VersionedNode | null, expected: string, what: string): string | null => {
-    if (clause === null) return null;
-    const pinned = pinnedId(clause.id, clause.version, refuse);
-    if (pinned !== null && pinned !== expected) {
-      const [id, version] = expected.split('@');
-      refuse('NOT_AVAILABLE_YET', clause.span, `Only ${what} '${id}' version '${version}' is available so far, and this is ${quote(clause.id.value, "'")} version ${quote(clause.version.value, "'")}.`);
-    }
-    return pinned === expected ? pinned : null;
-  };
 
   // ---- Clauses that are read but have no effect yet (IMPROVE section 10; TIME; DIS R-DIS-5).
   // Under version '1', `use agreed` is the default written out, and it is the same contract as leaving it out
@@ -71,12 +49,7 @@ export function lowerEvidence(node: EvidenceNode, names: NameTable, report: Repo
   if (listed !== null && !versionOne) unavailable('settles', listed.span);
   if (node.ask && listed === null && versionOne) refuse('MISSING_CLAUSE', node.ask.span, "This 'ask' has no 'settles'. Under policy version '1' a question says which causes its answer settles, for example: settles missing, indeterminate.");
   const settles = listed === null || !versionOne ? null : SETTLED_CAUSES.filter((cause) => listed.causes.some((w) => w.value === cause));
-  if (node.currentWithin) unavailable('current within', node.currentWithin.span);
-  if (node.countsFrom) unavailable('counts from', node.countsFrom.span);
-  node.notWithin.forEach((clause) => unavailable('not within', clause.span));
-  if (node.during) unavailable('during', node.during.span);
-  const episode = node.admit?.episode ?? null;
-  if (episode !== null && episode.value !== 'same') unavailable(`admit episode ${episode.value}`, episode.span);
+  refuseNotYet(node, refuse);
 
   // ---- The settings.
   const policy = node.policy && pinnedId(node.policy.id, node.policy.version, refuse);
@@ -90,22 +63,10 @@ export function lowerEvidence(node: EvidenceNode, names: NameTable, report: Repo
   if (known !== undefined) {
     refuse('NOT_AVAILABLE_YET', node.records!.span, `The record type '${known.name}' version '${known.version}' is known, but it cannot be used in a program yet. Only the record type '${DEMO_MODEL.name}' version '${DEMO_MODEL.version}' is available so far.`);
   }
-  const recordType = known !== undefined ? null : only(node.records, RECORD_TYPE, 'the record type');
+  const recordType = known !== undefined ? null : onlyOne(node.records, RECORD_TYPE, 'the record type', refuse);
   const list = (words: readonly string[]) => words.map((word) => `'${word}'`).join(', ');
-  const authorityRule = only(node.corrections, DEMO_AUTHORITY_RULE, 'the corrections rule');
-
-  const valueSet = node.concept && names.get(node.concept.value);
-  const pin = valueSet?.node.kind === 'valueset' ? pinnedId(valueSet.node.id, valueSet.node.version) : null;
-
-  const kinds = node.admit?.kinds ?? null;
-  for (const kind of kinds?.values ?? []) {
-    if (known !== undefined) {
-      if (!known.kinds.includes(kind.value)) refuse('TYPE_MISMATCH', kind.span, `${quote(kind.value, "'")} is not a kind of a record of type '${written}'. Its kinds are ${list(known.kinds)}.`);
-    } else if (!ENUMS.get('AssertionKind')!.includes(kind.value)) {
-      refuse('TYPE_MISMATCH', kind.span, `${quote(kind.value, "'")} is not a kind of record. The kinds are ${ENUMS.get('AssertionKind')!.map((k) => `'${k}'`).join(' and ')}.`);
-    }
-  }
-  const encounter = node.admit?.encounter ?? null;
+  const kinds = known === undefined ? { allowed: ENUMS.get('AssertionKind')!, recordType: null } : { allowed: known.kinds, recordType: written };
+  const selection = lowerSelection(node, names, kinds, refuse);
 
   // ---- The two criteria.
   const criterion = (c: CriterionNode | null): CriterionSlot | null => {
@@ -146,17 +107,14 @@ export function lowerEvidence(node: EvidenceNode, names: NameTable, report: Repo
     refuse('EXCLUSIVE_BRANCH_OVERLAP', node.refuted!.span, `A record with assertion = ${quote(value, "'")} would be both established and refuted. The two must name different values.`, node.established!.span);
   }
 
-  if (!ok || policy === null || recordType === null || authorityRule === null || pin === null || node.sources === null || kinds === null || encounter === null || episode === null || establishes === null || refutes === null) {
+  if (!ok || policy === null || recordType === null || selection === null || establishes === null || refutes === null) {
     return null;
   }
   const settings: ExplicitAssertionSettings = {
     policyVersion: versionOne ? '1' : '0',
     settles,
     recordType,
-    sources: node.sources.values.map((source) => source.value),
-    valueSet: pin,
-    authorityRule,
-    admissible: { episode: 'same', encounter: encounter.value, assertionKinds: kinds.values.map((kind) => kind.value) },
+    ...selection,
     location: locationOf(node.span),
   };
   if (establishes.kind === 'complete' && refutes.kind === 'complete') {

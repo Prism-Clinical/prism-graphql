@@ -265,6 +265,7 @@ export {
   buildCoverage,
   buildEpicRecord,
   buildFailure,
+  buildMadeUpRecord,
   buildRecord,
   buildRejectedItem,
   buildRetraction,

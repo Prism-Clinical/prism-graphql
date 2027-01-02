@@ -19,6 +19,7 @@ import type {
   EvaluationContext,
   EvidenceRecord,
   Field,
+  MadeUpRecord,
   MalformedKind,
   Quantity,
   RejectedItem,
@@ -484,11 +485,13 @@ const readable = (given: unknown, path: string): string => {
 
 /**
  * The only way to make a record. The caller states every field of the record's type, and no field of another
- * type is accepted (card P3.11b). `buildRecord` takes a demo record and `buildEpicRecord` one of the Epic types;
- * they are one builder with two types, so that each call is checked against the fields of its own kind.
+ * type is accepted (card P3.11b). `buildRecord` takes a demo record, `buildEpicRecord` one of the Epic types and
+ * `buildMadeUpRecord` one of the made-up types (card P6.38); they are one builder with three types, so that each call is
+ * checked against the fields of its own kind.
  */
 export const buildRecord = (given: EvidenceRecord): EvidenceRecord => record(given) as EvidenceRecord;
 export const buildEpicRecord = (given: EpicRecord): EpicRecord => record(given) as EpicRecord;
+export const buildMadeUpRecord = (given: MadeUpRecord): MadeUpRecord => record(given) as MadeUpRecord;
 function record(given: AnyRecord): AnyRecord {
   if (!isPlainObject(given)) return fail('A record must be an object.');
   const key = isPlainObject(given.key) ? given.key : fail(`A record's key must be readable, with a source and a local ID. ${PASS_REJECTED_ITEM}`);

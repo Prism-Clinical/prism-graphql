@@ -5,6 +5,7 @@
  * §2 (declarations, forms, context), §6 (compile-time checks) and §7 (preview).
  * Compilation confers no clinical approval. No evaluation happens here.
  */
+import type { HeldIn } from '../reading/steps';
 import type { ValueSetExpansion } from '../s2/types';
 
 export type ValueType = 'Decision' | 'Evidence<Boolean>';
@@ -128,6 +129,22 @@ export interface ContractHole {
 }
 
 export type QueryContract = ExplicitAssertionContract | IncompleteExplicitAssertionContract | ContractHole;
+
+/** A validated `reading` (card P6.38; R-READ-1). No compiled program holds one yet (P6.43). */
+export type ReadingContract = {
+  readonly kind: 'single-quantity-v1';
+  readonly recordType: string;
+  readonly sources: readonly string[];
+  readonly valueSet: string;
+  readonly authorityRule: string;
+  readonly admissible: ExplicitAssertionSettings['admissible'];
+  /** The field that holds the number (R-READ-8). */
+  readonly value: string;
+  /** The unit and the step as written. `stepsOf` and `recordSteps` take every one that a contract has (R-READ-2). */
+  readonly held: HeldIn;
+  readonly use: 'agreed' | 'latest' | 'first';
+  readonly location: string;
+};
 
 /**
  * The optional provider-assessment descriptor of an EvidenceQuery (provider-assessment-loop B1-P1/P2,
