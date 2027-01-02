@@ -49,3 +49,19 @@ export function addLine(sourceText: string, fileName: string, typed: string, aft
 **Not in this card.** Whether the name is free, which the outline shows as a mistake. Adding a step to a route, which changes the text of that route.
 
 *Tried on `feat/ppl-builder-b1` (ecd2d6ed) in a throwaway copy, on 2027-01-02: 467 additions in 34 plans, and the rows. Only the refusal after a definition that is not the last was not built: without it the new line is added there, with its mistake. The corrections after a fresh reading, and the rows about first lines, were tried in the same way on the same day, but not a definition added to a plan without first lines.*
+
+**Settled while the tests were written** (tried in a throwaway copy on 2027-01-02: the refusal on the wrong side of the braces holds at 1732 places in the 34 plans)
+
+- A definition is also added to a text with no word, where its section is then all there is. That the header is missing never counts as a mistake that a change newly makes, because a header that disappears is always seen as a part that is gone. That is put right in `change.ts` (B2.2), not here.
+- After a definition that is not the last, `define "N": "S" }` and `root "R" when "D" {` are refused too, but as 'reaches others', because they change what the braces hold.
+- A section that is made has a blank line before it, when something stands before it, and its definition is indented by two spaces.
+- An empty section gets the definition. No second section is made.
+- In a section that is never closed, a definition goes after the last definition in it. A `define` after a definition that is not the last is added there, because the library names no wrong side while a section is open.
+- With a stray behind the closing brace, as in `} #`, a definition after the last one is refused with 'reaches others' and that last one: the stray would go to the new part. The author takes the stray out first.
+- A definition with `after: 0`, in a plan without a section, makes the section, as without `after`.
+- After the last definition, a statement that is no definition also goes behind a comment beside the closing brace.
+- In `D /* c */ E` on one line, the comment stays at D.
+- Where parts, or the braces, stand on one line, the space between them is kept. The new line stands on a line of its own.
+- First lines typed into a plan that has a good header are refused in the same way as where the header can't be read.
+- An old text that can't be read is refused with 'cannot be read' when there is no `after`.
+- A header that can't be read has `kind: null` in `partsOf`. A section "after the header" goes behind that one too.
