@@ -5,7 +5,7 @@
  * §2 (declarations, forms, context), §6 (compile-time checks) and §7 (preview).
  * Compilation confers no clinical approval. No evaluation happens here.
  */
-import type { HeldIn } from '../reading/steps';
+import type { Amount, HeldIn } from '../reading/steps';
 import type { ValueSetExpansion } from '../s2/types';
 
 export type ValueType = 'Decision' | 'Evidence<Boolean>';
@@ -143,6 +143,28 @@ export type ReadingContract = {
   /** The unit and the step as written. `stepsOf` and `recordSteps` take every one that a contract has (R-READ-2). */
   readonly held: HeldIn;
   readonly use: 'agreed' | 'latest' | 'first';
+  readonly location: string;
+};
+
+/** One end of a limit (card P6.41; R-LIM-7). */
+export type LimitEndContract = {
+  readonly comparison: '<' | '<=' | '>' | '>=';
+  /** The value and the unit as the author wrote them. */
+  readonly written: Amount;
+  /** Whole numbers of the reading's steps, as text such as `'266'` or `'-1'`: `idHash` and JSON take no `bigint`. */
+  readonly steps: string;
+  /** The nearest value on each side of this end. */
+  readonly nearestFalse: string;
+  readonly nearestTrue: string;
+  /** Where the amount is written. */
+  readonly location: string;
+};
+/** A validated limit on a reading. One end for a comparison; two for an interval, the low end first. No compiled program holds one yet (P6.43). */
+export type LimitContract = {
+  /** The reading's name. */
+  readonly reading: string;
+  readonly ends: readonly LimitEndContract[];
+  /** Where the whole limit is written. */
   readonly location: string;
 };
 

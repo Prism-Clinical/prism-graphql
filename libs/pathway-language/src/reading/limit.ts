@@ -30,7 +30,10 @@ function endAt(comparison: LimitEnd['comparison'], steps: bigint): LimitEnd {
   }
 }
 
-/** Throws for an operator and a value that the parser never puts together, such as `in` with one quantity. */
+/**
+ * Throws for two things that no correct program holds: an operator that does not go with its value, such as `in` with
+ * one quantity, and a number that cannot be held exactly, because it has too many digits (`readNumber`).
+ */
 export function limitInSteps({ operator, value }: Pick<LimitNode, 'operator' | 'value'>, held: HeldIn): Limit | LimitRefused {
   if (operator !== 'in' && value.kind === 'quantity') {
     const steps = stepsOf(value, held);

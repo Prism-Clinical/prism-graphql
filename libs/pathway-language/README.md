@@ -87,6 +87,7 @@ Every diagnostic has a code, a place in the source (`file:line:column`), and a p
 | `DUPLICATE_NAME` | error | Two statements have the same name |
 | `UNDEFINED_REFERENCE` | error | A name is used and nothing defines it |
 | `TYPE_MISMATCH` | error | A value or name of one type stands where another type is needed |
+| `UNIT_MISMATCH` | error | The amount of a limit does not convert exactly to the unit and the step of its reading |
 | `EXCLUSIVE_BRANCH_OVERLAP` | error | One record would be both established and refuted |
 | `UNDECIDED_ITEM` | error | An undecided item, in a normal compilation. A preview accepts it, and it still blocks publication |
 | `ROUTE_REACHES_NOTHING` | error | A root, step or choice leads to no recommendation |
