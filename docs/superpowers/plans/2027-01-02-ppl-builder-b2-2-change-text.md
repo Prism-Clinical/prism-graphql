@@ -93,7 +93,7 @@ export function applyEdits(sourceText: string, fileName: string, edits: readonly
 **Settled while the tests were written**
 
 - `parts` in a refusal never holds the part that is being changed, only others.
-- With 'empty' and 'more than one line' the three lists are empty. When another part or a comment is reached too, the answer is 'reaches others', because that says more.
+- With 'empty' and 'more than one line' the three lists are empty. When more than one line was typed and another part or a comment is reached too, the answer is 'reaches others', because that says more. 'empty' always comes first.
 - `#` typed alone has no word, so it is 'empty'.
 - A file without any line break keeps the line breaks as they were typed.
 - `edits` come in the order of the text and don't overlap.
