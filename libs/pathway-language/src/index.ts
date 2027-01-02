@@ -220,6 +220,7 @@ export type { AssessmentEvaluation, AssessmentReevaluation, AssessmentReevaluati
 export { compileText, compileTextPreview } from './text/compile';
 export type { TextCompileOptions, TextCompileResult, TextPreviewResult } from './text/compile';
 export { publicationBlockers } from './publication';
+export type { PlanClause } from './text/clauses';
 export { partsOf, type PlanComment, type PlanPart } from './text/parts';
 export type { PplCode, PplDiagnostic } from './text/diagnostic';
 export type { Position, Span } from './text/span';

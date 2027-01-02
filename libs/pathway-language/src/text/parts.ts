@@ -1,5 +1,7 @@
 import type { Token } from 'antlr4ng';
 import { buildTree } from './build-tree';
+import { clausesOfHeader, clausesOfStatement } from './clauses';
+import type { PlanClause } from './clauses';
 import type { PplDiagnostic } from './diagnostic';
 import { asDiagnostics, before, byPlace, capped, cutProgram, endOf, isName, isTopLine, lex, nameOf, parsePiece, readCut, startOf } from './parse';
 import type { Cut, Problem } from './parse';
@@ -13,12 +15,18 @@ export interface PlanPart {
    * `parts` or `include` line that does not stand at the top, where it would belong to the header.
    */
   readonly kind: 'header' | StatementNode['kind'] | null;
-  /** The name that a statement gives. Null for the header, and where there is none that can be read. */
+  /**
+   * The name that a statement gives. For the header, the library's name as in the tree, such as `Prism.Demo.X`, or
+   * the part's own name after `part`. A broken part has it too. Null where there is none that can be read. Parts of
+   * two kinds can share a name, so look a part up by its kind and name.
+   */
   readonly name: string | null;
   /** From its first word to its last. Comments before it are not in it. */
   readonly span: Span;
   /** As in the tree of `parseProgram`. Null for a broken part and the header. One that is not null may still have a mistake. */
   readonly node: StatementNode | null;
+  /** In written order. Null when `kind` is null. */
+  readonly clauses: readonly PlanClause[] | null;
   /** Every mistake of this part, such as a missing clause. After 100, the last one says how many follow. */
   readonly diagnostics: readonly PplDiagnostic[];
 }
@@ -93,23 +101,42 @@ export function partsOf(
   if ('at' in read) throw new Error(`Statements that can be read one by one cannot be read together: ${read.message}`);
   const built = buildTree(read, fileName);
   const nodes = new Map(owners.map((draft, i) => [draft, built.tree.statements[i]!]));
+  const statements = read.statement();
+  const contexts = new Map(owners.map((draft, i) => [draft, statements[i]!]));
   sweep(drafts, cut, built.diagnostics, ({ span }) => span.start, (draft, diagnostic) => mistakes.get(draft)!.push(diagnostic));
 
   const lineEnds = sourceText.replace(/^\uFEFF/, '').split(/\r?\n/).map((line) => [...line].length + 1);
   const parts = drafts.map((draft): PlanPart => {
     const node = nodes.get(draft) ?? null;
+    const context = contexts.get(draft);
     const end = endOf(cut.all[draft.to]!);
     // A quote that is never closed was closed by the parser, one place after the end of its line.
     const column = Math.min(end.column, lineEnds[end.line - 1]!);
     return {
       kind: draft.broken ? null : draft.header ? 'header' : (node?.kind ?? null),
-      name: draft.header ? null : partName(draft.piece, fileName),
+      name: draft.header ? headerName(draft.piece, fileName) : partName(draft.piece, fileName),
       span: { file: fileName, start: startOf(cut.all[draft.from]!), end: { line: end.line, column } },
       node,
+      clauses: draft.broken ? null : draft.header ? clausesOfHeader(read, fileName) : context === undefined ? null : clausesOfStatement(context, fileName),
       diagnostics: capped(mistakes.get(draft)!.sort((a, b) => byPlace(a.span.start, b.span.start)), 'part'),
     };
   });
   return { parts, comments: placeComments(cut.comments, parts, fileName), diagnostics };
+}
+
+const readName = (token: Token, file: string): TextNode => decodeText(token, file, () => {});
+
+/** The name after `library` or `part`, from the words, so that a broken header has it too. */
+function headerName(piece: readonly Token[], file: string): string | null {
+  const word = piece.findIndex(({ text }) => text === 'library' || text === 'part');
+  if (word < 0) return null;
+  const names: string[] = [];
+  for (let at = word + 1; isName(piece[at]); at += 2) {
+    names.push(readName(piece[at]!, file).value);
+    // Only the name of a library has dots.
+    if (piece[word]!.text === 'part' || piece[at + 1]?.text !== '.') return names.join('.');
+  }
+  return null;
 }
 
 /** The name of a part, from its words, so that a broken part has the name it has when it is put right. */
@@ -117,13 +144,12 @@ function partName(piece: readonly Token[], file: string): string | null {
   const first = nameOf(piece);
   if (first === null) return null;
   const at = piece.indexOf(first);
-  const read = (token: Token): TextNode => decodeText(token, file, () => {});
-  if (piece[at + 1]?.text !== '.') return read(first).value;
+  if (piece[at + 1]?.text !== '.') return readName(first, file).value;
   const second = piece[at + 2];
   if (second === undefined || !isName(second)) return null;
   // An expansion is named after its value set, which can be of a shared file. Every other statement gives a new
   // name, and a short name before that is a mistake.
-  return piece[0]!.text === 'expansion' ? sharedName(read(first), read(second)).value : read(second).value;
+  return piece[0]!.text === 'expansion' ? sharedName(readName(first, file), readName(second, file)).value : readName(second, file).value;
 }
 
 /** Joins the pieces that are one part to the author, and adds the words that the cutting left out. */
