@@ -17,7 +17,7 @@ export type Renamed =
       /** Parts that already used the new name, which nothing had. They now mean this line. */
       readonly gains: readonly number[];
     }
-  | { readonly refused: 'the name is taken' | 'the name cannot be read' };
+  | { readonly refused: 'the name is taken' | 'the name cannot be read' | 'other lines would change' };
 /** Null for the header, an expansion, a part without a node, and an index that is not there. */
 export function renameLine(sourceText: string, fileName: string, part: number, name: string): Renamed | null;
 ```
@@ -63,4 +63,10 @@ export function renameLine(sourceText: string, fileName: string, part: number, n
 
 - A part without a name, such as `covers`, gives null.
 - The same name as before comes first: the text is given back unchanged, also when another part has that name too.
-- Known limit: with `include S`, renaming "D" to "S" turns a wrong `"D".other` into a name of the shared file. The plan had a mistake there before. `"D".value` is not touched by this.
+- The new text is read again and its uses are compared (R-BLD-24, from the review). With `include S`, renaming "D" to "S" turns `"D".quantity` into a name of the shared file. That is refused with 'other lines would change', and so is a text that becomes larger than a plan can be. A line may still be named like a shared file when nothing uses it that way.
+- The name of a header or an expansion that can't be read counts as taken, because nothing tells it from another broken part. It stops when that part is put right.
+
+**For the page**
+
+- In a plan with `parts`, or in a part file, other files can name the line, or have the new name already. `unsure` and `gains` know nothing of them, so the page says so itself, as with `certain` in B2.7.
+- A line can gain its own use: `define "Q": "W"`, renamed to "W", names itself. Its own index is then in `gains`.

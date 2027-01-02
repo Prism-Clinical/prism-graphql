@@ -7,6 +7,7 @@ import type { Span } from './span';
 import type { RouteNode } from './tree';
 import { writeName } from './typed';
 import { usesOf } from './uses';
+import type { PartUse } from './uses';
 
 export type Renamed =
   | {
@@ -16,7 +17,7 @@ export type Renamed =
       /** Parts that already used the new name, which nothing had. They now mean this line. */
       readonly gains: readonly number[];
     }
-  | { readonly refused: 'the name is taken' | 'the name cannot be read' };
+  | { readonly refused: 'the name is taken' | 'the name cannot be read' | 'other lines would change' };
 
 /**
  * Gives a statement another name, there and in every place that names it (R-BLD-13). All other text stays as it is.
@@ -40,7 +41,7 @@ export function renameLine(sourceText: string, fileName: string, part: number, n
   const uses = usesOf(parts);
   // A name such as `S."Free"` is more than one word. A line can have those same characters as its own name.
   const isOneWord = (span: Span): boolean => lex(sourceText.slice(...rangeOf(span))).length === 1;
-  const gains = uses.filter((use) => use.to === null && isNew(use.name) && isOneWord(use.span)).map(({ from }) => from);
+  const isGain = (use: PartUse): boolean => use.to === null && isNew(use.name) && isOneWord(use.span);
 
   const places = [node.name.span, ...uses.filter(({ to }) => to === part).map(({ span }) => span)].map(rangeOf).sort(([a], [b]) => a - b);
   let text = '';
@@ -49,7 +50,14 @@ export function renameLine(sourceText: string, fileName: string, part: number, n
     text += sourceText.slice(copied, from) + written;
     copied = to;
   }
-  return { text: text + sourceText.slice(copied), unsure, gains: [...new Set(gains)] };
+  text += sourceText.slice(copied);
+
+  // The new text is read again, because a name can come to mean something else: with `include S`, `"S".quantity` is a
+  // name of the shared file. A text that has become too large can't be read at all.
+  const after = partsOf(text, fileName).parts;
+  const expected = uses.map((use) => [use.from, isGain(use) ? part : use.to]);
+  if (after === null || JSON.stringify(usesOf(after).map(({ from, to }) => [from, to])) !== JSON.stringify(expected)) return { refused: 'other lines would change' };
+  return { text, unsure, gains: [...new Set(uses.filter(isGain).map(({ from }) => from))] };
 }
 
 /** The names that a part takes: its own, if `own`, and those of the steps, choices, options and groups inside it. */
