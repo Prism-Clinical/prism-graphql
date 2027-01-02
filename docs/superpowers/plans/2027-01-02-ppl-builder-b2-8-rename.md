@@ -58,3 +58,9 @@ export function renameLine(sourceText: string, fileName: string, part: number, n
 *Tried on `feat/ppl-builder-b1` (ecd2d6ed) in a throwaway copy, on 2027-01-02: 354 names of 34 plans, there and back, and each row. The corrections after a fresh reading, and their rows, were tried in the same way on the same day.*
 
 *Changed after the review of B2.3: `writeName` gives the name with its quotes, so a form can't clean a bare name before it calls this.*
+
+**Settled while the tests were written**
+
+- A part without a name, such as `covers`, gives null.
+- The same name as before comes first: the text is given back unchanged, also when another part has that name too.
+- Known limit: with `include S`, renaming "D" to "S" turns a wrong `"D".other` into a name of the shared file. The plan had a mistake there before. `"D".value` is not touched by this.
