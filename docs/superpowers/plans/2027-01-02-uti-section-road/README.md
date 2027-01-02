@@ -15,7 +15,7 @@ Each card has one behavior, about a page of text and at most five source files. 
 | Choice | State | Cards |
 |---|---|---|
 | Alternatives are a "pick one" that an author declares, and the provider can always pick none | Approved 2027-01-02 | P6.74 |
-| A plan works out gestational age from the pregnancy timeframe it names, by default. An author can turn that off | Approved 2027-01-02, if it is the industry standard. ACOG Committee Opinion 700 sets the age from the due date, so it is. The owner heard the defaults for the careful cases and kept them | P6.88, P6.89 |
+| A plan works out gestational age from the pregnancy timeframe it names, by default. An author can turn that off | Approved 2027-01-02, if it is the industry standard. ACOG Committee Opinion 700 sets the age from the due date, so it is. The defaults for the careful cases are being reviewed, and the owner has still to confirm them | P6.88, P6.89 |
 | A lab value is an exact number or a range, such as ">100,000". A plan acts on a range only if every number in it gives the same answer. Otherwise the provider is asked. Authors see the effect on each limit | Approved 2027-01-02. Rules R-RNG-1 to R-RNG-12 in the [design](../../specs/2027-01-02-ppl-number-ranges-design.md) | P6.73, P6.100 to P6.107 |
 
 No card up to P6.64 depends on any of the three. The section needs no measured number except gestational age. Urine culture counts belong to the diagnosis section.
@@ -31,7 +31,7 @@ Lanes: **N** numbers and dates, **M** medications, **A** allergy check, **U** th
 | [P6.38](P6.38.md) | A `reading` becomes a contract | 31, 36 | new `text/lower-reading`, `text/lower-selection`; `text/lower-evidence`, `compile/types` | N |
 | [P6.39](P6.39.md) | The parser reads `drug in`, `frequency` and `duration` | 35 | grammar, `text/tree`, `rules`, `names`, `build-tree` | M, G |
 | [P6.40](P6.40.md) | What an allergy list says about one drug | nothing | new `select/allergy` | A |
-| P6.41 | A limit in a `define` becomes whole numbers, with its errors at the word | 32, 38 | new `text/lower-limit`; `text/lower-conditions`, `compile/types` | N |
+| P6.41 | A limit in a `define` becomes whole numbers, with its errors at the word | 32, 38 | new `text/lower-limit`; `text/lower-conditions`, `compile/types`, `reading/limit` (a comment) | N |
 | P6.42 | A reading's records go through selection to its value, its cause or a gap. Also mends the reading of the kind `Measured` (below) | 36, 37, 38 | new `reading/evaluate`; `s3/assertion-kind`, `bound` | N |
 | P6.43 | Readings and limits stand in the compiled program, and it is still refused | 41 | `text/lower-declarations`, `compile/types`, `identity` | N |
 | P6.44 | A plan with a reading and a limit runs | 42, 43 | `execute/`, `text/not-available`, `need` | N |
@@ -53,10 +53,11 @@ Lanes: **N** numbers and dates, **M** medications, **A** allergy check, **U** th
 
 P6.46 and P6.48 make results easier to read. The section can be written without them, but a reviewer needs them to judge it.
 
-**What three of these cards must settle**, found when P6.31 and P6.33 joined:
+**What these cards must settle**, found when P6.31, P6.32 and P6.33 joined:
 
 - **P6.42 owns numbers that can't be read.** If P6.100 has joined first, it also takes a range as unreadable until P6.73. `recordSteps` throws for a number that is not exact, and patient data must never stop a run. The record builder already refuses such a number, so no record it makes gets that far. P6.42 still checks before it calls `recordSteps`, and makes the value unreadable (`Invalid`), whatever its unit is. Its test passes a hand-made field past the builder: not a number, and past the ceiling, each in the reading's unit and in another one.
 - **P6.38 refuses every unit that would make `recordSteps` throw.** The parser already refuses `hours` and other words. Left for P6.38 are a step of zero and a step in another unit, such as `unit days step 1 'h'`.
+- **P6.41 turns a limit into steps only when the program has no error.** After an error the parser still gives a tree. `limitInSteps` can then throw, or give a normal limit for text that was refused. Test: a program with `>= 1.123456789 'mg'`, which the parser refuses for its ninth decimal, gives that one error and doesn't throw. P6.41 is also the first card that touches `reading/limit.ts` again. So it completes the comment there, which names only one of the two reasons to throw, and adds the two missing tests: a number past the ceiling, and an operator that doesn't go with its value.
 - **P6.47 turns days into steps.** P6.33 works in days and a reading in steps, and they are equal only when the step is one day. P6.47 asks `advancedTo` for the days that were added (recorded value 0), multiplies them by the steps in one day, and adds the result to the recorded steps. If a day is not a whole number of steps, as with `unit weeks step 1 week`, `advances daily` is an error for the author at that clause. Tests: a step of 1 day, of 0.5 day and of 1 week. P6.65 (`reaches`) does the same.
 - **P6.47 also settles what `advancedTo` leaves open.** The order is: `recordSteps` first, so a negative recorded value is already `Invalid`; then the growing of each record; then `chosenValue`, because `agreed` compares the values after growing (R-READ-4). `chosenValue` refuses a record from later on the run date, which `advancedTo` counts. All four reasons of `advancedTo` become `Invalid` (R-ADV-2), and the result keeps the reason. It adds the test that P6.33 lacks: a record before the run date whose UTC hour is 13 or later.
 
@@ -103,11 +104,11 @@ For every example writer: when a comparison of two `bigint` values fails and Jes
 | P6.79 | `as written '<text>'` for dose, frequency and duration | 51 |
 | P6.80 | A range after `per`, such as every 8 to 12 hours | 39 |
 | P6.81 | The strength of a recommendation in the source's own words | nothing |
-| P6.82 | The table that shows a reviewer the nearest value on each side of a limit | 41 |
+| P6.82 | The table that shows a reviewer the nearest value on each side of a limit. A nearest value below the lowest number a reading can have, such as -1 day for `>= 0 days`, doesn't exist: the table says "no value", and never prints it. It takes that number from where P6.73 puts it, or puts it there if it comes first | 41 |
 | P6.83 to P6.85 | The start of a named timeframe, its end, and a start that is missing | P6.7n |
 | P6.86, P6.87 | `during current` and `during` an earlier timeframe | 83 to 85 |
 | P6.88 | **Approved.** Age from the plan's named timeframe, by default, and the author's way to turn it off. An age that rests on the last period alone is used, and the result says so | 44, 83 |
-| P6.89 | **Approved.** The cases that give no age or ask the provider: an old or ended pregnancy, due dates that disagree, a written-down age that differs. A plan can change each | 69, 86, 88 |
+| P6.89 | **Waiting for the owner to confirm its defaults.** The cases that give no age or ask the provider: an old or ended pregnancy, due dates that disagree, a written-down age that differs. A plan can change each | 69, 86, 88 |
 | P6.90 | An age at an event, which also counts back (R-AT-2). `advancedTo` can't count back, so it needs a function of its own | 65 |
 | P6.91 | The date on which a result next changes | 47 |
 | P6.92 | Blood pressure: two numbers from one record | 44 |
