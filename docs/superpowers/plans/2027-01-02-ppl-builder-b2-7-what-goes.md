@@ -63,3 +63,9 @@ export function removalOf(parts: readonly PlanPart[], part: number): Removal | n
 
 - A first part that can't be read has `kind` null, and nothing tells a broken header from a broken statement. It is answered like every part that can't be read: itself, with `certain` false. So the author can take it out, and can type first lines again (B2.5). Null is for a part whose `kind` is 'header'.
 - An expansion chosen by itself has nothing in `usedBy`, because no name means an expansion. For the page: say that its code list then has no codes.
+
+**For the page, from the review**
+
+- `usedBy` holds the parts that name what goes. Three removals leave another kind of mistake behind with `usedBy` empty, so the page must not say "nothing uses this" there: a root or a group (a recommendation that only it reached), the `applicability`, and an expansion chosen by itself.
+- `certain` is false for three reasons: a mistake, other files or no header, and two parts with one name. "Until the mistakes are put right" (R-BLD-14) is right for the first only.
+- When one part of a fact has strays, B2.6 refuses them all. The page takes the strays out first, for every index in `parts`.

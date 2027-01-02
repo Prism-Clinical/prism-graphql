@@ -49,8 +49,9 @@ function isCertain(parts: readonly PlanPart[]): boolean {
   // Another file of the plan can use a part. A part file has no version.
   const header = parts[0]?.kind === 'header' ? (parts[0].clauses ?? []).map(({ clause }) => clause) : [];
   if (!header.includes('version') || header.includes('parts')) return false;
-  // `usesOf` gives every use of a name to the first part that has it. No name means the header or an expansion.
-  const names = parts.filter(({ kind }) => kind !== 'header' && kind !== 'expansion').map(({ name }) => name);
+  // `usesOf` gives every use of a name to the first part that has it. No name means the header or an expansion, and
+  // several `covers` lines have no name at all.
+  const names = parts.filter(({ kind, name }) => kind !== 'header' && kind !== 'expansion' && name !== null).map(({ name }) => name);
   return new Set(names).size === names.length;
 }
 

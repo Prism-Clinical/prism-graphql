@@ -46,3 +46,9 @@ it('a plan near 128 KB is answered fast', () => {
   // It takes well under 0.1 s. The limit is wide, for a busy machine.
   expect(performance.now() - start).toBeLessThan(2000);
 });
+
+it('several lines without a name are not two parts with one name', () => {
+  const parts = partsIn("ppl 2\nlibrary X version '1'\ncovers 'x.txt' lines 1 to 9\ncovers 'y.txt' lines 1 to 9\ndefine \"P\": true\n");
+  expect(parts.map(({ kind }) => kind)).toEqual(['header', 'covers', 'covers', 'define']);
+  expect(removalOf(parts, 3)).toEqual({ parts: [3], usedBy: [], certain: true });
+});
