@@ -29,12 +29,6 @@ describe('a refusal', () => {
   it('of several lines that also reach a comment says that', () => {
     expect(refused(text, 2, `${E}\n${D} // c`)).toEqual({ ...NOTHING, reason: 'reaches others', comments: [0] });
   });
-
-  it('names a mistake that is in no part', () => {
-    // Without its first words the file has no header, and the comment stands where that mistake is shown.
-    const { reason, parts, diagnostics } = refused(lines('// top', HEAD, E), 0, D);
-    expect({ reason, parts, count: diagnostics.length }).toEqual({ reason: 'reaches others', parts: [], count: 1 });
-  });
 });
 
 it('keeps the line breaks as they were typed in a file without any', () => {
@@ -80,4 +74,9 @@ it('white space inside a very long text costs nothing', () => {
   const start = performance.now();
   expect(changeLine(lines(HEAD, D), FILE, 1, typed)).toEqual({ text: lines(HEAD, typed), count: 1 });
   expect(performance.now() - start).toBeLessThan(5000);
+});
+
+it.each(['', '// c\n', '\uFEFF'])('a statement can be typed in place of the header, after "%s"', (before) => {
+  const rest = '\ndefine "D": true\n';
+  expect(changeLine(`${before}ppl 2 library X version '1'${rest}`, 'x.ppl', 0, 'define "E": true')).toEqual({ text: `${before}define "E": true${rest}`, count: 1 });
 });

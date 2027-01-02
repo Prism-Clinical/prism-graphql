@@ -150,8 +150,10 @@ function read(text: string, fileName: string): Reading | { readonly refused: Ref
 const mistakeKey = ({ code, message }: PplDiagnostic): string => `${code} ${message.replace(/\bon line \d+/g, 'on line')}`;
 
 function mistakesInNoPart(found: ReadonlySet<Problem>, cut: Cut, parts: readonly PlanPart[], fileName: string): PplDiagnostic[] {
-  const inPieces = new Set(cut.results.flatMap(({ reported, hidden }, i) => (cut.pieces[i]!.length === 0 ? [] : [...reported, ...hidden])));
-  // `partsOf` also gives a part the mistakes that only stand in it, such as a missing header at its first word.
+  // A missing header is a mistake of its empty piece and is left out here: a header that an edit takes away is missed
+  // as a part, and a text may get its other lines before its header.
+  const inPieces = new Set(cut.results.flatMap(({ reported, hidden }) => [...reported, ...hidden]));
+  // `partsOf` also gives a part the mistakes that only stand in it.
   const placed = ({ span, message }: PplDiagnostic): string => `${span.start.line}:${span.start.column} ${message}`;
   const inParts = new Set(parts.flatMap(({ diagnostics }) => diagnostics.map(placed)));
   const others = [...found].filter((problem) => !inPieces.has(problem));
