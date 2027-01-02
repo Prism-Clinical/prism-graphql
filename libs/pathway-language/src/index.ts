@@ -249,7 +249,8 @@ export {
   RawExecutionConfigurationError,
   RawPreviewConfigurationError,
 } from './execute/raw';
-export { ACCOUNT_REASONS, type AccountEntry, type AccountReason, type ItemAccounting } from './account';
+export { ACCOUNT_REASONS, type AccountEntry, type AccountReason, type ItemAccounting, type WithdrawalLine } from './account';
+export { reasonText, withdrawalReasonText, type WithdrawalReason } from './select';
 export {
   executeFromRecords as experimentalExecuteFromRecords,
   executePreviewFromRecords as experimentalExecutePreviewFromRecords,

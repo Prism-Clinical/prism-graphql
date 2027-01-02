@@ -15,41 +15,15 @@ import { compareCodePoints } from './s1/resolve';
 import type { NodeRef, RetractionRef, RevisionRef, S1Result, UndeclaredField } from './s1/types';
 import type { SelectionResult } from './s4/types';
 import { compareNodes } from './s6/base';
+import { SET_ASIDE_REASONS, type SetAsideReason, type WithdrawalReason } from './select/reasons';
 import type { QueryEvidenceResult } from './s6/evidence';
 
 /**
- * Why a record is set aside: one closed list, with the one text that is printed for each (card P6.1 [MC]).
- * The first seventeen are the reasons of SPEC R-FIX-3. Several have no giver yet: `settledByAnswer` (P6.7),
- * `notTheLatest` and `notTheFirst` (P6.7b), the three time reasons (TIME section 9.1), `enteredInError` and
- * `cancelled` (P6.7m). The last three are not in R-FIX-3's list, and the engine cannot account for every
- * record without them.
+ * Why a record is set aside: the one closed list of `src/select/reasons.ts`, which also holds the one text that is
+ * printed for each (card P6.6a). Nothing here holds a text of its own.
  */
-export const ACCOUNT_REASONS = {
-  wrongEpisode: 'wrong episode',
-  wrongEncounter: 'wrong encounter',
-  kindNotAdmitted: 'kind not admitted',
-  sourceNotDeclared: 'source not declared',
-  codeNotInValueSet: 'code not in the value set',
-  amended: 'amended',
-  retracted: 'retracted',
-  unauthorizedAmendment: 'unauthorized amendment',
-  indeterminate: 'indeterminate',
-  settledByAnswer: 'settled by an answer',
-  notTheLatest: 'not the latest',
-  notTheFirst: 'not the first',
-  tooEarly: 'too early',
-  beforeTheEvent: 'before the event',
-  notFromBeforeThisEpisode: 'not from before this episode',
-  enteredInError: 'entered in error',
-  cancelled: 'cancelled',
-  /** Another record type or another patient: the item never reads it. */
-  otherTypeOrPatient: 'not a record of this type for this patient',
-  /** A correction that is refused for a reason other than its author: it names another key, patient or record type. */
-  invalidAmendment: 'invalid amendment',
-  /** A record that could not be judged, where no reading of it could have changed the item's result. */
-  couldNotChangeResult: 'could not change the result',
-} as const;
-export type AccountReason = keyof typeof ACCOUNT_REASONS;
+export { SET_ASIDE_REASONS as ACCOUNT_REASONS };
+export type AccountReason = SetAsideReason;
 
 /**
  * `copies` is how many of the records sent this line stands for: 1, or more when the same record was sent more
@@ -71,7 +45,7 @@ export type AccountEntry =
 export interface WithdrawalLine {
   readonly withdrawal: RetractionRef;
   readonly outcome: 'removed' | 'noEffect' | 'refused' | 'inDoubt' | 'notRead';
-  readonly reason: string | null;
+  readonly reason: WithdrawalReason | null;
 }
 
 export interface ItemAccounting {
