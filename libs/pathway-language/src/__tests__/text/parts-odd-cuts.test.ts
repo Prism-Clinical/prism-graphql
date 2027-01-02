@@ -125,15 +125,34 @@ describe('the name of a broken part with a short name in it', () => {
   });
 });
 
-describe('an `include` inside the braces of the definitions', () => {
-  it('has one message for that, as parseProgram gives, and its other mistakes', () => {
-    const wrong = expect.stringContaining('does not belong in the definitions section');
-    for (const before of ['', `codesystem "C": 'c' `]) {
-      const last = (include: string) => outline(`${HEADER}definitions { ${before}${include} }\n`).at(-1);
-      expect(last("include S version '1'")).toEqual(['broken null', wrong]);
-      expect(last('include S')).toEqual(['broken null', wrong, expect.stringContaining("no 'version'")]);
-    }
+describe('an `include` or `parts` line inside the braces of the definitions', () => {
+  it.each([
+    ['a bad escape', HEADER, String.raw`include A version '\q'`, String.raw`\q`],
+    ['a name listed twice', HEADER, 'parts "A", "A"', 'twice'],
+    ['a line that belongs in the main file', 'ppl 2\npart "P" of X\n', "include A version '1'", 'belongs in the main file of the plan'],
+  ])('keeps its other mistake: %s', (_what, header, line, message) => {
+    const [part] = outline(`${header}definitions { ${line} }\n`);
+    expect(part).toEqual(expect.arrayContaining(['broken null', expect.stringContaining('does not belong in the definitions section'), expect.stringContaining(message)]));
   });
+});
+
+it('the list of a part stops after 100 mistakes, and then says how many follow', () => {
+  const part = (count: number) => outline(`${HEADER}define "A": and ${'#'.repeat(count)}\ndefine "C": "D"\n`)[0]!.slice(1);
+  // The word `and` is a mistake too.
+  expect(part(100)).toHaveLength(101);
+  expect(part(100).at(-1)).toBe("The character '#' cannot be used here.");
+  expect(part(150)).toHaveLength(101);
+  expect(part(150).at(-1)).toBe('This part has 51 more problems, from here on. They are not listed one by one.');
+  const whole = parseProgram('define :\n'.repeat(150), 'x.ppl').diagnostics;
+  expect(whole).toHaveLength(101);
+  expect(whole.at(-1)!.message).toMatch(/^This file has \d+ more problems, from here on\. They are not listed one by one\.$/);
+});
+
+it('names every character that is no word before an `include` line that begins the text', () => {
+  const { parts } = partsOf(`# $\ninclude A version '1'\ndefine "C": "D"\n`, 'x.ppl');
+  expect(parts!.map((part) => part.kind)).toEqual([null, 'define']);
+  const messages = parts![0]!.diagnostics.map(({ message }) => message);
+  expect(messages).toEqual(expect.arrayContaining(["The character '#' cannot be used here.", "The character '$' cannot be used here."]));
 });
 
 it('a comment between two statements on one line stands before the second (R-BLD-4)', () => {

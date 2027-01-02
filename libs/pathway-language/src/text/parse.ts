@@ -265,12 +265,13 @@ const MAX_DIAGNOSTICS = 100;
 
 /**
  * At most 100 diagnostics are listed one by one. The next one then says how many follow, so that a file of, say,
- * unclosed quotes cannot produce tens of thousands. The source checks cap their own in the same way.
+ * unclosed quotes cannot produce tens of thousands. The source checks cap their own in the same way. `of` is what
+ * the list is of: a file, or one part of its text.
  */
-export function capped(diagnostics: readonly PplDiagnostic[]): readonly PplDiagnostic[] {
+export function capped(diagnostics: readonly PplDiagnostic[], of: 'file' | 'part' = 'file'): readonly PplDiagnostic[] {
   if (diagnostics.length <= MAX_DIAGNOSTICS + 1) return diagnostics;
   const more = diagnostics.length - MAX_DIAGNOSTICS;
-  const message = `This file has ${more} more problems, from here on. They are not listed one by one.`;
+  const message = `This ${of} has ${more} more problems, from here on. They are not listed one by one.`;
   // It stands where the 101st problem is, and is not that problem: no code, rule or related place of its own.
   return [...diagnostics.slice(0, MAX_DIAGNOSTICS), { code: 'SYNTAX_ERROR', severity: 'error', span: diagnostics[MAX_DIAGNOSTICS]!.span, rule: null, message }];
 }

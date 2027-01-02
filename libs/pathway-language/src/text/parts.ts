@@ -1,7 +1,7 @@
 import type { Token } from 'antlr4ng';
 import { buildTree } from './build-tree';
 import type { PplDiagnostic } from './diagnostic';
-import { asDiagnostics, before, byPlace, cutProgram, endOf, isName, isTopLine, lex, nameOf, parsePiece, readCut, startOf } from './parse';
+import { asDiagnostics, before, byPlace, capped, cutProgram, endOf, isName, isTopLine, lex, nameOf, parsePiece, readCut, startOf } from './parse';
 import type { Cut, Problem } from './parse';
 import type { Position, Span } from './span';
 import { decodeText, sharedName } from './text';
@@ -19,7 +19,7 @@ export interface PlanPart {
   readonly span: Span;
   /** As in the tree of `parseProgram`. Null for a broken part and the header. One that is not null may still have a mistake. */
   readonly node: StatementNode | null;
-  /** Every mistake of this part, such as a missing clause. */
+  /** Every mistake of this part, such as a missing clause. After 100, the last one says how many follow. */
   readonly diagnostics: readonly PplDiagnostic[];
 }
 
@@ -93,12 +93,7 @@ export function partsOf(
   if ('at' in read) throw new Error(`Statements that can be read one by one cannot be read together: ${read.message}`);
   const built = buildTree(read, fileName);
   const nodes = new Map(owners.map((draft, i) => [draft, built.tree.statements[i]!]));
-  sweep(drafts, cut, built.diagnostics, ({ span }) => span.start, (draft, diagnostic) => {
-    // An `include` inside the braces of the definitions is told once that it belongs at the top, as by `parseProgram`.
-    const word = draft.piece[0]!;
-    const told = isTopLine(draft.piece) && [...draft.problems].some(({ at, end }) => byPlace(at, startOf(word)) === 0 && byPlace(end, endOf(word)) === 0);
-    if (!told || diagnostic.code !== 'SYNTAX_ERROR') mistakes.get(draft)!.push(diagnostic);
-  });
+  sweep(drafts, cut, built.diagnostics, ({ span }) => span.start, (draft, diagnostic) => mistakes.get(draft)!.push(diagnostic));
 
   const lineEnds = sourceText.replace(/^\uFEFF/, '').split(/\r?\n/).map((line) => [...line].length + 1);
   const parts = drafts.map((draft): PlanPart => {
@@ -111,7 +106,7 @@ export function partsOf(
       name: draft.header ? null : partName(draft.piece, fileName),
       span: { file: fileName, start: startOf(cut.all[draft.from]!), end: { line: end.line, column } },
       node,
-      diagnostics: mistakes.get(draft)!.sort((a, b) => byPlace(a.span.start, b.span.start)),
+      diagnostics: capped(mistakes.get(draft)!.sort((a, b) => byPlace(a.span.start, b.span.start)), 'part'),
     };
   });
   return { parts, comments: placeComments(cut.comments, parts, fileName), diagnostics };
