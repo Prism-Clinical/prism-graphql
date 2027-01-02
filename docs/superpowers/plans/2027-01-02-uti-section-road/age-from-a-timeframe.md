@@ -1,6 +1,6 @@
 # The age from a plan's named timeframe: what the cards must hold
 
-The owner confirmed these defaults on 2027-01-02 ("ok for gestational age: yes to all"), as a second, independent review had changed them. Each is a default that a plan can change. A clinician should still confirm them. The examples are made up. This is not yet card text.
+The owner confirmed these defaults on 2027-01-02 ("ok for gestational age: yes to all"), as a second, independent review had changed them. Each is a default that a plan can change. A clinician should still confirm them. The examples are made up. This is not yet card text. The rules are in the design AGE, `docs/superpowers/specs/2027-01-02-ppl-timeframe-age-design.md` on `docs/ppl-timeframe-age` (R-PREG-17 to R-PREG-23).
 
 ## The defaults
 
@@ -13,27 +13,26 @@ The owner confirmed these defaults on 2027-01-02 ("ok for gestational age: yes t
 
 | Card | Holds | Needs |
 |---|---|---|
-| P6.88 | The age from the current timeframe, default 2 with both its parts, and the author's way to turn it off | 44, 83 to 86 |
-| P6.110 | Default 1: the note on a start | 88 |
-| P6.89 | Default 3: the difference from a start that wasn't used is shown | 88 |
-| P6.111 | Default 4: every possible start is tried, and the provider is asked only where they differ | 69, 89, P6.11 |
+| P6.83 | The start of a timeframe, with `settles` (R-PREG-18). With none settled and two that differ, the start is Unknown(Conflicting) until P6.111 | P6.7n |
+| P6.112 | `current while`, `current only while` and `current without check` (R-PREG-22): default 2, second part | 83 to 86 |
+| P6.88 | `days of`: the number of days of the current timeframe (R-PREG-17), and default 2, first part. Leaving the reading out is how an author turns it off | 44, 112 |
+| P6.110 | Default 1: the author's `note` on a start, with `when missing` (R-PREG-21) | 88 |
+| P6.89 | Default 3: the difference from a start that wasn't used is shown (R-PREG-19, first point), and `by date` (R-PREG-20) | 88 |
+| P6.111 | Default 4: every start is tried, and the provider is asked only where they give different results (rest of R-PREG-19, with `disagreement` on a period) | 69, 89, P6.11 |
+| P6.113 | The number at a past event (R-PREG-23). Waits for point 2 below | 88, 90 |
 
-**"Not pregnant now" belongs in P6.88 from the start.** Without it Ana gets a wrong age, and nothing in the result would show it. For the same reason P6.88 needs the end of a timeframe (P6.84), a missing start (P6.85) and the choice of the current one (P6.86), and not only the start.
+P6.112 comes before P6.88, because a `days of` reading without one of its three forms is an error. So no age can be given before a plan says whether it checks that the patient is still pregnant. Most of these cards add words to the language. Where reading the words and giving them their effect is more than a page, they are two cards.
 
-## To settle when they are written
+P6.84 to P6.87 get nothing new from AGE. In P6.86 and P6.87, `during` follows P6.112 and P6.111 once those are built.
 
-- **The engine knows no pregnancy, last period or ultrasound.** So the note of default 1 is the author's own text on a `starts` line, and the result shows it when that line is used. That is a small addition to `period` (P6.7n), and it changes the grammar. The engine itself can only say which line it used (R-PREG-2). A plan that doesn't look for ultrasounds must not claim that none is on file.
-- **How a plan says "not pregnant now".** Suggested: the clause `while "Name"` that `advances daily` already has (R-ADV-0). One difference: here only a clear "no" takes the age away. When that fact is not known, the timeframe decides, because the owner's default speaks of what the plan knows. The compiler should insist that an author either writes `while` or says that the plan doesn't check. Otherwise a plan could leave it out without anyone noticing.
-- **A written-down age** can be a `starts` line too: the day it was written down, less the age in its field. R-PREG-1 allows such a field. Then defaults 3 and 4 compare starts only, and need no second mechanism.
-- **Which date the clinic chose.** R-PREG-2 takes the first `starts` line that has a date, and doesn't know which line stands for a choice. With nothing chosen, one unchosen due date would silently win over a written-down age that differs, and default 4 says that the difference can matter. So an author must be able to mark the line that settles it, or to put several starts on one level. This needs a small design before P6.89 and P6.111.
+## Read with fresh eyes on 2027-01-02
 
-## Rules whose text must name the exception
+The design holds, and it fits the approved rules and the defaults above. Its "not pregnant now" is narrower than what this list first suggested, and better: records that disagree decide nothing (R-FIX-4), so the age is then not known. Its text needs these corrections before the cards named are written:
 
-Default 4 is an exception to "a disagreement is always asked". The language can't say "for pregnancy dates", so it has to be for **the start of any named timeframe**. It must hold wherever that start is used, also in `during`. Otherwise `during` would ask the question anyway.
-
-1. **R-FLEX-21** (`docs/ppl-plan-defaults`) is the main place, because it holds the default. Its row "Nothing, or `disagreement asked always`" gets the exception: for the start of a named timeframe, writing nothing means `disagreement asked where it matters`.
-2. **R-PREG-2** says "the provider is asked, as for every disagreement". That becomes "where it could change the result".
-3. **R-FIX-6** lists a disagreement as asked whether or not it matters. It gets the same exception. R-FIX-4 states that default in full, so it needs a pointer.
-4. **Cards P6.7o** (now P6.83) **and P6.11:** the test with due dates of 14 and 20 April expects a question always. P6.11 must not leave these questions alone.
-
-None of these texts is edited here. Their newest versions are on `docs/ppl-plan-defaults` and `docs/ppl-time-since-event`, and a change on this branch would conflict with them.
+1. **A limit is judged for each start, not the reading (P6.111).** R-PREG-17 says that the number isn't known when the first day isn't. R-PREG-19 says that an item is unknown when its starts give different outcomes. For Lena on 2 January the number is 178 or 172, so by both rules the reading is unknown and with it "from 38 weeks" (R-READ-6). Yet the design's own example, and the owner's, say a clear no. The reading must keep all its possible numbers, and each limit is judged for all of them, as R-PDATE-6 does for an event with an inexact date.
+2. **The number at an event in an earlier timeframe can be a wrong yes (P6.113).** R-PREG-23 counts from the current timeframe when there is one. Example: Mia gave birth at term on 10 March 2026, and her current pregnancy began on 14 July 2026. Her "age at delivery" is then 126 days below zero, and "before 37 weeks" is yes. R-AT-4 wants that for a diagnosis made years before, and not for an event that belongs to an earlier timeframe. The design names the limit but not this danger. An author must be able to say which of the two is meant. Until then the number should be not known when the event lies, or may lie, in an earlier timeframe.
+3. **A start that can't be read, on a line without `settles` (P6.83).** Nothing says what happens. It should make the start not known, as it did before, because that record may hold a different date.
+4. **A read that failed (P6.83).** R-PREG-18 goes on to the other lines when no settling line "has a record". It should say: and every read behind those lines was complete. Card P6.7o has this, and the rule doesn't.
+5. **An old "not pregnant" (P6.112).** The fact behind `current while` may not use `during` the same timeframe. So a negative test from before this pregnancy still counts, and takes the age away or makes it not known. That errs on the safe side, but it would happen often. An author needs `use latest` or `current within` there, and the compiler should warn when neither is written.
+6. **R-PREG-3** still says that a timeframe with no end on file is going on if it isn't too long ago. It needs a pointer to R-PREG-22.
+7. **"Nothing about it is on file"** is also said for `inadmissible`, where records exist but don't count. The sentence in the result should then say that there are records which this plan doesn't use.
