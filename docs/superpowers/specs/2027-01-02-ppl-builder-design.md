@@ -1,6 +1,6 @@
 # The care plan builder: design
 
-**Status: approved by the owner on 2027-01-02, on the condition of a review by somebody new to it.** [That review](https://claude.ai/artifact/NRmsj8ZBNS1FasxFi2aefE) says: safe to build after thirteen fixes. All thirteen are in this text, and section 12 says where. The reviewer checked the first seven again on the same day: the first step can start. Short name: BUILD. Rules: R-BLD-1 to R-BLD-38.
+**Status: approved by the owner on 2027-01-02, on the condition of a review by somebody new to it.** [That review](https://claude.ai/artifact/NRmsj8ZBNS1FasxFi2aefE) says: safe to build after thirteen fixes. All thirteen are in this text, and section 12 says where. The reviewer checked the first seven again on the same day: the first step can start. Short name: BUILD. Rules: R-BLD-1 to R-BLD-45.
 
 It continues section 10 of [SUBMIT](2027-01-01-ppl-submit-and-test-design.md): stage 2, after submitting and testing.
 
@@ -152,6 +152,12 @@ The table is what the library says today. The form takes the choices from the li
 - **R-BLD-20** Undo and redo work for as long as the page is open. The server also keeps the earlier texts of a draft: the newest 200, and the last one of each hour. An author can look at them and go back to one, which is a change like any other. Removing a draft removes them too.
 - **R-BLD-21** A draft may have mistakes. A statement with a mistake in its writing is shown as PPL text with the message, and the rest of the outline stays usable.
 - **R-BLD-39 Every mistake is shown, once.** The page takes the mistakes from each part and from the whole text, because neither list is complete. When one part cannot be read, the list of the whole text leaves out a missing clause in another part. Each part has all of its own. The same mistake (code, place and message) is shown once. A part whose words can be read keeps its kind and its form, also with a mistake, so the form shows that mistake. Only a part whose words cannot be read is shown as broken text.
+- **R-BLD-40 Mistakes that are in no line** stand at the top of the page, each with a link to its place in the whole text: those of the definitions section itself, a closing brace that is left over, and a missing header. The number of mistakes at the top counts these and those of the lines, each once. A mistake that two lines share is shown in both and counted once.
+- **R-BLD-41 The text of a broken line** reaches from its first word to its last, and further to the end of each mistake of its own that stands after it and before the next line's first word. So a stray character after the last word is in the text field and goes when the author deletes it. *(Tried: the library counts that character among the mistakes of the part, and leaves it out of its span. Replacing only the span leaves it behind, and the part stays broken.)* This goes for the line of the plan too, where a stray character before the first rule is found.
+- **R-BLD-42 Lines that disappear.** When a line that was in the last readable outline is gone, the page names it: "No longer a line of its own: Same-day review". *(Tried: with `recomendation` for `recommendation`, the recommendation becomes a part of the rule before it, and only that rule looks wrong.)* This can happen only in the whole text. In the text of one line it is refused by R-BLD-24.
+- **R-BLD-43 Comments stay.** Removing or moving a line never takes a comment with it in silence. The page shows the comments that stand before the line and asks for each: with it, or left. A comment at the end of the definitions stands, in the outline, before the next line outside them, because nothing in the text says what it belongs to.
+- **R-BLD-44 A line in the wrong place.** An `include` or `parts` line that stands below a statement is a line of its own under "other", with its text and the message that says where it belongs. It has no form. The page doesn't call it unreadable.
+- **R-BLD-45 An empty text** says "This plan has no text yet" and shows the whole text. A text without its first lines keeps its outline, and the line of the plan says that they are missing.
 - **R-BLD-28 When no outline can be made**, as after a comment that is never closed, the page says where the mistake is and shows the whole text with that line marked, and the last good outline, marked as old and not to be edited.
 - **R-BLD-29 Typed and pasted text.** In a form, a line break is written as `\n` in a text and becomes a space in a name. An unusual space becomes a plain space. Any other character that a reader cannot see is written as its escape and shown. A quote from a source is never changed: such characters in it are written as escapes, so it still matches the document. *(Tried: PPL refuses the bare character, accepts the escape, and the quote matches.)* In the PPL text, such a character is a mistake with its line, and the page offers to replace it with a plain space everywhere except in quotes.
 - **R-BLD-22** "Check and submit" is the submit page of stage 1 with the files filled in. A draft becomes a submission by the same checks, and it stays as a draft.
@@ -263,13 +269,29 @@ The second check, on the same day, closed the three details, and added a sentenc
 
 ## 13. The cards of B1
 
-B1 is cut into small cards of one behavior each, for the language side. Only the [first](../plans/2027-01-02-ppl-builder-b1-parts.md) has its full text, because the later ones depend on what it turns out to be.
+B1 is cut into small cards of one behavior each, for the language side.
 
 | Card | One behavior | Needs |
 |---|---|---|
-| B1.1 | A plan's text is cut into its parts with their comments, also when one part is broken | nothing |
-| B1.2 | A sound part is cut into its clauses and the comments inside it, so that a form can show what it has no field for (R-BLD-25) | B1.1 |
-| B1.3 | For each part: which parts it uses, which use it, and what others do to it, such as `overrides` (R-BLD-2, 14, 25) | B1.1 |
+| [B1.1](../plans/2027-01-02-ppl-builder-b1-parts.md) | A plan's text is cut into its parts with their comments, also when one part is broken. **Built and reviewed** (`feat/ppl-builder-parts`, dca742c4) | nothing |
+| [B1.2](../plans/2027-01-02-ppl-builder-b1-2-clauses.md) | A sound part says which clauses it has and where, so that a form can show what it has no field for (R-BLD-25). The header gets its name | B1.1 |
+| [B1.3](../plans/2027-01-02-ppl-builder-b1-3-uses.md) | Every place where one part names another (R-BLD-2, 14, 25) | B1.1 |
 | B1.4 | Which parts are one fact, which answer counts as yes, and what is shared (R-BLD-32, 33) | B1.3 |
 | B1.5 | The choices for each setting, the common code systems with their addresses, and what is not available yet (section 5.4, R-BLD-12, 27) | nothing |
 | B1.6 | The check that fails when the language has a statement or clause that is neither in a form nor listed as shown in text | B1.2, B1.5 |
+
+B1.2, B1.3 and B1.5 can be built at the same time. They share one file, `src/index.ts`, where each adds its exports.
+
+**The name of the header** is the library's name (decided here on 2027-01-02). The line of the plan is then named like every other line, and it has its name also when the first lines can't be read.
+
+**What the first card showed.** Each case was tried against the built library, and each has a rule:
+
+| What an author could meet | Where | Answer |
+|---|---|---|
+| A stray character after a part's last word stays when the part's text is replaced | The text of one line | R-BLD-41 |
+| A mistyped first word joins a statement to the one before | The whole text only | R-BLD-42, and R-BLD-24 for the text of one line |
+| A mistake in the definitions section, a brace that is left over, or a missing header is in no part. So is the mistake of an `include` line that runs into the definitions, where the header looks sound | Everywhere | R-BLD-40 |
+| One mistake is in two parts | Everywhere | R-BLD-40 |
+| A comment at the end of the definitions belongs to the next statement or to nothing | Removing, moving | R-BLD-43 |
+| An `include` or `parts` line in the wrong place has no kind, like a broken part | Everywhere | R-BLD-44 |
+| No words, or no header | New or cleared text | R-BLD-45 |
