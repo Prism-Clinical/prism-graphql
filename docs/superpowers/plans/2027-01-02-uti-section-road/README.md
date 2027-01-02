@@ -45,7 +45,7 @@ Lanes: **N** numbers and dates, **M** medications, **A** allergy check, **U** th
 | [P6.49](P6.49.md) | The parser reads a dose in parts, such as 500 mg of one drug and 125 mg of another | 39 | grammar, `text/tree`, `rules`, `names` | M, G |
 | [P6.50](P6.50.md) | The dose, the route, how often and how long may each be `undecided` | 49 | grammar, `text/tree`, `rules`, `names`, `undecided` | M, G |
 | [P6.51](P6.51.md) | A medication stands in the compiled program with every field, and is still refused | 50; not at the same time as 43 | `text/lower-medication`, `text/lower-declarations`, `text/compile`, `compile/types`, `compile/markers`; one line in `text/analyze` | M |
-| P6.52 | "Same action" compares every field of a medication | 49 | `text/lower-routes` | M |
+| [P6.52](P6.52.md) | "Same action" compares every field of a medication | 51 | `text/action-key`, `text/lower-routes` | M |
 | P6.53 | The parser reads `safety none because '<reason>'`, and case files keep their word `because` | 50 | grammar, `text/tree`, `rules`, `build-tree` | A, G |
 | P6.54 | It compiles and blocks publication. A program with a medication is still refused | 51, 53 | `text/lower-declarations`, `compile/types`, `publication` | A |
 | P6.55 | The result has a place for every field of a medication, as written | 44, 51 | `execute/`, `recommendation` | M |
@@ -75,9 +75,7 @@ P6.46 and P6.48 make results easier to read. The section can be written without 
 - **P6.76 must not go past an allergy that is on file for this very drug.** Without that, `goes on when invalid` offers the drug beside an active, listed entry whose verification status can't be read, and `goes on when missing` offers it beside a listed, confirmed entry without a clinical status. An author who writes these words thinks of a list that is empty or can't be read. Proposed default: as long as an entry for the drug is in doubt, the causes of R-FLEX-11 don't cover it, and the drug stays undecided. A plan that wants to go on even then says so with a cause word of its own, as `undisclosed` is for withheld records (R-FLEX-26). This narrows R-FLEX-11, so Wyeth is asked before P6.76 is built. R-ALG-3 and P6.40 stay as they are.
 - **P6.47 also settles what `advancedTo` leaves open.** The order is: `recordSteps` first, so a negative recorded value is already `Invalid`; then the growing of each record; then `chosenValue`, because `agreed` compares the values after growing (R-READ-4). `chosenValue` refuses a record from later on the run date, which `advancedTo` counts. All four reasons of `advancedTo` become `Invalid` (R-ADV-2), and the result keeps the reason. It adds the test that P6.33 lacks: a record before the run date whose UTC hour is 13 or later.
 
-- **P6.52 compares a dose by its exact number.** `50` and `50.0` are the same dose. The unit is compared character for character. P6.51 keeps the dose as the author wrote it, and the result shows that (P6.55). Nothing in the library fingerprints a recommendation today. The card that first does so follows the same rule, because R-MED-6 makes every field part of a recommendation's identity. Test in P6.52: two recommendations that differ only in `50` and `50.0` are the same action, and two with `50 'mg'` and `50 'g'` are not.
-- **P6.52 and `undecided`.** Two clauses left to the same undecided item are the same, and an item is never the same as a value.
-- **P6.52 and a dose in parts.** Two recommendations whose parts differ only in their order are the same action. Proposed, for P6.52 to try: compare the parts as a set. The result shows them in the order written.
+- **A fingerprint of a recommendation.** Nothing in the library makes one today. R-MED-6 makes every field of a medication part of it. The card that first makes one compares as P6.52 does: `50` and `50.0` are the same dose, and units are compared character for character.
 - **Every card that adds a word to the language, from P6.49 on,** also adds it to `NEW_WORDS` in `text/parse.ts`, with a test that an old name such as `not note` is answered with "put it in quotes". P6.114 does it for the words of P6.35 and P6.39.
 
 For every example writer: when a comparison of two `bigint` values fails and Jest runs several workers, the name of the failing test isn't shown. Compare them as text, or run that file with `-i`.
@@ -99,10 +97,10 @@ For every example writer: when a comparison of two `bigint` values fails and Jes
 - **At once, as soon as the trial branch is frozen:** P6.36, P6.37, P6.39 and P6.40. They share no file. Their base is the newest `feat/ppl-uti-base`. The examples of these four and of P6.116 were tried on it at 69f79bfc. P6.38 follows as soon as P6.36 has joined. At about three builds at a time, leave P6.40 for the first free place, because nothing waits for it before P6.63.
 - **P6.37 needs P6.7b part 1.** On 2027-01-02 neither `feat/ppl-trial` nor `feat/ppl-phase6-next` holds `feat/ppl-every-date` (38ea6fef). Join it before P6.37 starts.
 - **The grammar has one holder at a time,** in this order: 35, 39, 49, 50, 53, 57, 58, 60, and then P6.74. Some "Needs" above are there only for this order: 50 after 49, 53 after 50, 57 after 53, 58 after 57, and 60 after 58.
-- **The compiled program has one holder at a time:** 38, 41, 43, 51, 54, 62. They all change `compile/types.ts`, and 47 does too. 51 needs 43 only for this reason.
+- **The compiled program has one holder at a time:** 38, 41, 43, 51, 54, 62. They all change `compile/types.ts`, and 47 does too. 43 and 51 may come in either order.
 - **The running of a program has one holder at a time:** 44, 45, 46, 48, 55, 56, 63. 55 needs 44 only for this reason.
-- P6.52 and P6.61 share files with few others and fill a free place.
-- **The longest chain,** if each card waits only for these: 36, 38, 41, 43, 51, 55, 57, 58, 59. Start it first. To finish the section, 60, 62, 63 and 64 follow.
+- P6.52, after P6.51, and P6.61 share files with few others and fill a free place.
+- **The longest chain,** if each card waits only for these: 36, 38, 41, 43, 44, 55, 57, 58, 59. Start it first. To finish the section, 60, 62, 63 and 64 follow.
 
 ## Later
 
@@ -186,12 +184,12 @@ They were tried on 2027-01-02 in a throwaway copy of `feat/ppl-every-date` (38ea
 1. **A measured record can't get through selection today.** `s3/assertion-kind.ts` knows only the kinds of the first made-up type, so a record of kind `Measured` would count as unreadable. P6.42 mends it.
 2. **`38 weeks` in a case file is read as a unit named "weeks"**, and not as a length of time. Until P6.58, tests write `'d'` or `'wk'`.
 3. **The UTI section runs only as a preview,** because it holds undecided items. So readings and medications must work in `execute/raw.ts` too (P6.45, and the same for a medication in P6.56).
-4. **Two designs disagree about "same action".** R-SHAPE-25 compares only the kind and the code. R-MED-7 makes 500/125 and 875/125 two recommendations, which needs every field. P6.52 compares every field. The text of R-SHAPE-25 must be changed with it.
+4. **Two designs disagreed about "same action".** R-SHAPE-25 compared only the kind and the code, and R-MED-7 needs every field. P6.52 compares every field, and the text of R-SHAPE-25 now says so.
 
 ## Points that rest on a review, and not yet on an approved rule
 
 - A range after `per` (P6.80). `undecided` for the dose, the route, how often and how long (P6.50) rests on R-UND-1, which lets it stand wherever a typed value may.
-- Comparing every field for "same action" (P6.52).
+- Comparing every field for "same action", with a warning and no error when only the name or the note differs (P6.52).
 - In P6.40: a recorded active allergy stops the drug also when part of the list could not be read, or when the entry has no verification status. "None known" counts only when it is active, its verification status is on file and isn't `refuted`, and the whole list was read. Each takes the cautious side where the rules are silent. They are defaults, and a plan can write its own lines (R-FLEX-10).
 
 ## What this replaces
