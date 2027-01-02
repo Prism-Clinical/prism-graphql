@@ -23,6 +23,8 @@ type Query {
   drafts: [DraftSummary!]!
   "The present text, or the earlier one with this number. Null when it is not kept."
   draft(id: ID!, number: Int): Draft
+  "Every line of the plan in this text of a draft, also when it has mistakes. Null when the text is not kept any more."
+  outline(id: ID!, number: Int!): Outline
   "The earlier texts that are kept, the newest first: 200, and the last one of each hour."
   earlierDrafts(id: ID!): [EarlierDraft!]!
   "The build of the PPL library that runs now."
@@ -329,6 +331,37 @@ type DraftFile {
   "Null once an operator has removed it."
   text: String
 }
+"problem says why there is no outline. readable is false when no lines can be told apart, and messages then says why. messages and comments are those of no line. The counts count a mistake of two lines once."
+type Outline {
+  problem: String
+  readable: Boolean!
+  lines: [OutlineLine!]!
+  messages: [Message!]!
+  comments: [OutlineComment!]!
+  errorCount: Int!
+  warningCount: Int!
+}
+type OutlineLine {
+  "plan, who, facts, rules, routes, recommendations, findings, questions, sources or other"
+  section: String!
+  "Null when its words cannot be read."
+  kind: String
+  name: String
+  fromLine: Int!
+  toLine: Int!
+  text: String!
+  "It names something undecided, or is an open question."
+  open: Boolean!
+  noSource: Boolean!
+  messages: [Message!]!
+  comments: [OutlineComment!]!
+  "What is inside a route, in written order."
+  route: [RouteLine!]!
+}
+"where is before, inside or after, and null for a comment of no line."
+type OutlineComment { line: Int! text: String! where: String }
+type RouteLine { depth: Int! kind: String! name: String condition: String line: Int! }
+
 "files are the names of those that differ from the text before."
 type EarlierDraft { number: Int! changedAt: String! files: [String!]! }
 "number and changedAt are those of the newest text, whoever wrote it."

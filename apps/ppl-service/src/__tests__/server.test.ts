@@ -558,6 +558,21 @@ it('writes a draft from a submission, and keeps it beside the one that is submit
   expect((await ask('Submissions')).data.submissions).toHaveLength(1);
 });
 
+it('gives the outline of a draft as it was with a number, and none of what is not there', async () => {
+  const ask = await start();
+  const { id } = (await ask('NewDraft', { name: 'My knee', files: FILES })).data.newDraft;
+  await ask('ChangeDraft', { id, known: 1, files: WRONG.slice(0, 1) });
+  const outline = async (number: number) => (await ask('Outline', { id, number })).data.outline;
+  expect(await outline(1)).toMatchObject({ problem: null, readable: true, errorCount: 0, warningCount: 0, messages: [], comments: [] });
+  const wrong = await outline(2);
+  expect(wrong.lines).toHaveLength(28);
+  expect(wrong.lines.flatMap((line: any) => line.messages.map((m: any) => [line.section, line.name, m.code, m.line]))).toEqual([['rules', 'Needs a same-day review', 'UNDEFINED_REFERENCE', 95]]);
+  expect(wrong.lines.find((line: any) => line.name === 'Needs a same-day review').comments).toEqual([{ line: 93, where: 'before', text: '// Agreed with the author on 2 December: swelling counts on its own.' }]);
+  expect(await outline(3)).toBeNull();
+  await pool.query("UPDATE file_text SET text = NULL WHERE text LIKE 'ppl 2%'");
+  expect(await outline(1)).toBeNull();
+});
+
 it('says why a draft cannot be made', async () => {
   const ask = await start();
   const refusal = async (variables: object) => (await ask('NewDraft', { name: 'A', ...variables })).errors![0]!.message;

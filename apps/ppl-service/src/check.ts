@@ -128,6 +128,14 @@ function runOne(node: CaseNode, pkg: PreviewPackage): { readonly result: CaseRes
   };
 }
 
+/** A message of the library for the page. `linesIn` has the lines of each file that it can be about. */
+export const messageIn = (linesIn: ReadonlyMap<string, readonly string[]>) => (d: PplDiagnostic): Message => ({
+  code: d.code, severity: d.severity, file: d.span.file, line: d.span.start.line, column: d.span.start.column,
+  rule: d.rule === null ? null : shorten(d.rule, 200),
+  message: shorten(d.message, 1000),
+  lineText: shorten(linesIn.get(d.span.file)?.[d.span.start.line - 1] ?? '', 300, d.span.start.column),
+});
+
 /** Checks a plan together with its documents, and runs its test patients. It saves nothing and opens no file. */
 export function checkFiles(files: readonly SubmittedFile[], options: { readonly maxResult?: number } = {}): CheckResult {
   const roles = files.map((file) => roleOf(file.text));
@@ -153,12 +161,7 @@ export function checkFiles(files: readonly SubmittedFile[], options: { readonly 
   if (nodes.length > MAX_CASES) return only([...problems, `There are ${nodes.length} test patients. At most ${MAX_CASES} can be run together.`]);
 
   const linesIn = new Map([plan, ...caseFiles].map((file) => [file.name, file.text.split(/\r?\n/)]));
-  const messageOf = (d: PplDiagnostic): Message => ({
-    code: d.code, severity: d.severity, file: d.span.file, line: d.span.start.line, column: d.span.start.column,
-    rule: d.rule === null ? null : shorten(d.rule, 200),
-    message: shorten(d.message, 1000),
-    lineText: shorten(linesIn.get(d.span.file)?.[d.span.start.line - 1] ?? '', 300, d.span.start.column),
-  });
+  const messageOf = messageIn(linesIn);
   const diagnostics = [...compiled.diagnostics, ...parsed.flatMap((file) => file.diagnostics)];
   const errors = diagnostics.filter((d) => d.severity === 'error');
   const isError = new Set(errors);

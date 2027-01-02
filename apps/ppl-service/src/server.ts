@@ -210,6 +210,12 @@ export async function createServer({ store, drafts, runCheck, runJob, libraryBui
           const found = await drafts.get(id, number ?? null);
           return found && dated(found);
         },
+        outline: async (_: unknown, { id, number }: { id: string; number: number }) => {
+          const found = await drafts.get(id, number);
+          // An operator can have removed the plan's text.
+          if (!found || found.files[0]?.text == null) return null;
+          return runJob('outlineOf', [found.files.flatMap(({ name, text }) => (text === null ? [] : [{ name, text }]))]);
+        },
         earlierDrafts: async (_: unknown, { id }: { id: string }) => (await drafts.earlier(id)).map(dated),
         libraryBuild: () => libraryBuild,
       },
