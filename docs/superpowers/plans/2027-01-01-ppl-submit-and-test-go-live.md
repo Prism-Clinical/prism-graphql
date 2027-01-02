@@ -76,3 +76,7 @@ On 2027-01-01 the script ran on a test copy: its own PostgreSQL, its own pm2, a 
 **Not tried:** a real reboot.
 
 **Found:** the dashboard's build fetches its fonts from Google, and one build failed because of that. Building apart from the site means that such a failure changes nothing.
+
+## After the later updates
+
+Checked on 2027-01-02 for the faults that a rehearsal found in `update.sh`. `go-live.sh` does not have them: it starts the service where none was, its checks on a private port stop it, and its `undo-service` changes no database. Its two undo steps are now only for taking the care plan pages off the site altogether. To go back one version, use the undo steps of the newest update.

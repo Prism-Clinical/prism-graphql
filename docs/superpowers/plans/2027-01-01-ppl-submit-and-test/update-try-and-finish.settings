@@ -5,6 +5,8 @@ DASHBOARD_REPO=/home/claude/workspace/prism-admin-dashboard
 SERVICE_COMMIT=4c7de20d
 DASHBOARD_COMMIT=7e455ad
 MIGRATIONS='004_removed_tests 005_finished'
+# Answers t once they are in the database.
+MIGRATED="SELECT to_regclass('public.test_once') IS NOT NULL"
 # In the folder of update.sh. undo-service runs it before the service that runs now starts again.
 UNDO_MIGRATIONS=undo-004-005.sql
 # The folder of the service that runs now.
