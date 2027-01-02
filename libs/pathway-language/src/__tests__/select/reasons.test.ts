@@ -21,7 +21,7 @@ describe('one list of reasons, and one text for each (P6.6a)', () => {
       'wrong episode', 'wrong encounter', 'kind not admitted', 'source not declared', 'code not in the value set', 'amended', 'retracted',
       'unauthorized amendment', 'indeterminate', 'settled by an answer', 'not the latest', 'not the first', 'too old', 'too early',
       'before the event', 'not from before this episode', 'entered in error', 'cancelled',
-      'not a record of this type for this patient', 'invalid amendment', 'could not change the result',
+      'not a record of this type for this patient', 'invalid amendment', 'could not change the result', 'says no about only part of the list',
     ]);
   });
 
