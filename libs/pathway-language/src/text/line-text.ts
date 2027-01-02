@@ -64,7 +64,7 @@ export function lineTextsOf(sourceText: string, fileName: string): readonly Line
 }
 
 /** Turns a line and column into a place in the text. The text is walked once, because a plan can be one long line. */
-function placesIn(sourceText: string): (position: Position) => number {
+export function placesIn(sourceText: string): (position: Position) => number {
   let at = sourceText.startsWith('\uFEFF') ? 1 : 0;
   const lines: number[][] = [];
   // The line breaks are kept in the list, as every second item.
