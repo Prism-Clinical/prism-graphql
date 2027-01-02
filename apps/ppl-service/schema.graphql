@@ -24,8 +24,8 @@ type Query {
 }
 
 type Mutation {
-  "Checks the files again and keeps them, unless the check finds an error."
-  submit(files: [FileInput!]!, authorName: String!): SubmitResult!
+  "Checks the files again and keeps them, unless the check finds an error. With takeTests it takes the test patients of the newest submission of the plan along, as takeTests does."
+  submit(files: [FileInput!]!, authorName: String!, takeTests: Boolean!): SubmitResult!
   "The same, and keeps them, unless one cannot be read or they take more than 5 seconds."
   addTests(id: ID!, files: [FileInput!]!, authorName: String!): AddTestsResult!
   "Marks the version of a submission finished. Another text is then refused under that version. It is not an approval."
@@ -90,7 +90,10 @@ type CheckResult {
   "What no patient that ran shows. Empty when there is no test."
   notShown: [NotShown!]!
   canSave: Boolean!
+  "The test files that submitting these files takes along. Null when there are none, and for every other request than check."
+  takenAlong: TakenAlong
 }
+type TakenAlong { version: String! number: Int! files: Int! }
 
 "A message of the PPL compiler. Very long texts are shortened, and then hold an ellipsis."
 type Message {
@@ -276,11 +279,11 @@ type TriedPatient {
   text: String
   outcomes: [Outcome!]!
   differences: [Difference!]!
-  "Facts whose value is not what was answered, because of another answer."
+  "Facts whose value, or why it is unknown, is not what was answered, because of another answer."
   changedFacts: [ChangedFact!]!
   utcUsed: Boolean!
 }
-type ChangedFact { fact: String! answer: Answer! value: String! }
+type ChangedFact { fact: String! answer: Answer! value: String! causes: [String!]! }
 "origin is before only when the service knows that these expected results came before the form first showed the result of this patient on this submission. after also means that it is not known. Null when it was not kept."
 type KeptPatient { problem: String origin: Origin }
 
@@ -290,4 +293,6 @@ type SubmitResult {
   check: CheckResult!
   "Null when the files were not kept; check says why."
   submission: SubmissionSummary
+  "Which test patients were not taken along, and why."
+  notes: [String!]!
 }

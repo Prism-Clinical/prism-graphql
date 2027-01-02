@@ -46,6 +46,10 @@ it('says that it is busy before the one who waits gives up, and the others keep 
   expect(await Promise.all([1, 2, 3].map(() => runCheck([], { workerFile: worker('echoes') })))).toEqual([[], [], []]);
 });
 
+it('does not begin what can no longer be answered in time', async () => {
+  await expect(runCheck([], { timeoutMs: 300, answerMs: 200, workerFile: worker('echoes') })).rejects.toThrow(TooBusy);
+});
+
 it('leaves a place free beside slow jobs, which run one at a time', async () => {
   const slow = [1, 2].map(() => runJob('checkFiles', [KNEE], { timeoutMs: 700, oneAtATime: true, workerFile: worker('loops') }));
   const started = Date.now();

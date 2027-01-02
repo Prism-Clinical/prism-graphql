@@ -11,7 +11,7 @@ import { roleOf, tooMuch, type SubmittedFile } from './files';
 import { FirstSeen } from './first-seen';
 import { OPERATIONS } from './operations';
 import type { runJob } from './run-check';
-import { CheckCrashed, CheckTimeout, TooBusy } from './run-check';
+import { ANSWER_MS, CheckCrashed, CheckTimeout, TooBusy, type RunOptions } from './run-check';
 import { StoreFull, TestsChanged, TextRemoved, VersionFinished, type Store, type StoredTest, type Submission, type SubmissionSummary } from './store';
 
 const MAX_BYTES = 2_097_152;
@@ -92,18 +92,39 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
     group(submission, later).flatMap(({ name, text }) => (text === null ? [] : [{ name, text }]));
   const removedTests = (submission: Submission, later: boolean) => group(submission, later).filter((test) => test.text === null).length;
   /** Tests of another submission of the plan, written for the version of this one, with what this one has of its own. */
-  const taken = async (id: string, from: string, withLater: boolean, timeoutMs: number) => {
+  const taken = async (id: string, from: string, withLater: boolean, options: RunOptions, except: readonly string[] = []) => {
     const [source, target] = await two(from, id);
-    const tests = [...textsOfTests(source, false), ...(withLater ? textsOfTests(source, true) : [])];
+    const tests = [...textsOfTests(source, false), ...(withLater ? textsOfTests(source, true) : [])].filter((test) => !except.includes(test.name));
     if (tests.length === 0) throw new Refused('That submission has no such test patients.');
     const existing = [...plainTexts(target), ...textsOfTests(target, true)];
     const refusal = tooMuch([...existing, ...tests]);
     if (refusal !== null) throw new Refused(refusal);
-    const { files, check: result } = await runJob('takeTests', [existing, tests, source.version, target.version], { timeoutMs });
+    const { files, check: result } = await runJob('takeTests', [existing, tests, source.version, target.version], options);
     if (files.length === 0 && result.canSave) throw new Refused('This submission has all of these test patients already, so nothing was added.');
     const gone = removedTests(source, false) + (withLater ? removedTests(source, true) : 0);
-    const hints = gone === 0 ? [] : [`${gone} test ${gone === 1 ? 'patient was' : 'patients were'} left out, because an operator removed the text.`];
-    return { known: target.testChanges, files, check: { ...result, hints: [...hints, ...result.hints] } };
+    const leftOut = gone === 0 ? [] : [`${gone} test ${gone === 1 ? 'patient was' : 'patients were'} left out, because an operator removed the text.`];
+    return { known: target.testChanges, files, leftOut, check: { ...result, hints: [...leftOut, ...result.hints] } };
+  };
+  /** The newest submission of a plan, with the test files that the next one takes along. A file that the author gives under the same name takes its place. */
+  const alongWith = async (library: string, files: readonly SubmittedFile[]) => {
+    const [newest] = await store.list(library);
+    const from = newest && (await store.get(newest.id));
+    const given = files.map((file) => file.name);
+    const count = from ? from.tests.filter((test) => test.text !== null && !given.includes(test.name)).length : 0;
+    return from && count > 0 ? { from, given, count } : null;
+  };
+  /** Takes the tests of the submission before along into one that is saved already (SUBMIT R-SUB-15). What goes wrong is said, and the submission stays. */
+  const takeAlong = async (id: string, { from, given }: NonNullable<Awaited<ReturnType<typeof alongWith>>>, author: string, answerMs: number): Promise<string[]> => {
+    const not = (why: string) => [`The test patients of version ${from.version}, submission ${from.number}, were not taken along. ${why}`];
+    try {
+      const { known, files, leftOut, check: result } = await tooSlowToKeep(taken(id, from.id, true, { timeoutMs: KEEP_MS, answerMs }, given));
+      if (!result.canSave) return not(result.problems[0] ?? result.messages[0]?.message ?? 'They cannot be read.');
+      await store.addTests(id, known, files, 'file', author, from.id);
+      return leftOut;
+    } catch (error) {
+      if (!SHOWN.some((kind) => error instanceof kind)) throw error;
+      return not((error as Error).message);
+    }
   };
   const planOf = async (id: string): Promise<{ readonly submission: Submission; readonly texts: readonly SubmittedFile[] }> => {
     const submission = await store.get(id);
@@ -128,10 +149,14 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
           const result = await check(files);
           if (!result.canSave || result.library === null || result.version === null) return result;
           // Said here already, and not first when the author saves.
-          return store.checkVersion(result.library, result.version, withRoles(files, result)).then(() => result, (error) => {
+          try {
+            await store.checkVersion(result.library, result.version, withRoles(files, result));
+          } catch (error) {
             if (!(error instanceof VersionFinished)) throw error;
             return { ...result, problems: [...result.problems, error.message], canSave: false };
-          });
+          }
+          const along = await alongWith(result.library, files);
+          return { ...result, takenAlong: along && { version: along.from.version, number: along.from.number, files: along.count } };
         },
         submissions: async (_: unknown, { library }: { library?: string | null }) => (await store.list(library ?? undefined)).map(shown),
         submission: async (_: unknown, { id }: { id: string }) => {
@@ -148,7 +173,7 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
           const changes = await runJob('compareResults', [{ files: plainTexts(a), tests: textsOfTests(a, later) }, { files: plainTexts(b), tests: textsOfTests(b, later) }], { timeoutMs: COMPARE_MS, oneAtATime: true });
           return { ...changes, removed: removedTests(a, later) + removedTests(b, later) };
         },
-        tryTaken: async (_: unknown, { id, from, withLater }: { id: string; from: string; withLater: boolean }) => (await taken(id, from, withLater, 10_000)).check,
+        tryTaken: async (_: unknown, { id, from, withLater }: { id: string; from: string; withLater: boolean }) => (await taken(id, from, withLater, {})).check,
         form: async (_: unknown, { id }: { id: string }) => runJob('formOf', [(await planOf(id)).texts]),
         libraryBuild: () => libraryBuild,
       },
@@ -170,15 +195,18 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
         },
       },
       Mutation: {
-        submit: async (_: unknown, { files, authorName }: { files: SubmittedFile[]; authorName: string }) => {
+        submit: async (_: unknown, { files, authorName, takeTests }: { files: SubmittedFile[]; authorName: string; takeTests: boolean }) => {
+          const started = Date.now();
           const author = nameOf(authorName);
           const result = await (files.some((file) => roleOf(file.text) === 'case') ? checkToKeep : check)(files);
-          if (!result.canSave || result.library === null || result.version === null) return { check: result, submission: null };
+          if (!result.canSave || result.library === null || result.version === null) return { check: result, submission: null, notes: [] };
+          const along = takeTests ? await alongWith(result.library, files) : null;
           const saved = await store.save({
             library: result.library, version: result.version, authorName: author, libraryBuild,
             files: withRoles(files, result),
           });
-          return { check: result, submission: shown(saved) };
+          const notes = along === null ? [] : await takeAlong(saved.id, along, author, ANSWER_MS - (Date.now() - started));
+          return { check: result, submission: shown(saved), notes };
         },
         addTests: async (_: unknown, { id, files, authorName }: { id: string; files: SubmittedFile[]; authorName: string }) => {
           const author = nameOf(authorName);
@@ -198,7 +226,7 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
         },
         takeTests: async (_: unknown, { id, from, withLater, authorName }: { id: string; from: string; withLater: boolean; authorName: string }) => {
           const author = nameOf(authorName);
-          const { known, files, check: result } = await tooSlowToKeep(taken(id, from, withLater, KEEP_MS));
+          const { known, files, check: result } = await tooSlowToKeep(taken(id, from, withLater, { timeoutMs: KEEP_MS }));
           if (result.canSave) await store.addTests(id, known, files, 'file', author, from);
           return { check: result, saved: result.canSave };
         },

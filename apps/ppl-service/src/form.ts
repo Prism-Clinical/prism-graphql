@@ -28,10 +28,15 @@ export interface TriedPatient {
   readonly outcomes: CaseResult['outcomes'];
   /** Expected results that did not come. */
   readonly differences: CaseResult['differences'];
-  /** Facts whose value is not what was answered, because of another answer. */
-  readonly changedFacts: readonly { readonly fact: string; readonly answer: FactAnswer; readonly value: string }[];
+  /** Facts whose value, or why it is unknown, is not what was answered, because of another answer. */
+  readonly changedFacts: readonly { readonly fact: string; readonly answer: FactAnswer; readonly value: string; readonly causes: readonly string[] }[];
   readonly utcUsed: boolean;
 }
+
+/** What an answer gives when no other answer touches the fact. A source that could not be read adds causes of its own. */
+const GIVES: Record<FactAnswer, { readonly value: string; readonly cause: string | null }> = {
+  yes: { value: 'True', cause: null }, no: { value: 'False', cause: null }, nothing: { value: 'Unknown', cause: 'Missing' }, disagree: { value: 'Unknown', cause: 'Conflicting' },
+};
 
 const packageOf = (files: readonly SubmittedFile[]): PreviewPackage | null => {
   const plan = files.find((file) => roleOf(file.text) === 'plan');
@@ -75,7 +80,7 @@ export function tryPatient(files: readonly SubmittedFile[], input: PatientInput)
     const text = writePatient(pkg, patientOf(input));
     const { node, outcomes, utcUsed } = run(pkg, text);
     const answers = new Map(input.answers.map(({ fact, answer }) => [fact, answer]));
-    const valueOf = new Map(outcomes.map((o) => [o.name, o.value]));
+    const outcomeOf = new Map(outcomes.map((o) => [o.name, o]));
     const unread = (fact: FormFact): boolean => input.unread.some((u) => u.recordType === fact.recordType && fact.sources.includes(u.source));
     return {
       problem: null, text, utcUsed,
@@ -84,9 +89,10 @@ export function tryPatient(files: readonly SubmittedFile[], input: PatientInput)
       differences: node.expects.length === 0 ? [] : runCase(node, pkg).differences.map((d) => ({ line: d.span.start.line, rule: d.output, expected: d.expected, actual: d.actual })),
       changedFacts: formFacts(pkg).filter((fact) => fact.available).flatMap((fact) => {
         const answer = answers.get(fact.name) ?? 'nothing';
-        const value = valueOf.get(fact.name)!;
-        const wanted = unread(fact) ? 'Unknown' : answer === 'yes' ? 'True' : answer === 'no' ? 'False' : 'Unknown';
-        return value === wanted ? [] : [{ fact: fact.name, answer, value }];
+        const { value, causes } = outcomeOf.get(fact.name)!;
+        const gives = GIVES[answer];
+        const same = value === (unread(fact) ? 'Unknown' : gives.value) && ['Missing', 'Conflicting'].every((cause) => (causes ?? []).includes(cause) === (cause === gives.cause));
+        return same ? [] : [{ fact: fact.name, answer, value, causes: causes ?? [] }];
       }),
     };
   } catch (thrown) {

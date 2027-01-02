@@ -11,7 +11,24 @@ it('names the facts whose value another answer changed', () => {
   // Both facts now read the codes of the first.
   const files = plan((text) => text.replace('concept in "Has an open wound codes"', 'concept in "Cannot put weight on it codes"'));
   const tried = tryPatient(files, patient([{ fact: 'Cannot put weight on it (records)', answer: 'yes' }]));
-  expect(tried.changedFacts).toEqual([{ fact: 'Has an open wound (records)', answer: 'nothing', value: 'True' }]);
+  expect(tried.changedFacts).toEqual([{ fact: 'Has an open wound (records)', answer: 'nothing', value: 'True', causes: [] }]);
+  const second = 'Has an open wound (records)';
+  const changed = (answers: PatientInput['answers'], unread: PatientInput['unread'] = []) => tryPatient(files, { ...patient(answers), unread }).changedFacts.map((c) => [c.fact, c.value, ...c.causes]);
+  const first = 'Cannot put weight on it (records)';
+  // Both are unknown, and for another reason than the one answered.
+  expect(changed([{ fact: first, answer: 'disagree' }])).toEqual([[second, 'Unknown', 'Conflicting']]);
+  expect(changed([{ fact: first, answer: 'yes' }, { fact: second, answer: 'no' }])).toEqual([[first, 'Unknown', 'Conflicting'], [second, 'Unknown', 'Conflicting']]);
+  const unread = [{ recordType: 'demo-model/DemoAssessment@0.1', source: 'clinic-chart' }];
+  expect(changed([{ fact: first, answer: 'yes' }], unread)).toEqual([[second, 'Unknown', 'Unavailable', 'InsufficientEvidence']]);
+  expect(changed([{ fact: first, answer: 'yes' }, { fact: second, answer: 'yes' }], unread)).toEqual([]);
+});
+
+it.each([[[]], [['clinic-chart']], [['clinic-chart', 'intake-form']]])('names none when no two facts read the same codes, with %j not read', (sources) => {
+  const facts = formOf(plan()).facts;
+  const unread = sources.map((source) => ({ recordType: 'demo-model/DemoAssessment@0.1', source }));
+  for (const { name: fact } of facts) for (const answer of sources.length === 2 ? ['nothing' as const] : ['yes', 'no', 'nothing', 'disagree'] as const) {
+    expect(tryPatient(plan(), { ...patient([{ fact, answer }]), unread })).toMatchObject({ problem: null, changedFacts: [] });
+  }
 });
 
 it('says so when the plan is not read', () => {

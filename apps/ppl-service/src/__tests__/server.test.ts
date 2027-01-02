@@ -249,7 +249,7 @@ describe('two submissions of a plan', () => {
   const nothing = { name: 'nothing.pplcase', text: CASES.slice(CASES.indexOf('case "nothing')) };
   const next = { name: 'knee.ppl', text: FILES[0]!.text.replace("version '0.3'", "version '0.4'").replace('"Has an open wound" or ', '') };
   const both = async (ask: Awaited<ReturnType<typeof start>>) => {
-    const submit = async (files: object[]) => (await ask('Submit', { files, authorName: 'A' })).data.submit.submission.id as string;
+    const submit = async (files: object[]) => (await ask('Submit', { files, authorName: 'A', takeTests: false })).data.submit.submission.id as string;
     return [await submit([...FILES, wound]), await submit([next, FILES[1]!])] as const;
   };
 
@@ -276,6 +276,43 @@ describe('two submissions of a plan', () => {
     expect((await later()).tests[0].text).toBe(wound.text.replace("version '0.3'", "version '0.4'"));
     expect((await ask('TakeTests', { id, from, withLater: false, authorName: 'Bo' })).errors![0]!.message).toBe('This submission has all of these test patients already, so nothing was added.');
     expect((await later()).tests).toHaveLength(1);
+  });
+
+  it('pass their tests on by themselves, except a file of the same name, and not when the author says no', async () => {
+    const ask = await start();
+    const first = (await ask('Submit', { files: [...FILES, wound], authorName: 'A' })).data.submit.submission.id;
+    await ask('AddTests', { id: first, files: [nothing], authorName: 'B' });
+    const files = [next, FILES[1]!];
+    expect((await ask('Check', { files: FILES.map((f) => ({ ...f, text: f.text.replace('library "Knee pain after a fall"', 'library "Other"') })) })).data.check.takenAlong).toBeNull();
+    expect((await ask('Check', { files })).data.check.takenAlong).toEqual({ version: '0.3', number: 1, files: 2 });
+    const submitted = (await ask('Submit', { files, authorName: 'Cy' })).data.submit;
+    expect(submitted.notes).toEqual([]);
+    const tests = async (id: string) => (await ask('Tests', { id, later: true })).data.submission;
+    expect(await tests(submitted.submission.id)).toMatchObject({
+      tests: [{ name: 'wound.pplcase', authorName: 'Cy', takenFrom: { version: '0.3', number: 1 } }, { name: 'nothing.pplcase', authorName: 'Cy' }],
+      tested: { cases: [{ name: 'an open wound', status: 'failed' }, { name: 'nothing serious', status: 'passed' }] },
+    });
+    // The author gives a new text for one of them. The other one is passed on again.
+    const corrected = { ...wound, text: wound.text.replace("version '0.3'", "version '0.4'").replace('an open wound', 'a wound') };
+    expect((await ask('Check', { files: [...files, corrected] })).data.check.takenAlong).toEqual({ version: '0.4', number: 1, files: 1 });
+    const second = (await ask('Submit', { files: [...files, corrected], authorName: 'Cy' })).data.submit.submission.id;
+    expect((await tests(second)).tests).toMatchObject([{ name: 'wound.pplcase', withPlan: true }, { name: 'nothing.pplcase', withPlan: false, takenFrom: { version: '0.4', number: 1 } }]);
+    const without = (await ask('Submit', { files, authorName: 'Cy', takeTests: false })).data.submit;
+    expect([without.notes, (await tests(without.submission.id)).tests]).toEqual([[], []]);
+  });
+
+  it('are saved also when the tests cannot come along, and say why', async () => {
+    const refuse = { how: 'busy' };
+    const ask = await start({ runJob: ((job, args, options) => (job === 'takeTests' ? Promise.reject(refuse.how === 'busy' ? new TooBusy() : new CheckTimeout(5_000)) : realJob(job, args, options))) as ServiceParts['runJob'] });
+    await ask('Submit', { files: [...FILES, wound], authorName: 'A' });
+    const files = [next, FILES[1]!];
+    const busy = (await ask('Submit', { files, authorName: 'A' })).data.submit;
+    expect(busy.submission.version).toBe('0.4');
+    expect(busy.notes).toEqual(['The test patients of version 0.3, submission 1, were not taken along. Too many checks are running. Try again in a moment.']);
+    await pool.query('TRUNCATE test, submission_file, submission, file_text');
+    await ask('Submit', { files: [...FILES, wound], authorName: 'A' });
+    refuse.how = 'slow';
+    expect((await ask('Submit', { files, authorName: 'A' })).data.submit.notes[0]).toMatch(/were not taken along\. .* took longer than 5 seconds/);
   });
 
   it('say how many tests an operator removed', async () => {
@@ -333,7 +370,7 @@ describe('a patient described on a form', () => {
     expect(plain.outcomes).toContainEqual(expect.objectContaining({ rule: 'Same-day review', value: 'Proposed' }));
     expect(plain.text).toContain('case "Lena"');
     expect((await attempt(given(['no', 'no', 'no', 'no'], REVIEW))).differences).toMatchObject([{ rule: 'Same-day review', expected: 'Proposed', actual: 'NotApplicable' }]);
-    expect((await attempt(given(wound, { unread: [SOURCE] }))).outcomes).toContainEqual(expect.objectContaining({ rule: FACTS[1], value: 'Unknown', causes: ['Unavailable'] }));
+    expect((await attempt(given(wound, { unread: [SOURCE] }))).outcomes).toContainEqual(expect.objectContaining({ rule: FACTS[1], value: 'Unknown', causes: ['Unavailable', 'InsufficientEvidence'] }));
     expect((await kept()).tests).toEqual([]);
   });
 

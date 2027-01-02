@@ -16,7 +16,7 @@ export class TooBusy extends Error {
 
 const WAITING = 20;
 /** The dashboard gives up after 30 seconds, and then the page could only say that the service cannot be reached. */
-const ANSWER_MS = 28_000;
+export const ANSWER_MS = 28_000;
 
 /** Lets so many run at a time. The others wait for their turn. */
 class Places {
@@ -24,6 +24,7 @@ class Places {
   constructor(private free: number) {}
   /** Throws TooBusy when its turn has not come by `startBy`. */
   async run<T>(startBy: number, work: () => Promise<T>): Promise<T> {
+    if (startBy < Date.now()) throw new TooBusy();
     if (this.free === 0) {
       if (this.waiting.length >= WAITING) throw new TooBusy();
       // The one that ends hands its place over, so `free` stays as it is.
