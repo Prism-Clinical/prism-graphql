@@ -108,6 +108,8 @@ export function accountFor(query: string, sources: readonly string[], s1: S1Resu
             return disagrees ? { record, copies, status: 'contributedToUnknown', reason: null } : setAside(record, 'indeterminate');
           }
           if (base.role === 'Unclassified') return unjudged();
+          // A "no" about part of the list (P6.116): it decides nothing, and the provider sees it while the result is not known.
+          if (base.role === 'DeniesPartOfList') return known ? setAside(record, 'deniesPartOfList') : { record, copies, status: 'contributedToUnknown', reason: null };
           // Supporting or refuting. With a known result it is one of the records the result names; otherwise
           // it is a record of an unknown: it disagrees with another, or a gap could hold the other answer.
           if (known && !used.has(id(record))) throw new Error('invariant: with a known result, every supporting or refuting record is named by it');

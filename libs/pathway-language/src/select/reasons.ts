@@ -5,7 +5,7 @@
  *
  * The first eighteen are the reasons of R-FIX-3 and R-READ-5, with the two of a record's own status (EPIC
  * R-EPIC-24). Several have no giver yet: each belongs to a step of `steps.ts` that passes every record through
- * until its card fills it. The last three are not in R-FIX-3's list, and the engine cannot account for every record
+ * until its card fills it. The last four are not in R-FIX-3's list, and the engine cannot account for every record
  * without them.
  */
 export const SET_ASIDE_REASONS = {
@@ -33,6 +33,8 @@ export const SET_ASIDE_REASONS = {
   invalidAmendment: 'invalid amendment',
   /** A record that could not be judged, where no reading of it could have changed the item's result. */
   couldNotChangeResult: 'could not change the result',
+  /** A "no" about some codes of the item's list, beside a "yes" about others (card P6.116). It was judged, and decides nothing. */
+  deniesPartOfList: 'says no about only part of the list',
 } as const;
 export type SetAsideReason = keyof typeof SET_ASIDE_REASONS;
 

@@ -12,14 +12,17 @@
  * so this is never an Evidence<Boolean> and never reaches the program executor.
  */
 import { queryContract, selectionEvaluation } from '../bound';
-import type { DisagreementKind } from '../compile/types';
+import { ENUMS } from '../compile/catalogue';
+import type { DisagreementKind, ExplicitAssertionContract } from '../compile/types';
 import type { PartialDate, RecordDate } from '../record/types';
 import { detach } from '../compile/registry';
+import { readChoice, readCodes, valueKey, type Payload } from '../s1/payload';
 import { compareCodePoints } from '../s1/resolve';
 import type { NodeRef, RecordKey } from '../s1/types';
+import { selectionEvidence } from '../s4/select';
 import type { KeySelection, SelectionStatus } from '../s4/types';
 import { classifyRecord } from '../s5/classify';
-import { CriteriaConfigurationError } from '../s5/criteria';
+import { CriteriaConfigurationError, ineligibility } from '../s5/criteria';
 import { possibleClasses } from '../s5/possible-classes';
 import type { EvidenceClass } from '../s5/types';
 import { keepOrder } from '../time';
@@ -46,7 +49,7 @@ export type BaseCause =
     }
   | { readonly cause: 'Missing'; readonly reason: 'NoInDomainRecord' }
   | { readonly cause: 'Inadmissible'; readonly reason: 'InadmissibleSeen'; readonly keys: readonly RecordKey[] }
-  | { readonly cause: 'InsufficientEvidence'; readonly reason: 'NonInformativeSeen'; readonly keys: readonly RecordKey[] };
+  | { readonly cause: 'InsufficientEvidence'; readonly reason: 'NonInformativeSeen' | 'DeniesPartOfList'; readonly keys: readonly RecordKey[] };
 
 /**
  * One record of a disagreement. `date` is the record's own full date, and null when it has none that can be
@@ -85,6 +88,8 @@ export type BaseKeyRole =
   | 'Supporting'
   | 'Refuting'
   | 'NonInformative'
+  /** Policy version '1' (card P6.116): selected, and a "no" about only some codes of the list. Never in S or R. */
+  | 'DeniesPartOfList'
   /** Selected but Unclassified: an unresolved record, never in S or R. */
   | 'Unclassified'
   | 'InadmissibleCandidate'
@@ -164,6 +169,57 @@ const candidacyBesideInadmissible = (k: KeySelection) =>
   k.unresolvedBy[0] === 'CandidacyUnresolved' &&
   k.possibilities.some((p) => p.kind === 'node' && p.selection.disposition === 'NotSelected' && p.selection.blockers.includes('Inadmissible'));
 
+/** How a record says yes or no about its codes (card P6.116). The one place that names the field and its two words. */
+const ASSERTED = { field: 'assertion', affirmed: 'Affirmed', denied: 'Denied' } as const;
+
+/**
+ * Card P6.116, policy version '1' and a list of two codes or more: a "no" about one code says nothing about the
+ * others. The denials count if together they name every code of the list, and otherwise each one counts only if an
+ * affirmation names one of its codes. Of those that do not count, `contested` are the ones that an uncertain record
+ * may contradict: they keep their side, and never make a certain disagreement. `part` are the rest.
+ */
+function partialDenials({ package: pkg, s4 }: BaseResultInput, contract: ExplicitAssertionContract, keys: readonly BaseKey[]): { readonly part: ReadonlySet<BaseKey>; readonly contested: ReadonlySet<BaseKey> } {
+  const part = new Set<BaseKey>();
+  const contested = new Set<BaseKey>();
+  const lists = (c: ExplicitAssertionContract['establishes']) => c.field === ASSERTED.field && c.value === ASSERTED.denied;
+  const side = lists(contract.establishes) ? 'Supporting' : lists(contract.refutes) ? 'Refuting' : null;
+  if (contract.policyVersion !== '1' || side === null) return { part, contested };
+  const list = new Set(pkg.valueSets[contract.valueSet]!.expansion.map((c) => valueKey([c.system, c.code])));
+  if (list.size < 2) return { part, contested };
+  const words = ENUMS.get(contract[side === 'Supporting' ? 'establishes' : 'refutes'].enumType)!;
+
+  /** The codes of the list that a record names: all of them, where S2 gives only the first. */
+  const named = (record: Payload): string[] => {
+    const codes = readCodes(record);
+    return codes.state !== 'present' ? [] : codes.value.flatMap(({ system, code }) => (system.state === 'present' && code.state === 'present' ? [valueKey([system.value, code.value])] : [])).filter((c) => list.has(c));
+  };
+  const denials = new Map<BaseKey, readonly string[]>();
+  const affirmed = new Set<string>();
+  const maybeAffirmed = new Set<string>();
+  s4.keys.forEach((k, i) => {
+    const key = keys[i]!;
+    for (const p of k.possibilities) {
+      // Only a current version that is, or might be, admitted.
+      if (p.kind !== 'node' || p.candidacy === 'OutOfDomain' || ineligibility(p) !== null) continue;
+      const record = selectionEvidence(s4, p);
+      const codes = named(record);
+      if (key.role === side) {
+        denials.set(key, codes);
+        continue;
+      }
+      const says = readChoice(record, ASSERTED.field, words);
+      if (says.status === 'Present' && says.value !== ASSERTED.affirmed) continue;
+      if (k.status === 'Selected' && says.status === 'Present') codes.forEach((c) => affirmed.add(c));
+      // An uncertain record without a code of the list may name any code, if one of its codes is missing or unreadable.
+      // `Unavailable` is a readable code of a system that the list does not cover, which is no code of the list.
+      else (codes.length === 0 && p.s2Findings.some((f) => f.cause !== 'Unavailable') ? [...list] : codes).forEach((c) => maybeAffirmed.add(c));
+    }
+  });
+  if (new Set([...denials.values()].flat()).size === list.size) return { part, contested };
+  for (const [key, codes] of denials) if (!codes.some((c) => affirmed.has(c))) (codes.some((c) => maybeAffirmed.has(c)) ? contested : part).add(key);
+  return { part, contested };
+}
+
 export function baseResult(input: BaseResultInput): BaseResult {
   if (input === null || typeof input !== 'object') throw new BaseResultConfigurationError('input must be an object');
   const extra = Object.keys(input).filter((k) => !INPUT_FIELDS.includes(k));
@@ -181,7 +237,7 @@ export function baseResult(input: BaseResultInput): BaseResult {
   const own = { package: input.package, query: input.query, s4 };
   const classesOf = (k: KeySelection) => possibleClasses({ ...own, key: k }).possibleClasses;
 
-  const keys = s4.keys.map((k): BaseKey => {
+  const judged = s4.keys.map((k): BaseKey => {
     const common = { key: k.key, status: k.status, candidate: k.candidate };
     const none = { inDomainSeen: false, inadmissibleSeen: false, nonInformativeSeen: false } as const;
     switch (k.status) {
@@ -214,6 +270,10 @@ export function baseResult(input: BaseResultInput): BaseResult {
     }
   });
 
+  const contract = queryContract(input.package, input.query, (m) => { throw new BaseResultConfigurationError(m); }, s4);
+  const { part, contested } = partialDenials(own, contract, judged);
+  const keys = judged.map((k): BaseKey => (part.has(k) ? { ...k, role: 'DeniesPartOfList' } : k));
+
   const supporting = keys.filter((k) => k.role === 'Supporting').map((k) => k.node!).sort(compareNodes);
   const refuting = keys.filter((k) => k.role === 'Refuting').map((k) => k.node!).sort(compareNodes);
   const g = gaps.relevant;
@@ -224,17 +284,26 @@ export function baseResult(input: BaseResultInput): BaseResult {
   let baseCauses: BaseCause[] = [];
   let causes: BaseResult['causes'];
   // Policy version '1' (card P6.3): selected records of more than one class disagree, a record that does neither
-  // included. No record is given precedence, by date or by class.
-  const versionOne = queryContract(input.package, input.query, (m) => { throw new BaseResultConfigurationError(m); }, s4).policyVersion === '1';
+  // included. No record is given precedence, by date or by class. A denial that only an uncertain record may
+  // contradict (card P6.116) takes no part in a disagreement that is certain.
+  const versionOne = contract.policyVersion === '1';
+  const certain = (role: BaseKeyRole) => keys.filter((k) => k.role === role && !contested.has(k)).map((k) => k.node!).sort(compareNodes);
+  const certainS = certain('Supporting');
+  const certainR = certain('Refuting');
   const neither = versionOne ? keys.filter((k) => k.role === 'NonInformative').map((k) => k.node!) : [];
-  if (versionOne && Number(S) + Number(R) + Number(neither.length > 0) > 1) {
+  const classes = [certainS, certainR, neither].filter((nodes) => nodes.length > 0).length;
+  if (versionOne && classes > 1) {
     rule = 1;
     causes = 'Conflict';
     const { dated, order } = disagreementOrder(s4);
     const listed = (nodes: readonly NodeRef[], cls: DisagreeingRecord['class']) => nodes.map((node): DisagreeingRecord => ({ node, class: cls, ...dated(node) }));
-    const records = [...listed(supporting, 'Supporting'), ...listed(refuting, 'Refuting'), ...listed(neither, 'NonInformative')].sort(order);
-    const kind: DisagreementKind = S && R ? 'established-refuted' : S ? 'established-indeterminate' : 'refuted-indeterminate';
+    const records = [...listed(certainS, 'Supporting'), ...listed(certainR, 'Refuting'), ...listed(neither, 'NonInformative')].sort(order);
+    const kind: DisagreementKind = certainS.length > 0 && certainR.length > 0 ? 'established-refuted' : certainS.length > 0 ? 'established-indeterminate' : 'refuted-indeterminate';
     baseCauses = [{ cause: 'Conflicting', reason: 'AssertionConflict', refs: records.map((r) => r.node), kind, records }];
+  } else if (contested.size > 0 && classes > 0) {
+    // A denial that may be contradicted, beside a certain record of another class: step C asks about it.
+    rule = 4;
+    causes = 'DeferredToStepC';
   } else if (S && R) {
     rule = 1;
     causes = 'Conflict';
@@ -253,9 +322,11 @@ export function baseResult(input: BaseResultInput): BaseResult {
     const keysWhere = (f: (k: BaseKey) => boolean) => keys.filter(f).map((k) => k.key);
     const inadmissible = keysWhere((k) => k.inadmissibleSeen);
     const uninformative = keysWhere((k) => k.nonInformativeSeen);
+    const partly = keysWhere((k) => k.role === 'DeniesPartOfList');
     if (keysWhere((k) => k.inDomainSeen).length === 0) baseCauses.push({ cause: 'Missing', reason: 'NoInDomainRecord' });
     if (inadmissible.length > 0) baseCauses.push({ cause: 'Inadmissible', reason: 'InadmissibleSeen', keys: inadmissible });
     if (uninformative.length > 0) baseCauses.push({ cause: 'InsufficientEvidence', reason: 'NonInformativeSeen', keys: uninformative });
+    if (partly.length > 0) baseCauses.push({ cause: 'InsufficientEvidence', reason: 'DeniesPartOfList', keys: partly });
   }
 
   return detach({
