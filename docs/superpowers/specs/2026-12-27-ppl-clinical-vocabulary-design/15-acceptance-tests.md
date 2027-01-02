@@ -27,6 +27,7 @@
 | V22 | `current within` on an event is an error, and the message names `.elapsed` | R-TIME-5, R-EVT-1 |
 | V23 | A planned date with and without `accepts later dates`; "not yet" on the day it was given, a few days later while every possible day still gives one result, and later when they differ and the provider is asked again; each operator on an event that lies ahead; each `use` with one that lies ahead beside one that has passed | R-EVT-9 |
 | V24 | Every row of the table in 6.4 | R-EVT-1 to R-EVT-9 |
+| V25 | Every cell of the table in TIME 3.1, and with `current within <n> hours`; each `missing time` form beside `elapsed days` is refused; a supplied time that is corrected, taken back, after the run, skipped by the clock, and doubled by it | TIME R-AGE-6 to R-AGE-8 |
 
 For each, also undo the change and confirm the test fails.
 

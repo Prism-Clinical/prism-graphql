@@ -9,4 +9,3 @@
 - **R-AGE-5** A program with an hours limit needs the run's time of day, as R-TIME-2 says for `elapsed hours`.
 
 The limit includes its own edge: a sample exactly 72 hours old counts. PUS writes "<72". The difference is one instant, so no second form is added. *(Judgement.)*
-
