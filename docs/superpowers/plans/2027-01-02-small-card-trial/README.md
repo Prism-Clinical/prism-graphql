@@ -10,7 +10,9 @@ The cards follow the order the owner agreed on 2027-01-02: numbers, gestational 
 | [P6.32](P6.32.md) | A limit as whole numbers | Numbers | P6.31 | 1 new |
 | [P6.33](P6.33.md) | A value that grows by one day each day | Gestational age | nothing | 1 new |
 | [P6.34](P6.34.md) | A value worked out from a due date | Gestational age | P6.33 | 1 new |
-| [P6.35](P6.35.md) | The parser reads a medication with its dose and route | Medications | the grammar | 5, and one word in a sixth |
+| [P6.35](P6.35.md) | The parser reads a medication with its dose and route | Medications | the grammar | 9, three of them by a few lines |
+
+P6.35 changes nine source files, which is over the trial's own limit of five for a card. Take that into account in the comparison.
 
 ## What runs side by side
 
