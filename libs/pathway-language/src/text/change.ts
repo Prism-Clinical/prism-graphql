@@ -81,12 +81,12 @@ export function applyEdits(sourceText: string, fileName: string, edits: readonly
   return refused === null ? { text } : { refused };
 }
 
-const refuse = (reason: Refusal['reason'], diagnostics: readonly PplDiagnostic[] = []): { readonly refused: Refusal } => ({
+export const refuse = (reason: Refusal['reason'], diagnostics: readonly PplDiagnostic[] = []): { readonly refused: Refusal } => ({
   refused: { reason, parts: [], comments: [], diagnostics },
 });
 
 /** White space as the language has it. `trim` would also take a no-break space, which the author is to be told of. */
-function withoutSpaceAround(typed: string): string {
+export function withoutSpaceAround(typed: string): string {
   const isSpace = (at: number): boolean => ' \t\r\n'.includes(typed.charAt(at));
   let [from, to] = [0, typed.length];
   while (from < to && isSpace(from)) from += 1;
@@ -94,7 +94,7 @@ function withoutSpaceAround(typed: string): string {
   return typed.slice(from, to);
 }
 
-function hasNoWord(typed: string, fileName: string): boolean {
+export function hasNoWord(typed: string, fileName: string): boolean {
   const cut = cutProgram(typed, fileName);
   // An open comment does more than nothing: it takes in what stands behind it.
   return !('refused' in cut) && cut.all.length === 0 && !cut.openComment;
