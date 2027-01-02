@@ -51,6 +51,7 @@ describe('P6.35 what the parser keeps', () => {
       span: { file: 'x.ppl', start: { line: 4, column: 3 }, end: { line: 7, column: 26 } },
       kind: { span: on(4, 10, 20), value: 'medication' },
       name: { span: on(4, 21, 37), value: 'Nitrofurantoin' },
+      drug: null,
       dose: {
         span: on(5, 5, 37),
         value: {
@@ -61,6 +62,8 @@ describe('P6.35 what the parser keeps', () => {
         },
       },
       route: { span: on(6, 5, 17), value: { span: on(6, 11, 17), value: 'oral' } },
+      frequency: null,
+      duration: null,
       note: { span: on(7, 5, 26), value: { span: on(7, 10, 26), value: 'Take with food' } },
     });
   });
@@ -71,8 +74,11 @@ describe('P6.35 what the parser keeps', () => {
       span: at(source, "action medication 'X'"),
       kind: { span: at(source, 'medication'), value: 'medication' },
       name: { span: at(source, "'X'"), value: 'X' },
+      drug: null,
       dose: null,
       route: null,
+      frequency: null,
+      duration: null,
       note: null,
     });
   });
@@ -117,7 +123,7 @@ describe('P6.35 what the parser keeps', () => {
   });
 
   it.each(['oral', 'intravenous', 'vaginal', 'into both eyes', 'Per OS'])("takes any words as a route: '%s'", (route) => {
-    expect(shape(med(`route '${route}'`))).toEqual({ kind: { value: 'medication' }, name: { value: 'X' }, dose: null, route: { value: { value: route } }, note: null });
+    expect(shape(med(`route '${route}'`))).toEqual({ kind: { value: 'medication' }, name: { value: 'X' }, drug: null, dose: null, route: { value: { value: route } }, frequency: null, duration: null, note: null });
   });
 
   it('reads the escapes of a name, a route and a note', () => {
@@ -139,8 +145,11 @@ describe('P6.35 what the parser keeps', () => {
     expect(shape(source)).toEqual({
       kind: { value: 'medication' },
       name: { value: 'X' },
+      drug: null,
       dose: { value: quantity('5', 'mg') },
       route: { value: { value: 'oral' } },
+      frequency: null,
+      duration: null,
       note: { value: { value: 'N' } },
     });
     for (const name of order) expect(action[name].span).toEqual(at(source, CLAUSE[name]));
@@ -259,9 +268,6 @@ describe('P6.35 what the parser refuses', () => {
   });
 
   it.each([
-    'drug in "VS"',
-    'frequency 2 per 1 day',
-    'duration 5 days',
     'dose 500 \'mg\' of "Amoxicillin", 125 \'mg\' of "Clavulanate"',
     "dose 500 'mg' : 125 'mg'",
     "dose as written 'one tablet'",
