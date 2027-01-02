@@ -36,7 +36,8 @@ const LONGEST = Math.max(...[...NAMES].map((name) => name.split(' ').length));
 
 /**
  * What is never a clause of its own: it is in the opening, or in a clause that the grammar gives no rule, such as
- * `version '1'`. Everything else is read as a clause, so a new kind of clause cannot be left out unseen.
+ * `version '1'`. Everything else with a rule is read as a clause, so a new one cannot be left out unseen. A new
+ * clause without a rule of its own must have a one-word name that is in `CLAUSES`.
  */
 const NO_CLAUSE = [
   CodesystemIdContext,
