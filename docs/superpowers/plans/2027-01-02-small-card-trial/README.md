@@ -33,7 +33,7 @@ Run one full test suite at a time on the server.
 
 The messages for each role are in [roles.md](roles.md).
 
-The examples in P6.31 to P6.34 were tried on 2027-01-02 with a throwaway version on `feat/ppl-record-selection` (aa6f5290), and came out as written. That version isn't kept, so that it can't steer a builder. For P6.35 only the grammar was tried: it reads, and the existing tests that then fail are the ones the card names.
+The examples in P6.31 to P6.34 were tried on 2027-01-02 with a throwaway version on `feat/ppl-record-selection` (aa6f5290), and came out as written. That version isn't kept, so that it can't steer a builder. For P6.35 only the grammar was tried: it reads, and the existing tests that then fail are ones the card names. The rows in `CLAUSES` were not tried, and the example writer found one more test that they change; the card names it since 2027-01-02.
 
 ## Where the three lanes meet
 
