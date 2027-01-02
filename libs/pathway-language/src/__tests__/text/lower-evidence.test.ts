@@ -180,6 +180,30 @@ describe('P3.11b: a record type of the table that cannot be used yet', () => {
   });
 });
 
+describe('P6.36: a program that names a made-up record type is still refused', () => {
+  const COMMON = 'key, revision, recordType, subject, supersedes, episode, encounter, concept, author, provenance, assertionKind';
+  /** [type, its own fields, a criterion on a field it has, and another]. `value` is a word of the language, so a criterion cannot name it. */
+  const TYPES: [string, string, string, string][] = [
+    ['demo-model/DemoMeasurement', 'value', "assertionKind = 'Measured'", "assertionKind = 'ClinicianDocumented'"],
+    ['demo-model/DemoDate', 'target', "target = 'x'", "target = 'y'"],
+    ['demo-model/DemoAllergy', 'clinicalStatus, verificationStatus', "clinicalStatus = 'active'", "verificationStatus = 'refuted'"],
+  ];
+  const known = (type: string) => `NOT_AVAILABLE_YET 9:3 The record type '${type}' version '0.1' is known, but it cannot be used in a program yet. Only the record type 'demo-model/DemoAssessment' version '0.1' is available so far.`;
+  const records = (type: string) => `records '${type}' version '0.1'`;
+  it.each(TYPES)('%s: one error, at the type, when the criteria name fields it has', (type, _fields, established, refuted) => {
+    const { contract, errors } = lowerOne(evidence({ records: records(type), established: `established when ${established}`, refuted: `refuted when ${refuted}` }));
+    expect(errors).toEqual([known(type)]);
+    expect(contract).toBeNull();
+  });
+  it.each(TYPES)("%s: also an error at each criterion that tests 'assertion', which the type does not have", (type, fields) => {
+    const { contract, errors } = lowerOne(evidence({ records: records(type) }));
+    const noField = `A record of type '${type}@0.1' has no field 'assertion'. Its fields are ${COMMON}, ${fields}.`;
+    // 'established when ' and 'refuted when ' are 17 and 13 characters, after two spaces.
+    expect(errors).toEqual([known(type), `UNDEFINED_REFERENCE 14:20 ${noField}`, `UNDEFINED_REFERENCE 15:16 ${noField}`]);
+    expect(contract).toBeNull();
+  });
+});
+
 describe("P6.3 policy version '1' and 'use' (SPEC R-FIX-4, DIS R-DIS-1)", () => {
   const ONE = { policy: "policy 'explicit-assertion' version '1'" };
   it("version '1' compiles, and differs from version '0' in the policy version only", () => {
