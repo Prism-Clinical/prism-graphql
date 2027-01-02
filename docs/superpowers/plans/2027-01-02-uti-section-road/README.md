@@ -6,7 +6,7 @@ Each card has one behavior, about a page of text and at most five source files. 
 
 - **First version of the UTI section:** P6.36 to P6.59, and P6.116. It can offer a drug, and every result says that allergies were not checked. It can't be published.
 - **Finished UTI section:** P6.60 to P6.64. It is finished only when the default allergy check works in it.
-- **Later:** P6.65 to P6.121, without P6.116. None of these is needed for the section.
+- **Later:** P6.65 to P6.122, without P6.116. None of these is needed for the section.
 
 "Safety none because" blocks publication from its own card (P6.54) on, until a clinician has confirmed it. So no step of this road makes a plan publishable without an allergy check.
 
@@ -50,7 +50,7 @@ Lanes: **N** numbers and dates, **M** medications, **A** allergy check, **U** th
 | P6.57 | A case states the expected drug, dose, route, frequency and duration | 53, 55 | grammar, `case/` | M, G |
 | P6.58 | A case states the value of a reading, and `38 weeks` in a case is read as a length of time | 44, 57 | grammar, `case/` | N, G |
 | **P6.59** | **The UTI treatment section, first version**, with made-up patients | 45, 47, 52, 56, 57, 58, 116 | a program and its cases only | U |
-| [P6.116](P6.116.md) | A "no" about one code is not a "no" about the whole list. Today "no kidney infection" makes "any urinary infection" a no, which can hide a real infection. By default the fact is now not known, under policy version '1'. **Waits for a go-ahead, because it can change results** | nothing | `s6/base` | U |
+| [P6.116](P6.116.md) | A "no" about one code is not a "no" about the whole list. Today "no kidney infection" makes "any urinary infection" a no, which can hide a real infection. By default the fact is now not known, under policy version '1'. Agreed by the coordinator on 2027-01-02 | the disagreement follow-up (e9f16d1d) | `s6/base`, `s6/causes` | U |
 
 The section writes `policy 'explicit-assertion' version '1'` on every item, because version '0' keeps the old "no". It doesn't need P6.117 and P6.118, but is better with them: after P6.116 a plain "no" about a list of several codes comes from the provider's answer to a question about that list. Without P6.118, its made-up patients deny each code.
 
@@ -146,6 +146,7 @@ For every example writer: when a comparison of two `bigint` values fails and Jes
 | [P6.117](P6.117.md) | Two warnings: the provider's answer won't count, because `'s-assess'` is not among the sources; and under version '0' one "no" speaks for the whole list | nothing |
 | P6.118 | A question about a fact with several codes. Its text is `2027-01-02-ppl-builder-language-card.md` on `docs/ppl-submit-and-test` (261c2a4f), with the three remarks below. Wanted before slice B5 of the builder | 116 |
 | P6.119 | The plan's choice that one "no" is enough for a list, or that one code stands for the whole list, such as a code for "any infection". Its words need a design first. Until then a plan can use version '0', or a list with that one code | 116 |
+| P6.122 | An uncertain "no" about one code no longer leaves a sure "yes" about another code undecided | 116 |
 | [P6.120](P6.120.md) | The parser reads `allows negative` on a reading, and a limit below zero. Changes the grammar | the grammar, 60 |
 | [P6.121](P6.120.md) | A reading may be negative if the plan says so, such as a bone density score of -2.5. By default a negative value stays unreadable | 73, 120 |
 
