@@ -1,0 +1,2 @@
+-- Takes nothing back. db/006_drafts.sql only adds three tables, and the service before it does not look at them.
+-- So every draft stays, and is there again when the newer service runs.

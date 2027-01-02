@@ -1,0 +1,27 @@
+# For the real server: drafts (B3a), on top of update-try-and-finish.settings. If a commit changes, try the steps again on a test copy first.
+LIVE=/home/claude/live
+GRAPHQL_REPO=/home/claude/workspace/prism-graphql
+DASHBOARD_REPO=/home/claude/workspace/prism-admin-dashboard
+SERVICE_COMMIT=211284f5
+DASHBOARD_COMMIT=b55d18e6
+MIGRATIONS='006_drafts'
+# Answers t once they are in the database.
+MIGRATED="SELECT to_regclass('public.draft') IS NOT NULL"
+# In the folder of update.sh. undo-service runs it before the service that runs now starts again.
+UNDO_MIGRATIONS=undo-006.sql
+# The folder of the service that runs now.
+SERVICE_BEFORE=/home/claude/live/prism-graphql-4c7de20d/apps/ppl-service
+# What only the new service and the new pages have.
+NEW_REQUEST='{"operationName":"Drafts"}'
+NEW_ANSWER='{"data":{"drafts":['
+# update.sh puts the id of a saved plan before it, and curl takes that away again: /care-plans/drafts/new.
+NEW_PAGE=../drafts/new
+SERVICE_PORT=4018
+TRY_SERVICE_PORT=4019
+TRY_PORT=3018
+DASHBOARD_PORT=3001
+DASHBOARD_PROCESS=admin-dashboard
+ADMIN_PSQL='sudo -u postgres psql'
+ADMIN_DUMP='sudo -u postgres pg_dump'
+DB_PORT=5432
+export PM2_HOME=/home/claude/.pm2
