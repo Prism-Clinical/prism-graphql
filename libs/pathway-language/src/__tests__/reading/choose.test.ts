@@ -8,7 +8,7 @@ import type { Field } from '../../record/types';
 import { chosenValue, type Counted } from '../../reading/choose';
 import { recordSteps, type HeldIn } from '../../reading/steps';
 import { forEveryDate } from '../../select';
-import { isRefused, possibleDays, readPartialDate, recordDate, type PartialDate, type RecordDate, type Refused } from '../../time';
+import { addDays, isRefused, possibleDays, readPartialDate, recordDate, type PartialDate, type RecordDate, type Refused } from '../../time';
 
 type Use = 'agreed' | 'latest' | 'first';
 type When = Field<RecordDate | PartialDate>;
@@ -28,6 +28,7 @@ const dec = (day: number, time?: string): When => present(dated(`2026-12-${day}`
 /** Known only to the year or the month. */
 const only = (text: string): When => present(ok(readPartialDate(text)));
 const NO_DATE: When = absent;
+const NOV_30: When = present(dated('2026-11-30'));
 const BAD_DATE: When = malformed('last Tuesday');
 
 const val = (steps: number | bigint): Value => ({ state: 'known', steps: BigInt(steps) });
@@ -59,7 +60,7 @@ const choose = (records: readonly Counted<Rec>[], use: Use, run: RecordDate) => 
   return { answer, aside: idsOf(notChosen) };
 };
 
-/** `aside` names the records that are not chosen. Null where the card does not say which they are. */
+/** `aside` names the records that are not chosen. Null where a test does not look at it. */
 const expectChosen = (lines: readonly Line[], use: Use, expected: Answer, aside: string | null, run = RUN): void => {
   const answer = typeof expected === 'object' ? { state: 'unknown', causes: expected } : { state: 'known', steps: BigInt(expected) };
   const inOrder = counted(lines);
@@ -75,6 +76,7 @@ type Case = readonly [name: string, lines: readonly Line[], use: Use, expected: 
 describe('the examples of the card', () => {
   const two: Line[] = [[dec(21), val(100)], [dec(22), val(130)]];
   const badDate: Line[] = [[BAD_DATE, val(130)], [dec(22), val(130)]];
+  const olderAndConflict: Line[] = [[dec(20), val(100)], [dec(22), val(110)], [dec(22), val(130)], [BAD_DATE, val(130)]];
   it.each<Case>([
     ['21 Dec 100, 22 Dec 130', two, 'latest', 130, 'a'],
     ['21 Dec 100, 22 Dec 130', two, 'first', 100, 'b'],
@@ -91,6 +93,12 @@ describe('the examples of the card', () => {
     ['unreadable date 130, 22 Dec 130', badDate, 'latest', INVALID, ''],
     ['22 Dec at 08:00 100, at 09:00 130, no time 130', [[dec(22, '08:00'), val(100)], [dec(22, '09:00'), val(130)], [dec(22), val(130)]], 'latest', 130, 'a'],
     ['22 Dec 100, 130 and unreadable', [[dec(22), val(100)], [dec(22), val(130)], [dec(22), UNREADABLE]], 'latest', BOTH, ''],
+    ['20 Dec 100, 22 Dec 130, unreadable date 130', [[dec(20), val(100)], [dec(22), val(130)], [BAD_DATE, val(130)]], 'latest', INVALID, 'a'],
+    ['20 Dec 100, 22 Dec 110, 22 Dec 130, unreadable date 130', olderAndConflict, 'latest', BOTH, 'a'],
+    ['20 Dec 100, 22 Dec 110, 22 Dec 130, unreadable date 130', olderAndConflict, 'first', INVALID, 'bc'],
+    ['22 Dec 100, 22 Dec 130, no date 130', [[dec(22), val(100)], [dec(22), val(130)], [NO_DATE, val(130)]], 'latest', BOTH, ''],
+    ['22 Dec 100, 28 Dec 130', [[dec(22), val(100)], [dec(28), val(130)]], 'agreed', BOTH, ''],
+    ['30 Nov 100, 30 Nov 130, "2026-12" 140', [[NOV_30, val(100)], [NOV_30, val(130)], [only('2026-12'), val(140)]], 'latest', 140, 'ab'],
     ['two records without a date, 100 and 130', [[NO_DATE, val(100)], [NO_DATE, val(130)]], 'latest', INVALID, ''],
   ])('%s', (_, lines, use, expected, aside) => expectChosen(lines, use, expected, aside));
 
@@ -175,12 +183,12 @@ describe('a date that is missing, or only a year or a month, is tried on every d
     // Before the 22nd it is 130, and from then on the value is unreadable.
     ['no date and no readable value is not passed over', [[NO_DATE, UNREADABLE], [dec(22), val(130)]], 'latest', INVALID, ''],
     ['"2019" without a readable value is passed over', [[only('2019'), UNREADABLE], [dec(22), val(130)]], 'latest', 130, 'a'],
-    // Up to the 22nd it is Conflicting, and after it 130: two answers, so Invalid alone.
-    ['Conflicting on some days only is Invalid alone', [[dec(22), val(100)], [dec(22), val(130)], [NO_DATE, val(130)]], 'latest', INVALID, ''],
+    // Up to the 22nd it is Conflicting, and after it 130: two answers, so Invalid. The two full dates conflict by themselves.
+    ['Conflicting on some days only, between full dates, has both causes', [[dec(22), val(100)], [dec(22), val(130)], [NO_DATE, val(130)]], 'latest', BOTH, ''],
     // Nothing is later than the run date, so 100 and 130 conflict on every day, whatever the third one is.
     ['Conflicting on every day is Conflicting', [[dec(27), val(100)], [dec(27), val(130)], [NO_DATE, val(140)]], 'latest', CONFLICTING, ''],
-    // On the 27th it is Conflicting and Invalid, and before it Conflicting: two answers, so Invalid alone.
-    ['Conflicting on every day, and unreadable on one', [[dec(27), val(100)], [dec(27), val(130)], [NO_DATE, UNREADABLE]], 'latest', INVALID, ''],
+    // On the 27th it is Conflicting and Invalid, and before it Conflicting: two answers, so Invalid, and the conflict is named.
+    ['Conflicting on every day, and unreadable on one', [[dec(27), val(100)], [dec(27), val(130)], [NO_DATE, UNREADABLE]], 'latest', BOTH, ''],
     ['an older record is left out whatever the missing date is', [[dec(20), val(100)], [dec(22), val(130)], [NO_DATE, val(130)]], 'latest', 130, 'a'],
   ])('%s', (_, lines, use, expected, aside) => expectChosen(lines, use, expected, aside));
 
@@ -192,6 +200,8 @@ describe('a date that is missing, or only a year or a month, is tried on every d
   });
 
   it('too many days to try is Invalid', () => {
+    // No record has a full date, so none is left out before the days are tried.
+    const fifteen = years(15).slice(0, 15);
     const placed = Array.from({ length: 15 }, (_, i) => {
       const days = possibleDays(ok(readPartialDate(String(2001 + i))), RUN.date);
       if (days === 'after-run') throw new Error('test setup: after the run');
@@ -199,10 +209,80 @@ describe('a date that is missing, or only a year or a month, is tried on every d
     });
     // 2^15 is 32,768, past the limit of 20,000.
     expect(forEveryDate(placed, RUN.date, () => ({ outcome: '130', setAside: [] })).answer).toBe('notDecided');
-    for (const records of [counted(years(15)), counted(years(15)).reverse()]) {
+    for (const records of [counted(fifteen), counted(fifteen).reverse()]) {
       expect(choose(records, 'latest', RUN).answer).toStrictEqual({ state: 'unknown', causes: ['Invalid'] });
     }
+    // 1 June 2000 is earlier than 2 June, whatever the years are, so it stays left out.
+    const before: Line[] = [[present(dated('2000-06-01')), val(100)], [present(dated('2000-06-02')), val(130)]];
+    const got = choose(counted([...before, ...fifteen]), 'latest', RUN);
+    expect(got.answer).toStrictEqual({ state: 'unknown', causes: ['Invalid'] });
+    expect(got.aside).toContain('a');
   });
+
+  it('fifteen years that are all before a full date are left out first, so they are not too many', () => {
+    expect(choose(counted(years(15)), 'latest', RUN)).toStrictEqual({ answer: { state: 'known', steps: 130n }, aside: 'abcdefghijklmno' });
+  });
+
+  it('a month with one possible day conflicts on every day it can be', () => {
+    // The run is on 1 December, so the month can only be that day.
+    expectChosen([[only('2026-12'), val(100)], [present(dated('2026-12-01')), val(130)]], 'latest', CONFLICTING, '', dated('2026-12-01'));
+  });
+
+  describe('one record without a date beside 600 with one', () => {
+    /** One record a day, the newest (a) on 22 December 2026. Each value is its own: 1000, 1001, and so on to 1599. */
+    const many: Line[] = Array.from({ length: 600 }, (_, i) => [present(dated(ok(addDays(dated('2026-12-22').date, -i)))), val(1000 + i)]);
+    const ids = counted(many).map((r) => r.record.id);
+    // [the use, the value without a date, the answer, the one dated record that is chosen]
+    it.each([
+      ['latest', 1000, { state: 'known', steps: 1000n }, 0],
+      ['latest', 1599, { state: 'unknown', causes: ['Invalid'] }, 0],
+      ['first', 1599, { state: 'known', steps: 1599n }, 599],
+      ['first', 1000, { state: 'unknown', causes: ['Invalid'] }, 599],
+    ] as const)('%s, with %i', (use, value, answer, chosen) => {
+      const records = counted([...many, [NO_DATE, val(value)]]);
+      for (const given of [records, [...records].reverse()]) {
+        const got = choose(given, use, RUN);
+        expect(got.answer.state).toBe(answer.state);
+        expect(got.answer).toStrictEqual(answer);
+        expect(got.aside === ids.filter((_, i) => i !== chosen).sort().join('')).toBe(true);
+      }
+    }, 120_000);
+  });
+});
+
+describe("a date that can't be used hides nothing else, and every conflict that is there is named", () => {
+  const sameDay: Line[] = [[dec(22), val(100)], [dec(22), val(130)]];
+  const afterRun = [dec(28), dec(27, '10:01'), only('2027')];
+
+  it('a date after the run counts as no date for the other records', () => {
+    for (const after of afterRun) {
+      for (const use of USES) expectChosen([[dec(22), val(130)], [after, val(130)]], use, INVALID, '');
+      expectChosen([[dec(20), val(100)], [dec(22), val(130)], [after, val(130)]], 'latest', INVALID, 'a');
+      expectChosen([[dec(20), val(100)], [dec(22), val(130)], [after, val(130)]], 'first', INVALID, 'b');
+    }
+  });
+
+  it('a value conflicts under latest and first only if its own date can be used, and under agreed always', () => {
+    for (const bad of [...afterRun, BAD_DATE]) {
+      for (const use of ['latest', 'first'] as const) {
+        expectChosen([[dec(22), val(100)], [bad, val(130)]], use, INVALID, '');
+        expectChosen([[bad, val(100)], [bad, val(130)]], use, INVALID, ''); // on one date, which can't be used
+        expectChosen([...sameDay, [bad, val(130)]], use, BOTH, '');
+      }
+    }
+    for (const after of afterRun) expectChosen([[after, val(100)], [after, val(130)]], 'agreed', BOTH, '');
+  });
+
+  it.each<Case>([
+    ['"2019" is left out beside an unreadable date', [[only('2019'), val(100)], [dec(22), val(130)], [BAD_DATE, val(130)]], 'latest', INVALID, 'a'],
+    ['"2019" is left out under first too, after a day in 2018', [[present(dated('2018-01-01')), val(100)], [only('2019'), val(130)], [BAD_DATE, val(100)]], 'first', INVALID, 'b'],
+    ['an older conflict is not named', [[dec(20), val(100)], [dec(20), val(130)], [dec(22), UNREADABLE]], 'latest', INVALID, 'ab'],
+    ['an older conflict is not named beside no date either', [[dec(20), val(100)], [dec(20), val(130)], [dec(22), val(130)], [NO_DATE, val(140)]], 'latest', INVALID, 'ab'],
+    ['an unreadable value is not a different value', [[dec(22), val(130)], [dec(22), UNREADABLE], [NO_DATE, val(130)]], 'latest', INVALID, ''],
+    ['a conflict that needs the missing date is not named', [[dec(22), val(130)], [dec(22), val(130)], [NO_DATE, val(100)]], 'latest', INVALID, ''],
+    ['a day without a time conflicts with 09:00', [[dec(22), val(100)], [dec(22, '09:00'), val(130)], [NO_DATE, val(130)]], 'latest', BOTH, ''],
+    ['a conflict that a later month always replaces is not named', [[NOV_30, val(100)], [NOV_30, val(130)], [only('2026-12'), UNREADABLE]], 'latest', INVALID, 'ab'],
+  ])('%s', (_, lines, use, expected, aside) => expectChosen(lines, use, expected, aside));
 });
 
 describe('steps are whole numbers of any size', () => {
