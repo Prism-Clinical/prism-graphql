@@ -1,0 +1,147 @@
+# The road to the UTI treatment section: one list of small cards
+
+This list merges the card lists of three reviews of 2027-01-02: [numbers](https://claude.ai/artifact/AA6fD3b5bt9xU11Cw19Tpd), [dates](https://claude.ai/artifact/WpW83t3LmSVvviYZqY3fwB) and [medications](https://claude.ai/artifact/654LVBrvpNGFH88jr9q31A). Where they overlapped, one card is left. It follows the order the owner agreed on 2027-01-02, and starts after the trial cards P6.31 to P6.35.
+
+Each card has one behavior, about a page of text and at most five source files. Only the first five have their full text here, because the text of a later card depends on what the earlier ones turn out to be. Whoever plans the next cards writes them from the line in this list and the design it rests on.
+
+- **First version of the UTI section:** P6.36 to P6.59. It can offer a drug, and every result says that allergies were not checked. It can't be published.
+- **Finished UTI section:** P6.60 to P6.64. It is finished only when the default allergy check works in it.
+- **Later:** P6.65 to P6.99. None of these is needed for the section.
+
+"Safety none because" blocks publication from its own card (P6.54) on, until a clinician has confirmed it. So no step of this road makes a plan publishable without an allergy check.
+
+## The owner's choices
+
+| Choice | State | Cards |
+|---|---|---|
+| Alternatives are a "pick one" that an author declares, and the provider can always pick none | Approved 2027-01-02 | P6.74 |
+| A plan works out gestational age from the pregnancy timeframe it names, by default. An author can turn that off | Approved 2027-01-02, if it is the industry standard. ACOG Committee Opinion 700 sets the age from the due date, so it is | P6.88, P6.89 |
+| A result such as ">100,000" keeps the lab's words and counts when every number it can mean gives the same answer. Otherwise it is not known, and the provider is asked only if the plan has a question for that. A plan can change this | Yes on 2027-01-02, in a call | P6.73 |
+
+Right after the third answer, in the same call, the owner asked to go back to "that other question", which was either the second or the third. So confirm both before P6.73, P6.88 or P6.89 is written.
+
+No card up to P6.64 depends on any of the three. The section needs no measured number except gestational age. Urine culture counts belong to the diagnosis section.
+
+## First version
+
+Lanes: **N** numbers and dates, **M** medications, **A** allergy check, **U** the section. **G** marks a card that changes `Ppl.g4`. File names are under `libs/pathway-language/src/`, and for cards without a full text they are an estimate.
+
+| Card | What it does | Needs | Files | Lane |
+|---|---|---|---|---|
+| [P6.36](P6.36.md) | Made-up record types for a measurement, a date and an allergy | nothing | `record/models`, `types`, `build`, `index` | N |
+| [P6.37](P6.37.md) | Which value a reading gives | 31, P6.7b part 1 | new `reading/choose` | N |
+| [P6.38](P6.38.md) | A `reading` becomes a contract | 31, 36 | new `text/lower-reading`, `text/lower-selection`; `text/lower-evidence`, `compile/types` | N |
+| [P6.39](P6.39.md) | The parser reads `drug in`, `frequency` and `duration` | 35 | grammar, `text/tree`, `rules`, `names`, `build-tree` | M, G |
+| [P6.40](P6.40.md) | What an allergy list says about one drug | nothing | new `select/allergy` | A |
+| P6.41 | A limit in a `define` becomes whole numbers, with its errors at the word | 32, 38 | new `text/lower-limit`; `text/lower-conditions`, `compile/types` | N |
+| P6.42 | A reading's records go through selection to its value, its cause or a gap. Also mends the reading of the kind `Measured` (below) | 36, 37, 38 | new `reading/evaluate`; `s3/assertion-kind`, `bound` | N |
+| P6.43 | Readings and limits stand in the compiled program, and it is still refused | 41 | `text/lower-declarations`, `compile/types`, `identity` | N |
+| P6.44 | A plan with a reading and a limit runs | 42, 43 | `execute/`, `text/not-available`, `need` | N |
+| P6.45 | The same in a preview, where other parts are still undecided | 44 | `execute/raw` | N |
+| P6.46 | The result shows the value, its date, its unit and the reason | 44 | `execute/`, `try/` | N |
+| P6.47 | A recorded value grows by one day each day (`advances daily`) | 33, 44 | `reading/evaluate`, `text/lower-reading`, `compile/types` | N |
+| P6.48 | The result shows that sum: recorded value, days added, value today | 46, 47 | `execute/`, `try/` | N |
+| P6.49 | The parser reads a dose in parts, such as 500 mg of one drug and 125 mg of another | 39 | grammar, `text/tree`, `rules`, `names` | M, G |
+| P6.50 | Dose, frequency or duration may be `undecided` | 49 | grammar, `text/tree`, `rules`, `names` | M, G |
+| P6.51 | A medication stands in the compiled program and its identity with every field, and is still refused | 43, 49, 50 | `text/lower-declarations`, `compile/types`, `identity` | M |
+| P6.52 | "Same action" compares every field of a medication | 49 | `text/lower-routes` | M |
+| P6.53 | The parser reads `safety none because '<reason>'`, and case files keep their word `because` | 50 | grammar, `text/tree`, `rules`, `build-tree` | A, G |
+| P6.54 | It compiles and blocks publication. A program with a medication is still refused | 51, 53 | `text/lower-declarations`, `compile/types`, `publication` | A |
+| P6.55 | The result has a place for every field of a medication, as written | 44, 51 | `execute/`, `recommendation` | M |
+| P6.56 | **The first drug is offered**, and the result says that the plan does not check allergies for it, with the author's reason | 54, 55 | `recommendation`, `execute/raw`, `text/not-available`, `try/` | M |
+| P6.57 | A case states the expected drug, dose, route, frequency and duration | 53, 55 | grammar, `case/` | M, G |
+| P6.58 | A case states the value of a reading, and `38 weeks` in a case is read as a length of time | 44, 57 | grammar, `case/` | N, G |
+| **P6.59** | **The UTI treatment section, first version**, with made-up patients | 45, 47, 52, 56, 57, 58 | a program and its cases only | U |
+
+P6.46 and P6.48 make results easier to read. The section can be written without them, but a reviewer needs them to judge it.
+
+## Finishing it
+
+| Card | What it does | Needs | Files | Lane |
+|---|---|---|---|---|
+| P6.60 | The parser reads the `allergy` statement, and its line in a medication | 58 | grammar, `text/tree`, `evidence`, `rules`, `names` | A, G |
+| P6.61 | `admit episode any`, admission only. It is the first part of P6.7i | nothing | `s3/`, `text/lower-evidence` or `lower-selection`, `compile/types` | A |
+| P6.62 | An `allergy` becomes a contract, with `safety 'allergy-check' version '1'` | 36, 38, 60, 61 | new `text/lower-allergy`; `text/lower-declarations`, `compile/types` | A |
+| P6.63 | The check runs: an allergy stops the drug, and an unknown one leaves it undecided | 40, 56, 62 | `execute/`, `recommendation`, `need` | A |
+| **P6.64** | **The UTI section gets its allergy check.** `safety none because` goes out, and the section is finished | 59, 63 | the program and its cases only | U |
+
+## Who works side by side
+
+- **At once, as soon as the trial branch is frozen:** P6.36, P6.37, P6.39 and P6.40. They share no file. P6.38 follows as soon as P6.36 has joined. At about three builds at a time, leave P6.40 for the first free place, because nothing waits for it before P6.63.
+- **P6.37 needs P6.7b part 1.** On 2027-01-02 neither `feat/ppl-trial` nor `feat/ppl-phase6-next` holds `feat/ppl-every-date` (38ea6fef). Join it before P6.37 starts.
+- **The grammar has one holder at a time,** in this order: 35, 39, 49, 50, 53, 57, 58, 60, and then P6.74. Some "Needs" above are there only for this order: 50 after 49, 53 after 50, 57 after 53, 58 after 57, and 60 after 58.
+- **The compiled program has one holder at a time:** 38, 41, 43, 51, 54, 62. They all change `compile/types.ts`, and 47 does too. 51 needs 43 only for this reason.
+- **The running of a program has one holder at a time:** 44, 45, 46, 48, 55, 56, 63. 55 needs 44 only for this reason.
+- P6.52 and P6.61 share files with few others and fill a free place.
+- **The longest chain,** if each card waits only for these: 36, 38, 41, 43, 51, 55, 57, 58, 59. Start it first. To finish the section, 60, 62, 63 and 64 follow.
+
+## Later
+
+| Card | What it does | Needs |
+|---|---|---|
+| P6.65 | A value worked out from a date in a record, such as a due date (`reaches`) | 34, 44 |
+| P6.66 | Warning: a growing value with nothing that keeps an old pregnancy's record out | 47 |
+| P6.67 | Warning: an upper limit in weeks that leaves out the days of that week | 41 |
+| P6.68 | The provider is asked about an allergy | 63, P6.6, P6.7 |
+| P6.69 | The provider is asked about a reading | 44, P6.6, P6.7 |
+| P6.70 | The provider can answer with a due date or an age | 65, 69 |
+| P6.71 | `current within`, in days and weeks | 44 |
+| P6.72 | `current within`, in hours | 71 |
+| P6.73 | **Confirm first.** A result such as ">100,000" is compared as a range, and counts when all of it gives the same answer. It changes the text of R-EPIC-22. The card must settle whether ">100,000" and "120,000" agree under `use agreed`; the numbers review suggests no | 44 |
+| P6.74 | **Approved.** An author declares recommendations as alternatives. Results show one "pick one" group, and the provider can pick none. Whether to group and in what order is the plan's choice. Changes the grammar | 56, 60 |
+| P6.75 | The reviewer's list holds every medication as the author wrote it, with its note | 51 |
+| P6.76 | `goes on when`: a plan goes on past an allergy that is not known, and says so | 63 |
+| P6.77 | Other rules can read the allergy check, for example to offer a second drug | 63 |
+| P6.78 | Advice against a drug | 56 |
+| P6.79 | `as written '<text>'` for dose, frequency and duration | 51 |
+| P6.80 | A range after `per`, such as every 8 to 12 hours | 39 |
+| P6.81 | The strength of a recommendation in the source's own words | nothing |
+| P6.82 | The table that shows a reviewer the nearest value on each side of a limit | 41 |
+| P6.83 to P6.85 | The start of a named timeframe, its end, and a start that is missing | P6.7n |
+| P6.86, P6.87 | `during current` and `during` an earlier timeframe | 83 to 85 |
+| P6.88 | **Confirm first.** Age from the plan's named timeframe, by default, and the author's way to turn it off. An age that rests on the last period alone is used, and the result says so | 44, 83 |
+| P6.89 | **Confirm first.** The cases that give no age or ask the provider: an old or ended pregnancy, due dates that disagree, a written-down age that differs. A plan can change each | 69, 86, 88 |
+| P6.90 | An age at an event, which also counts back | 65 |
+| P6.91 | The date on which a result next changes | 47 |
+| P6.92 | Blood pressure: two numbers from one record | 44 |
+| P6.93 | Clearer errors for numbers and units | 41 |
+| P6.94 | A helpful error for "37 6/7 weeks" | 41 |
+| P6.95 | Warning: two limits that exclude each other | 41 |
+| P6.96 | A limit that is `undecided` | 43 |
+| P6.97 | Months and years in `current within` | 71 |
+| P6.98 | Choosing a drug by the reaction (P6.20) | 77 |
+| P6.99 | The allergy check tried on a stored Epic record | 63, the Epic service |
+
+If a drug can be offered but its alternatives are shown as separate recommendations, a provider may read them as "give all of these". So P6.74 is the first of these to take, right after P6.64. Until then the section should say beside its alternatives that one is enough, in the plan's own text.
+
+**Need a design first, so they have no number:** conversions written in a plan; a birth date and an age in years; how far two due dates may differ; counting; comparing with an earlier result; the laboratory's own normal range; percentages; drugs given together; drugs the patient already takes; "as needed" and a maximum dose. Time since an event has [its own review](https://claude.ai/artifact/S2ZKW9qdajq4cNFXEwSBBB), and its cards follow once its design text is mended. The UTI treatment section needs none of these.
+
+## What was found while trying the first cards
+
+They were tried on 2027-01-02 in a throwaway copy of `feat/ppl-every-date` (38ea6fef). The examples in P6.36, P6.37 and P6.40 came out as written, and so did most of P6.38. For P6.39 the grammar was tried, and not the checks that come after it. None of it is kept, so it can't steer a builder. The full test suite was not run.
+
+1. **A measured record can't get through selection today.** `s3/assertion-kind.ts` knows only the kinds of the first made-up type, so a record of kind `Measured` would count as unreadable. P6.42 mends it.
+2. **`38 weeks` in a case file is read as a unit named "weeks"**, and not as a length of time. Until P6.58, tests write `'d'` or `'wk'`.
+3. **The UTI section runs only as a preview,** because it holds undecided items. So readings and medications must work in `execute/raw.ts` too (P6.45, and the same for a medication in P6.56).
+4. **Two designs disagree about "same action".** R-SHAPE-25 compares only the kind and the code. R-MED-7 makes 500/125 and 875/125 two recommendations, which needs every field. P6.52 compares every field. The text of R-SHAPE-25 must be changed with it.
+
+## Points that rest on a review, and not yet on an approved rule
+
+- `undecided` for dose, frequency and duration (P6.50), and a range after `per` (P6.80).
+- Comparing every field for "same action" (P6.52).
+- In P6.40: a recorded active allergy stops the drug also when part of the list could not be read, or when the entry has no verification status. "None known" counts only when it is active, its verification status is on file and isn't `refuted`, and the whole list was read. Each takes the cautious side where the rules are silent. They are defaults, and a plan can write its own lines (R-FLEX-10).
+
+## What this replaces
+
+| Older card | Now |
+|---|---|
+| P6.7k, readings | 36 to 38, 42 to 46, 69 |
+| P6.7l, limits | 41, 43, 44, 82 |
+| P6.21, medications | 35, 39, 49 to 52, 55 to 57, 75, 78 to 80 |
+| P6.22, allergy check | 40, 53, 54, 56, 60, 62, 63, 68, 76, 77, 98, 99 |
+| P6.7i, earlier episodes | 61 takes the admission part. The rest stays |
+| P6.7j, `current within` | 71, 72, 97 |
+| P6.7o, start and end of a timeframe | 83 to 85 |
+| P6.7p, `during` | 86, 87 |
+
+P6.21 and P6.22 wait for P6.8 and for the Epic service in their old text. Nothing up to P6.64 does. Before a real record type can be used, these are still needed: P6.6, P6.7, P6.7b part 2, P6.7c, P6.7g, P6.7h, the rest of P6.7i, and P6.8. Two later Epic cards need a small change before they are built: P3.1e must keep the "more than" sign of a result, and P3.1f must check whether a clinic's Epic sends a recorded gestational age.
