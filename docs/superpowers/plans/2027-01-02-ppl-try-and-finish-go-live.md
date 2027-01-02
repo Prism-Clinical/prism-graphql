@@ -50,6 +50,8 @@ If `service` fails and it cannot be put right at once, run `undo-service`. If `s
 
 Going back loses two things, which are then in the copy only: the tests that somebody removed, and the marks of finished versions. Plans, documents and all other tests stay.
 
+If [drafts](2027-01-02-ppl-drafts-go-live.md) were live as well, the earlier service counts them together with submissions: if both hold more than 1 GB, it takes no new submissions and no new tests until drafts are live again.
+
 ## If a step stops half way
 
 | Step | What is left | What to do |

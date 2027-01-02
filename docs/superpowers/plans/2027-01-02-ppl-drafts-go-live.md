@@ -42,7 +42,10 @@ If `service` fails and it cannot be put right at once, run `undo-service`. If `s
 
 - **An author who is writing at that moment** reads "Not saved". The text stays in their browser, and the draft offers it there once drafts are live again.
 - **A plan that was submitted from a draft** is a submission like any other and stays visible.
-- **Room:** the present service counts the texts of drafts as its own. If drafts hold nearly 1 GB by then, it accepts no new submissions. To delete drafts for good is a decision of its own and no step here.
+- **Room:** The earlier service counts drafts and submissions together. If both hold more than 1 GB, it takes no new submissions and no new tests until drafts are live again. To delete drafts for good is a decision of its own and no step here. This shows the present size:
+  ```bash
+  sudo -u postgres psql -d ppl_db -At -c "SELECT pg_size_pretty(sum(bytes)) FROM file_text WHERE text IS NOT NULL"
+  ```
 - **Going back one update further** works with the drafts still there, by the steps of [that page](2027-01-02-ppl-try-and-finish-go-live.md). What it loses is written there.
 
 ## If a step stops half way
@@ -78,8 +81,15 @@ On 2027-01-02, on a test copy with its own PostgreSQL, its own pm2 and private p
 | pm2 stopped and started from its list, as after a reboot, after `service`, `swap` and `undo-service` | Each time the right service started |
 | `swap` cut off between its moves | `swap` refused, `undo-swap` brought the earlier pages back, and `swap` passed |
 
+A second person rehearsed the steps and lost no draft. They also filled the test copy: with 600 MB of drafts and 474 MB of submissions, the earlier service refused every new submission.
+
 **Not tried:** a real reboot, a disk that is really full, and the folder check in "Before", because the test copy has its own folders.
 
 ## Afterwards
 
 `feat/care-plan-drafts` holds all earlier page branches, so it is then the one to merge into `master` before the next ordinary update of the dashboard.
+
+Two changes to `update.sh` come after both go-lives, each with its own check:
+
+- `swap` first checks that the new service is running. Until then, run it only after `service` has ended without an error.
+- `service` directly after another `service` waits for the private port. Until then it can refuse for a moment, and passes when it is run again.
