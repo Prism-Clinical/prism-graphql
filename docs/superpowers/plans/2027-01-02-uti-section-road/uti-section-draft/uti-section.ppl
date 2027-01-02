@@ -1,0 +1,284 @@
+ppl 2
+library "UTI treatment" version '0'
+rationale 'A nonclinical draft of lines 161 to 210 of the source. No clinician has confirmed any of it.'
+
+definitions {
+  codesystem "icd10": 'icd10'
+  codesystem "rxnorm": 'rxnorm'
+  codesystem "prism": 'prism'
+  valueset "Pregnancy": 'pregnancy' version '1'
+  expansion "Pregnancy" covers "icd10", "prism" codes { 'Z33.1' from "icd10" }
+  valueset "Bladder infection or bacteriuria": 'uti' version '1'
+  expansion "Bladder infection or bacteriuria" covers "icd10", "prism" codes { 'O23.10' from "icd10", 'O23.11' from "icd10", 'O23.12' from "icd10", 'O23.13' from "icd10", 'O23.40' from "icd10", 'O23.41' from "icd10", 'O23.42' from "icd10", 'O23.43' from "icd10" }
+  valueset "G6PD deficiency codes": 'g6pd' version '1'
+  expansion "G6PD deficiency codes" covers "icd10", "prism" codes { 'D75.A' from "icd10" }
+  valueset "No suitable alternative": 'no-alternative' version '1'
+  expansion "No suitable alternative" covers "icd10", "prism" codes { 'no-alternative' from "prism" }
+  valueset "Fosfomycin sensitivity": 'fosfomycin-sensitive' version '1'
+  expansion "Fosfomycin sensitivity" covers "icd10", "prism" codes { 'fosfomycin-sensitive' from "prism" }
+  valueset "Gestational age": 'gestational-age' version '1'
+  expansion "Gestational age" covers "icd10", "prism" codes { 'gestational-age' from "prism" }
+  valueset "Cephalexin products": 'cephalexin' version '1'
+  expansion "Cephalexin products" covers "rxnorm" codes { '309114' from "rxnorm", '309112' from "rxnorm" }
+  valueset "Nitrofurantoin products": 'nitrofurantoin' version '1'
+  expansion "Nitrofurantoin products" covers "rxnorm" codes { '1648755' from "rxnorm", '7454' from "rxnorm" }
+  valueset "Fosfomycin products": 'fosfomycin' version '1'
+  expansion "Fosfomycin products" covers "rxnorm" codes { '808917' from "rxnorm" }
+  valueset "Amoxicillin/clavulanate products": 'amox-clav' version '1'
+  expansion "Amoxicillin/clavulanate products" covers "rxnorm" codes { '617296' from "rxnorm", '562508' from "rxnorm" }
+  valueset "Amoxicillin": 'amoxicillin' version '1'
+  expansion "Amoxicillin" covers "rxnorm" codes { '723' from "rxnorm" }
+  valueset "Clavulanate": 'clavulanate' version '1'
+  expansion "Clavulanate" covers "rxnorm" codes { '48203' from "rxnorm" }
+  valueset "TMP-SMX products": 'tmp-smx' version '1'
+  expansion "TMP-SMX products" covers "rxnorm" codes { '198335' from "rxnorm" }
+  citation "Treatment of bacteriuria and cystitis"
+    file 'UTI_Pregnancy_Care_Pathway.txt'
+    sha256 'f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188'
+    lines 161 to 210
+    quote line 161 'Treatment of Asymptomatic Bacteriuria and Acute Cystitis'
+}
+
+evidence "Pregnant on file"
+  policy 'explicit-assertion' version '1'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's-assess'
+  concept in "Pregnancy"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter any, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Is the patient currently pregnant?'
+    answers 'Affirmed', 'Denied'
+    settles missing, indeterminate
+  cites "Treatment of bacteriuria and cystitis"
+define "Pregnant": "Pregnant on file".value
+
+evidence "Has bacteriuria or cystitis on file"
+  policy 'explicit-assertion' version '1'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's-assess'
+  concept in "Bladder infection or bacteriuria"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Does the patient have asymptomatic bacteriuria or acute cystitis?'
+    answers 'Affirmed', 'Denied'
+    settles missing, indeterminate
+  cites "Treatment of bacteriuria and cystitis"
+define "Has bacteriuria or cystitis": "Has bacteriuria or cystitis on file".value
+
+evidence "G6PD deficiency on file"
+  policy 'explicit-assertion' version '1'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's-assess'
+  concept in "G6PD deficiency codes"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter any, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Does the patient have G6PD deficiency?'
+    answers 'Affirmed', 'Denied'
+    settles missing, indeterminate
+  cites "Treatment of bacteriuria and cystitis"
+define "G6PD deficiency": "G6PD deficiency on file".value
+
+evidence "No alternative on file"
+  policy 'explicit-assertion' version '1'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's-assess'
+  concept in "No suitable alternative"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Is there no appropriate alternative antibiotic for this patient?'
+    answers 'Affirmed', 'Denied'
+    settles missing, indeterminate
+  cites "Treatment of bacteriuria and cystitis"
+define "No alternative": "No alternative on file".value
+
+evidence "Sensitive to fosfomycin on file"
+  policy 'explicit-assertion' version '1'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's-assess'
+  concept in "Fosfomycin sensitivity"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Does the urine culture show sensitivity to fosfomycin?'
+    answers 'Affirmed', 'Denied'
+    settles missing, indeterminate
+  cites "Treatment of bacteriuria and cystitis"
+define "Sensitive to fosfomycin": "Sensitive to fosfomycin on file".value
+
+applicability "In scope": "Pregnant" and "Has bacteriuria or cystitis"
+
+reading "GA"
+  policy 'single-quantity' version '1'
+  records 'demo-model/DemoMeasurement' version '0.1'
+  sources 's1', 's-assess'
+  concept in "Gestational age"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter any, kind 'Measured', 'ClinicianDocumented'
+  unit days step 1 day
+  use latest
+  advances daily while "Pregnant"
+  cites "Treatment of bacteriuria and cystitis"
+
+define "First trimester": "GA".quantity < 14 weeks
+define "Second trimester": "GA".quantity in Interval[14 weeks, 28 weeks)
+define "28 to 37 weeks": "GA".quantity in Interval[28 weeks, 38 weeks)
+define "At term": "GA".quantity >= 38 weeks
+
+undecided "Nitrofurantoin in the second trimester with alternatives": Boolean
+  explains 'Line 178 accepts it only without alternatives, and line 199 accepts all standard drugs.'
+undecided "Nitrofurantoin at 28 to 37 weeks": Boolean
+  explains 'The source gives no rule for 28 to 37 weeks.'
+undecided "TMP-SMX in the second trimester": Boolean
+  explains 'Line 199 accepts all standard drugs, and this drug is not among the regimens.'
+undecided "TMP-SMX at 28 to 37 weeks": Boolean
+  explains 'The source gives no rule for 28 to 37 weeks.'
+undecided "TMP-SMX dose": Dose
+  explains 'Lines 161 to 210 give none. Lines 260 and 261 give one for a kidney infection.'
+undecided "TMP-SMX route": Route
+  explains 'Lines 161 to 210 give none. Lines 260 and 261 give one for a kidney infection.'
+undecided "TMP-SMX frequency": Frequency
+  explains 'Lines 161 to 210 give none. Lines 260 and 261 give one for a kidney infection.'
+undecided "TMP-SMX duration": Duration
+  explains 'Lines 161 to 210 give none. Lines 260 and 261 give one for a kidney infection.'
+
+recommendation "Cephalexin"
+  action medication 'Cephalexin'
+    drug in "Cephalexin products"
+    dose Interval[250 'mg', 500 'mg']
+    route 'by mouth'
+    frequency 2 per 1 day
+    duration Interval[5 days, 7 days]
+    note 'The preferred first-line choice. Safe throughout pregnancy.'
+  direction for
+  strength 'preferred first-line'
+  indicated when "In scope"
+  requires none
+  excluded when none
+  safety none because 'This draft has no allergy rules yet'
+  review clinician
+  cites "Treatment of bacteriuria and cystitis"
+
+recommendation "Amoxicillin/clavulanate 500/125"
+  action medication 'Amoxicillin/clavulanate'
+    drug in "Amoxicillin/clavulanate products"
+    dose 500 'mg' of "Amoxicillin", 125 'mg' of "Clavulanate"
+    route 'by mouth'
+    frequency 2 per 1 day
+    duration Interval[5 days, 7 days]
+    note 'Broader spectrum option'
+  direction for
+  strength none
+  indicated when "In scope"
+  requires none
+  excluded when none
+  safety none because 'This draft has no allergy rules yet'
+  review clinician
+  cites "Treatment of bacteriuria and cystitis"
+
+recommendation "Amoxicillin/clavulanate 875/125"
+  action medication 'Amoxicillin/clavulanate'
+    drug in "Amoxicillin/clavulanate products"
+    dose 875 'mg' of "Amoxicillin", 125 'mg' of "Clavulanate"
+    route 'by mouth'
+    frequency 2 per 1 day
+    duration Interval[5 days, 7 days]
+    note 'Broader spectrum option'
+  direction for
+  strength none
+  indicated when "In scope"
+  requires none
+  excluded when none
+  safety none because 'This draft has no allergy rules yet'
+  review clinician
+  cites "Treatment of bacteriuria and cystitis"
+
+recommendation "Fosfomycin"
+  action medication 'Fosfomycin'
+    drug in "Fosfomycin products"
+    dose 3 'g'
+    route 'by mouth'
+    frequency once
+    duration none
+    note 'Convenient single-dose therapy'
+  direction for
+  strength none
+  indicated when "In scope"
+  requires "Sensitive to fosfomycin"
+  excluded when none
+  safety none because 'This draft has no allergy rules yet'
+  review clinician
+  cites "Treatment of bacteriuria and cystitis"
+
+recommendation "Nitrofurantoin"
+  action medication 'Nitrofurantoin'
+    drug in "Nitrofurantoin products"
+    dose Interval[50 'mg', 100 'mg']
+    route 'by mouth'
+    frequency Interval[2, 4] per 1 day
+    duration Interval[5 days, 7 days]
+
+  direction for
+  strength none
+  indicated by routes
+  requires none
+  excluded when "At term", "G6PD deficiency"
+  safety none because 'This draft has no allergy rules yet'
+  review clinician
+  cites "Treatment of bacteriuria and cystitis"
+
+recommendation "TMP-SMX"
+  action medication 'Trimethoprim/sulfamethoxazole'
+    drug in "TMP-SMX products"
+    dose undecided "TMP-SMX dose"
+    route undecided "TMP-SMX route"
+    frequency undecided "TMP-SMX frequency"
+    duration undecided "TMP-SMX duration"
+
+  direction for
+  strength none
+  indicated by routes
+  requires none
+  excluded when "At term"
+  safety none because 'This draft has no allergy rules yet'
+  review clinician
+  cites "Treatment of bacteriuria and cystitis"
+
+root "Bacteriuria or cystitis" when "In scope" {
+  step "Early, no alternative" when ("First trimester" or "Second trimester") and "No alternative" {
+    recommend "Nitrofurantoin"
+  }
+  step "Second trimester, alternatives exist" when "Second trimester" and not "No alternative" and undecided "Nitrofurantoin in the second trimester with alternatives" {
+    recommend "Nitrofurantoin"
+  }
+  step "Nitrofurantoin, 28 to 37 weeks" when "28 to 37 weeks" and undecided "Nitrofurantoin at 28 to 37 weeks" {
+    recommend "Nitrofurantoin"
+  }
+  step "TMP-SMX early" when "First trimester" and "No alternative" {
+    recommend "TMP-SMX"
+  }
+  step "TMP-SMX second trimester" when "Second trimester" and undecided "TMP-SMX in the second trimester" {
+    recommend "TMP-SMX"
+  }
+  step "TMP-SMX, 28 to 37 weeks" when "28 to 37 weeks" and undecided "TMP-SMX at 28 to 37 weeks" {
+    recommend "TMP-SMX"
+  }
+}
+
+finding "Avoid nitrofurantoin at term": "In scope" and "At term"
+  label 'Avoid nitrofurantoin at term: risk of hemolytic anemia in the newborn'
+  cites "Treatment of bacteriuria and cystitis"
+finding "Avoid nitrofurantoin with G6PD deficiency": "In scope" and "G6PD deficiency"
+  label 'Avoid nitrofurantoin with G6PD deficiency'
+  cites "Treatment of bacteriuria and cystitis"
+finding "Avoid TMP-SMX at term": "In scope" and "At term"
+  label 'Avoid trimethoprim/sulfamethoxazole at term: risk of kernicterus'
+  cites "Treatment of bacteriuria and cystitis"

@@ -1,0 +1,184 @@
+case "10 weeks, alternatives"
+  program "UTI treatment" version '0'
+  subject 'P' episode 'E' encounter 'N'
+  today @2026-12-27
+  snapshot 'S'
+  record Tuple { source: 's1', localId: 'preg', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'Z33.1' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'preg' } }
+  record Tuple { source: 's1', localId: 'uti', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'O23.10' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'uti' } }
+  record Tuple { source: 's1', localId: 'g6pd', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'D75.A' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's1', localId: 'noalt', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'prism', code: 'no-alternative' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  record Tuple { source: 's1', localId: 'ga0', revision: '1', recordType: 'demo-model/DemoMeasurement@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'prism', code: 'gestational-age' }, assertionKind: 'Measured', value: 10 'wk', observed: @2026-12-27 }
+  retractions none
+  coverage Tuple { id: 'DemoAssessment', appliesTo: 'S', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', sources: { 's1', 's-assess' }, status: 'Complete', attestedBy: 'x' }
+  coverage Tuple { id: 'DemoMeasurement', appliesTo: 'S', recordType: 'demo-model/DemoMeasurement@0.1', subject: 'P', sources: { 's1', 's-assess' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+
+case "10 weeks, no alternative"
+  program "UTI treatment" version '0'
+  subject 'P' episode 'E' encounter 'N'
+  today @2026-12-27
+  snapshot 'S'
+  record Tuple { source: 's1', localId: 'preg', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'Z33.1' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'preg' } }
+  record Tuple { source: 's1', localId: 'uti', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'O23.10' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'uti' } }
+  record Tuple { source: 's1', localId: 'g6pd', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'D75.A' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's1', localId: 'noalt', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'prism', code: 'no-alternative' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  record Tuple { source: 's1', localId: 'ga0', revision: '1', recordType: 'demo-model/DemoMeasurement@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'prism', code: 'gestational-age' }, assertionKind: 'Measured', value: 10 'wk', observed: @2026-12-27 }
+  retractions none
+  coverage Tuple { id: 'DemoAssessment', appliesTo: 'S', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', sources: { 's1', 's-assess' }, status: 'Complete', attestedBy: 'x' }
+  coverage Tuple { id: 'DemoMeasurement', appliesTo: 'S', recordType: 'demo-model/DemoMeasurement@0.1', subject: 'P', sources: { 's1', 's-assess' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+
+case "20 weeks, alternatives, sensitive"
+  program "UTI treatment" version '0'
+  subject 'P' episode 'E' encounter 'N'
+  today @2026-12-27
+  snapshot 'S'
+  record Tuple { source: 's1', localId: 'preg', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'Z33.1' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'preg' } }
+  record Tuple { source: 's1', localId: 'uti', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'O23.10' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'uti' } }
+  record Tuple { source: 's1', localId: 'g6pd', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'D75.A' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's1', localId: 'noalt', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'prism', code: 'no-alternative' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  record Tuple { source: 's1', localId: 'fos', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'prism', code: 'fosfomycin-sensitive' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'fos' } }
+  record Tuple { source: 's1', localId: 'ga0', revision: '1', recordType: 'demo-model/DemoMeasurement@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'prism', code: 'gestational-age' }, assertionKind: 'Measured', value: 20 'wk', observed: @2026-12-27 }
+  retractions none
+  coverage Tuple { id: 'DemoAssessment', appliesTo: 'S', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', sources: { 's1', 's-assess' }, status: 'Complete', attestedBy: 'x' }
+  coverage Tuple { id: 'DemoMeasurement', appliesTo: 'S', recordType: 'demo-model/DemoMeasurement@0.1', subject: 'P', sources: { 's1', 's-assess' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+
+case "20 weeks, no alternative, G6PD"
+  program "UTI treatment" version '0'
+  subject 'P' episode 'E' encounter 'N'
+  today @2026-12-27
+  snapshot 'S'
+  record Tuple { source: 's1', localId: 'preg', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'Z33.1' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'preg' } }
+  record Tuple { source: 's1', localId: 'uti', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'O23.10' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'uti' } }
+  record Tuple { source: 's1', localId: 'g6pd', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'D75.A' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's1', localId: 'noalt', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'prism', code: 'no-alternative' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  record Tuple { source: 's1', localId: 'ga0', revision: '1', recordType: 'demo-model/DemoMeasurement@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'prism', code: 'gestational-age' }, assertionKind: 'Measured', value: 20 'wk', observed: @2026-12-27 }
+  retractions none
+  coverage Tuple { id: 'DemoAssessment', appliesTo: 'S', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', sources: { 's1', 's-assess' }, status: 'Complete', attestedBy: 'x' }
+  coverage Tuple { id: 'DemoMeasurement', appliesTo: 'S', recordType: 'demo-model/DemoMeasurement@0.1', subject: 'P', sources: { 's1', 's-assess' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+
+case "20 weeks, no alternative, G6PD unknown"
+  program "UTI treatment" version '0'
+  subject 'P' episode 'E' encounter 'N'
+  today @2026-12-27
+  snapshot 'S'
+  record Tuple { source: 's1', localId: 'preg', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'Z33.1' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'preg' } }
+  record Tuple { source: 's1', localId: 'uti', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'O23.10' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'uti' } }
+  record Tuple { source: 's1', localId: 'noalt', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'prism', code: 'no-alternative' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  record Tuple { source: 's1', localId: 'ga0', revision: '1', recordType: 'demo-model/DemoMeasurement@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'prism', code: 'gestational-age' }, assertionKind: 'Measured', value: 20 'wk', observed: @2026-12-27 }
+  retractions none
+  coverage Tuple { id: 'DemoAssessment', appliesTo: 'S', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', sources: { 's1', 's-assess' }, status: 'Complete', attestedBy: 'x' }
+  coverage Tuple { id: 'DemoMeasurement', appliesTo: 'S', recordType: 'demo-model/DemoMeasurement@0.1', subject: 'P', sources: { 's1', 's-assess' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+
+case "39 weeks, no alternative"
+  program "UTI treatment" version '0'
+  subject 'P' episode 'E' encounter 'N'
+  today @2026-12-27
+  snapshot 'S'
+  record Tuple { source: 's1', localId: 'preg', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'Z33.1' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'preg' } }
+  record Tuple { source: 's1', localId: 'uti', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'O23.10' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'uti' } }
+  record Tuple { source: 's1', localId: 'g6pd', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'D75.A' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's1', localId: 'noalt', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'prism', code: 'no-alternative' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  record Tuple { source: 's1', localId: 'ga0', revision: '1', recordType: 'demo-model/DemoMeasurement@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'prism', code: 'gestational-age' }, assertionKind: 'Measured', value: 39 'wk', observed: @2026-12-27 }
+  retractions none
+  coverage Tuple { id: 'DemoAssessment', appliesTo: 'S', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', sources: { 's1', 's-assess' }, status: 'Complete', attestedBy: 'x' }
+  coverage Tuple { id: 'DemoMeasurement', appliesTo: 'S', recordType: 'demo-model/DemoMeasurement@0.1', subject: 'P', sources: { 's1', 's-assess' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+
+case "no age, no alternative"
+  program "UTI treatment" version '0'
+  subject 'P' episode 'E' encounter 'N'
+  today @2026-12-27
+  snapshot 'S'
+  record Tuple { source: 's1', localId: 'preg', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'Z33.1' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'preg' } }
+  record Tuple { source: 's1', localId: 'uti', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'O23.10' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'uti' } }
+  record Tuple { source: 's1', localId: 'g6pd', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'D75.A' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's1', localId: 'noalt', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'prism', code: 'no-alternative' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  retractions none
+  coverage Tuple { id: 'DemoAssessment', appliesTo: 'S', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', sources: { 's1', 's-assess' }, status: 'Complete', attestedBy: 'x' }
+  coverage Tuple { id: 'DemoMeasurement', appliesTo: 'S', recordType: 'demo-model/DemoMeasurement@0.1', subject: 'P', sources: { 's1', 's-assess' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+
+case "36 weeks written three weeks ago, no alternative"
+  program "UTI treatment" version '0'
+  subject 'P' episode 'E' encounter 'N'
+  today @2026-12-27
+  snapshot 'S'
+  record Tuple { source: 's1', localId: 'preg', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'Z33.1' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'preg' } }
+  record Tuple { source: 's1', localId: 'uti', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'O23.10' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'uti' } }
+  record Tuple { source: 's1', localId: 'g6pd', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'D75.A' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's1', localId: 'noalt', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'prism', code: 'no-alternative' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  record Tuple { source: 's1', localId: 'ga0', revision: '1', recordType: 'demo-model/DemoMeasurement@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'prism', code: 'gestational-age' }, assertionKind: 'Measured', value: 36 'wk', observed: @2026-12-06 }
+  retractions none
+  coverage Tuple { id: 'DemoAssessment', appliesTo: 'S', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', sources: { 's1', 's-assess' }, status: 'Complete', attestedBy: 'x' }
+  coverage Tuple { id: 'DemoMeasurement', appliesTo: 'S', recordType: 'demo-model/DemoMeasurement@0.1', subject: 'P', sources: { 's1', 's-assess' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+
+case "20 weeks, cystitis denied only"
+  program "UTI treatment" version '0'
+  subject 'P' episode 'E' encounter 'N'
+  today @2026-12-27
+  snapshot 'S'
+  record Tuple { source: 's1', localId: 'preg', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'Z33.1' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'preg' } }
+  record Tuple { source: 's1', localId: 'uti', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'O23.10' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'uti' } }
+  record Tuple { source: 's1', localId: 'g6pd', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'D75.A' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's1', localId: 'noalt', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'prism', code: 'no-alternative' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  record Tuple { source: 's1', localId: 'ga0', revision: '1', recordType: 'demo-model/DemoMeasurement@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'prism', code: 'gestational-age' }, assertionKind: 'Measured', value: 20 'wk', observed: @2026-12-27 }
+  retractions none
+  coverage Tuple { id: 'DemoAssessment', appliesTo: 'S', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', sources: { 's1', 's-assess' }, status: 'Complete', attestedBy: 'x' }
+  coverage Tuple { id: 'DemoMeasurement', appliesTo: 'S', recordType: 'demo-model/DemoMeasurement@0.1', subject: 'P', sources: { 's1', 's-assess' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+
+case "20 weeks, cystitis denied, bacteriuria yes"
+  program "UTI treatment" version '0'
+  subject 'P' episode 'E' encounter 'N'
+  today @2026-12-27
+  snapshot 'S'
+  record Tuple { source: 's1', localId: 'preg', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'Z33.1' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'preg' } }
+  record Tuple { source: 's1', localId: 'uti', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'O23.10' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'uti' } }
+  record Tuple { source: 's1', localId: 'asb', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'O23.40' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'asb' } }
+  record Tuple { source: 's1', localId: 'g6pd', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'D75.A' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's1', localId: 'noalt', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'prism', code: 'no-alternative' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  record Tuple { source: 's1', localId: 'ga0', revision: '1', recordType: 'demo-model/DemoMeasurement@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'prism', code: 'gestational-age' }, assertionKind: 'Measured', value: 20 'wk', observed: @2026-12-27 }
+  retractions none
+  coverage Tuple { id: 'DemoAssessment', appliesTo: 'S', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', sources: { 's1', 's-assess' }, status: 'Complete', attestedBy: 'x' }
+  coverage Tuple { id: 'DemoMeasurement', appliesTo: 'S', recordType: 'demo-model/DemoMeasurement@0.1', subject: 'P', sources: { 's1', 's-assess' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+
+case "not pregnant"
+  program "UTI treatment" version '0'
+  subject 'P' episode 'E' encounter 'N'
+  today @2026-12-27
+  snapshot 'S'
+  record Tuple { source: 's1', localId: 'preg', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'Z33.1' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'preg' } }
+  record Tuple { source: 's1', localId: 'uti', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'O23.10' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'uti' } }
+  retractions none
+  coverage Tuple { id: 'DemoAssessment', appliesTo: 'S', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', sources: { 's1', 's-assess' }, status: 'Complete', attestedBy: 'x' }
+  coverage Tuple { id: 'DemoMeasurement', appliesTo: 'S', recordType: 'demo-model/DemoMeasurement@0.1', subject: 'P', sources: { 's1', 's-assess' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+
+case "nothing but the infection"
+  program "UTI treatment" version '0'
+  subject 'P' episode 'E' encounter 'N'
+  today @2026-12-27
+  snapshot 'S'
+  record Tuple { source: 's1', localId: 'uti', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', episode: 'E', encounter: 'N', concept: Tuple { system: 'icd10', code: 'O23.10' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'uti' } }
+  retractions none
+  coverage Tuple { id: 'DemoAssessment', appliesTo: 'S', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P', sources: { 's1', 's-assess' }, status: 'Complete', attestedBy: 'x' }
+  coverage Tuple { id: 'DemoMeasurement', appliesTo: 'S', recordType: 'demo-model/DemoMeasurement@0.1', subject: 'P', sources: { 's1', 's-assess' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
