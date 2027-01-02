@@ -55,8 +55,9 @@ export function renameLine(sourceText: string, fileName: string, part: number, n
   // The new text is read again, because a name can come to mean something else: with `include S`, `"S".quantity` is a
   // name of the shared file. A text that has become too large can't be read at all.
   const after = partsOf(text, fileName).parts;
-  const expected = uses.map((use) => [use.from, isGain(use) ? part : use.to]);
-  if (after === null || JSON.stringify(usesOf(after).map(({ from, to }) => [from, to])) !== JSON.stringify(expected)) return { refused: 'other lines would change' };
+  const usesAfter = usesOf(after ?? []);
+  const same = usesAfter.length === uses.length && uses.every((use, i) => usesAfter[i]!.from === use.from && usesAfter[i]!.to === (isGain(use) ? part : use.to));
+  if (after === null || !same) return { refused: 'other lines would change' };
   return { text, unsure, gains: [...new Set(uses.filter(isGain).map(({ from }) => from))] };
 }
 
