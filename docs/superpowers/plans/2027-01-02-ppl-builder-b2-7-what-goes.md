@@ -58,3 +58,8 @@ export function removalOf(parts: readonly PlanPart[], part: number): Removal | n
 **Not in this card.** Removing (B2.6), and the words on the page.
 
 *Tried on `feat/ppl-builder-b1` (ecd2d6ed) in a throwaway copy, on 2027-01-02: each row, with a small plan for each. All 66 facts of the 34 plans are used by something there, so the last row needs those small plans as well.*
+
+**Settled while the tests were written**
+
+- A first part that can't be read has `kind` null, and nothing tells a broken header from a broken statement. It is answered like every part that can't be read: itself, with `certain` false. So the author can take it out, and can type first lines again (B2.5). Null is for a part whose `kind` is 'header'.
+- An expansion chosen by itself has nothing in `usedBy`, because no name means an expansion. For the page: say that its code list then has no codes.
