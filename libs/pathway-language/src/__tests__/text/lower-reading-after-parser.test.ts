@@ -51,9 +51,9 @@ describe('the parser alone reports it', () => {
     const { contract, errors, parser } = lower(changes, ...extra);
     expect({ contract, errors, reported: parser.length > 0 }).toEqual({ contract: null, errors: [], reported: true });
   });
-  it.each(['0 days', '1.5 weeks', '5 hours', '5 months'])("'during … through %s after': only 'episode any' is reported here", (through) => {
+  it.each(['0 days', '1.5 weeks', '5 hours', '5 months'])("'during … through %s after': nothing is reported here", (through) => {
     const { contract, errors, parser } = lower(ANY, `during current "P" through ${through} after`);
-    expect({ contract, errors, reported: parser.length > 0 }).toEqual({ contract: null, errors: ['NOT_AVAILABLE_YET'], reported: true });
+    expect({ contract, errors, reported: parser.length > 0 }).toEqual({ contract: null, errors: [], reported: true });
   });
 });
 
@@ -61,7 +61,7 @@ describe('the parser accepts it, so it is reported here', () => {
   it.each<[string, Partial<typeof CLAUSES>, string[], string[]]>([
     ['current within 5 hours', {}, ['current within 5 hours'], ['NOT_AVAILABLE_YET']],
     ['reaches 10 hours', {}, ['reaches 10 hours on target while "Ev"'], ['NOT_AVAILABLE_YET']],
-    ['during with a good length', ANY, ['during current "P" through 2 weeks after'], ['NOT_AVAILABLE_YET', 'NOT_AVAILABLE_YET']],
+    ['during with a good length', ANY, ['during current "P" through 2 weeks after'], ['NOT_AVAILABLE_YET']],
   ])('%s', (_, changes, extra, errors) => expect(lower(changes, ...extra)).toEqual({ contract: null, errors, parser: [] }));
 });
 

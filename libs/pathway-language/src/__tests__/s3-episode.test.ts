@@ -320,7 +320,7 @@ describe('same-episode check: rule and configuration input', () => {
   const sparse: unknown[] = [];
   sparse[1] = 'Missing';
   it.each([
-    ['a setting it does not have', { rule: 'any' }],
+    ['a setting it does not have', { rule: 'earlier' }],
     ['no rule (never an implicit default)', { rule: undefined }],
     ['the encounter rule', { rule: { eq: [{ field: ['c', 'encounter'] }, { ref: 'ctx.encounter' }] } }],
     ['operands swapped (recognized, not interpreted)', { rule: { eq: [{ ref: 'ctx.episode' }, { field: ['c', 'episode'] }] } }],

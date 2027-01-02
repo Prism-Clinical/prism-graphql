@@ -180,9 +180,10 @@ describe('R8a case 157: only the two encounter forms compile', () => {
     expect(r.outcome).toBe('CompileFailure');
     expect(problems(r).map(([code, place]) => [code, place])).toEqual([['SYNTAX_ERROR', at(source, word)]]);
   });
-  it.each(compilers)('%s: any on the episode rule is refused at the word', (_m, c) => {
-    const source = program(admit(EO, EO));
-    expect(problems(c(source))).toEqual([['NOT_AVAILABLE_YET', at(source, 'any'), "'admit episode any' is read, but it has no effect yet, so a program that uses it does not compile."]]);
+  it.each(compilers)('%s: any on the episode rule compiles, and the compiled contract carries it (card P6.61)', (_m, c) => {
+    const r = c(program(admit(EO, EO))) as J;
+    expect(problems(r as never)).toEqual([]);
+    expect(r.package.declarations.find((d: J) => d.id === 'q.demo').contract.admissible).toMatchObject({ episode: 'any', encounter: 'any' });
   });
   it.each(compilers)('%s: an omitted encounter rule is refused', (_m, c) => {
     const source = program("admit episode same, kind 'ClinicianDocumented', 'PatientReport'");

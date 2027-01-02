@@ -273,7 +273,8 @@ describe('P2.5 what is refused', () => {
     ['current within', {}, ['current within 5 weeks'], "NOT_AVAILABLE_YET 16:3 'current within' is read, but it has no effect yet, so a program that uses it does not compile."],
     ['counts from', {}, ['counts from 5 days after "Ev"'], "NOT_AVAILABLE_YET 16:3 'counts from' is read, but it has no effect yet, so a program that uses it does not compile."],
     ['not within', {}, ['not within 12 weeks after "Ev"'], "NOT_AVAILABLE_YET 16:3 'not within' is read, but it has no effect yet, so a program that uses it does not compile."],
-    ['admit episode any', { admit: "admit episode any, encounter any, kind 'ClinicianDocumented'" }, [], "NOT_AVAILABLE_YET 13:17 'admit episode any' is read, but it has no effect yet, so a program that uses it does not compile."],
+    // Without the 'ask' it compiles (card P6.61). An answer would count in every later episode too (R-EUSE-2).
+    ['ask with episode any', { admit: "admit episode any, encounter any, kind 'ClinicianDocumented'" }, ["ask clinician 'Q?' answers 'Affirmed', 'Denied'"], "NOT_AVAILABLE_YET 16:3 An 'ask' beside 'admit episode any' is read, but it has no effect yet, so a program that uses it does not compile."],
     ['admit episode earlier', { admit: "admit episode earlier, encounter any, kind 'ClinicianDocumented'" }, [], "NOT_AVAILABLE_YET 13:17 'admit episode earlier' is read, but it has no effect yet, so a program that uses it does not compile."],
     ['a kind that is not one', { admit: "admit episode same, encounter same, kind 'Rumour'" }, [], "TYPE_MISMATCH 13:44 'Rumour' is not a kind of record. The kinds are 'ClinicianDocumented' and 'PatientReport'."],
     ['an unknown field', { established: "established when colour = 'Affirmed'" }, [], "UNDEFINED_REFERENCE 14:20 A record of type 'demo-model/DemoAssessment@0.1' has no field 'colour'."],
@@ -314,7 +315,7 @@ describe('P6.38: evidence keeps its errors and their order when a reading shares
       policy: "policy 'explicit-assertion' version '2'",
       records: "records 'demo-model/Other' version '0.1'",
       corrections: "corrections 'demo-policy/same-source-amend' version '2'",
-      admit: "admit episode any, encounter any, kind 'Rumour'",
+      admit: "admit episode earlier, encounter any, kind 'Rumour'",
       established: "established when colour = 'Affirmed'",
     };
     expect(places(changes, ['current within 5 weeks'])).toEqual([
@@ -323,14 +324,56 @@ describe('P6.38: evidence keeps its errors and their order when a reading shares
       'NOT_AVAILABLE_YET 8:3',
       'NOT_AVAILABLE_YET 9:3',
       'NOT_AVAILABLE_YET 12:3',
-      'TYPE_MISMATCH 13:42',
+      'TYPE_MISMATCH 13:46',
       'UNDEFINED_REFERENCE 14:20',
     ]);
   });
   it("'during earlier' is refused for evidence here, and not by the parser", () => {
-    expect(places({ admit: "admit episode any, encounter any, kind 'ClinicianDocumented'" }, ['during earlier "P"'])).toEqual(['NOT_AVAILABLE_YET 16:3', 'NOT_AVAILABLE_YET 13:17']);
+    expect(places({ admit: "admit episode any, encounter any, kind 'ClinicianDocumented'" }, ['during earlier "P"'])).toEqual(['NOT_AVAILABLE_YET 16:3']);
   });
   it('the policy of a reading is not one for evidence', () => {
     expect(places({ policy: "policy 'single-quantity' version '1'" })).toEqual(['NOT_AVAILABLE_YET 8:3']);
+  });
+});
+
+describe("P6.61 'admit episode any, encounter any' is compiled (TIME R-HIST-1, R-HIST-6; EUSE R-EUSE-2)", () => {
+  const admit = (episode: string, encounter = 'any') => ({ admit: `admit episode ${episode}, encounter ${encounter}, kind 'ClinicianDocumented'` });
+  const ASK = "ask clinician 'Q?' answers 'Affirmed', 'Denied'";
+  const ONE = { policy: "policy 'explicit-assertion' version '1'" };
+  const ASK_REFUSED = "An 'ask' beside 'admit episode any' is read, but it has no effect yet, so a program that uses it does not compile.";
+
+  it.each<[string, Record<string, string>]>([["'0'", {}], ["'1'", ONE]])('policy version %s: the contract differs from that of `episode same, encounter any` in the one word', (_version, policy) => {
+    const any = lowerOne(evidence({ ...policy, ...admit('any') }));
+    const same = lowerOne(evidence({ ...policy, ...admit('same') }));
+    expect([any.errors, any.ask]).toEqual([[], null]);
+    expect(any.contract).toEqual({ ...same.contract, admissible: { episode: 'any', encounter: 'any', assertionKinds: ['ClinicianDocumented'] } });
+    expect(digestOf(any.contract)).not.toBe(digestOf(same.contract));
+  });
+  it('a rule with an undecided criterion carries the word too', () => {
+    const { contract, errors } = lowerOne(evidence({ ...admit('any'), refuted: 'refuted when undecided "U"' }));
+    expect(errors).toEqual([]);
+    expect(contract).toMatchObject({ kind: 'explicit-assertion-v0-incomplete', admissible: { episode: 'any', encounter: 'any' } });
+  });
+  it("beside 'encounter same' it is the parser's error, and there is no second one", () => {
+    expect(lowerOne(evidence(admit('any', 'same')), ['SYNTAX_ERROR'])).toEqual({ contract: null, ask: null, errors: [] });
+  });
+  it("an 'ask' beside it is refused at the 'ask', also under version '1', with a criterion that is undecided, and for another cause", () => {
+    for (const settles of ['missing', 'conflicting', 'missing, indeterminate']) {
+      const { contract, errors } = lowerOne(evidence({ ...ONE, ...admit('any') }, [`${ASK} settles ${settles}`]));
+      expect({ contract, errors }).toEqual({ contract: null, errors: [`NOT_AVAILABLE_YET 16:3 ${ASK_REFUSED}`] });
+    }
+    const open = lowerOne(evidence({ ...admit('any'), refuted: 'refuted when undecided "U"' }, [ASK]));
+    expect([open.contract, open.errors]).toEqual([null, [`NOT_AVAILABLE_YET 16:3 ${ASK_REFUSED}`]]);
+  });
+  it("an 'ask' beside 'episode same, encounter any' compiles as before", () => {
+    const { contract, ask, errors } = lowerOne(evidence(admit('same'), [ASK]));
+    expect([errors, contract?.kind, ask?.prompt]).toEqual([[], 'explicit-assertion-v0', 'Q?']);
+  });
+  it("'episode earlier' and 'during' are refused as before", () => {
+    const places = (changes: Record<string, string>, extra: string[] = []) => lowerOne(evidence(changes, extra)).errors.map((e) => e.split(' ').slice(0, 2).join(' '));
+    expect(places(admit('earlier'))).toEqual(['NOT_AVAILABLE_YET 13:17']);
+    expect(places(admit('any'), ['during current "P"'])).toEqual(['NOT_AVAILABLE_YET 16:3']);
+    // Both the 'during' and the 'ask' have an error of their own, each at its place.
+    expect(places(admit('any'), ['during current "P"', ASK]).sort()).toEqual(['NOT_AVAILABLE_YET 16:3', 'NOT_AVAILABLE_YET 17:3']);
   });
 });

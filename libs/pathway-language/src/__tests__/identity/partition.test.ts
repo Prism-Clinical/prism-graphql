@@ -357,9 +357,12 @@ describe('P4.2a every field of what is compiled is in an identity or is listed a
         'settings.refutes.location',
       ].sort(),
     });
-    // The encounter rule is a row of the table. The episode rule has one value today, and no other can be given an identity.
+    // The encounter rule is a row of the table. The episode rule has two values (card P6.61), and no other can be given an identity.
     expect(Object.keys(admissible).sort()).toEqual(['assertionKinds', 'encounter', 'episode']);
-    expect(() => ruleOf(r.package, { ...query, contract: { ...contract, admissible: { ...admissible, episode: 'any' as never } } })).toThrow();
+    const withEpisode = (episode: string) => ruleOf(r.package, { ...query, contract: { ...contract, admissible: { ...admissible, episode: episode as never } } });
+    expect(sameKey(withEpisode('same'), ruleOf(r.package, query))).toBe(true);
+    expect(sameKey(withEpisode('any'), ruleOf(r.package, query))).toBe(false);
+    expect(() => withEpisode('earlier')).toThrow();
   });
 
   it('of the question', () => {

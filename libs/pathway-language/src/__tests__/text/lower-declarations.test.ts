@@ -218,7 +218,7 @@ describe('P2.6 forms that are read but not available yet: one refusal test for e
     'current within': evidenceWith((c) => `${c} current within 5 weeks`),
     'counts from': evidenceWith((c) => `${c} counts from 5 days after "Ev"`),
     'not within': evidenceWith((c) => `${c} not within 12 weeks after "Ev"`),
-    'admit episode any': evidenceWith((c) => c.replace('episode same, encounter same', 'episode any, encounter any')),
+    'ask with episode any': evidenceWith((c) => `${c.replace('episode same, encounter same', 'episode any, encounter any')} ask clinician 'Q?' answers 'Affirmed', 'Denied'`),
     'admit episode earlier': evidenceWith((c) => c.replace('episode same, encounter same', 'episode earlier, encounter any')),
     during: evidenceWith((c) => `${c.replace('episode same, encounter same', 'episode any, encounter any')} during current "P"`),
     period: defined(PERIOD),

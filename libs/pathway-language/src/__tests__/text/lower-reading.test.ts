@@ -251,13 +251,16 @@ describe('what has no effect yet is refused, and never ignored', () => {
     refused(source, `NOT_AVAILABLE_YET ${at(source, clause)}`);
   });
   const ANY = "admit episode any, encounter any, kind 'Measured'";
-  it('admit episode any, encounter any: at the word, where evidence has it', () => {
-    const source = reading({ admit: ANY });
-    refused(source, `NOT_AVAILABLE_YET ${at(source, 'admit', 'any')}`);
+  it('admit episode any, encounter any: has its effect since card P6.61, so it gives a contract that says so', () => {
+    expect(contractOf(reading({ admit: ANY }))).toEqual({ ...CONTRACT, admissible: { episode: 'any', encounter: 'any', assertionKinds: ['Measured'] } });
   });
-  it("'during' with it is refused at each of the two", () => {
+  it("'during' with it is refused, at 'during' alone", () => {
     const source = reading({ admit: ANY }, 'during current "P"');
-    refused(source, `NOT_AVAILABLE_YET ${at(source, 'admit', 'any')}`, `NOT_AVAILABLE_YET ${at(source, 'during')}`);
+    refused(source, `NOT_AVAILABLE_YET ${at(source, 'during')}`);
+  });
+  it("an 'ask' with it has the one error that an 'ask' on a reading has", () => {
+    const source = reading({ admit: ANY }, "ask clinician 'Q?' answers 'Affirmed', 'Denied'");
+    refused(source, `NOT_AVAILABLE_YET ${at(source, 'ask')}`);
   });
   it('several in one reading are each refused, every `not within` too', () => {
     const clauses = ['advances daily while "Ev"', 'current within 5 weeks', 'counts from 5 days after "Ev"', 'not within 12 weeks after "Ev"', 'not within 3 days after "Other"', "ask clinician 'Q?' answers 'a', 'b'"];
@@ -294,14 +297,14 @@ describe('after an error of the parser', () => {
     expect(lower(source)).toEqual({ contract: null, errors: [`SYNTAX_ERROR ${at(source, 'unit', '0')}`], parser: ['MISSING_CLAUSE'] });
   });
 
-  // The two forms that both report.
+  // The one form that both report.
   it("'during' without 'episode any'", () => {
     const source = reading({}, 'during current "P"');
     expect(lower(source)).toEqual({ contract: null, errors: [`NOT_AVAILABLE_YET ${at(source, 'during')}`], parser: ['SYNTAX_ERROR'] });
   });
-  it("'episode any' beside 'encounter same'", () => {
+  it("'episode any' beside 'encounter same': the parser's error alone", () => {
     const source = reading({ admit: "admit episode any, encounter same, kind 'Measured'" });
-    expect(lower(source)).toEqual({ contract: null, errors: [`NOT_AVAILABLE_YET ${at(source, 'admit', 'any')}`], parser: ['SYNTAX_ERROR'] });
+    expect(lower(source)).toEqual({ contract: null, errors: [], parser: ['SYNTAX_ERROR'] });
   });
 
   // Every other form is reported by the parser alone.
@@ -312,9 +315,9 @@ describe('after an error of the parser', () => {
     ["a blank unit, ''", reading({ unit: "unit '' step 1" })],
     ["a blank unit, ' '", reading({ unit: "unit ' ' step 1" })],
   ])('%s: no contract, and no second error', (_, source) => expect(lower(source)).toEqual({ contract: null, errors: [], parser: ['SYNTAX_ERROR'] }));
-  it("'during earlier': the one error here is that of 'admit episode any', which it goes with", () => {
+  it("'during earlier', which goes with 'admit episode any': the parser's error alone", () => {
     const source = reading({ admit: "admit episode any, encounter any, kind 'Measured'" }, 'during earlier "P"');
-    expect(lower(source)).toEqual({ contract: null, errors: [`NOT_AVAILABLE_YET ${at(source, 'admit', 'any')}`], parser: ['SYNTAX_ERROR'] });
+    expect(lower(source)).toEqual({ contract: null, errors: [], parser: ['SYNTAX_ERROR'] });
   });
 
   // These leave a tree that looks right. What is returned is left open: P6.43 uses no contract from a program with an error.
