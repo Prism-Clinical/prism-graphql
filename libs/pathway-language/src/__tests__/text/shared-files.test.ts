@@ -169,6 +169,10 @@ describe('a file that was supplied and not used is named, and blocks publication
   it('a shared file is not named for what it mentions, nor is another version of a library that the plan includes', () => {
     // The words in quotes, in a comment and as part of another word.
     expect(other('Shared.UTI', `// recommendation "R"\ndefine "root": "group" and "recommendation"\n  rationale 'a recommendation'\nevidence "subgroup"\n`).diagnostics).toEqual([]);
+    // `covers` and `only` also stand inside statements that may be shared.
+    const inside = `${VALUE_SET}${fact('A').replace("sources 's1'", "sources 's1'\n  use latest only when established follows refuted")}`;
+    expect(inside).toMatch(/expansion .* covers [^]* only when /);
+    expect(compile(text, file('f', shared(inside))).diagnostics).toEqual([]);
     expect(compile(text, file('f', `\uFEFF${shared(`define "A": true\n  rationale 'age group'\n`)}`)).diagnostics).toEqual([]);
     const files = ['3', '4'].map((version) => file(version, shared('define "A": true\n', version, 'UTI.shared')));
     const included = compile(text.replace(SCOPE, `include UTI.shared version '3'\napplicability "In scope": shared."A"\n`), ...files);
@@ -353,6 +357,13 @@ describe('what a shared file may hold (R-FILE-13)', () => {
       expect(at(found)).toEqual([expect.stringMatching(new RegExp(`^NOT_SHAREABLE ob:${before}:`))]);
       expect(found[0]).toContain('A shared file cannot hold');
     }
+  });
+
+  it.each(Object.entries({ ...REFUSED, covers: `${COVERS}\n` }))('%s in a library that no plan names is not lost in silence', (_kind, text) => {
+    const result = compile(`ppl 2\nlibrary UTI version '1'\n${SCOPE}`, file('f', shared(text, '1', 'Knee')));
+    expect(result.outcome).toBe('Compiled');
+    expect(at(show(result.diagnostics))).toEqual(['FILE_NOT_USED f:2:9']);
+    expect(publicationBlockers(result)).toEqual(result.diagnostics);
   });
 
   it('so is covers, which names no rule', () => {

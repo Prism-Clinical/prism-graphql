@@ -13,6 +13,7 @@ import type { PplCode, PplDiagnostic } from './diagnostic';
 import { PplLexer } from './grammar/generated/PplLexer';
 import { PplParser } from './grammar/generated/PplParser';
 import type { ProgramContext } from './grammar/generated/PplParser';
+import { NOT_SHAREABLE } from './shareable';
 import { isInvisible, scanSource, type Unclosed } from './source';
 import type { Position, Span } from './span';
 import { belongsInMainFile, decodeText, spanBetween } from './text';
@@ -326,12 +327,16 @@ export function readHeader(sourceText: string, fileName: string): FileHeader | n
   return sound && !('at' in header && !header.atEnd) ? { library: { span: { ...library[0]!.span, end: library.at(-1)!.span.end }, value: library.map(({ value }) => value).join('.') }, version, part } : null;
 }
 
-/** Words that begin what only a plan may have and what can narrow it. Any other use of them is in quotes. */
-const PLAN_WORDS: readonly string[] = ['recommendation', 'root', 'group', 'applicability'];
+/** The first word of each statement that a shared file may not hold. The table in shareable.ts decides which those are. */
+const PLAN_WORDS: readonly string[] = Object.entries(NOT_SHAREABLE).flatMap(([kind, instead]) => (instead === null ? [] : [kind.split(' ')[0]!]));
 const ANY_PLAN_WORD = new RegExp(`\\b(${PLAN_WORDS.join('|')})\\b`, 'u');
 
+/** `covers` and `only` also stand inside statements that may be shared. They are told apart as `parseProgram` does it. */
+const beginsPlanStatement = (token: Token, next: Token | undefined): boolean =>
+  PLAN_WORDS.includes(token.text!) && (token.type !== COVERS || next?.type === PplParser.STRING) && (token.text !== 'only' || next?.text === 'one');
+
 /**
- * Whether a file holds a recommendation, a route to one or an applicability, which only a plan may have. An exclusion
+ * Whether a file holds a statement that only a plan may have, such as a recommendation or a finding. An exclusion
  * stands in one of these. The file is not parsed, and it may be wrong in any way: when its quotes cannot be trusted, or
  * it is too large to be read, each of the words counts wherever it stands.
  */
@@ -340,7 +345,7 @@ export function holdsPlanStatement(sourceText: string): boolean {
   const scan = scanSource(sourceText, '');
   if (scan.diagnostics.length > 0 || scan.unclosed.length > 0) return true;
   const { tokens, badCharacters } = readTokens(sourceText, []);
-  return badCharacters.length > 0 || tokens.some((token) => PLAN_WORDS.includes(token.text!));
+  return badCharacters.length > 0 || tokens.some((token, i) => beginsPlanStatement(token, tokens[i + 1]));
 }
 
 const MAX_DIAGNOSTICS = 100;
