@@ -1,6 +1,6 @@
 # The road to the UTI treatment section: one list of small cards
 
-This list merges the card lists of three reviews of 2027-01-02: [numbers](https://claude.ai/artifact/AA6fD3b5bt9xU11Cw19Tpd), [dates](https://claude.ai/artifact/WpW83t3LmSVvviYZqY3fwB) and [medications](https://claude.ai/artifact/654LVBrvpNGFH88jr9q31A). Where they overlapped, one card is left. It follows the order the owner agreed on 2027-01-02, and starts after the trial cards P6.31 to P6.35. What that trial showed is in [trial-result.md](trial-result.md).
+This list merges the card lists of three reviews of 2027-01-02: [numbers](https://claude.ai/artifact/AA6fD3b5bt9xU11Cw19Tpd), [dates](https://claude.ai/artifact/WpW83t3LmSVvviYZqY3fwB) and [medications](https://claude.ai/artifact/654LVBrvpNGFH88jr9q31A). Where they overlapped, one card is left. It follows the order the owner agreed on 2027-01-02, and starts after the trial cards P6.31 to P6.35. What that trial showed is in [trial-result.md](trial-result.md). On 2027-01-02 the owner chose to keep working that way, with two changes: each card is also tested together with the cards that will use it, and a fresh review of the joined branch follows every five cards. What each session is told is in [roles.md](roles.md).
 
 Each card has one behavior, about a page of text and at most five source files. Only the first five and a few later ones have their full text here, because the text of a later card depends on what the earlier ones turn out to be. Whoever plans the next cards writes them from the line in this list and the design it rests on.
 
@@ -83,7 +83,7 @@ For every example writer: when a comparison of two `bigint` values fails and Jes
 
 ## Who works side by side
 
-- **At once, as soon as the trial branch is frozen:** P6.36, P6.37, P6.39 and P6.40. They share no file. Their base is `feat/ppl-uti-base` (69f79bfc). The examples of these four and of P6.116 were tried on it. P6.38 follows as soon as P6.36 has joined. At about three builds at a time, leave P6.40 for the first free place, because nothing waits for it before P6.63.
+- **At once, as soon as the trial branch is frozen:** P6.36, P6.37, P6.39 and P6.40. They share no file. Their base is the newest `feat/ppl-uti-base`. The examples of these four and of P6.116 were tried on it at 69f79bfc. P6.38 follows as soon as P6.36 has joined. At about three builds at a time, leave P6.40 for the first free place, because nothing waits for it before P6.63.
 - **P6.37 needs P6.7b part 1.** On 2027-01-02 neither `feat/ppl-trial` nor `feat/ppl-phase6-next` holds `feat/ppl-every-date` (38ea6fef). Join it before P6.37 starts.
 - **The grammar has one holder at a time,** in this order: 35, 39, 49, 50, 53, 57, 58, 60, and then P6.74. Some "Needs" above are there only for this order: 50 after 49, 53 after 50, 57 after 53, 58 after 57, and 60 after 58.
 - **The compiled program has one holder at a time:** 38, 41, 43, 51, 54, 62. They all change `compile/types.ts`, and 47 does too. 51 needs 43 only for this reason.
@@ -153,6 +153,7 @@ For every example writer: when a comparison of two `bigint` values fails and Jes
 **P6.118 and P6.116 fit together like this:**
 
 - The answer to a question about a list speaks for the whole list. So a "no" counts as if every code had been denied, and it disagrees with a yes about any code in the list. The "no" to another question, about one of the codes, speaks for that code only.
+- After a "no" about one code, the question about the list is asked only if the plan writes `settles missing, indeterminate`. With `missing` alone the result says what is not settled, and nobody is asked. P6.118 tests both, and P6.59 writes both words.
 - A "yes" to the list beside a chart record that denies one code is not a disagreement. The card's row "a chart record and an answer that differ" means a "no" to the list beside a yes, or two records that say yes and no about the same code.
 - The warning that the card asks for is in P6.117, so that it needn't wait for the rest.
 
