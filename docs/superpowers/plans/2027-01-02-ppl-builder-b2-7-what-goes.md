@@ -24,6 +24,7 @@ export function removalOf(parts: readonly PlanPart[], part: number): Removal | n
 **Build**
 
 - For the `define` of a fact (`factsOf`), its evidence goes with it unless `alsoUsedBy` names the evidence. **Only when the evidence goes,** these go too: the code list with its expansion, unless `alsoUsedBy` names the code list; and the open item, unless `alsoUsedBy` names it. A use inside the fact is not in `alsoUsedBy`. So deciding part by part would take away a code list that the evidence still names.
+- For a code list that is chosen by itself, its expansion goes along and does not count as a user. With two expansions it is the first, as in a fact, and the second is a user.
 - For every other part, only the part itself goes. An `evidence` that is chosen by itself is used by its `define`, and so is not free.
 - A code system and a source stay, also when nothing uses them any more. An author may have them for the next fact.
 - `usedBy` is asked of `usesOf`, for all parts that go. It never holds one of them.
@@ -40,6 +41,7 @@ export function removalOf(parts: readonly PlanPart[], part: number): Removal | n
 | Two names for one evidence | Only the `define` goes |
 | The evidence is also named by `define "X": not "E".value` | Only the `define` goes, and the code list stays although `alsoUsedBy` doesn't name it |
 | A code list with two expansions | It stays, with both |
+| A code list chosen by itself, with its expansion and an evidence on it | The code list and the expansion, used by the evidence |
 | A fact whose codes are open | The open item goes along, unless another fact is open for the same reason |
 | A citation that a rule cites | Itself, used by the rule |
 | A clause is missing in some other part | `certain` is false |
