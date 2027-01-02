@@ -19,6 +19,12 @@ type Query {
   tryTaken(id: ID!, from: ID!, withLater: Boolean!): CheckResult!
   "The facts that a plan asks records for, for describing a made-up patient."
   form(id: ID!): Form!
+  "The newest 200 drafts. Anyone can open, change and remove any of them."
+  drafts: [DraftSummary!]!
+  "The present text, or the earlier one with this number. Null when it is not kept."
+  draft(id: ID!, number: Int): Draft
+  "The earlier texts that are kept, the newest first: 200, and the last one of each day in UTC."
+  earlierDrafts(id: ID!): [EarlierDraft!]!
   "The build of the PPL library that runs now."
   libraryBuild: String!
 }
@@ -34,6 +40,13 @@ type Mutation {
   removeTest(id: ID!, test: ID!, authorName: String!): Boolean!
   "The same as tryTaken, and keeps them as tests added later. The submission they come from does not change."
   takeTests(id: ID!, from: ID!, withLater: Boolean!, authorName: String!): AddTestsResult!
+  "Starts a draft with these files, or without files with the plan and the documents of the submission. A draft holds one PPL file."
+  newDraft(name: String!, files: [FileInput!], submission: ID): DraftSummary!
+  "Saves files that differ from the text with the number known. When the draft was changed since, nothing is saved and saved is false."
+  changeDraft(id: ID!, known: Int!, files: [FileEdit!]!): DraftSaved!
+  renameDraft(id: ID!, name: String!): Boolean!
+  "Removes the draft with its earlier texts. It cannot be undone."
+  removeDraft(id: ID!): Boolean!
   "Runs one made-up patient. Nothing is stored, but the service remembers which expected results came first."
   tryPatient(id: ID!, patient: PatientInput!): TriedPatient!
   "Keeps the patient as a test added later. With fromResult the expected results are those of the run."
@@ -44,6 +57,9 @@ input FileInput {
   name: String!
   text: String!
 }
+
+"What a file holds from now on. Without a text the file goes."
+input FileEdit { name: String! text: String }
 
 "Answers and names, never case text. A fact without an answer is nothing."
 input PatientInput {
@@ -62,6 +78,8 @@ enum FileRole { plan part case document }
 enum CaseStatus { passed failed notRun }
 "How the expected results came about: with a file, or written before or after seeing the result."
 enum Origin { file before after }
+"What a file was when it came into the draft."
+enum DraftKind { ppl document case }
 enum Severity { error warning }
 
 type CheckedFile { name: String! role: FileRole! }
@@ -286,6 +304,35 @@ type TriedPatient {
 type ChangedFact { fact: String! answer: Answer! value: String! causes: [String!]! }
 "origin is before only when the service knows that these expected results came before the form first showed the result of this patient on this submission. after also means that it is not known. Null when it was not kept."
 type KeptPatient { problem: String origin: Origin }
+
+type DraftSummary {
+  id: ID!
+  name: String!
+  "Of the present text. It goes up with each change."
+  number: Int!
+  changedAt: String!
+  "The submission it came from."
+  from: DraftOrigin
+}
+type DraftOrigin { id: ID! library: String! version: String! number: Int! }
+type Draft {
+  id: ID!
+  name: String!
+  number: Int!
+  changedAt: String!
+  from: DraftOrigin
+  files: [DraftFile!]!
+}
+type DraftFile {
+  name: String!
+  kind: DraftKind!
+  "Null once an operator has removed it."
+  text: String
+}
+"files are the names of those that differ from the text before."
+type EarlierDraft { number: Int! changedAt: String! files: [String!]! }
+"number and changedAt are those of the newest text, whoever wrote it."
+type DraftSaved { saved: Boolean! number: Int! changedAt: String! }
 
 type AddTestsResult { check: CheckResult! saved: Boolean! }
 

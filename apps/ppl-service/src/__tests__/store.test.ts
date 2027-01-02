@@ -4,7 +4,7 @@ import { testPool } from './database';
 
 let pool: Pool;
 beforeAll(async () => { pool = await testPool(); });
-beforeEach(() => pool.query('TRUNCATE test, submission_file, submission, file_text'));
+beforeEach(() => pool.query('TRUNCATE draft_file, draft_change, draft, test, submission_file, submission, file_text'));
 afterAll(() => pool?.end());
 
 const DOCUMENT = '\ufeffOne\r\n\r\nThree, with no ending';

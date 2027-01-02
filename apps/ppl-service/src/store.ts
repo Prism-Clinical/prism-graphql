@@ -67,7 +67,7 @@ export interface NewSubmission {
 
 export class StoreFull extends Error {
   constructor() {
-    super('There is no room for new submissions. Ask an operator.');
+    super('There is no room for more plans. Ask an operator.');
   }
 }
 
@@ -92,7 +92,7 @@ export class VersionFinished extends Error {
   }
 }
 
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+export const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const SUMMARY = 'id, library, version, number, author_name AS "authorName", library_build AS "libraryBuild", created_at AS "createdAt", finished_by AS "finishedBy", finished_at AS "finishedAt"';
 
 /** Submissions, kept as text. Nothing here changes the text of one or deletes it. */
@@ -157,7 +157,7 @@ export class Store {
   }
 
   /** One change at a time, all of it or none of it. */
-  private async change<T>(work: (client: PoolClient) => Promise<T>): Promise<T> {
+  async change<T>(work: (client: PoolClient) => Promise<T>): Promise<T> {
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN');
@@ -174,7 +174,7 @@ export class Store {
     }
   }
 
-  private async keepText(client: PoolClient, { name, text }: { readonly name: string; readonly text: string }): Promise<string> {
+  async keepText(client: PoolClient, { name, text }: { readonly name: string; readonly text: string }): Promise<string> {
     const sha256 = sha256Of(text);
     await client.query('INSERT INTO file_text (sha256, text, bytes) VALUES ($1, $2, $3) ON CONFLICT (sha256) DO NOTHING', [sha256, text, Buffer.byteLength(text, 'utf8')]);
     const { rows } = await client.query('SELECT 1 FROM file_text WHERE sha256 = $1 AND text IS NULL', [sha256]);
@@ -190,13 +190,13 @@ export class Store {
     }
   }
 
-  private async checkRoom(client: PoolClient): Promise<void> {
+  async checkRoom(client: PoolClient): Promise<void> {
     // After the rows, so that this save is counted too. 200 bytes stand for what a row takes besides its name.
     // ponytail: adds up every row at each save. Keep a running total if a save ever gets slow.
     const { rows: held } = await client.query<{ bytes: string; submissions: string }>(
       `SELECT (SELECT coalesce(sum(bytes), 0) FROM file_text WHERE text IS NOT NULL)
-            + (SELECT coalesce(sum(octet_length(name) + 200), 0) FROM (SELECT name FROM submission_file UNION ALL SELECT name FROM test) named) AS bytes,
-              (SELECT count(*) FROM submission) AS submissions`,
+            + (SELECT coalesce(sum(octet_length(name) + 200), 0) FROM (SELECT name FROM submission_file UNION ALL SELECT name FROM test UNION ALL SELECT name FROM draft_file) named) AS bytes,
+              (SELECT count(*) FROM submission) + (SELECT count(*) FROM draft) AS submissions`,
     );
     if (Number(held[0]!.bytes) > this.maxBytes || Number(held[0]!.submissions) > this.maxSubmissions) throw new StoreFull();
   }
@@ -234,7 +234,7 @@ export class Store {
   }
 }
 
-const sha256Of = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
+export const sha256Of = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
 
 async function testChanges(from: Pool | PoolClient, id: string): Promise<number> {
   const { rows } = await from.query<{ changes: string }>('SELECT count(*) + count(removed_at) AS changes FROM test WHERE submission_id = $1', [id]);

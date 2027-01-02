@@ -10,6 +10,7 @@ const CHECK = `{
 }`;
 const TEST = 'id name origin text withPlan authorName createdAt takenFrom { version number }';
 const LINE = 'id library version number authorName libraryBuild createdAt finishedBy finishedAt';
+const DRAFT = '{ id name number changedAt from { id library version number } }';
 const SUMMARY = `{ ${LINE} }`;
 
 /**
@@ -33,5 +34,12 @@ export const OPERATIONS: Readonly<Record<string, string>> = {
   Form: 'query Form($id: ID!) { form(id: $id) { problem facts { name recordType sources available } results { rule kind } } }',
   TryPatient: 'mutation TryPatient($id: ID!, $patient: PatientInput!) { tryPatient(id: $id, patient: $patient) { problem text outcomes { rule kind value causes supportedBy } differences { line rule expected actual } changedFacts { fact answer value causes } utcUsed } }',
   KeepPatient: 'mutation KeepPatient($id: ID!, $patient: PatientInput!, $fromResult: Boolean!, $authorName: String!) { keepPatient(id: $id, patient: $patient, fromResult: $fromResult, authorName: $authorName) { problem origin } }',
+  Drafts: `query Drafts { drafts ${DRAFT} }`,
+  Draft: `query Draft($id: ID!, $number: Int) { draft(id: $id, number: $number) { id name number changedAt from { id library version number } files { name kind text } } }`,
+  EarlierDrafts: 'query EarlierDrafts($id: ID!) { earlierDrafts(id: $id) { number changedAt files } }',
+  NewDraft: `mutation NewDraft($name: String!, $files: [FileInput!], $submission: ID) { newDraft(name: $name, files: $files, submission: $submission) ${DRAFT} }`,
+  ChangeDraft: 'mutation ChangeDraft($id: ID!, $known: Int!, $files: [FileEdit!]!) { changeDraft(id: $id, known: $known, files: $files) { saved number changedAt } }',
+  RenameDraft: 'mutation RenameDraft($id: ID!, $name: String!) { renameDraft(id: $id, name: $name) }',
+  RemoveDraft: 'mutation RemoveDraft($id: ID!) { removeDraft(id: $id) }',
   TakeTests: `mutation TakeTests($id: ID!, $from: ID!, $withLater: Boolean!, $authorName: String!) { takeTests(id: $id, from: $from, withLater: $withLater, authorName: $authorName) { saved check ${CHECK} } }`,
 };

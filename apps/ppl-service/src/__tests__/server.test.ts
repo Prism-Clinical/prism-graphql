@@ -4,6 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import type { Pool } from 'pg';
 import { checkFiles } from '../check';
+import { Drafts } from '../drafts';
 import { CheckCrashed, CheckTimeout, runCheck, runJob, TooBusy } from '../run-check';
 import { createServer, type ServiceParts } from '../server';
 import { Store } from '../store';
@@ -23,12 +24,13 @@ beforeAll(async () => {
   pool = await testPool();
   for (const method of ['log', 'info', 'warn', 'error'] as const) jest.spyOn(console, method).mockImplementation((...args) => { written.push(args.join(' ')); });
 });
-beforeEach(() => pool.query('TRUNCATE test, submission_file, submission, file_text'));
+beforeEach(() => pool.query('TRUNCATE draft_file, draft_change, draft, test, submission_file, submission, file_text'));
 afterEach(() => servers.splice(0).forEach((server) => server.close()));
 afterAll(async () => { await pool?.end(); jest.restoreAllMocks(); });
 
 async function start(over: Partial<ServiceParts> = {}, maxBytes?: number) {
-  const server = await createServer({ store: new Store(pool, maxBytes === undefined ? {} : { maxBytes }), runCheck: real, runJob: realJob, libraryBuild: 'build-1', ...over });
+  const store = new Store(pool, maxBytes === undefined ? {} : { maxBytes });
+  const server = await createServer({ store, drafts: new Drafts(pool, store), runCheck: real, runJob: realJob, libraryBuild: 'build-1', ...over });
   servers.push(server);
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/graphql`;
@@ -117,7 +119,7 @@ it.each([new CheckTimeout(10_000), new CheckCrashed(), new TooBusy()])('tells th
 
 it('tells the author when there is no room', async () => {
   const ask = await start({}, 10);
-  expect((await ask('Submit', { files: FILES, authorName: 'A' })).errors![0]!.message).toBe('There is no room for new submissions. Ask an operator.');
+  expect((await ask('Submit', { files: FILES, authorName: 'A' })).errors![0]!.message).toBe('There is no room for more plans. Ask an operator.');
 });
 
 it('refuses another text under a finished version, at the check already', async () => {
@@ -309,7 +311,7 @@ describe('two submissions of a plan', () => {
     const busy = (await ask('Submit', { files, authorName: 'A' })).data.submit;
     expect(busy.submission.version).toBe('0.4');
     expect(busy.notes).toEqual(['The test patients of version 0.3, submission 1, were not taken along. Too many checks are running. Try again in a moment.']);
-    await pool.query('TRUNCATE test, submission_file, submission, file_text');
+    await pool.query('TRUNCATE draft_file, draft_change, draft, test, submission_file, submission, file_text');
     await ask('Submit', { files: [...FILES, wound], authorName: 'A' });
     refuse.how = 'slow';
     expect((await ask('Submit', { files, authorName: 'A' })).data.submit.notes[0]).toMatch(/were not taken along\. .* took longer than 5 seconds/);
@@ -457,4 +459,42 @@ it('answers only requests that a page of another site cannot make', async () => 
 
 it('has written no text of a file to the console', () => {
   expect(written.join('\n')).not.toMatch(/knee|wound|swell/i);
+});
+
+it('writes a draft from a submission, and keeps it beside the one that is submitted from it', async () => {
+  const ask = await start();
+  const tests = [{ name: 'knee.pplcase', text: fixture('knee.pplcase') }];
+  const { id: submission } = (await ask('Submit', { files: [...FILES, ...tests], authorName: 'A' })).data.submit.submission;
+  const { data } = await ask('NewDraft', { name: ' My knee ', submission });
+  expect(data.newDraft).toMatchObject({ name: 'My knee', number: 1, from: { id: submission, version: '0.3', number: 1 } });
+  const { id } = data.newDraft;
+  // The tests stay with the submission, which hands them to the next one.
+  expect((await ask('Draft', { id })).data.draft.files).toEqual([{ ...FILES[0], kind: 'ppl' }, { ...FILES[1], kind: 'document' }]);
+
+  const text = `${FILES[0]!.text}\n`;
+  const changed = (await ask('ChangeDraft', { id, known: 1, files: [{ name: 'knee.ppl', text }] })).data.changeDraft;
+  expect(changed).toMatchObject({ saved: true, number: 2 });
+  expect(new Date(changed.changedAt).toISOString()).toBe(changed.changedAt);
+  expect((await ask('ChangeDraft', { id, known: 1, files: [{ name: 'knee.ppl', text: 'ppl 2' }] })).data.changeDraft).toEqual({ ...changed, saved: false });
+  expect((await ask('EarlierDrafts', { id })).data.earlierDrafts).toMatchObject([{ number: 1, files: ['knee.ppl', 'knee.txt'] }]);
+  expect((await ask('Draft', { id, number: 1 })).data.draft.files[0].text).toBe(FILES[0]!.text);
+
+  await ask('RenameDraft', { id, name: 'Another name' });
+  expect((await ask('Drafts')).data.drafts).toMatchObject([{ id, name: 'Another name', number: 2 }]);
+  expect((await ask('RemoveDraft', { id })).data.removeDraft).toBe(true);
+  for (const [name, variables] of [['ChangeDraft', { known: 2, files: [] }], ['RenameDraft', { name: 'B' }], ['RemoveDraft', {}]] as const) {
+    expect((await ask(name, { id, ...variables })).errors![0]!.message).toBe('This draft is not there any more.');
+  }
+  expect((await ask('Draft', { id })).data.draft).toBeNull();
+  expect((await ask('Submissions')).data.submissions).toHaveLength(1);
+});
+
+it('says why a draft cannot be made', async () => {
+  const ask = await start();
+  const refusal = async (variables: object) => (await ask('NewDraft', { name: 'A', ...variables })).errors![0]!.message;
+  expect(await refusal({ name: ' ', files: FILES })).toBe('Give the draft a name.');
+  expect(await refusal({})).toBe('A draft needs files, or a submission with all of its texts.');
+  expect(await refusal({ submission: '00000000-0000-0000-0000-000000000000' })).toBe('There is no such submission.');
+  expect(await refusal({ files: [FILES[1]] })).toBe('A draft needs its PPL file. Such a file starts with ppl and a number.');
+  expect(await rows()).toBe(0);
 });
