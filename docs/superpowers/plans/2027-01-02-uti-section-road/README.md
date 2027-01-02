@@ -4,9 +4,9 @@ This list merges the card lists of three reviews of 2027-01-02: [numbers](https:
 
 Each card has one behavior, about a page of text and at most five source files. Only the first five and a few later ones have their full text here, because the text of a later card depends on what the earlier ones turn out to be. Whoever plans the next cards writes them from the line in this list and the design it rests on.
 
-- **First version of the UTI section:** P6.36 to P6.59, P6.116, P6.123 to P6.125, P6.127 and P6.128. It can offer a drug, and every result says that allergies were not checked. It can't be published.
+- **First version of the UTI section:** P6.36 to P6.59, P6.116, P6.118 (proposed), P6.123 to P6.125, P6.127 and P6.128. It can offer a drug, and every result says that allergies were not checked. It can't be published.
 - **Finished UTI section:** P6.60 to P6.64, and P6.123. It is finished only when the default allergy check works in it.
-- **Later:** P6.65 to P6.126, without P6.116 and P6.123 to P6.125. P6.127 and P6.128 aren't among them. None of these is needed for the section.
+- **Later:** P6.65 to P6.126, without P6.116 and P6.123 to P6.125. P6.127 and P6.128 aren't among them. None of these is needed for the section, but for P6.118 and P6.69, which the [early draft](P6.59-draft.md) of the section proposes.
 
 "Safety none because" blocks publication from its own card (P6.54) on, until a clinician has confirmed it. So no step of this road makes a plan publishable without an allergy check.
 
@@ -52,10 +52,10 @@ Lanes: **N** numbers and dates, **M** medications, **A** allergy check, **U** th
 | P6.56 | **The first drug is offered**, and the result says that the plan does not check allergies for it, with the author's reason | 54, 55 | `recommendation`, `execute/raw`, `text/not-available`, `try/` | M |
 | P6.57 | A case states the expected drug, dose, route, frequency and duration | 53, 55 | grammar, `case/` | M, G |
 | P6.58 | A case states the value of a reading, and `38 weeks` in a case is read as a length of time | 44, 57 | grammar, `case/` | N, G |
-| **P6.59** | **The UTI treatment section, first version**, with made-up patients | 45, 47, 52, 56, 57, 58, 116, 128 | a program and its cases only | U |
+| **P6.59** | **The UTI treatment section, first version**, with made-up patients. An [early draft](P6.59-draft.md) shows what the cards miss | 45, 47, 52, 56, 57, 58, 116, 118, 128 | a program and its cases only | U |
 | [P6.116](P6.116.md) | A "no" about one code is not a "no" about the whole list. Today "no kidney infection" makes "any urinary infection" a no, which can hide a real infection. By default the fact is now not known, under policy version '1'. Agreed by the coordinator on 2027-01-02 | the disagreement follow-up (e9f16d1d) | `s6/base`, `account`, `select/reasons` | U |
 
-The section writes `policy 'explicit-assertion' version '1'` on every item, because version '0' keeps the old "no". It doesn't need P6.117 and P6.118, but is better with them: after P6.116 a plain "no" about a list of several codes comes from the provider's answer to a question about that list. Without P6.118, its made-up patients deny each code.
+The section writes `policy 'explicit-assertion' version '1'` on every item, because version '0' keeps the old "no". It is better with P6.117 and P6.118: after P6.116 a plain "no" about a list of several codes comes from the provider's answer to a question about that list. Without P6.118, its made-up patients deny each code.
 
 P6.46 and P6.48 make results easier to read. The section can be written without them, but a reviewer needs them to judge it.
 
@@ -110,7 +110,7 @@ For every example writer: when a comparison of two `bigint` values fails and Jes
 | P6.66 | Warning: a growing value with nothing that keeps an old pregnancy's record out | 47 |
 | P6.67 | Warning: an upper limit in weeks that leaves out the days of that week | 41 |
 | P6.68 | The provider is asked about an allergy | 63, P6.6, P6.7 |
-| P6.69 | The provider is asked about a reading | 44, P6.6, P6.7 |
+| P6.69 | The provider is asked about a reading. Proposed for the finished section: without it nobody is asked for a missing gestational age | 44, P6.6, P6.7 |
 | P6.70 | The provider can answer with a due date or an age | 65, 69 |
 | P6.71 | `current within`, in days and weeks | 44 |
 | P6.72 | `current within`, in hours | 71 |
@@ -155,9 +155,10 @@ For every example writer: when a comparison of two `bigint` values fails and Jes
 | P6.114 | Clear errors for a medication. A character that a reader can't see is refused in a dose unit and named as that, also U+200B, which is accepted today. `dose 100 mg` is told to quote the unit. The message for `lab test`, `imaging` and `procedure` no longer says that education is the only action. An old unquoted name such as `note` is told to use quotes. One test says that the first of two `dose` clauses is kept. Changes `text/parse` and `text/rules`, not the grammar | 39 |
 | P6.115 | The case writer puts quotes around a library's name, and any other name it writes bare, when it is a word of the language. It takes the words from the grammar, and not from a second list. Changes `case/write` | nothing |
 | [P6.117](P6.117.md) | Two warnings: the provider's answer won't count, because `'s-assess'` is not among the sources; and under version '0' one "no" speaks for the whole list | nothing |
-| P6.118 | A question about a fact with several codes. Its text is `2027-01-02-ppl-builder-language-card.md` on `docs/ppl-submit-and-test` (261c2a4f), with the three remarks below. Wanted before slice B5 of the builder | 116 |
+| P6.118 | A question about a fact with several codes. Its text is `2027-01-02-ppl-builder-language-card.md` on `docs/ppl-submit-and-test` (261c2a4f), with the three remarks below. Proposed for the first version of the section, because its main question is about eight codes. Also wanted before slice B5 of the builder | 116 |
 | P6.119 | The plan's choice that one "no" is enough for a list, or that one code stands for the whole list, such as a code for "any infection". Its words need a design first. Until then a plan can use version '0', or a list with that one code | 116 |
 | P6.122 | An uncertain "no" about one code no longer leaves a sure "yes" about another code undecided. Also: a record that says `Indeterminate` and stands in a possible disagreement is listed as set aside today, though the question shows it. It should be "contributed to unknown", as in a certain disagreement. The same with the uncertain record itself in a plan that names `Affirmed` under neither word: "yes to A, no to B, and an uncertain yes to B" shows all three in the question and lists the two yes records as set aside *(run on 24f692ff)*. One rule mends both: whatever record the question names has contributed. `account` takes it from the records of the cause `Conflicting`, and `s6/materiality` can stay | 116 |
+| P6.129 | Warning: two facts of a plan read the same type of record, and one covers a code system that the other doesn't. Then an unrelated record in that system leaves the other fact not known. Found with the draft of the section. Changes `text/analyze` | nothing |
 | [P6.126](P6.126.md) | A printed cause names its records, so a partial "no" can be told from another uncertain record. Small, for a free place | 116 |
 | [P6.120](P6.120.md) | The parser reads `allows negative` on a reading, and a limit below zero. Changes the grammar | the grammar, 60 |
 | [P6.121](P6.120.md) | A reading may be negative if the plan says so, such as a bone density score of -2.5. By default a negative value stays unreadable | 73, 120 |
