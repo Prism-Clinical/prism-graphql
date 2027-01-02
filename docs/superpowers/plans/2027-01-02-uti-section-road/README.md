@@ -15,10 +15,10 @@ Each card has one behavior, about a page of text and at most five source files. 
 | Choice | State | Cards |
 |---|---|---|
 | Alternatives are a "pick one" that an author declares, and the provider can always pick none | Approved 2027-01-02 | P6.74 |
-| A plan works out gestational age from the pregnancy timeframe it names, by default. An author can turn that off | Approved 2027-01-02, if it is the industry standard. ACOG Committee Opinion 700 sets the age from the due date, so it is | P6.88, P6.89 |
-| A result such as ">100,000" keeps the lab's words and counts when every number it can mean gives the same answer. Otherwise it is not known, and the provider is asked only if the plan has a question for that. A plan can change this | Yes on 2027-01-02, in a call | P6.73 |
+| A plan works out gestational age from the pregnancy timeframe it names, by default. An author can turn that off | Approved 2027-01-02, if it is the industry standard. ACOG Committee Opinion 700 sets the age from the due date, so it is. The owner heard the defaults for the careful cases and kept them | P6.88, P6.89 |
+| A result such as ">100,000" keeps the lab's words and counts when every number it can mean gives the same answer. Otherwise it is not known, and the provider is asked only if the plan has a question for that. A plan can change this | **Waiting.** A provisional yes on 2027-01-02. The owner then asked whether results need ranges as values (greater than, less than, intervals). The numbers thread is writing a note on that | P6.73 |
 
-Right after the third answer, in the same call, the owner asked to go back to "that other question", which was either the second or the third. So confirm both before P6.73, P6.88 or P6.89 is written.
+P6.73 is not written until the owner has answered that note. It is the only card here that depends on it: P6.31, P6.32 and P6.41 are about the limits a plan writes and about exact numbers.
 
 No card up to P6.64 depends on any of the three. The section needs no measured number except gestational age. Urine culture counts belong to the diagnosis section.
 
@@ -55,6 +55,12 @@ Lanes: **N** numbers and dates, **M** medications, **A** allergy check, **U** th
 
 P6.46 and P6.48 make results easier to read. The section can be written without them, but a reviewer needs them to judge it.
 
+**What three of these cards must settle**, found when P6.31 joined:
+
+- **P6.42 owns numbers that can't be read.** `recordSteps` throws for a number that is not exact, and patient data must never stop a run. The record builder already refuses such a number, so no record it makes gets that far. P6.42 still checks before it calls `recordSteps`, and makes the value unreadable (`Invalid`), whatever its unit is. Its test passes a hand-made field past the builder: not a number, and past the ceiling, each in the reading's unit and in another one.
+- **P6.38 refuses every unit that would make `recordSteps` throw.** The parser already refuses `hours` and other words. Left for P6.38 are a step of zero and a step in another unit, such as `unit days step 1 'h'`.
+- **P6.47 turns days into steps.** P6.33 works in days and a reading in steps, and they are equal only when the step is one day. P6.47 asks `advancedTo` for the days that were added (recorded value 0), multiplies them by the steps in one day, and adds the result to the recorded steps. If a day is not a whole number of steps, as with `unit weeks step 1 week`, `advances daily` is an error for the author at that clause. Tests: a step of 1 day, of 0.5 day and of 1 week. P6.65 (`reaches`) does the same.
+
 ## Finishing it
 
 | Card | What it does | Needs | Files | Lane |
@@ -87,7 +93,7 @@ P6.46 and P6.48 make results easier to read. The section can be written without 
 | P6.70 | The provider can answer with a due date or an age | 65, 69 |
 | P6.71 | `current within`, in days and weeks | 44 |
 | P6.72 | `current within`, in hours | 71 |
-| P6.73 | **Confirm first.** A result such as ">100,000" is compared as a range, and counts when all of it gives the same answer. It changes the text of R-EPIC-22. The card must settle whether ">100,000" and "120,000" agree under `use agreed`; the numbers review suggests no | 44 |
+| P6.73 | **Waiting for the note on ranges as values.** A result such as ">100,000" is compared as a range, and counts when all of it gives the same answer. It changes the text of R-EPIC-22. The card must settle whether ">100,000" and "120,000" agree under `use agreed`; the numbers review suggests no | 44 |
 | P6.74 | **Approved.** An author declares recommendations as alternatives. Results show one "pick one" group, and the provider can pick none. Whether to group and in what order is the plan's choice. Changes the grammar | 56, 60 |
 | P6.75 | The reviewer's list holds every medication as the author wrote it, with its note | 51 |
 | P6.76 | `goes on when`: a plan goes on past an allergy that is not known, and says so | 63 |
@@ -99,8 +105,8 @@ P6.46 and P6.48 make results easier to read. The section can be written without 
 | P6.82 | The table that shows a reviewer the nearest value on each side of a limit | 41 |
 | P6.83 to P6.85 | The start of a named timeframe, its end, and a start that is missing | P6.7n |
 | P6.86, P6.87 | `during current` and `during` an earlier timeframe | 83 to 85 |
-| P6.88 | **Confirm first.** Age from the plan's named timeframe, by default, and the author's way to turn it off. An age that rests on the last period alone is used, and the result says so | 44, 83 |
-| P6.89 | **Confirm first.** The cases that give no age or ask the provider: an old or ended pregnancy, due dates that disagree, a written-down age that differs. A plan can change each | 69, 86, 88 |
+| P6.88 | **Approved.** Age from the plan's named timeframe, by default, and the author's way to turn it off. An age that rests on the last period alone is used, and the result says so | 44, 83 |
+| P6.89 | **Approved.** The cases that give no age or ask the provider: an old or ended pregnancy, due dates that disagree, a written-down age that differs. A plan can change each | 69, 86, 88 |
 | P6.90 | An age at an event, which also counts back | 65 |
 | P6.91 | The date on which a result next changes | 47 |
 | P6.92 | Blood pressure: two numbers from one record | 44 |
