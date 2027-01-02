@@ -1,6 +1,6 @@
 # Putting slices 5, 5a, 5b and 5c on goprism.net
 
-**Status: ready and tried on a test copy. Waiting for Wyeth's yes. Nothing of this is live.** Design: [SUBMIT](../specs/2027-01-01-ppl-submit-and-test-design.md). The [update before this one](2027-01-02-ppl-update-go-live.md) is live.
+**Status: live since 2027-01-02, 09:59 UTC, with Wyeth's yes of 09:49 UTC for these four screens.** See [On the live server](#on-the-live-server). Design: [SUBMIT](../specs/2027-01-01-ppl-submit-and-test-design.md). The [update before this one](2027-01-02-ppl-update-go-live.md) is live.
 
 What goes live, all reviewed:
 
@@ -85,6 +85,14 @@ A second person's rehearsal found three faults in the script: a failed check on 
 | `swap` cut off between its moves | `swap` refused, `undo-swap` brought the earlier pages back, and `swap` passed |
 
 Plans and tests stayed the same in number through all of these. **Not tried:** a real reboot, and a disk that is really full.
+
+## On the live server
+
+All four steps ended without an error, and nothing had to be undone. Afterwards, on goprism.net in a browser, with the made-up knee plan: a patient tried and kept as a test, a test added and removed with a name, version 0.5 submitted and its test carried along from 0.4, 0.5 marked finished, and another text under 0.5 refused. No page error and no failed request. The other pages and `/graphql` answer, and `pathway-service` and `gateway` were not restarted.
+
+- The copy of the database from before is `ppl_db-before-4c7de20d-1798883911.sql`, and the earlier pages are `dashboard-build-before-7e455ad`, both in `/home/claude/live`.
+- The plan "Knee pain after a fall" by "Prism go-live check" stays in the list, versions 0.3 to 0.5.
+- **Found:** the page "Try a patient" says "A kept test cannot be removed here." A test can now be removed, on the page with the test patients. The sentence is the same in the drafts and the outline. Correct it with the next change of the pages after those two, so that their tried commits stay as they are.
 
 ## Afterwards
 
