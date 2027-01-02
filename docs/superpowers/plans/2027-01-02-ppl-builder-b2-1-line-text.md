@@ -54,3 +54,5 @@ export function lineTextsOf(sourceText: string, fileName: string): readonly Line
 - Where `partsOf` gives an empty list, as for a text without a word, this gives an empty list too. Null only where `parts` is null.
 - A mistake that stands at a word of the definitions section itself is no stray, and no text grows over it.
 - Known limit: a stray character before the first word of the whole text, as in `# ppl 2 …`, is in no line text and no stray, because strays stand after the text. The list of mistakes names it with its place.
+- An unfinished date such as `@20` is one mistake, and its span covers only the `@`. So a stray character goes on to the next white space, word or comment. Otherwise `20` would stay behind when the text is removed (R-BLD-41).
+- Known limit, from B1.1: the last `}` of `root "R" { define "D": "S" }` belongs to no part, so it is in no text and no stray.
