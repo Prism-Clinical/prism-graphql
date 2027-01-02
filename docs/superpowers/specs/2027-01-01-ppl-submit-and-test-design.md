@@ -149,9 +149,9 @@ Each slice is usable by itself. Build steps: [the plan](../plans/2027-01-01-ppl-
 | 3 | Case files: run, Tests page | 1, 2, the exports |
 | 4 | Changes page; versions; carrying tests over | 3 |
 | 5 | Try a patient on a form | 3, records that meet a fact |
-| 5a | Marking a version finished (R-SUB-5; R-SUB-6 once slice 6 exists). Built on 2027-01-02, not reviewed. The plan and its documents count as the text, test patients do not. The mark cannot be undone and is not an approval | 4 |
-| 5b | Removing a test patient (`removeTest`), also one that came with the plan. Built on 2027-01-02, not reviewed. The page keeps showing who removed it, when, and its text | 3 |
-| 5c | Carrying tests over by itself when the version is raised (R-SUB-15). Slice 4 makes the author choose | 4 |
+| 5a | Marking a version finished (R-SUB-5; R-SUB-6 once slice 6 exists). Built and reviewed on 2027-01-02, not live. The plan and its documents count as the text, test patients do not. The mark cannot be undone and is not an approval | 4 |
+| 5b | Removing a test patient (`removeTest`), also one that came with the plan. Built and reviewed on 2027-01-02, not live. The page keeps showing who removed it, when, and its text | 3 |
+| 5c | Carrying tests over by itself when the version is raised (R-SUB-15). Slice 4 makes the author choose. Built on 2027-01-02, not reviewed | 4 |
 | 6 | Plans in several files, shared files | 2, P6.26 to P6.30 |
 | 7 | The plan in words | The review model |
 | 8 | All combinations | 5 |
@@ -197,7 +197,7 @@ Fixed now, so that stage 1 does not stand in its way:
 | 3 | Where an unfinished plan is kept before it is submitted | **On the server**, 2027-01-01. The owner added that a missing sign-in is no reason to shape a feature. See R-SUB-28 |
 | 4 | Forms for every part of the language at once, or for the common parts first | **The common parts first**, 2027-01-01. The rest is shown and edited in place as PPL text (R-SUB-22) |
 
-The builder's own design is [BUILD](2027-01-02-ppl-builder-design.md). It waits for the owner's approval.
+The builder's own design is [BUILD](2027-01-02-ppl-builder-design.md), approved on 2027-01-02 on the condition of a fresh review, whose findings are written in.
 
 ## 11. Effect on other documents
 

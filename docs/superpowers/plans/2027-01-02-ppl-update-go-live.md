@@ -1,6 +1,6 @@
 # Putting test patients and comparing versions on goprism.net
 
-**Status: ready, waiting for Wyeth's yes. Nothing of this is live.** Design: [SUBMIT](../specs/2027-01-01-ppl-submit-and-test-design.md). The pages went live the first time by [another page](2027-01-01-ppl-submit-and-test-go-live.md), whose limits still hold.
+**Status: live since 2027-01-02 04:05 UTC, with Wyeth's yes, and checked by hand at 04:12 UTC.** Every step ended well at the first try, and neither undo was needed. The copy of the database is `/home/claude/live/ppl_db-before-9a2299b0.sql`. Design: [SUBMIT](../specs/2027-01-01-ppl-submit-and-test-design.md). The pages went live the first time by [another page](2027-01-01-ppl-submit-and-test-go-live.md), whose limits still hold.
 
 What goes live: slice 3, test patients, and slice 4, comparing versions. That is `feat/ppl-compare` at `9a2299b0` (prism-graphql) and `feat/care-plan-changes` at `971c5d4` (prism-admin-dashboard). Both passed their reviews. Trying a patient on a form, removing a test patient and the finished mark come later.
 
@@ -60,3 +60,7 @@ On 2027-01-02, on a test copy with its own PostgreSQL, its own pm2, private port
 ## Still open from the first time
 
 `feat/care-plan-changes` holds `feat/care-plan-submit`, so after this it is the branch to merge into `master` before the next ordinary update of the dashboard. The address limit and the server's own certificate are open as before.
+
+## For the next update
+
+`db/004_removed_tests.sql` replaces a rule on the table `test`, and the service at `9a2299b0` cannot save tests on the changed database. So in that update `database` and `service` are run in one go, one right after the other, and the same holds for the way back: the undo of the service has to put the old rule back first. `update.sh` does not do this yet. Write both into the script and try them on a test copy before that go-live.
