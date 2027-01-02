@@ -18,6 +18,7 @@ export function moveLine(sourceText: string, fileName: string, part: number, aft
 - It is the removal of B2.6 and an insertion, as one list of edits for `applyEdits`. So `was` has every old index once, in the new order, and the moved part is compared like the others.
 - The lines are moved as they are, with their indentation. The new place is after a comment that stands on the line of `after`.
 - Across a brace of the definitions section it is refused, by the mistake that the moved part then has.
+- Behind what was moved stands a line break, always. Otherwise a `//` comment at its end would swallow what follows.
 - After itself, and after the part that it follows already, the text stays the same.
 - Only the order of the lines changes. The compiler gave the same codes after every move that was tried.
 
@@ -26,6 +27,7 @@ export function moveLine(sourceText: string, fileName: string, part: number, aft
 | Case | Result |
 |---|---|
 | `/* why */ define "D": … // tail` to the end, both comments named | They come along. A comment line at the end of the file stays last |
+| A part with `// why` beside it, named, to between two parts on one line | On a line of its own, and the part behind it stays whole |
 | `applicability`, with `// who` above it and not named | `// who` stays where it was |
 | A code list to after the last definition, with a comment at the end of the section | Before that comment |
 | `applicability` into the definitions | Refused |

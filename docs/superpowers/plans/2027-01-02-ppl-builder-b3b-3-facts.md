@@ -26,6 +26,9 @@ Lane: the screens. Needs: B1.2, B1.3, B1.4 and B1.6, and B3b.2 on the page. Free
   - Any line has a mistake: "More may use it. That can be told when the mistakes are put right."
   - The plan is in several files, or this text is one of them (`parts` or `part` in the first lines): "Another file of this plan may use it. Only this file was looked at."
   - Another line has the same name: "Another line is also named Fever. What uses that name is listed at the first of them." This stands at each of these lines, with links to the others. An expansion and its code list have one name on purpose, and don't count.
+- **Who it is for, a finding and a route** work without being named. For these, "Used by" is shown only when something names them, and "nothing uses this" never.
+- A use of a name that no line has is not listed. The page doesn't call such a name missing by itself: it can be a name of a shared file, or a step. The compiler's message says it.
+- `usesOf` can take a name to a broken first line or a broken expansion, which no name means. So a line that can't be read and begins with `expansion`, or is the line of the plan, shows no "Used by". The service sees this from the first word, as the outline does today.
 - A recommendation says "Ruled out when … applies, also when that one is itself ruled out by another" for each one that overrides it. "Applies" means that its own rule and needs are met and nothing of its own rules it out.
 - A line with a clause that no form will show says "has a part without a form" once there are forms. Until then nothing is marked, because every line is text.
 - A fact that is broken in one part falls apart into lines. The page doesn't call a name gone that is now a line of its own.
@@ -45,6 +48,9 @@ Lane: the screens. Needs: B1.2, B1.3, B1.4 and B1.6, and B3b.2 on the page. Free
 | A `define` and a finding with one name, and a rule that uses it | Each of the two says that the other has its name. The uses are at the first |
 | A recommendation that another overrides | Named, with a link, in the words above |
 | A rule that 2,000 lines use, and a source that 2,000 lines cite | The facts are shown as usual |
+| A finding that nothing names | No sentence about uses |
+| A broken `expansion "V"`, and an evidence that names "V", which has no code list | No "Used by" at the broken line |
+| 5,000 names for one evidence, a file of 128 KB | As in the next row. `factsOf` is not called: alone it takes 5.6 seconds and 1.4 GB |
 | 2,000 names for one evidence | The outline line by line, with the sentence, within the worker's memory and 10 seconds |
 | A fact is chosen, and a change makes it two lines | The line of the `define` stays chosen |
 
