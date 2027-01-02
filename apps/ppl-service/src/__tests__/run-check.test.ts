@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkFiles } from '../check';
-import { CheckCrashed, CheckTimeout, runCheck, TooBusy } from '../run-check';
+import { CheckCrashed, CheckTimeout, runCheck, runJob, TooBusy } from '../run-check';
 
 const fixture = (name: string) => join(__dirname, 'fixtures', name);
 const worker = (name: string) => fixture(`workers/${name}.cjs`);
@@ -33,4 +33,13 @@ it('refuses the 23rd of 23 checks at once, and ends the others', async () => {
   expect(all.slice(0, 22).every((r) => r.status === 'fulfilled')).toBe(true);
   expect(all[22]).toMatchObject({ status: 'rejected', reason: expect.any(TooBusy) });
   expect(await runCheck([], { workerFile: worker('echoes') })).toEqual([]);
+});
+
+it('leaves a place free beside slow jobs, which run one at a time', async () => {
+  const slow = [1, 2].map(() => runJob('checkFiles', [KNEE], { timeoutMs: 700, oneAtATime: true, workerFile: worker('loops') }));
+  const started = Date.now();
+  const ended = Promise.allSettled(slow).then(() => Date.now() - started);
+  await runCheck([], { workerFile: worker('echoes') });
+  expect(Date.now() - started).toBeLessThan(700);
+  expect(await ended).toBeGreaterThanOrEqual(1400);
 });

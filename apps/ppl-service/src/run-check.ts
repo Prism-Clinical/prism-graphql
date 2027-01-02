@@ -14,14 +14,35 @@ export class TooBusy extends Error {
   constructor() { super('Too many checks are running. Try again in a moment.'); }
 }
 
-const AT_ONCE = 2;
 const WAITING = 20;
-let running = 0;
-const waiting: (() => void)[] = [];
+
+/** Lets so many run at a time. The others wait for their turn. */
+class Places {
+  private readonly waiting: (() => void)[] = [];
+  constructor(private free: number) {}
+  async run<T>(work: () => Promise<T>): Promise<T> {
+    if (this.free === 0) {
+      if (this.waiting.length >= WAITING) throw new TooBusy();
+      // The one that ends hands its place over, so `free` stays as it is.
+      await new Promise<void>((resolve) => this.waiting.push(resolve));
+    } else this.free -= 1;
+    try {
+      return await work();
+    } finally {
+      const next = this.waiting.shift();
+      if (next) next();
+      else this.free += 1;
+    }
+  }
+}
+const places = new Places(2);
+const slowPlace = new Places(1);
 
 export interface RunOptions {
   readonly timeoutMs?: number;
   readonly workerFile?: string;
+  /** For a slow job: only one of these runs at a time, so that a place stays free for every other check. */
+  readonly oneAtATime?: boolean;
 }
 
 export const runCheck = (files: readonly SubmittedFile[], options: RunOptions = {}): Promise<CheckResult> => runJob('checkFiles', [files], options);
@@ -31,18 +52,8 @@ export const runCheck = (files: readonly SubmittedFile[], options: RunOptions = 
  * (SUBMIT R-SUB-19).
  */
 export async function runJob<J extends Job>(job: J, args: Parameters<(typeof JOBS)[J]>, options: RunOptions = {}): Promise<ReturnType<(typeof JOBS)[J]>> {
-  if (running >= AT_ONCE) {
-    if (waiting.length >= WAITING) throw new TooBusy();
-    // The one that ends hands its place over, so `running` stays as it is.
-    await new Promise<void>((resolve) => waiting.push(resolve));
-  } else running += 1;
-  try {
-    return await inWorker({ job, args }, options.timeoutMs ?? 10_000, options.workerFile ?? join(__dirname, 'worker.js'));
-  } finally {
-    const next = waiting.shift();
-    if (next) next();
-    else running -= 1;
-  }
+  const work = () => places.run(() => inWorker<ReturnType<(typeof JOBS)[J]>>({ job, args }, options.timeoutMs ?? 10_000, options.workerFile ?? join(__dirname, 'worker.js')));
+  return options.oneAtATime ? slowPlace.run(work) : work();
 }
 
 async function inWorker<T>(workerData: object, timeoutMs: number, workerFile: string): Promise<T> {

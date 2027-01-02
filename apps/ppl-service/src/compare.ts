@@ -1,4 +1,4 @@
-import { caseOutcomes, CaseRunError, compileTextPreview, parseCases, runPatient, type CaseOutcome, type PreviewPackage } from '@prism/pathway-language';
+import { ACCOUNT_REASONS, caseOutcomes, CaseRunError, compileTextPreview, parseCases, runPatient, type PreviewPackage } from '@prism/pathway-language';
 import { diffArrays } from 'diff';
 import { checkFiles, shorten, type CheckResult } from './check';
 import { roleOf, type SubmittedFile } from './files';
@@ -27,13 +27,25 @@ export interface PatientChange {
   readonly name: string;
   /** Why it did not run on a plan. Such a patient shows nothing about what changed. */
   readonly notRun: readonly string[];
-  /** In the words of an `expect` line. Null when that plan has no such rule. */
-  readonly differences: readonly { readonly rule: string; readonly before: string | null; readonly after: string | null }[];
+  /** Rules that are undecided in both plans. They gave no result, so nothing is known about them. */
+  readonly notCompared: readonly string[];
+  readonly differences: readonly RuleChange[];
+}
+
+export interface RuleChange {
+  readonly rule: string;
+  /** What differs while the result is the same, such as a record behind it. Null for the result itself. */
+  readonly part: string | null;
+  /** A result is in the words of an `expect` line. Null when that plan has no such rule or part. */
+  readonly before: string | null;
+  readonly after: string | null;
 }
 
 export interface ResultChanges {
   /** Why the results cannot be compared. Then the rest is empty. */
   readonly problems: readonly string[];
+  /** What the rules of both plans say to the provider, such as the action, where it differs. No patient is needed to see it. */
+  readonly stated: readonly RuleChange[];
   readonly patients: readonly PatientChange[];
 }
 
@@ -43,6 +55,25 @@ const MAX_CASES = 200;
 const AROUND = 3;
 
 const linesOf = (text: string): string[] => text.replace(/^\ufeff/, '').split(/\r?\n/);
+
+/** For a removed line and the line that came in its place: where they first differ, so that a shortened line shows it. */
+function firstDifference(parts: readonly { readonly added: boolean; readonly removed: boolean; readonly value: readonly string[] }[]): Map<number, number> {
+  const at = new Map<number, number>();
+  let start = 0;
+  parts.forEach((part, p) => {
+    const next = parts[p + 1];
+    if (next && (part.removed ? next.added : part.added && next.removed)) {
+      for (let i = 0; i < Math.min(part.value.length, next.value.length); i += 1) {
+        const [a, b] = [part.value[i]!, next.value[i]!];
+        let same = 0;
+        while (same < a.length && a[same] === b[same]) same += 1;
+        at.set(start + i, same).set(start + part.value.length + i, same);
+      }
+    }
+    start += part.value.length;
+  });
+  return at;
+}
 
 function compareText(name: string, before: string, after: string, room: number): FileChange {
   if (before === after) return { name, status: 'same', changed: 0, lines: [] };
@@ -55,7 +86,8 @@ function compareText(name: string, before: string, after: string, room: number):
   if (changed === 0) return { name, status: 'endings', changed, lines: [] };
   const near = new Uint8Array(all.length);
   all.forEach((line, i) => { if (isChange(line)) near.fill(1, Math.max(0, i - AROUND), i + AROUND + 1); });
-  return { name, status: 'changed', changed, lines: all.filter((_, i) => near[i] === 1).slice(0, room).map((line) => ({ ...line, text: shorten(line.text, 500) })) };
+  const at = firstDifference(parts);
+  return { name, status: 'changed', changed, lines: all.flatMap((line, i) => (near[i] === 1 ? [{ ...line, text: shorten(line.text, 500, at.get(i)) }] : [])).slice(0, room) };
 }
 
 /** The lines that differ: the plan with the plan, and each document with the one of the same name (SUBMIT R-SUB-16). */
@@ -83,7 +115,8 @@ export function forVersion(text: string, from: string, to: string): string | nul
   const programs = cases.flatMap((c) => (c.program?.version === from ? [c.program.span] : []));
   if (from === to || programs.length === 0) return text;
   const lines = text.split('\n');
-  for (const { end } of programs) {
+  // From the last to the first, so that a place on a line that holds several cases stays right.
+  for (const { end } of programs.reverse()) {
     // A column counts characters, and some take two places in a string.
     const line = [...lines[end.line - 1]!];
     const head = line.slice(0, end.column - 1).join('').replace(/'(?:[^'\\]|\\.)*'$/, () => `'${to.replace(/[\\']/g, '\\$&')}'`);
@@ -107,8 +140,81 @@ function sideOf(files: readonly SubmittedFile[]): Side | null {
   return compiled.outcome === 'PreviewPackage' ? { version: compiled.package.libraryVersion ?? '', pkg: compiled.package } : null;
 }
 
-const inWords = ({ value, causes, supportedBy }: CaseOutcome): string =>
-  value + (causes?.length ? ` because ${[...causes].sort().join(', ')}` : '') + (supportedBy?.length ? ` supported by ${[...supportedBy].sort().join(', ')}` : '');
+interface RuleResult {
+  /** Null for a rule that is undecided. */
+  readonly result: string | null;
+  /** Everything else that the run gave for it. */
+  readonly parts: ReadonlyMap<string, string>;
+}
+
+interface NodeRef { readonly revision: { readonly source: string; readonly localId: string; readonly revision: string }; readonly digest?: string }
+const recordName = ({ revision: r, digest }: NodeRef): string => `${r.source}/${r.localId}@${r.revision}${digest ? `#${digest}` : ''}`;
+
+interface ComponentOutput {
+  /** Missing where the component is undecided. */
+  readonly decision?: { readonly value: string; readonly causes?: readonly string[] };
+  readonly supportingEvidenceIds?: readonly NodeRef[];
+  readonly candidateEvidenceIds?: readonly NodeRef[];
+}
+const inWords = (value: string, causes: readonly string[] | null | undefined, records: readonly string[] | null | undefined): string =>
+  value + (causes?.length ? ` because ${[...causes].sort().join(', ')}` : '') + (records?.length ? ` supported by ${[...records].sort().join(', ')}` : '');
+const namesOf = (records: readonly NodeRef[] = []): string[] => records.map(recordName);
+const decisionInWords = ({ decision, supportingEvidenceIds, candidateEvidenceIds }: ComponentOutput): string =>
+  (decision === undefined ? 'undecided'
+    : inWords(decision.value, decision.causes, namesOf(supportingEvidenceIds)) + (candidateEvidenceIds?.length ? ` from ${namesOf(candidateEvidenceIds).sort().join(', ')}` : ''));
+
+/** What a rule says besides its conditions, by name: an action, a label, a question. These are not results, so they are compared apart. */
+function statedBy(declaration: PreviewPackage['declarations'][number]): Map<string, string> {
+  const { kind: _kind, id: _id, location: _location, ...rest } = declaration as unknown as Record<string, unknown>;
+  for (const condition of ['subject', 'output', 'contract', 'applicability', 'expr', 'status', 'indication', 'prerequisites', 'exclusions']) delete rest[condition];
+  const found = new Map<string, string>();
+  const walk = (value: unknown, path: string): void => {
+    if (value === null || value === undefined) return;
+    if (Array.isArray(value) && value.every((item) => typeof item === 'string')) found.set(path, value.join(', '));
+    else if (typeof value === 'object') { for (const [name, inner] of Object.entries(value)) if (name !== 'location') walk(inner, path === '' ? name : `${path} ${name}`); }
+    else found.set(path, String(value));
+  };
+  walk(rest, '');
+  return found;
+}
+
+const partsThatDiffer = (rule: string, before: ReadonlyMap<string, string>, after: ReadonlyMap<string, string>): RuleChange[] =>
+  [...new Set([...before.keys(), ...after.keys()])].filter((part) => before.get(part) !== after.get(part)).map((part) => ({ rule, part, before: before.get(part) ?? null, after: after.get(part) ?? null }));
+
+/** What one run gave for every rule: its result, and what stands behind it. */
+function resultsOf(pkg: PreviewPackage, run: ReturnType<typeof runPatient>): Map<string, RuleResult> {
+  const accounts = new Map(run.recordAccounting.map((item) => [item.query, item]));
+  const declared = new Map(pkg.declarations.map((d) => [d.id, d]));
+  return new Map(caseOutcomes(pkg, run).map(({ name, value, causes, supportedBy }) => {
+    const parts = new Map<string, string>();
+    for (const { record, status, reason, copies } of accounts.get(name)?.accounting ?? []) {
+      const use = status === 'used' ? 'used' : status === 'contributedToUnknown' ? 'part of why it is unknown' : `set aside: ${ACCOUNT_REASONS[reason!]}`;
+      parts.set(`record ${recordName(record)}`, copies === 1 ? use : `${use} (${copies} copies)`);
+    }
+    for (const { inputIndex, reason } of accounts.get(name)?.unidentified ?? []) parts.set(`unreadable record ${inputIndex + 1}`, reason);
+    const declaration = declared.get(name)!;
+    const output = run.outputs[name] as unknown as Record<string, unknown>;
+    if (declaration.kind === 'Recommendation') {
+      // Why it came out so, with the records: the same result can have another reason.
+      const { reason = '', qualifications = [] } = output['disposition'] as { readonly reason?: string; readonly qualifications?: readonly string[] };
+      parts.set('reason', [reason, ...qualifications].join(', ').replaceAll('_', ' ').toLowerCase());
+      for (const [part, words] of [['indication', 'indicated when'], ['prerequisites', 'requires'], ['exclusions', 'excluded when']] as const) parts.set(words, decisionInWords(output[part] as ComponentOutput));
+    }
+    // An unknown result names no supporting record, but the engine still says which records it comes from.
+    const from = namesOf(output['candidateEvidenceIds'] as readonly NodeRef[] | undefined);
+    if (from.length > 0) parts.set('from', from.sort().join(', '));
+    // What is said to the provider for this patient.
+    if (value === 'Proposed' || (declaration.kind === 'Finding' && value === 'True')) for (const [part, text] of statedBy(declaration)) parts.set(part, text);
+    return [name, { result: value === 'marker' ? null : inWords(value, causes, supportedBy), parts }];
+  }));
+}
+
+/** The result when it differs, and otherwise whatever differs behind it. */
+function ruleChanges(rule: string, before: RuleResult | undefined, after: RuleResult | undefined): RuleChange[] {
+  const word = (side: RuleResult | undefined) => (side === undefined ? null : (side.result ?? 'undecided'));
+  if (word(before) !== word(after)) return [{ rule, part: null, before: word(before), after: word(after) }];
+  return partsThatDiffer(rule, before!.parts, after!.parts);
+}
 
 /**
  * Runs the test patients of both submissions on both plans, and gives the rules whose results differ, also those
@@ -120,43 +226,47 @@ export function compareResults(
 ): ResultChanges {
   const [old, now] = [sideOf(before.files), sideOf(after.files)];
   const broken = [...(old ? [] : ['The plan before']), ...(now ? [] : ['The plan after'])];
-  if (!old || !now) return { problems: broken.map((side) => `${side} cannot be read with the present build of the language, so no patient was run.`), patients: [] };
+  if (!old || !now) return { problems: broken.map((side) => `${side} cannot be read with the present build of the language, so no patient was run.`), stated: [], patients: [] };
 
   // Each patient once: a test that was taken over differs from its original in the version only.
   const texts = new Map<string, { readonly name: string; readonly onOld: string | null; readonly onNow: string | null }>();
   for (const { name, text } of before.tests) { const onNow = forVersion(text, old.version, now.version); texts.set(onNow ?? text, { name, onOld: text, onNow }); }
   for (const { name, text } of after.tests) if (!texts.has(text)) texts.set(text, { name, onOld: forVersion(text, now.version, old.version), onNow: text });
 
-  const run = (text: string | null, side: Side, label: string) => (text === null ? [] : parseCases(text, '').tree?.cases ?? []).map((node): { readonly name: string; readonly reason: string | null; readonly outcomes: readonly CaseOutcome[] } => {
-    const not = (reason: string) => ({ name: node.name.value, reason: `Not run on the plan ${label}: ${reason}`, outcomes: [] });
+  const run = (text: string | null, side: Side, label: string) => (text === null ? [] : parseCases(text, '').tree?.cases ?? []).map((node): { readonly name: string; readonly reason: string | null; readonly results: ReadonlyMap<string, RuleResult> } => {
+    const not = (reason: string) => ({ name: node.name.value, reason: `Not run on the plan ${label}: ${reason}`, results: new Map<string, RuleResult>() });
     if (node.program?.library !== side.pkg.packageId || node.program.version !== side.version) return not('the patient is written for another plan or version.');
     try {
-      return { name: node.name.value, reason: null, outcomes: caseOutcomes(side.pkg, runPatient(node, side.pkg)) };
+      return { name: node.name.value, reason: null, results: resultsOf(side.pkg, runPatient(node, side.pkg)) };
     } catch (error) {
       if (!(error instanceof CaseRunError)) throw error;
       return not(shorten(error.message, 1000));
     }
   });
 
+  const saidBefore = new Map(old.pkg.declarations.map((d) => [d.id, statedBy(d)]));
+  const stated = now.pkg.declarations.flatMap((d) => (saidBefore.has(d.id) ? partsThatDiffer(d.id, saidBefore.get(d.id)!, statedBy(d)) : []));
+
   const patients: PatientChange[] = [];
   for (const { name: file, onOld, onNow } of texts.values()) {
     const [b, a] = [run(onOld, old, 'before'), run(onNow, now, 'after')];
-    if (b.length === 0 || a.length === 0) patients.push({ file, name: file, notRun: ['This file could not be read for both versions.'], differences: [] });
+    if (b.length === 0 || a.length === 0) patients.push({ file, name: file, notRun: ['This file could not be read for both versions.'], notCompared: [], differences: [] });
     else b.forEach((was, i) => {
       const is = a[i]!;
       const notRun = [was.reason, is.reason].filter((reason) => reason !== null);
-      const words = (outcomes: readonly CaseOutcome[]) => new Map(outcomes.map((o) => [o.name, inWords(o)]));
-      const [wasBy, isBy] = [words(was.outcomes), words(is.outcomes)];
-      const rules = notRun.length > 0 ? [] : [...new Set([...isBy.keys(), ...wasBy.keys()])];
+      const rules = notRun.length > 0 ? [] : [...new Set([...is.results.keys(), ...was.results.keys()])];
+      // The same word for two different undecided items says nothing about what either would give.
+      const undecided = (rule: string) => was.results.get(rule)?.result === null && is.results.get(rule)?.result === null;
       patients.push({
         file, name: was.name, notRun,
-        differences: rules.filter((rule) => wasBy.get(rule) !== isBy.get(rule)).map((rule) => ({ rule, before: wasBy.get(rule) ?? null, after: isBy.get(rule) ?? null })),
+        notCompared: rules.filter(undecided),
+        differences: rules.filter((rule) => !undecided(rule)).flatMap((rule) => ruleChanges(rule, was.results.get(rule), is.results.get(rule))),
       });
     });
-    if (patients.length > MAX_CASES) return { problems: [`There are more than ${MAX_CASES} test patients in these two submissions together, so they were not run.`], patients: [] };
+    if (patients.length > MAX_CASES) return { problems: [`There are more than ${MAX_CASES} test patients in these two submissions together, so they were not run.`], stated, patients: [] };
   }
-  if (JSON.stringify(patients).length > 2_000_000) return { problems: ['The differences are too large to show.'], patients: [] };
-  return { problems: [], patients };
+  if (JSON.stringify([stated, patients]).length > 2_000_000) return { problems: ['The differences are too large to show.'], stated: [], patients: [] };
+  return { problems: [], stated, patients };
 }
 
 /** Writes tests of another submission for this one, and checks them together with what it has. */
@@ -170,7 +280,8 @@ export function takeTests(
     const written = forVersion(text, from, to);
     if (written === null) { unwritten.push(name); continue; }
     if ([...existing, ...files].some((file) => file.text === written)) continue;
-    const free = names.has(name) ? `${from} ${name}` : name;
+    let free = name;
+    for (let n = 1; names.has(free); n += 1) free = n === 1 ? `${from} ${name}` : `${from} (${n}) ${name}`;
     names.add(free);
     files.push({ name: free, text: written });
   }

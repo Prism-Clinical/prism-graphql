@@ -24,7 +24,7 @@ export const OPERATIONS: Readonly<Record<string, string>> = {
   TryTests: `query TryTests($id: ID!, $files: [FileInput!]!) { tryTests(id: $id, files: $files) ${CHECK} }`,
   AddTests: `mutation AddTests($id: ID!, $files: [FileInput!]!, $authorName: String!) { addTests(id: $id, files: $files, authorName: $authorName) { saved check ${CHECK} } }`,
   CompareTexts: `query CompareTexts($before: ID!, $after: ID!) { compareTexts(before: $before, after: $after) { name status changed lines { before after text } } }`,
-  CompareResults: `query CompareResults($before: ID!, $after: ID!, $later: Boolean!) { compareResults(before: $before, after: $after, later: $later) { problems patients { file name notRun differences { rule before after } } } }`,
+  CompareResults: `query CompareResults($before: ID!, $after: ID!, $later: Boolean!) { compareResults(before: $before, after: $after, later: $later) { problems stated { rule part before after } patients { file name notRun notCompared differences { rule part before after } } removed } }`,
   TryTaken: `query TryTaken($id: ID!, $from: ID!, $withLater: Boolean!) { tryTaken(id: $id, from: $from, withLater: $withLater) ${CHECK} }`,
   Form: 'query Form($id: ID!) { form(id: $id) { problem facts { name recordType sources available } results { rule kind } } }',
   TryPatient: 'mutation TryPatient($id: ID!, $patient: PatientInput!) { tryPatient(id: $id, patient: $patient) { problem text outcomes { rule kind value causes supportedBy } differences { line rule expected actual } changedFacts { fact answer value } utcUsed } }',

@@ -17,6 +17,8 @@ import { StoreFull, TestsChanged, TextRemoved, type Store, type Submission, type
 const MAX_BYTES = 2_097_152;
 /** Tests run at every opening of their page, so a set that is kept may take half of what a check may take. */
 const KEEP_MS = 5_000;
+/** Two sets of tests, each on two plans: four times what one set may take, and the texts. */
+const COMPARE_MS = 25_000;
 
 /** A refusal whose words are for the author. */
 class Refused extends Error {}
@@ -88,6 +90,7 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
   };
   const textsOfTests = (submission: Submission, later: boolean): SubmittedFile[] =>
     group(submission, later).flatMap(({ name, text }) => (text === null ? [] : [{ name, text }]));
+  const removedTests = (submission: Submission, later: boolean) => group(submission, later).filter((test) => test.text === null).length;
   /** Tests of another submission of the plan, written for the version of this one, with what this one has of its own. */
   const taken = async (id: string, from: string, withLater: boolean, timeoutMs: number) => {
     const [source, target] = await two(from, id);
@@ -96,7 +99,11 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
     const existing = [...plainTexts(target), ...textsOfTests(target, true)];
     const refusal = tooMuch([...existing, ...tests]);
     if (refusal !== null) throw new Refused(refusal);
-    return { known: target.tests.length, ...(await runJob('takeTests', [existing, tests, source.version, target.version], { timeoutMs })) };
+    const { files, check: result } = await runJob('takeTests', [existing, tests, source.version, target.version], { timeoutMs });
+    if (files.length === 0 && result.canSave) throw new Refused('This submission has all of these test patients already, so nothing was added.');
+    const gone = removedTests(source, false) + (withLater ? removedTests(source, true) : 0);
+    const hints = gone === 0 ? [] : [`${gone} test ${gone === 1 ? 'patient was' : 'patients were'} left out, because an operator removed the text.`];
+    return { known: target.tests.length, files, check: { ...result, hints: [...hints, ...result.hints] } };
   };
   const planOf = async (id: string): Promise<{ readonly submission: Submission; readonly texts: readonly SubmittedFile[] }> => {
     const submission = await store.get(id);
@@ -125,7 +132,8 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
         },
         compareResults: async (_: unknown, { before, after, later }: { before: string; after: string; later: boolean }) => {
           const [a, b] = await two(before, after);
-          return runJob('compareResults', [{ files: plainTexts(a), tests: textsOfTests(a, later) }, { files: plainTexts(b), tests: textsOfTests(b, later) }]);
+          const changes = await runJob('compareResults', [{ files: plainTexts(a), tests: textsOfTests(a, later) }, { files: plainTexts(b), tests: textsOfTests(b, later) }], { timeoutMs: COMPARE_MS, oneAtATime: true });
+          return { ...changes, removed: removedTests(a, later) + removedTests(b, later) };
         },
         tryTaken: async (_: unknown, { id, from, withLater }: { id: string; from: string; withLater: boolean }) => (await taken(id, from, withLater, 10_000)).check,
         form: async (_: unknown, { id }: { id: string }) => runJob('formOf', [(await planOf(id)).texts]),
