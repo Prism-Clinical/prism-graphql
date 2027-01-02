@@ -93,9 +93,9 @@ function write(pkg: Package, patient: FormPatient): string {
   const failures: string[] = [];
   for (const [recordType, used] of sources) {
     const about = `appliesTo: 'snap-1', recordType: ${t(recordType)}, subject: 'P1'`;
-    // Complete for every source, and what failed is stated apart: the failure alone makes the facts Unavailable.
-    coverage.push(`coverage Tuple { id: 'c${coverage.length + 1}', ${about}, sources: ${list([...used])}, status: 'Complete', attestedBy: 'form@1' }`);
     const unread = [...used].filter((source) => unreadOf.get(recordType)?.has(source));
+    const read = [...used].filter((source) => !unread.includes(source));
+    if (read.length > 0) coverage.push(`coverage Tuple { id: 'c${coverage.length + 1}', ${about}, sources: ${list(read)}, status: 'Complete', attestedBy: 'form@1' }`);
     if (unread.length > 0) failures.push(`failure Tuple { id: 'f${failures.length + 1}', attempt: 'a1', outcome: 'Failed', ${about}, sources: ${list(unread)} }`);
   }
 

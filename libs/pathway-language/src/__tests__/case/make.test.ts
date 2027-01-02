@@ -57,10 +57,14 @@ it('lists the record type and the sources of a fact', () => {
 it('a source that could not be read makes every fact that uses it unknown', () => {
   const pkg = compiled(written(parts()));
   const unread = [{ recordType: 'demo-model/DemoAssessment@0.1', source: 'src-a' }];
-  expect(valueOf(pkg, patient({ ev: 'yes' }, { unread }), 'ev')).toMatch(/^Unknown .*Unavailable/);
-  expect(writePatient(pkg, patient({ ev: 'yes' }, { unread }))).toContain("record Tuple { source: 'src-b'");
+  expect(valueOf(pkg, patient({ ev: 'yes' }, { unread }), 'ev')).toBe('Unknown Unavailable,InsufficientEvidence');
+  const text = writePatient(pkg, patient({ ev: 'yes' }, { unread }));
+  expect(text).toContain("record Tuple { source: 'src-b'");
+  // Only what was read is said to be complete.
+  expect(text.split('\n').filter((line) => line.includes('coverage Tuple')).join()).toMatch(/sources: \{ 'src-b' \}, status: 'Complete'/);
   const both = [...unread, { recordType: 'demo-model/DemoAssessment@0.1', source: 'src-b' }];
-  expect(valueOf(pkg, patient({}, { unread: both }), 'ev')).toMatch(/^Unknown .*Unavailable/);
+  expect(valueOf(pkg, patient({}, { unread: both }), 'ev')).toBe('Unknown Missing,Unavailable,InsufficientEvidence');
+  expect(writePatient(pkg, patient({}, { unread: both }))).not.toContain('coverage');
   expect(() => writePatient(pkg, patient({ ev: 'yes' }, { unread: both }))).toThrow('No source of "ev" could be read');
   expect(() => writePatient(pkg, patient({}, { unread: [{ recordType: 'x', source: 'src-a' }] }))).toThrow('no source');
 });
