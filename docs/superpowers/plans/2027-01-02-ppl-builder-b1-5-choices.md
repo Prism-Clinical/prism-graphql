@@ -75,3 +75,10 @@ export const CODE_SYSTEMS: readonly { readonly name: string; readonly address: s
 **Settled while it was built: how `text` is written.** A clause that holds a list (`admit`, `sources`, `settles`) gives one item of the list: `encounter any`, `'s-assess'`, `missing`. Every other clause gives the whole clause with its own words: `policy 'explicit-assertion' version '0'`, `records '…' version '…'`, `corrections '…' version '…'`, `established when assertion = 'Affirmed'`, `ask clinician answers 'Affirmed', 'Denied'`, `use agreed`, `action education`, `direction for`, `strength none`, `safety '…' version '…'`, `review clinician`. `onlyWith` is such a text, for example `policy 'explicit-assertion' version '1'`. The compiler's constant for the two answers may be exported too, and nothing else in `lower-evidence.ts` changes.
 
 **What the list can't say.** A `settles` also needs a question, and so `kind 'ClinicianDocumented'`. A question under policy version `'1'` needs a `settles`. The form must know both. `use latest` and `use first` are not available under either version, so they have no `onlyWith`. The export line gives the type `SettingChoice` too.
+
+**What a form must know besides, found in review.**
+
+- Kinds combine in one `kind`, as in `kind 'ClinicianDocumented', 'PatientReport'`. Two `kind` items in one `admit` are refused. `kind none` stands alone. So an `onlyWith` that names a kind means "is among the kinds", and a form never compares it as a whole text.
+- A question also needs a code list with exactly one code today.
+- Two texts can mean the same: the answers in the other order, or a line break inside a clause. A form compares the values of the tree. A setting that matches no choice is shown as it is written, and is never an error.
+- `requires none`, `excluded when none` and `indicated by routes` also compile, and are not in this list. B1.6 must expect that.

@@ -17,7 +17,10 @@ export interface SettingChoice {
   readonly text: string;
   /** False: the language has the words, and a plan that uses them does not compile yet. */
   readonly available: boolean;
-  /** The `text` of another choice that the same evidence must have as well. */
+  /**
+   * The `text` of another choice that the same evidence must have as well. For a kind it must be among the kinds:
+   * several stand in one `kind`, as in `kind 'A', 'B'`, and `kind none` stands alone.
+   */
   readonly onlyWith?: string;
 }
 
