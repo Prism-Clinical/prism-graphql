@@ -6,8 +6,7 @@
  * on an authentic compiled package; no ownership is bypassed.
  *
  * The programs are compiled from text since P5.7: the R6 GERD companion (`programs/r6-gerd-education-companion.ppl`)
- * and changes to its text. The command line tests at the end still write a JSON program, because `try:ppl` reads
- * JSON until card P3.17. No test was dropped.
+ * and changes to its text. No test was dropped.
  */
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -21,7 +20,6 @@ import {
   experimentalConvertAcceptedAssessment,
   experimentalNextAssessmentInput,
   experimentalReevaluateAssessmentTransition,
-  experimentalSelectForQuery,
   experimentalValidateAssessmentResponse,
   type CompiledPackage,
 } from '../index';
@@ -29,14 +27,14 @@ import { descriptorDigest } from '../assessment';
 import { assessmentRequestRecord } from '../try/try-assess';
 import { parseCases } from '../case/parse';
 import { run as runCli } from '../try/try-ppl';
-import { scenarioInput } from './support/scenario';
+import { assessActor, assessChart, caseScenario, scenarioInput } from './support/scenario';
 import { oldForm } from '../s1/payload';
 import * as typed from './support/typed-records';
 import { sha } from './support/digest';
+import { selectForQueryTyped } from './support/typed-records';
 
 type J = { [k: string]: any };
 const ROOT = join(__dirname, '..', '..');
-const read = (p: string): J => JSON.parse(readFileSync(p, 'utf8'));
 const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 const errorOf = (f: () => unknown): Error | null => {
   try {
@@ -105,9 +103,9 @@ const CONTROL_RECORD = {
 };
 
 // ---------- the loop, through public entry points
-const START = scenarioInput(read(join(ROOT, 'try', 'assess', 'start.json'))).input as unknown as J;
-const CHART = read(join(ROOT, 'try', 'assess', 'chart-snap-2.json'));
-const ACTOR = read(join(ROOT, 'try', 'assess', 'actor.json'));
+const START = scenarioInput(caseScenario(join(ROOT, 'try', 'assess', 'start.pplcase'))).input as unknown as J;
+const CHART = assessChart();
+const ACTOR = assessActor();
 type Content = { revisions: J[]; retractions: J[]; snapshot: J };
 const ROOT_CONTENT: Content = { revisions: START.revisions, retractions: START.retractions, snapshot: START.snapshot };
 const digestOf = (c: Content) => ({ scheme: 'ppl-snapshot-content/1', sha256: sha({ scheme: 'ppl-snapshot-content/1', revisions: c.revisions, retractions: c.retractions, coverage: c.snapshot.coverage, failures: c.snapshot.failures, rejectedItems: c.snapshot.rejectedItems }) });
@@ -485,7 +483,7 @@ describe('R8b case 159: answered at N1, reused at N2 by an ordinary evaluation',
     const n = need(EO, Q, k.child, N2);
     expect([ev(n).status, ev(n).value, refs(ev(n).supportingEvidenceIds)]).toEqual(['Known', true, [`s-assess/${LOCAL_1}@1`]]);
     expect(n.need).toEqual({ kind: 'none' });
-    const s4 = experimentalSelectForQuery({ ...input(k.child, N2), package: EO, query: Q } as never) as J;
+    const s4 = selectForQueryTyped({ ...input(k.child, N2), package: EO, query: Q } as never) as J;
     expect(s4.keys[0].possibilities[0].rules.encounter).toEqual({ outcome: 'NotConsulted' });
     expect(k.child.revisions[0]!.encounter).toBe('N1');
   });

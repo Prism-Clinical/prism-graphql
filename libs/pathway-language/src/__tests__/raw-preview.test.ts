@@ -17,7 +17,7 @@ import {
   experimentalExecutePreviewWithSuppliedQueryResults,
   experimentalResolveRevisionHistory,
   type EvaluationSnapshot,
-  type JsonValue,
+  type Held,
   type NodeRef,
   type PreviewPackage,
   type PreviewQueryResult,
@@ -25,18 +25,19 @@ import {
   type RawPreviewResult,
 } from '../index';
 // The engine's own functions, which are no longer part of the public API (card P5.8).
-import { executeFromRawRecords as experimentalExecuteFromRawRecords, executePreviewFromRawRecords as previewFromRaw } from '../execute/raw';
-import { PROGRAM_DIR } from './support/program-runner';
+import { executeRawTyped as experimentalExecuteFromRawRecords, previewRawTyped as previewFromRaw } from './support/typed-records';
+import { PROGRAM_EXAMPLES } from './support/history';
 import { location } from './support/programs';
 import { COMPLETE, CTX, REFUTING, SUPPORTING, T, evidence, pkg as compiled, rev, snap, source as text, type J, type Rule } from './support/s6-records';
 import { executeTyped, previewTyped } from './support/typed-records';
+import { evaluatePreviewQueryTyped, resolveTyped } from './support/typed-records';
 
 /** This file covers one-query previews: the result narrowed to the one-query shape (multi-query: raw-multi-query-preview.test.ts). */
 const one = (r: ReturnType<typeof previewFromRaw>): RawPreviewSingleQueryResult => {
   if (r.scope !== 'one-query-program-preview-from-raw-records') throw new Error(`expected the one-query shape, got ${r.scope}`);
   return r;
 };
-/** Only for input that is bad JSON (card P5.8b removes this way in). */
+/** The engine given the input as it stands, for what it must refuse: a list that is no list, a bad context. */
 const experimentalExecutePreviewFromRawRecords = (pkg: PreviewPackage, inp: Parameters<typeof previewFromRaw>[1]): RawPreviewSingleQueryResult => one(previewFromRaw(pkg, inp));
 const previewOne = (pkg: PreviewPackage, inp: J): RawPreviewSingleQueryResult => one(previewTyped(pkg, inp));
 
@@ -78,7 +79,7 @@ const EST_HOLE = preview(source(EST));
 const REF_HOLE = preview(source(REF));
 const BOTH_HOLES = preview(source(BOTH));
 
-const input = (revisions: J[], snapshot: EvaluationSnapshot = snap(), retractions: J[] = []) => ({ ...CTX, revisions: revisions as JsonValue[], retractions: retractions as JsonValue[], snapshot });
+const input = (revisions: J[], snapshot: EvaluationSnapshot = snap(), retractions: J[] = []) => ({ ...CTX, revisions: revisions as Held[], retractions: retractions as Held[], snapshot });
 /** Every package here has a holed query: the result must be the incomplete-authoring branch. */
 const holed = (r: RawPreviewSingleQueryResult): RawPreviewIncompleteResult => {
   if (r.queryAuthoring !== 'Incomplete') throw new Error(`expected the incomplete-authoring branch, got ${r.queryAuthoring}`);
@@ -119,7 +120,7 @@ const traceOf = (r: RawPreviewResult, o: string) => r.trace.find((t) => t.output
 
 describe('raw-input preview: PPL-04 and the supported hole shapes', () => {
   it('1. PPL-04 from its own raw inputs: every expected output and trace result', () => {
-    const ex = JSON.parse(readFileSync(join(PROGRAM_DIR, 'examples', 'PPL-04.json'), 'utf8')) as J;
+    const ex = PROGRAM_EXAMPLES.find((e) => e.id === 'PPL-04') as J;
     // The program of the example as text (card P3.7): the same program, made by the converter.
     const pkg = preview(readFileSync(join(__dirname, 'programs', 'examples', 'PPL-04.ppl'), 'utf8'));
     const i = ex.input;
@@ -230,7 +231,7 @@ describe('raw-input preview: partial query results, traces, identity and ownersh
   it('10. previewQuery equals standalone preview-query evaluation of the same inputs', () => {
     const records = [SUPPORTING, REFUTING, rev('r9', { encounter: undefined })];
     for (const pkg of [WHOLE, EST_HOLE, REF_HOLE, BOTH_HOLES]) {
-      const standalone = experimentalEvaluatePreviewQuery({ package: pkg, query: 'q', ...CTX, revisions: records as JsonValue[], retractions: [] });
+      const standalone = evaluatePreviewQueryTyped({ package: pkg, query: 'q', ...CTX, revisions: records as Held[], retractions: [] });
       expect(run(pkg, records).previewQuery).toEqual(standalone);
     }
   });
@@ -248,7 +249,7 @@ describe('raw-input preview: partial query results, traces, identity and ownersh
 
   it('12. exact revision and variant identities survive in the partial query result', () => {
     const variants = [rev('r11'), rev('r11', { assertion: 'Denied', provenance: { acquisition: 'a1', sourceRecordRef: 's1:r11' } })];
-    const digests = experimentalResolveRevisionHistory({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: variants as JsonValue[], retractions: [] })
+    const digests = resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: variants as Held[], retractions: [] })
       .keys[0]!.revisions[0]!.variants.map((v) => v.digest).sort();
     expect(digests).toHaveLength(2);
     const nodes = (r: RawPreviewIncompleteResult) => incomplete(r).keys.flatMap((k) => k.possibilities.map((p) => (p.record.outcome === 'Evaluated' ? p.record.node : p.record.node ?? null)));
@@ -270,7 +271,11 @@ describe('raw-input preview: partial query results, traces, identity and ownersh
     const records = [rev('r8'), REFUTING, SUPPORTING, rev('r4', { encounter: undefined })];
     const a = run(REF_HOLE, records);
     expect(run(REF_HOLE, [...records].reverse())).toEqual(a);
-    expect(run(REF_HOLE, [...records, { ...records[0] }])).toEqual(a);
+    // The same but for the accounting (card P6.2a): it counts r8, which was sent twice, as two records.
+    const twice = run(REF_HOLE, [...records, { ...records[0] }]);
+    const copyOf = (r: typeof a) => r.recordAccounting[0]!.accounting.map((e) => e.copies);
+    expect(copyOf(twice)).toEqual([1, 1, 1, 2]);
+    expect(JSON.parse(JSON.stringify(twice).replace('"copies":2', '"copies":1'))).toEqual(JSON.parse(JSON.stringify(a)));
     expect(Object.keys(criteria(a))).toEqual(['s1/r1', 's1/r2', 's1/r4', 's1/r8']);
   });
 
@@ -290,9 +295,9 @@ describe('raw-input preview: partial query results, traces, identity and ownersh
     bad(EST_HOLE, { ...ok, subject: 7 }, /subject/);
     bad(WHOLE, { ...ok, revisions: 'none' }, /revisions must be a plain array/);
     bad(compiled(), ok, /a CompiledPackage is executed by experimentalExecuteFromRecords/);
-    bad(JSON.parse(JSON.stringify(EST_HOLE)), ok, /produced by experimentalCompilePreview/);
-    bad({ ...EST_HOLE }, ok, /produced by experimentalCompilePreview/);
-    bad(compileTextPreview(source(EST), 'x.ppl'), ok, /produced by experimentalCompilePreview/);
+    bad(JSON.parse(JSON.stringify(EST_HOLE)), ok, /produced by compileTextPreview/);
+    bad({ ...EST_HOLE }, ok, /produced by compileTextPreview/);
+    bad(compileTextPreview(source(EST), 'x.ppl'), ok, /produced by compileTextPreview/);
     // Zero queries (the hole is elsewhere) and two holed queries. A complete query in a PreviewPackage is
     // no longer rejected: raw-preview-complete.test.ts covers it.
     const scopeHole = (statements: string[]) => preview(text({ undecided: [undecided('H-S')], applicability: 'applicability "scope": undecided "H-S"', statements }));
@@ -313,7 +318,7 @@ describe('raw-input preview: partial query results, traces, identity and ownersh
     const before = JSON.stringify(r);
     records[0]!['assertion'] = 'Denied';
     (records[1]!['key'] as J)['localId'] = 'changed';
-    (sn.coverage as J[]).length = 0;
+    (sn.coverage as unknown as J[]).length = 0;
     expect(JSON.stringify(r)).toBe(before);
   });
 
@@ -339,12 +344,23 @@ describe('raw-input preview: partial query results, traces, identity and ownersh
   it('18. no final evidence, Needs, acquisition or multi-query result is introduced', () => {
     for (const pkg of [WHOLE, EST_HOLE, BOTH_HOLES]) {
       const r = run(pkg, [SUPPORTING, REFUTING, rev('r4', { encounter: undefined })]);
-      expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'inspectable', 'markers', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'previewQuery', 'publication', 'query', 'queryAuthoring', 'recordAccounting', 'remainingScope', 'scope', 'snapshot', 'snapshotStatements', 'stagesRun', 'trace'].sort());
+      expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'inspectable', 'markers', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'previewQuery', 'publication', 'query', 'queryAuthoring', 'recordAccounting', 'rejectedItems', 'remainingScope', 'scope', 'snapshot', 'snapshotStatements', 'stagesRun', 'trace'].sort());
       expect([r.outcome, r.experimental, r.scope, r.mode, r.publication, r.snapshotStatements]).toEqual(['Executed', 'nonclinical-ppl-raw-input-preview-v0', 'one-query-program-preview-from-raw-records', 'preview', 'Blocked', 'ValidatedNotRead']);
       const text = JSON.stringify(r);
       for (const f of ['evidence', 'queryEvidence', 'needs', 'possibleClasses', 'classification', 'attribution', 'materiality', 'provenance"']) expect(text).not.toContain(`"${f}${f.endsWith('"') ? '' : '"'}`);
       expect(r.notRun).toEqual(expect.arrayContaining(['S6', 'QueryEvidence', 'Needs', 'Acquisition', 'MultiQuery']));
       expect(r.remainingScope).toMatch(/Programs with zero queries, Needs and acquisition are not executed/);
     }
+  });
+  it('P6.2a: an item with an undecided criterion accounts for every record, and one whose whole rule is undecided says that none was read', () => {
+    const records = [SUPPORTING, rev('r5', {}, 's9'), rev('r6', { subject: 'P2' }), rev('r7', { episode: 'E0' })];
+    const lines = (pkg: PreviewPackage) => {
+      const item = run(pkg, records).recordAccounting[0]!;
+      return [item.recordsNotRead, ...item.accounting.map((e) => `${e.record.revision.source}/${e.record.revision.localId}: ${e.status}${e.reason === null ? '' : ` (${e.reason})`}`)];
+    };
+    // Nothing is "used" and nothing "contributed to unknown": an undecided part is not patient uncertainty.
+    expect(lines(EST_HOLE)).toEqual([0, 's1/r1: notJudged', 's1/r6: setAside (otherTypeOrPatient)', 's1/r7: setAside (wrongEpisode)', 's9/r5: setAside (sourceNotDeclared)']);
+    expect(lines(WHOLE)).toEqual([4]);
+    expect(run(EST_HOLE, records).rejectedItems).toEqual([]);
   });
 });

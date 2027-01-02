@@ -1,18 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { compiledKind } from '../../compile/compile';
-import { register } from '../../compile/registry';
-import type { CompiledProgram, QueryContract } from '../../compile/types';
-import { experimentalCompile, experimentalCompilePreview, experimentalNeedIdentity, type JsonValue } from '../../index';
+import type { QueryContract } from '../../compile/types';
+import { contractDigest, contractDigestProjection } from '../../identity';
 import { lowerAsk, lowerEvidence } from '../../text/lower-evidence';
 import { resolveNames } from '../../text/names';
 import { parseProgram } from '../../text/parse';
 import type { EvidenceNode } from '../../text/tree';
 
-const LIB = join(__dirname, '../../..');
-const DOCS = join(LIB, '../../docs/superpowers/records/pathway-language');
 const text = (name: string) => readFileSync(join(__dirname, '../programs', name), 'utf8');
-const json = (path: string) => JSON.parse(readFileSync(path, 'utf8')) as JsonValue;
 
 /** Every `evidence` of a text program with its lowered contract and the errors of lowering it. */
 function lowerAll(source: string) {
@@ -32,59 +27,13 @@ function lowerAll(source: string) {
     });
 }
 
-/** The JSON program compiled, in the mode that accepts it. */
-function compiledJson(program: JsonValue): CompiledProgram {
-  const normal = experimentalCompile(program);
-  if (normal.outcome === 'Compiled') return normal.package;
-  const preview = experimentalCompilePreview(program);
-  if (preview.outcome !== 'PreviewPackage') throw new Error(JSON.stringify(preview.diagnostics));
-  return preview.package;
-}
-
-/** The JSON package with each evidence contract replaced by the one lowered from text, as a package of its own. */
-function withTextContracts(pkg: CompiledProgram, lowered: ReturnType<typeof lowerAll>): CompiledProgram {
-  const contracts = new Map(lowered.map((l) => [l.name, l.contract]));
-  const replaced = { ...pkg, declarations: pkg.declarations.map((d) => (d.kind === 'EvidenceQuery' ? { ...d, contract: contracts.get(d.id)! } : d)) };
-  return register({ package: replaced }, compiledKind(pkg)!).package;
-}
-
-const withoutLocations = (value: unknown) => value === undefined ? undefined : JSON.parse(JSON.stringify(value, (key, v) => (key === 'location' || key === 'locations' ? undefined : v)));
-const identity = (pkg: CompiledProgram, query: string) =>
-  experimentalNeedIdentity({ package: pkg as never, query, subject: 'p1', contextEpisode: { known: 'E1' }, contextEncounter: { known: 'N1' } });
-
-const PROGRAMS: [string, string, string][] = [
-  ['schematic', 'schematic.ppl', join(LIB, 'try/programs/schematic.ppl.json')],
-  ['GERD synthetic', 'gerd-synthetic.ppl', join(LIB, 'try/gerd/synthetic.ppl.json')],
-  ['GERD source preview', 'gerd-preview.ppl', join(LIB, 'try/gerd/source-preview.ppl.json')],
-  ['UTI draft', 'uti.ppl', join(DOCS, 'gap-analysis/uti-treatment/uti.ppl.json')],
-];
-
-describe('P2.5 the trial programs: text evidence gives the JSON version\'s contract and digest', () => {
-  it.each(PROGRAMS)('%s', (_name, textFile, jsonFile) => {
-    const lowered = lowerAll(text(textFile));
-    expect(lowered.flatMap((l) => l.errors)).toEqual([]);
-    const pkg = compiledJson(json(jsonFile));
-    const queries = pkg.declarations.filter((d) => d.kind === 'EvidenceQuery');
-    expect(lowered.map((l) => l.name).sort()).toEqual(queries.map((q) => q.id).sort());
-    expect(queries.length).toBeGreaterThan(0);
-
-    const fromText = withTextContracts(pkg, lowered);
-    for (const q of queries) {
-      if (q.kind !== 'EvidenceQuery') continue;
-      const l = lowered.find((x) => x.name === q.id)!;
-      // The whole contract, which covers the fixed parts the compiler writes: its kind and the pending obligation (R-LANG-9).
-      expect(withoutLocations(l.contract)).toEqual(withoutLocations(q.contract));
-      expect(withoutLocations(l.ask ?? undefined)).toEqual(withoutLocations(q.assessment));
-      // The identity of the need, with the contract digest in it, from the engine's own function.
-      const expected = identity(pkg, q.id);
-      expect(identity(fromText, q.id)).toEqual(expected);
-      if (q.contract.kind === 'explicit-assertion-v0') expect((expected as { key: { contractDigest: { sha256: string } } }).key.contractDigest.sha256).toMatch(/^[0-9a-f]{64}$/);
-    }
-  });
-
-  it('covers complete contracts, undecided criteria and whole undecided rules', () => {
-    const kinds = new Set(PROGRAMS.flatMap(([, textFile]) => lowerAll(text(textFile)).map((l) => l.contract!.kind)));
-    expect([...kinds].sort()).toEqual(['explicit-assertion-v0', 'hole']);
+describe('P2.5 the trial programs: every evidence lowers with no error', () => {
+  // What each contract says, and its digest, is in packages.test.ts, word for word.
+  it('complete contracts and whole undecided rules are among them', () => {
+    const lowered = ['schematic.ppl', 'gerd-synthetic.ppl', 'gerd-preview.ppl', 'uti.ppl'].map((file) => lowerAll(text(file)));
+    expect(lowered.flat().flatMap((l) => l.errors)).toEqual([]);
+    expect(lowered.map((l) => l.length > 0)).toEqual([true, true, true, true]);
+    expect([...new Set(lowered.flat().map((l) => l.contract!.kind))].sort()).toEqual(['explicit-assertion-v0', 'hole']);
   });
 });
 
@@ -114,29 +63,13 @@ const lowerOne = (source: string, parseErrors: string[] = []) => {
   const ask = lowerAsk(node, (code, span, message) => errors.push(`${code} ${span.start.line}:${span.start.column} ${message}`));
   return { contract, ask, errors };
 };
-/** The digest of evidence "E" in a JSON program that has the same contract but for `change`. */
-const J_CONTRACT = (encounter: JsonValue): JsonValue => ({
-  retrieve: { type: 'demo-model/DemoAssessment@0.1', sources: ['s1', 's2'], valueSet: 'vs/x@1' },
-  corrections: { authority: 'demo-policy/same-source-amend@1' },
-  admissible: { episode: { eq: [{ field: ['c', 'episode'] }, { ref: 'ctx.episode' }] }, encounter, assertionKind: { in: ['ClinicianDocumented'] } },
-  policy: 'explicit-assertion-v0',
-  establishes: { eq: [{ field: ['c', 'assertion'] }, { enum: 'AssertionValue.Affirmed' }] },
-  refutes: { eq: [{ field: ['c', 'assertion'] }, { enum: 'AssertionValue.Denied' }] },
-  obligations: [{ disjoint: ['establishes', 'refutes'] }],
-});
-const jsonPackage = (encounter: JsonValue) =>
-  compiledJson({
-    ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
-    package: { id: 'X', state: 'Draft' },
-    valueSets: { 'vs/x@1': { expansion: [{ system: 'cs', code: 'c' }], coveredSystems: ['cs'] } },
-    applicability: { id: 'A', kind: 'Predicate', expr: { all: [] } },
-    nodes: [{ id: 'E', kind: 'EvidenceQuery', subject: 'patient', output: 'Evidence<Boolean>', contract: J_CONTRACT(encounter) }],
-  });
-const SAME: JsonValue = { eq: [{ field: ['c', 'encounter'] }, { ref: 'ctx.encounter' }] };
-const digestOf = (pkg: CompiledProgram, contract?: QueryContract | null) => {
-  const used = contract === undefined ? pkg : withTextContracts(pkg, [{ name: 'E', contract, ask: null, errors: [] }]);
-  return (identity(used, 'E') as { key: { contractDigest: { sha256: string } } }).key.contractDigest.sha256;
+/** The digest of a complete contract, over one value set with one code. */
+const digestOf = (contract: QueryContract | null) => {
+  if (contract?.kind !== 'explicit-assertion-v0') throw new Error('not a complete contract');
+  const program = { languageVersion: 'ppl-2', capabilityProfileVersion: 'ppl-core-v0', valueSets: { 'vs/x@1': { id: 'vs/x@1', expansion: [{ system: 'cs', code: 'c' }], coveredSystems: ['cs'] } } } as const;
+  return contractDigest(contractDigestProjection(program, { kind: 'EvidenceQuery', id: 'E', subject: 'patient', output: 'Evidence<Boolean>', contract, cites: [], location: '' })).sha256;
 };
+const SAME_ENCOUNTER_DIGEST = '444378e0edba56c428090b0efbd1e4bf70fcac148a9a8a7ccda7e6346f46a00e';
 
 describe('P2.5 one evidence statement', () => {
   it('lowers to the typed contract, with each ID and version joined as id@version', () => {
@@ -144,6 +77,8 @@ describe('P2.5 one evidence statement', () => {
     expect(errors).toEqual([]);
     expect(contract).toEqual({
       kind: 'explicit-assertion-v0',
+      policyVersion: '0',
+      settles: null,
       recordType: 'demo-model/DemoAssessment@0.1',
       sources: ['s1', 's2'],
       valueSet: 'vs/x@1',
@@ -153,15 +88,14 @@ describe('P2.5 one evidence statement', () => {
       establishes: { field: 'assertion', enumType: 'AssertionValue', value: 'Affirmed', location: 'x.ppl:14:20' },
       refutes: { field: 'assertion', enumType: 'AssertionValue', value: 'Denied', location: 'x.ppl:15:16' },
     });
-    expect(digestOf(jsonPackage(SAME), contract)).toBe(digestOf(jsonPackage(SAME)));
+    expect(digestOf(contract)).toBe(SAME_ENCOUNTER_DIGEST);
   });
 
-  it("'admit episode same, encounter any' matches the episode-only program's digest, and differs from 'encounter same'", () => {
+  it("'admit episode same, encounter any' has a digest of its own", () => {
     const { contract, errors } = lowerOne(evidence({ admit: "admit episode same, encounter any, kind 'ClinicianDocumented'" }));
     expect(errors).toEqual([]);
-    const episodeOnly = jsonPackage({ anyInEpisode: true });
-    expect(digestOf(episodeOnly, contract)).toBe(digestOf(episodeOnly));
-    expect(digestOf(episodeOnly)).not.toBe(digestOf(jsonPackage(SAME)));
+    expect(contract).toMatchObject({ admissible: { episode: 'same', encounter: 'any' } });
+    expect(digestOf(contract)).toBe('62aa3270e7a86d977cd61737dc4e500923fa4f41689bd7cc6073accf3b6a73f2');
   });
 
   it('a rationale, added or changed, leaves the contract and its digest equal (PSC A19)', () => {
@@ -170,7 +104,7 @@ describe('P2.5 one evidence statement', () => {
       const { contract, errors } = lowerOne(evidence({}, [rationale]));
       expect(errors).toEqual([]);
       expect(contract).toEqual(plain);
-      expect(digestOf(jsonPackage(SAME), contract)).toBe(digestOf(jsonPackage(SAME)));
+      expect(digestOf(contract)).toBe(SAME_ENCOUNTER_DIGEST);
     }
   });
 
@@ -246,11 +180,68 @@ describe('P3.11b: a record type of the table that cannot be used yet', () => {
   });
 });
 
+describe("P6.3 policy version '1' and 'use' (SPEC R-FIX-4, DIS R-DIS-1)", () => {
+  const ONE = { policy: "policy 'explicit-assertion' version '1'" };
+  it("version '1' compiles, and differs from version '0' in the policy version only", () => {
+    const zero = lowerOne(evidence());
+    const one = lowerOne(evidence(ONE));
+    expect(one.errors).toEqual([]);
+    expect(one.contract).toEqual({ ...zero.contract, policyVersion: '1' });
+  });
+  it("'use agreed' under version '1' is the same contract as leaving 'use' out", () => {
+    const agreed = lowerOne(evidence(ONE, ['use agreed']));
+    expect(agreed.errors).toEqual([]);
+    expect(agreed.contract).toEqual(lowerOne(evidence(ONE)).contract);
+  });
+  it.each(['use latest', 'use first', 'use latest only when established follows indeterminate'])("'%s' under version '1' is refused until it is built: no form is accepted and ignored", (use) => {
+    const { contract, errors } = lowerOne(evidence(ONE, [use]));
+    expect(errors).toEqual([`NOT_AVAILABLE_YET 16:3 '${use.split(' only')[0]}' is read, but it has no effect yet, so a program that uses it does not compile.`]);
+    expect(contract).toBeNull();
+  });
+  it("'use agreed' under version '0' is refused as before", () => {
+    expect(lowerOne(evidence({}, ['use agreed'])).errors).toEqual(["NOT_AVAILABLE_YET 16:3 'use agreed' is read, but it has no effect yet, so a program that uses it does not compile."]);
+  });
+});
+
+describe("P6.4 'settles' is compiled (SPEC R-FIX-1)", () => {
+  const ONE = { policy: "policy 'explicit-assertion' version '1'" };
+  const ASK = "ask clinician 'Q?' answers 'Affirmed', 'Denied'";
+  const settlesOf = (list: string) => lowerOne(evidence(ONE, [`${ASK} settles ${list}`]));
+
+  it('the list is part of the contract, in one order however it is written', () => {
+    expect(settlesOf('missing, indeterminate').errors).toEqual([]);
+    expect(settlesOf('missing, indeterminate').contract).toMatchObject({ policyVersion: '1', settles: ['missing', 'indeterminate'] });
+    expect(settlesOf('indeterminate, missing').contract).toEqual(settlesOf('missing, indeterminate').contract);
+    expect(settlesOf('missing, conflicting, invalid, inadmissible, indeterminate').contract).toMatchObject({ settles: ['missing', 'conflicting', 'invalid', 'inadmissible', 'indeterminate'] });
+  });
+  it('changing the list changes the contract identity, and reordering it does not', () => {
+    const digest = (list: string) => digestOf(settlesOf(list).contract);
+    expect(digest('indeterminate, missing')).toEqual(digest('missing, indeterminate'));
+    expect(digest('missing')).not.toEqual(digest('missing, indeterminate'));
+    expect(digest('missing')).not.toEqual(digestOf(lowerOne(evidence(ONE)).contract));
+  });
+  it('an item with no question has no list', () => {
+    expect(lowerOne(evidence(ONE)).contract).toMatchObject({ settles: null });
+  });
+  it("an 'ask' without 'settles' under version '1' is MISSING_CLAUSE", () => {
+    const { contract, errors } = lowerOne(evidence(ONE, [ASK]));
+    expect(errors).toEqual(["MISSING_CLAUSE 16:3 This 'ask' has no 'settles'. Under policy version '1' a question says which causes its answer settles, for example: settles missing, indeterminate."]);
+    expect(contract).toBeNull();
+  });
+  it("'settles' under version '0' is an error, as before", () => {
+    expect(lowerOne(evidence({}, [`${ASK} settles missing`])).errors).toEqual(["NOT_AVAILABLE_YET 16:51 'settles' is read, but it has no effect yet, so a program that uses it does not compile."]);
+  });
+  it.each(['', 'missing, missing', 'unlikely', 'established-refuted'])("an empty list, a repeat, an unknown cause and a single kind of disagreement are errors: settles '%s'", (list) => {
+    const { diagnostics } = parseProgram(evidence(ONE, [`${ASK} settles ${list}`]), 'x.ppl');
+    expect(diagnostics.map((d) => d.code)).toEqual(['SYNTAX_ERROR']);
+  });
+});
+
 describe('P2.5 what is refused', () => {
   /** [what, the changed or added clause, the expected error]. Each gives no contract. */
   const refused: [string, Record<string, string>, string[], string][] = [
-    ["policy version '1'", { policy: "policy 'explicit-assertion' version '1'" }, [], "NOT_AVAILABLE_YET 8:3 Policy version '1' is read, but it has no effect yet, so a program that uses it does not compile."],
-    ['another policy', { policy: "policy 'other' version '0'" }, [], "NOT_AVAILABLE_YET 8:3 Only policy 'explicit-assertion' version '0' is available so far, and this is 'other' version '0'."],
+    ["policy version '2'", { policy: "policy 'explicit-assertion' version '2'" }, [], "NOT_AVAILABLE_YET 8:3 Only policy 'explicit-assertion' version '0' or '1' is available so far, and this is 'explicit-assertion' version '2'."],
+    ['another policy', { policy: "policy 'other' version '0'" }, [], "NOT_AVAILABLE_YET 8:3 Only policy 'explicit-assertion' version '0' or '1' is available so far, and this is 'other' version '0'."],
     ['another record type', { records: "records 'demo-model/Other' version '0.1'" }, [], "NOT_AVAILABLE_YET 9:3 Only the record type 'demo-model/DemoAssessment' version '0.1' is available so far, and this is 'demo-model/Other' version '0.1'."],
     ['another corrections rule', { corrections: "corrections 'demo-policy/same-source-amend' version '2'" }, [], "NOT_AVAILABLE_YET 12:3 Only the corrections rule 'demo-policy/same-source-amend' version '1' is available so far, and this is 'demo-policy/same-source-amend' version '2'."],
     ['settles', {}, ["ask clinician 'Q?' answers 'Affirmed', 'Denied' settles missing"], "NOT_AVAILABLE_YET 16:51 'settles' is read, but it has no effect yet, so a program that uses it does not compile."],
@@ -275,7 +266,7 @@ describe('P2.5 what is refused', () => {
 
   it('reports every refusal of one statement in one run', () => {
     const { errors } = lowerOne(evidence({ policy: "policy 'explicit-assertion' version '1'", established: "established when assertion = 'Maybe'" }, ['use first']));
-    expect(errors.map((e) => e.split(' ')[0])).toEqual(['NOT_AVAILABLE_YET', 'NOT_AVAILABLE_YET', 'UNDEFINED_REFERENCE']);
+    expect(errors.map((e) => e.split(' ')[0])).toEqual(['NOT_AVAILABLE_YET', 'UNDEFINED_REFERENCE']);
   });
 
   it('gives no contract and no second error when the parser already reported a missing clause', () => {

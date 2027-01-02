@@ -8,14 +8,14 @@ import {
   DEMO_AUTHORITY_RULE,
   S2ConfigurationError,
   experimentalIdentifyCandidates,
-  experimentalResolveRevisionHistory,
-  type JsonValue,
+  type Held,
   type KeyCandidacy,
   type PossibleCandidacy,
   type S1Result,
   type S2Result,
   type ValueSetExpansion,
 } from '../index';
+import { resolveTyped } from './support/typed-records';
 
 const ENV = { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] } as const;
 const PIN = 'demo-vs/item-x@1';
@@ -26,9 +26,9 @@ const X = { system: 'demo-cs', code: 'item-x' }; // in the expansion
 const Y = { system: 'demo-cs', code: 'item-y' }; // covered system, not in the expansion
 const OTHER = { system: 'other-cs', code: 'item-x' }; // uncovered system, same code text
 
-type Over = Record<string, JsonValue | undefined>;
-function rev(source: string, localId: string, revision: string, over: Over = {}): JsonValue {
-  const base: Record<string, JsonValue> = {
+type Over = Record<string, Held | undefined>;
+function rev(source: string, localId: string, revision: string, over: Over = {}): Held {
+  const base: Record<string, Held> = {
     key: { source, localId },
     revision,
     recordType: ENV.recordType,
@@ -48,7 +48,7 @@ function rev(source: string, localId: string, revision: string, over: Over = {})
   return base;
 }
 const sup = (source: string, localId: string, revision: string) => ({ source, localId, revision });
-const retr = (id: string, localId: string, target: JsonValue, author: JsonValue = AMEND): JsonValue => ({
+const retr = (id: string, localId: string, target: Held, author: Held = AMEND): Held => ({
   id,
   key: { source: 's1', localId },
   target,
@@ -56,9 +56,9 @@ const retr = (id: string, localId: string, target: JsonValue, author: JsonValue 
   provenance: { acquisition: 'a0', sourceRecordRef: `s1:${id}` },
 });
 
-const s1Of = (revisions: JsonValue[], retractions: JsonValue[] = []): S1Result =>
-  experimentalResolveRevisionHistory({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
-const s2Of = (revisions: JsonValue[], retractions: JsonValue[] = [], expansion: ValueSetExpansion = VS): S2Result =>
+const s1Of = (revisions: Held[], retractions: Held[] = []): S1Result =>
+  resolveTyped({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
+const s2Of = (revisions: Held[], retractions: Held[] = [], expansion: ValueSetExpansion = VS): S2Result =>
   experimentalIdentifyCandidates({ s1: s1Of(revisions, retractions), valueSet: PIN, expansion });
 
 function key(r: S2Result, k: string): KeyCandidacy {
@@ -119,7 +119,7 @@ describe('S2: single current revision', () => {
     ['ASCII whitespace-only code (case 99a)', { system: 'demo-cs', code: '   ' }],
     ['Unicode whitespace-only code (case 99b)', { system: 'demo-cs', code: '\u00a0\u2003' }],
     ['line-terminator-only system', { system: '\n\u2028', code: 'item-x' }],
-  ] as [string, JsonValue][])('malformed concept/code (%s) → Unresolved{Invalid}, not Unavailable', (_n, concept) => {
+  ] as [string, Held][])('malformed concept/code (%s) → Unresolved{Invalid}, not Unavailable', (_n, concept) => {
     expect(view(key(s2Of([rev('s1', 'r15', '1', { concept })]), 's1/r15'))).toEqual({
       s1Status: 'Current',
       possibilities: ['s1/r15@1 Unresolved[Invalid/CodeMalformed]'],
@@ -160,7 +160,7 @@ describe('S2: single current revision', () => {
   });
 
   it('absent components are Missing with their field path; absent plus malformed components keep both causes (§2.3, cases 94, 95, 97)', () => {
-    const shown = (concept: JsonValue) => key(s2Of([rev('s1', 'r3', '1', { concept })]), 's1/r3').possibilities.map((p) => show(p));
+    const shown = (concept: Held) => key(s2Of([rev('s1', 'r3', '1', { concept })]), 's1/r3').possibilities.map((p) => show(p));
     expect(shown({ code: 'item-x' })).toEqual(['s1/r3@1 Unresolved[Missing/FieldAbsent:concept.system]']);
     expect(shown({ system: 'demo-cs' })).toEqual(['s1/r3@1 Unresolved[Missing/FieldAbsent:concept.code]']);
     expect(shown({})).toEqual(['s1/r3@1 Unresolved[Missing/FieldAbsent:concept.system,Missing/FieldAbsent:concept.code]']);
@@ -187,7 +187,7 @@ describe('S2: a record with several codes (card P3.11a)', () => {
   const NO_CODE = { system: SCT };
   const SNOMED: ValueSetExpansion = { id: PIN, expansion: [LISTED], coveredSystems: [SCT] };
   const TWO_SYSTEMS: ValueSetExpansion = { id: PIN, expansion: [LISTED], coveredSystems: [SCT, 'demo-cs'] };
-  const one = (concept: JsonValue, expansion = SNOMED) => key(s2Of([rev('s1', 'r1', '1', { concept })], [], expansion), 's1/r1').possibilities[0] as Extract<PossibleCandidacy, { kind: 'node' }>;
+  const one = (concept: Held, expansion = SNOMED) => key(s2Of([rev('s1', 'r1', '1', { concept })], [], expansion), 's1/r1').possibilities[0] as Extract<PossibleCandidacy, { kind: 'node' }>;
   const UNAVAILABLE = { cause: 'Unavailable', reason: 'TerminologyUnavailable' };
   const MISSING_SYSTEM = { cause: 'Missing', reason: 'FieldAbsent:concept.system' };
   const MISSING_CODE = { cause: 'Missing', reason: 'FieldAbsent:concept.code' };
@@ -200,7 +200,7 @@ describe('S2: a record with several codes (card P3.11a)', () => {
     ['two codes that cannot be read give both findings', [NO_SYSTEM, NO_CODE], { candidacy: 'Unresolved', findings: [MISSING_SYSTEM, MISSING_CODE] }],
     ['a local code beside one that cannot be read is unresolved, with every cause', [LOCAL, NO_CODE], { candidacy: 'Unresolved', findings: [UNAVAILABLE, MISSING_CODE] }],
     ['the result names the first listed code in the order sent', [UNLISTED, LISTED, { system: SCT, code: '235595009' }], { candidacy: 'InDomain', code: LISTED }],
-  ] as [string, JsonValue[], object][])('%s, in either order', (_name, codes, expected) => {
+  ] as [string, Held[], object][])('%s, in either order', (_name, codes, expected) => {
     const forward = one(codes);
     const backward = one([...codes].reverse());
     expect(forward).toMatchObject(expected);
@@ -221,7 +221,7 @@ describe('S2: a record with several codes (card P3.11a)', () => {
     expect(one([{ system: 'urn:local:epic', code: '235595009' }, { system: SCT, code: '235595009 ' }])).toMatchObject({ candidacy: 'OutOfDomain' });
   });
   it('a list that is not two or more code objects is malformed, as any other value is', () => {
-    for (const bad of [[], [LISTED], [LISTED, 'x'], [LISTED, null]] as JsonValue[]) expect(one(bad)).toMatchObject({ candidacy: 'Unresolved', findings: [{ cause: 'Invalid', reason: 'CodeMalformed' }] });
+    for (const bad of [[], [LISTED], [LISTED, 'x'], [LISTED, null]] as Held[]) expect(one(bad)).toMatchObject({ candidacy: 'Unresolved', findings: [{ cause: 'Invalid', reason: 'CodeMalformed' }] });
   });
 });
 

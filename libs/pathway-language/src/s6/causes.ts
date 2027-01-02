@@ -11,14 +11,16 @@
  *
  * Nothing here is an Evidence<Boolean>: no candidateEvidenceIds, Needs or program execution.
  */
-import { detach } from '../compile/compile';
+import type { DisagreementKind } from '../compile/types';
+import { quote } from '../quote';
+import { detach } from '../compile/registry';
 import { payloadText, valueKey, type Held } from '../s1/payload';
 import { compareCodePoints } from '../s1/resolve';
 import type { DefectSubject, NodeRef, RecordKey, RevisionRef } from '../s1/types';
 import { CONTEXT_CAUSES } from '../s3/scope';
 import type { ContextCause } from '../s3/types';
 import { possibleClasses } from '../s5/possible-classes';
-import { compareNodes } from './base';
+import { compareNodes, type DisagreeingRecord } from './base';
 import { gapRelevance, type GapId } from './gaps';
 import { materiality, MaterialityConfigurationError, type MaterialityInput, type MaterialityResult } from './materiality';
 
@@ -52,6 +54,9 @@ export interface Attribution {
   readonly origin: AttributionOrigin;
   /** Rule 1: S ∪ R. Context origin: every affected revision or variant. NodeRef order. */
   readonly refs?: readonly NodeRef[];
+  /** Policy version '1', rule 1 only (SPEC R-FIX-4): the kind of disagreement, and each record of `refs` with its class and date. */
+  readonly kind?: DisagreementKind;
+  readonly records?: readonly DisagreeingRecord[];
   /** Base `Inadmissible` / `InsufficientEvidence`: the keys seen. RecordKey order. */
   readonly keys?: readonly RecordKey[];
   /** Collision-safe identity: `valueKey` of every field above. */
@@ -116,7 +121,7 @@ export function causeAttribution(input: CauseAttributionInput): CauseAttribution
   // 1. Base causes (step A), origin `query`.
   for (const c of b.stepA.baseCauses) {
     const e = { cause: c.cause, stage: 'S6' as const, reason: c.reason, origin: { kind: 'query' as const } };
-    add('refs' in c ? { ...e, refs: c.refs } : 'keys' in c ? { ...e, keys: c.keys } : e);
+    add('refs' in c ? { ...e, refs: c.refs, ...(c.kind ? { kind: c.kind, records: c.records } : {}) } : 'keys' in c ? { ...e, keys: c.keys } : e);
   }
 
   // 2. Every relevant gap's findings (§4.1), from the same evaluation.
@@ -146,7 +151,7 @@ export function causeAttribution(input: CauseAttributionInput): CauseAttribution
           continue;
         }
         const binding = f.origin === 'context.encounter' ? 'encounter' : 'episode';
-        const ck = JSON.stringify([binding, f.cause, f.reason]);
+        const ck = quote([binding, f.cause, f.reason]);
         const entry = context.get(ck) ?? { binding, cause: f.cause, reason: f.reason, refs: [] };
         entry.refs.push(p.node);
         context.set(ck, entry);

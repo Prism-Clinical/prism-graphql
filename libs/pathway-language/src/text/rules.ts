@@ -1,9 +1,12 @@
 import type { TerminalNode } from 'antlr4ng';
+import { buildQuantity, isAbove, refusedLengthWord } from './conditions';
 import { helpers } from './evidence';
 import {
   ExpressionDefinitionContext,
   FindingHeadingContext,
   FindingLabelContext,
+  MedicationDoseContext,
+  MedicationRouteContext,
   NoConditionsContext,
   RecommendationActionContext,
   RecommendationByRoutesContext,
@@ -21,19 +24,26 @@ import type {
   AnnotationContext,
   ApplicabilityDeclarationContext,
   ConditionListContext,
+  DoseAmountContext,
   FindingDeclarationContext,
   FindingUrgencyContext,
+  MedicationNoteContext,
+  QuantityContext,
   RecommendationDeclarationContext,
   SomeConditionsContext,
   UndecidedDeclarationContext,
 } from './grammar/generated/PplParser';
-import { asNames, reportRepeats, spanBetween } from './text';
+import { asNames, hasVisible, reportRepeats, spanBetween } from './text';
 import type { FoundClause, TreeTools } from './text';
 import type {
   ApplicabilityNode,
   ConditionListNode,
   DefineNode,
+  DoseNode,
   FindingNode,
+  MedicationNode,
+  NameRef,
+  QuantityNode,
   RecommendationNode,
   TextNode,
   UndecidedItemNode,
@@ -84,7 +94,7 @@ export function buildUndecidedItem(ctx: UndecidedDeclarationContext, tools: Tree
 
 /** `finding "Name": <condition>` with its label, heading and urgency. */
 export function buildFinding(ctx: FindingDeclarationContext, tools: TreeTools): FindingNode {
-  const { spanOf, text, name } = helpers(tools);
+  const { spanOf, text, name, ref } = helpers(tools);
   const found: FoundClause[] = [];
   let label: TextNode | null = null;
   let heading: TextNode | null = null;
@@ -99,7 +109,7 @@ export function buildFinding(ctx: FindingDeclarationContext, tools: TreeTools): 
       heading ??= text(clause.STRING());
     } else {
       found.push({ clause: 'urgency', span });
-      urgency ??= { span, undecided: name((clause as FindingUrgencyContext).undecidedReference().identifier()) };
+      urgency ??= { span, undecided: ref((clause as FindingUrgencyContext).undecidedReference().reference()) };
     }
   }
   const { clauses, rationale, cites } = tools.annotations(ctx.annotation());
@@ -107,16 +117,78 @@ export function buildFinding(ctx: FindingDeclarationContext, tools: TreeTools): 
   return { kind: 'finding', span: spanOf(ctx), name: name(ctx.identifier()), condition: tools.condition(ctx.expression()), label, heading, urgency, rationale, cites };
 }
 
+/**
+ * A dose: one quantity above zero with a quoted unit, or a range of two in one unit (R-MED-3). There is no list of
+ * units, and nothing is converted. The two ends are compared only when each is sound by itself.
+ */
+function buildDose(ctx: DoseAmountContext, tools: TreeTools): DoseNode {
+  const { spanOf } = helpers(tools);
+  let sound = true;
+  const report: TreeTools['report'] = (...problem) => {
+    sound = false;
+    tools.report(...problem);
+  };
+  const amount = (c: QuantityContext): QuantityNode => {
+    const quantity = buildQuantity(c, tools.file, report);
+    const { unit, value, span } = quantity;
+    if (unit === null) {
+      report('SYNTAX_ERROR', span, "A dose needs a unit in single quotes, such as 100 'mg'.");
+    } else if (!unit.quoted) {
+      // A month, a year, a second or a millisecond was refused by buildQuantity.
+      if (refusedLengthWord(unit.value) === null) report('SYNTAX_ERROR', unit.span, `The unit of a dose is written in single quotes, such as 'mg', and '${unit.value}' is not.`);
+    } else if (hasVisible(unit.value) && /\s/.test(unit.value)) {
+      report('SYNTAX_ERROR', unit.span, "The unit of a dose cannot have a space in it. Write only the unit, such as 'mg'.");
+    }
+    if (/^[0.]+$/.test(value)) report('SYNTAX_ERROR', spanOf(c.NUMBER()), 'A dose must be above zero.');
+    return quantity;
+  };
+
+  const [first, second] = ctx.quantity().map(amount);
+  if (second === undefined) return first!;
+  const [low, high, span] = [first!, second, spanOf(ctx)];
+  if (sound && low.unit!.value !== high.unit!.value) {
+    report('SYNTAX_ERROR', span, 'The two ends of a dose range need the same unit, written the same way. Nothing is converted.');
+  } else if (sound && isAbove(low.value, high.value)) {
+    report('SYNTAX_ERROR', span, `The low end of this dose range, ${low.value}, is above its high end, ${high.value}.`);
+  }
+  return { kind: 'range', span, low, high };
+}
+
+/** `action medication '…'` with its dose, route and note, each as written. */
+function buildMedication(ctx: RecommendationActionContext, tools: TreeTools): MedicationNode {
+  const { spanOf, text, word, words } = helpers(tools);
+  const found: FoundClause[] = [];
+  let dose: MedicationNode['dose'] = null;
+  let route: MedicationNode['route'] = null;
+  let note: MedicationNode['note'] = null;
+  for (const clause of ctx.medicationClause()) {
+    const span = spanOf(clause);
+    if (clause instanceof MedicationDoseContext) {
+      found.push({ clause: 'dose', span });
+      dose ??= { span, value: buildDose(clause.doseAmount(), tools) };
+    } else if (clause instanceof MedicationRouteContext) {
+      found.push({ clause: 'route', span });
+      route ??= { span, value: text(clause.STRING()) };
+    } else {
+      found.push({ clause: 'note', span });
+      note ??= { span, value: text((clause as MedicationNoteContext).STRING()) };
+    }
+  }
+  const name = ctx.STRING()!;
+  tools.check('medication', spanBetween(tools.file, ctx.start!, name.symbol), found);
+  return { span: spanOf(ctx), kind: word(words(ctx)[1]!), name: text(name), dose, route, note };
+}
+
 /** `recommendation "Name"` with every clause. A clause that is not written is null. */
 export function buildRecommendation(ctx: RecommendationDeclarationContext, tools: TreeTools): RecommendationNode {
-  const { spanOf, text, name, word, words } = helpers(tools);
+  const { spanOf, text, name, ref, word, words } = helpers(tools);
   const { report } = tools;
   const found: FoundClause[] = [];
 
   const list = (c: ConditionListContext, clause: string): ConditionListNode => {
     const span = spanOf(c);
     if (c instanceof NoConditionsContext) return { kind: 'none', span };
-    if (c instanceof UndecidedConditionsContext) return { kind: 'undecidedList', span, name: name(c.identifier()) };
+    if (c instanceof UndecidedConditionsContext) return { kind: 'undecidedList', span, name: ref(c.reference()) };
     const conditions = (c as SomeConditionsContext).expression().map(tools.condition);
     // R-LANG-17: only conditions that are nothing but a name are compared. `"A" and "A"` is a condition, not a list.
     reportRepeats(asNames(conditions.flatMap((condition) => (condition.kind === 'reference' ? [condition.name] : []))), clause, report);
@@ -129,7 +201,7 @@ export function buildRecommendation(ctx: RecommendationDeclarationContext, tools
   let indicated: RecommendationNode['indicated'] = null;
   let requires: RecommendationNode['requires'] = null;
   let excluded: RecommendationNode['excluded'] = null;
-  let overrides: TextNode[] | null = null;
+  let overrides: NameRef[] | null = null;
   let safety: RecommendationNode['safety'] = null;
   let review: RecommendationNode['review'] = null;
 
@@ -137,7 +209,8 @@ export function buildRecommendation(ctx: RecommendationDeclarationContext, tools
     const span = spanOf(clause);
     if (clause instanceof RecommendationActionContext) {
       found.push({ clause: 'action', span });
-      action ??= { span, kind: word(words(clause)[1]!), text: text(clause.STRING()) };
+      const kind = words(clause)[1]!;
+      action ??= kind.text === 'medication' ? buildMedication(clause, tools) : { span, kind: word<'education'>(kind), text: text(clause.STRING()!) };
     } else if (clause instanceof RecommendationDirectionContext) {
       found.push({ clause: 'direction', span });
       direction ??= word(words(clause)[1]!);
@@ -166,7 +239,7 @@ export function buildRecommendation(ctx: RecommendationDeclarationContext, tools
       excluded ??= node;
     } else if (clause instanceof RecommendationOverridesContext) {
       found.push({ clause: 'overrides', span });
-      const names = clause.identifier().map(name);
+      const names = clause.reference().map(ref);
       reportRepeats(asNames(names), 'overrides', report);
       overrides ??= names;
     } else if (clause instanceof RecommendationSafetyContext) {
@@ -175,7 +248,7 @@ export function buildRecommendation(ctx: RecommendationDeclarationContext, tools
       const id = clause.STRING();
       safety ??=
         reference !== null
-          ? { kind: 'undecided', span, name: name(reference.identifier()) }
+          ? { kind: 'undecided', span, name: ref(reference.reference()) }
           : id !== null
             ? { kind: 'checks', span, id: text(id), version: text(clause.versionSpecifier()!.STRING()) }
             : { kind: 'none', span };

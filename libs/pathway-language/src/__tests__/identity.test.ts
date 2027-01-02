@@ -8,7 +8,7 @@
  * (proposal 2.2, Rule B), not something a unit test can show.
  */
 import { legacyAdmissibleRules } from '../compile/legacy-rules';
-import canonicalize from 'canonicalize';
+import { payloadText } from '../s1/payload';
 import { contractDigestProjection } from '../identity';
 import {
   CONTRACT_DIGEST_SCHEME,
@@ -17,7 +17,7 @@ import {
   experimentalNeedIdentity as id,
   NeedIdentityConfigurationError,
   type CompiledPackage,
-  type JsonValue,
+  type Held,
   type NeedIdentityInput,
   type NeedIdentityResult,
   type NeedKey,
@@ -104,7 +104,7 @@ const key = (...a: Parameters<typeof run>): NeedKey => {
   if (!('encounter' in r.key)) throw new Error('expected a five-member key'); // R8a: narrows the widened key type
   return r.key;
 };
-const bytes = (k: NeedKey) => canonicalize(k) as string;
+const bytes = (k: NeedKey) => payloadText(k as never);
 const digestOf = (text: string) => key(compiled(text)).contractDigest;
 
 /** Proposal section 4, verbatim but for the scheme: `/1` since P4.3, `/0` in the proposal. */
@@ -117,7 +117,7 @@ const BASE_DIGEST = { scheme: 'ppl-query-contract-digest/1', sha256: BASE_SHA };
 describe('base projection and key (proposal sections 2–4)', () => {
   test('the projection serializes to the hand-derived bytes', () => {
     const decl = BASE.declarations.find((d) => d.id === 'q.demo')!;
-    expect(canonicalize(contractDigestProjection(BASE, decl as never))).toBe(BASE_BYTES);
+    expect(payloadText(contractDigestProjection(BASE, decl as never))).toBe(BASE_BYTES);
   });
 
   test('the key is package-qualified and its digest is the hash of the hand-derived value', () => {
@@ -159,7 +159,7 @@ describe('equivalences: same digest and key (X1–X6, X15, X19, X23)', () => {
   test('X5 cites and locations are excluded by construction (projection helper)', () => {
     const decl = BASE.declarations.find((d) => d.id === 'q.demo')! as J;
     const moved = { ...decl, cites: ['ref.other'], location: '/nodes/9', contract: { ...decl.contract, location: '/x', source: { other: true }, establishes: { ...decl.contract.establishes, location: '/y' } } };
-    expect(canonicalize(contractDigestProjection(BASE, moved as never))).toBe(BASE_BYTES);
+    expect(payloadText(contractDigestProjection(BASE, moved as never))).toBe(BASE_BYTES);
   });
   test('X6 another query, predicate and an unpinned value set added', () => {
     same(
@@ -196,7 +196,7 @@ describe('executable changes: digest and key differ (X7–X12)', () => {
   test('internal fixtures: every remaining executable member changes the projection', () => {
     const decl = BASE.declarations.find((d) => d.id === 'q.demo')! as J;
     const c = decl.contract;
-    const base = canonicalize(contractDigestProjection(BASE, decl as never));
+    const base = payloadText(contractDigestProjection(BASE, decl as never));
     const variants: [string, J, J][] = [
       ['X9/X21 authority rule', BASE, { ...decl, contract: { ...c, authorityRule: 'demo-policy/other@1' } }],
       ['record type', BASE, { ...decl, contract: { ...c, recordType: 'demo-model/DemoAssessment@0.2' } }],
@@ -210,7 +210,7 @@ describe('executable changes: digest and key differ (X7–X12)', () => {
       ['language version', { ...BASE, languageVersion: 'ppl-3' }, decl],
       ['capability profile', { ...BASE, capabilityProfileVersion: 'ppl-core-v1' }, decl],
     ];
-    for (const [, program, d] of variants) expect(canonicalize(contractDigestProjection(program as never, d as never))).not.toBe(base);
+    for (const [, program, d] of variants) expect(payloadText(contractDigestProjection(program as never, d as never))).not.toBe(base);
   });
 });
 

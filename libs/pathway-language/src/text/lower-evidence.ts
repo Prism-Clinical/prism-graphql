@@ -1,5 +1,5 @@
 import { ENUMS, MODEL_FIELDS, POLICY, RECORD_TYPE } from '../compile/catalogue';
-import type { AssessmentDescriptor, CriterionSlot, EnumCriterion, ExplicitAssertionSettings, QueryContract } from '../compile/types';
+import { SETTLED_CAUSES, type AssessmentDescriptor, type CriterionSlot, type EnumCriterion, type ExplicitAssertionSettings, type QueryContract } from '../compile/types';
 import { quote } from '../quote';
 import { DEMO_MODEL, modelFields, recordModel } from '../record/models';
 import { DEMO_AUTHORITY_RULE } from '../s1/types';
@@ -61,8 +61,16 @@ export function lowerEvidence(node: EvidenceNode, names: NameTable, report: Repo
   };
 
   // ---- Clauses that are read but have no effect yet (IMPROVE section 10; TIME; DIS R-DIS-5).
-  if (node.use) unavailable('use', node.use.span, `'use ${node.use.choice.value}'`);
-  if (node.ask?.settles) unavailable('settles', node.ask.settles.span);
+  // Under version '1', `use agreed` is the default written out, and it is the same contract as leaving it out
+  // (R-DIS-1). Every other form waits for P6.7b and P6.7c. No form is accepted and ignored.
+  const versionOne = node.policy?.id.value === POLICY_ID && node.policy.version.value === '1';
+  if (node.use && !(versionOne && node.use.choice.value === 'agreed' && node.use.onlyWhen === undefined)) unavailable('use', node.use.span, `'use ${node.use.choice.value}'`);
+  // `settles` belongs to version '1' (SPEC R-FIX-1): version '0' refuses it, and under version '1' a question
+  // without it is incomplete, because nothing would say which causes its answer settles.
+  const listed = node.ask?.settles ?? null;
+  if (listed !== null && !versionOne) unavailable('settles', listed.span);
+  if (node.ask && listed === null && versionOne) refuse('MISSING_CLAUSE', node.ask.span, "This 'ask' has no 'settles'. Under policy version '1' a question says which causes its answer settles, for example: settles missing, indeterminate.");
+  const settles = listed === null || !versionOne ? null : SETTLED_CAUSES.filter((cause) => listed.causes.some((w) => w.value === cause));
   if (node.currentWithin) unavailable('current within', node.currentWithin.span);
   if (node.countsFrom) unavailable('counts from', node.countsFrom.span);
   node.notWithin.forEach((clause) => unavailable('not within', clause.span));
@@ -72,9 +80,8 @@ export function lowerEvidence(node: EvidenceNode, names: NameTable, report: Repo
 
   // ---- The settings.
   const policy = node.policy && pinnedId(node.policy.id, node.policy.version, refuse);
-  if (node.policy && policy !== null && policy !== `${POLICY_ID}@${POLICY_VERSION}`) {
-    if (node.policy.id.value === POLICY_ID && node.policy.version.value === '1') unavailable('policy version 1', node.policy.span);
-    else refuse('NOT_AVAILABLE_YET', node.policy.span, `Only policy '${POLICY_ID}' version '${POLICY_VERSION}' is available so far, and this is ${quote(node.policy.id.value, "'")} version ${quote(node.policy.version.value, "'")}.`);
+  if (node.policy && policy !== null && policy !== `${POLICY_ID}@${POLICY_VERSION}` && !versionOne) {
+    refuse('NOT_AVAILABLE_YET', node.policy.span, `Only policy '${POLICY_ID}' version '${POLICY_VERSION}' or '1' is available so far, and this is ${quote(node.policy.id.value, "'")} version ${quote(node.policy.version.value, "'")}.`);
   }
   // A type of the table of record types other than the demo type is known, and cannot be used yet (card P3.11b).
   // Its own names are used in the messages below, so that an author sees the fields and words of that type.
@@ -143,6 +150,8 @@ export function lowerEvidence(node: EvidenceNode, names: NameTable, report: Repo
     return null;
   }
   const settings: ExplicitAssertionSettings = {
+    policyVersion: versionOne ? '1' : '0',
+    settles,
     recordType,
     sources: node.sources.values.map((source) => source.value),
     valueSet: pin,

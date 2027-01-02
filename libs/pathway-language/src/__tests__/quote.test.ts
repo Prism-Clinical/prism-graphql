@@ -76,4 +76,6 @@ it('no message is written with JSON.stringify', () => {
   };
   expect(inMessages('planted.ts', 'fail(JSON.stringify(x));\nconst m = `a ${xs.map((x) => JSON.stringify(x))}`;\nconst key = JSON.stringify(x);\nconst d = { message: JSON.stringify(x), key: JSON.stringify(x) };\na.add(1, JSON.stringify(x));')).toEqual(['planted.ts:1', 'planted.ts:2', 'planted.ts:4', 'planted.ts:5']);
   expect(files.flatMap((f) => inMessages(f, readFileSync(join(src, f), 'utf8')))).toEqual([]);
+  // Nor is an internal key: only the commands' `--json` output is, until card P5.10 (card P5.9).
+  expect(files.filter((f) => /JSON\.stringify\(/.test(readFileSync(join(src, f), 'utf8'))).sort()).toEqual(['try/try-assess.ts', 'try/try-ppl.ts']);
 });

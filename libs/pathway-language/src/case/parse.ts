@@ -66,6 +66,7 @@ const literal = (word: string): number => PplParser.literalNames.indexOf(`'${wor
 const CASE = literal('case');
 const OPEN = literal('{');
 const CLOSE = literal('}');
+const MINUS = literal('-');
 const CONTEXT_WORDS = [literal('episode'), literal('encounter')];
 /** The words that begin a statement of a case. */
 const STATEMENT_WORDS = ['program', 'subject', 'snapshot', 'zone', 'today', 'now', 'started', 'record', 'retraction', 'retractions', 'coverage', 'failure', 'failures', 'rejected', 'expect', ...DATA_WORDS];
@@ -83,7 +84,8 @@ function describe(expected: readonly number[]): string {
   // A field name may be any word, so nearly every token fits there.
   if (expected.length > 40) return 'a field name';
   const names = new Set(
-    expected.map((type) =>
+    // A `-` can only begin a number, which is named itself.
+    expected.filter((type) => type !== MINUS || !expected.includes(PplParser.NUMBER)).map((type) =>
       type === Token.EOF
         ? 'a new statement'
         : type === PplParser.STRING
@@ -202,7 +204,8 @@ class Reader {
     if (ctx instanceof CaseListValueContext) return { span, kind: 'list', items: ctx.caseValue().map((item) => this.value(item)) };
     if (ctx instanceof CaseQuantityValueContext) {
       const quantity = ctx.quantity();
-      const number = quantity.NUMBER().getText();
+      // The grammar allows one `-` here, and only here (card P3.16a).
+      const number = (ctx.start!.type === MINUS ? '-' : '') + quantity.NUMBER().getText();
       const unit = quantity.unit();
       const unitText = unit === null ? '' : unit.STRING() !== null ? this.chart(unit.STRING()!.symbol) : unit.getText();
       if (unitText === null) return { span, kind: 'wrong' };

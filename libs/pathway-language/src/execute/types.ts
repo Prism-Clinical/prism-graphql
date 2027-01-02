@@ -6,6 +6,7 @@
  * computed: this is not end-to-end pathway evaluation and evaluates no patient records.
  */
 
+import type { Inspectable } from '../compile/types';
 import type { ComponentDecision, RecommendationDisposition, RecommendationReduction } from '../recommendation';
 
 /** Stage A §4.1 causes, in their canonical order. */
@@ -81,7 +82,7 @@ export type NoEffect = { readonly undecidedNoEffect?: readonly string[] };
 
 export type ProgramOutput = QueryOutput | ((DecisionOutput | FindingOutput | RecommendationOutput | RecommendationPreviewOutput) & NoEffect);
 
-/** One evaluated sub-expression, tied to its authored JSON Pointer. */
+/** One evaluated sub-expression, tied to the place where it is written. */
 export interface TraceStep {
   readonly source: string;
   readonly form: 'ref' | 'evidenceValue' | 'all' | 'any' | 'not' | 'hole';
@@ -141,6 +142,6 @@ export type PreviewExecutionResult =
       readonly mode: 'preview';
       readonly publication: 'Blocked';
       readonly markers: readonly { readonly output: string; readonly holes: readonly string[] }[];
-      readonly inspectable: { readonly [output: string]: unknown };
+      readonly inspectable: Inspectable;
     })
   | { readonly outcome: 'ExecutionInputError'; readonly errors: readonly ExecutionInputError[] };

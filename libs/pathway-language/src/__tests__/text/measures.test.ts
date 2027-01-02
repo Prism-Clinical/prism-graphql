@@ -502,7 +502,6 @@ describe('what is not built yet', () => {
   });
 
   it.each([
-    ['medication', 20],
     ['lab test', 18],
     ['imaging', 17],
     ['procedure', 19],
@@ -514,8 +513,11 @@ describe('what is not built yet', () => {
   });
 
   it('gives any other word after action the plain error', () => {
-    expect(errors("recommendation \"R\"\n  action surgery 'x'\n")).toEqual(["SYNTAX_ERROR 2:10 Expected 'education' after 'action', but found 'surgery'."]);
-    expect(errors("recommendation \"R\"\n  action lab 'x'\n")).toEqual(["SYNTAX_ERROR 2:10 Expected 'education' after 'action', but found 'lab'."]);
+    // The message may name 'medication' too, which is read since P6.35.
+    for (const word of ['surgery', 'lab']) {
+      const plain = new RegExp(`^SYNTAX_ERROR 2:10 Expected 'education'( or 'medication')? after 'action', but found '${word}'\\.$`);
+      expect(errors(`recommendation "R"\n  action ${word} 'x'\n`)).toEqual([expect.stringMatching(plain)]);
+    }
   });
 });
 

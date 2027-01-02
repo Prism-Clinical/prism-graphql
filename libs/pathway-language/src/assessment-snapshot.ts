@@ -36,13 +36,13 @@ import {
   type SnapshotRegistryEntry,
   type StructuredDigest,
 } from './assessment';
-import { compiledKind, detach } from './compile/compile';
+import { compiledKind, detach } from './compile/registry';
 import type { CompiledPackage } from './compile/types';
 import { readFields } from './identity';
 import { quote } from './quote';
-import type { EvidenceRecord } from './record/types';
+import type { AcquisitionFailure, AnyRecord, CoverageStatement, EvidenceRecord, RejectedItem, Retraction } from './record/types';
 import { contentRecord, snapshotContent } from './s1/payload';
-import type { JsonValue } from './s1/types';
+import type { Held } from './s1/payload';
 
 /** A harness defect: never an outcome, never patient uncertainty. Nothing is produced. */
 export class AssessmentSnapshotConfigurationError extends Error {}
@@ -53,15 +53,15 @@ export const HARNESS_ATTESTOR = 'assessment-harness@1';
 /** Snapshot statements in the evidence-query 1.5 format, for one snapshot ID. */
 export interface SnapshotStatements {
   readonly id: string;
-  readonly coverage: readonly JsonValue[];
-  readonly failures: readonly JsonValue[];
-  readonly rejectedItems: readonly JsonValue[];
+  readonly coverage: readonly CoverageStatement[];
+  readonly failures: readonly AcquisitionFailure[];
+  readonly rejectedItems: readonly RejectedItem[];
 }
 
 /** Registered evaluation content: the fields the content digest covers, plus the snapshot ID. */
 export interface SnapshotContent {
-  readonly revisions: readonly JsonValue[];
-  readonly retractions: readonly JsonValue[];
+  readonly revisions: readonly AnyRecord[];
+  readonly retractions: readonly Retraction[];
   readonly snapshot: SnapshotStatements;
 }
 
@@ -133,7 +133,7 @@ function readBatchOnce(v: unknown, fail: (m: string) => never): unknown[] {
   });
 }
 
-const sAssess = (r: JsonValue) => isObj(r) && isObj(r.key) && r.key.source === RESPONSE_SOURCE;
+const sAssess = (r: Held) => isObj(r) && isObj(r.key) && r.key.source === RESPONSE_SOURCE;
 /** The request fields an acceptance must equal, including the origin exactly when recorded. */
 const requestFields = (r: Pick<AssessmentRequest, 'needKey' | 'descriptorDigest' | 'originSnapshot' | 'originEncounter'>) => ({
   needKey: r.needKey,
@@ -150,7 +150,7 @@ const recordEncounter = (r: AssessmentRequest): string | undefined =>
  * the query-independent identity (P3 `localId` of the pair) and exact request/response provenance.
  * Missing, extra or repeated records are configuration errors.
  */
-function matchChannel(records: readonly JsonValue[], ledger: readonly AcceptanceEntry[], requests: ReadonlyMap<string, AssessmentRequest>, what: string, fail: (m: string) => never): void {
+function matchChannel(records: readonly Held[], ledger: readonly AcceptanceEntry[], requests: ReadonlyMap<string, AssessmentRequest>, what: string, fail: (m: string) => never): void {
   const expected = new Map(ledger.map((a) => [responseRecordLocalId(a.requestId, a.responseId), a]));
   const seen = new Set<string>();
   for (const r of records) {
@@ -171,7 +171,7 @@ function matchChannel(records: readonly JsonValue[], ledger: readonly Acceptance
 }
 
 const HARNESS_MEMBERS = ['appliesTo', 'attestedBy', 'id', 'recordType', 'sources', 'status', 'subject'];
-const cell = (recordType: JsonValue | undefined, subject: JsonValue | undefined) => JSON.stringify([recordType, subject]);
+const cell = (recordType: Held | undefined, subject: Held | undefined) => quote([recordType ?? null, subject ?? null]);
 
 /**
  * The new snapshot's statements: its own only (B2b-P4). Every answer-channel statement (one naming
@@ -196,7 +196,7 @@ export function checkStatements(next: Obj, id: string, fail: (m: string) => neve
       const harness = st.attestedBy === HARNESS_ATTESTOR;
       // The harness attests its own channel only, and only the harness attests it; never the chart.
       if (!names && !harness) continue;
-      if (!(names && harness && (st.sources as JsonValue[]).length === 1)) {
+      if (!(names && harness && (st.sources as Held[]).length === 1)) {
         fail(`${at}: the s-assess cell is stated only by ${HARNESS_ATTESTOR}, alone (sources ["s-assess"]); it never covers chart sources`);
       }
       const valid =
@@ -224,17 +224,17 @@ export function nextAssessmentInput(input: NextAssessmentInputInput): NextAssess
   };
   const f = readFields(input, ['package', 'parent', 'requests', 'registry', 'accepted', 'next'], 'records come only from accepted results; statements only from next', fail);
   const pkg = f.get('package') as CompiledPackage;
-  if (compiledKind(pkg) !== 'CompiledPackage') fail('package must be a CompiledPackage produced by experimentalCompile in this process');
+  if (compiledKind(pkg) !== 'CompiledPackage') fail('package must be a CompiledPackage produced by compileText in this process');
 
   // Trusted state, strict copies read once.
   const requests = parseRequests(strict(f.get('requests'), 'requests', fail), fail);
   const registryCopy = list(strict(f.get('registry'), 'registry', fail), '', (p, problem) => fail(`registry${p}: ${problem}`));
-  const registry = checkRegistry(registryCopy as JsonValue, requests, fail);
+  const registry = checkRegistry(registryCopy as Held, requests, fail);
   for (const r of requests.values()) if (!registry.entries.has(r.originSnapshot)) fail(`requests: origin snapshot ${quote(r.originSnapshot)} of ${r.requestId} is not registered`);
 
   // Parent: content must equal what its ID was registered with; history stays linear.
   const pBad: Bad = (p, problem) => fail(`parent${p}: ${problem}`);
-  const parent = members(strictRegistered(f.get('parent'), 'parent', fail) as JsonValue, '', ['revisions', 'retractions', 'snapshot'], pBad);
+  const parent = members(strictRegistered(f.get('parent'), 'parent', fail) as Held, '', ['revisions', 'retractions', 'snapshot'], pBad);
   const ps = members(parent.snapshot, '/snapshot', ['id', ...STATEMENT_LISTS], pBad);
   const parentId = nonEmpty(ps.id!, '/snapshot/id', pBad);
   const revisions = list(parent.revisions, '/revisions', pBad);
@@ -242,7 +242,7 @@ export function nextAssessmentInput(input: NextAssessmentInputInput): NextAssess
   // Typed items are read through their content (card P3.15): the old form, without the dates.
   const old = (x: unknown) => contentRecord(snapshotContent(x));
   const inherited = revisions.map(old).filter(sAssess);
-  const lists = (s: Obj, what: string) => Object.fromEntries(STATEMENT_LISTS.map((l) => [l, list(s[l], `/${l}`, (p, problem) => fail(`${what}${p}: ${problem}`))])) as { [K in (typeof STATEMENT_LISTS)[number]]: readonly JsonValue[] };
+  const lists = (s: Obj, what: string) => Object.fromEntries(STATEMENT_LISTS.map((l) => [l, list(s[l], `/${l}`, (p, problem) => fail(`${what}${p}: ${problem}`))])) as { [K in (typeof STATEMENT_LISTS)[number]]: readonly Held[] };
   const digestOf = (rev: readonly unknown[], s: Obj, what: string, where: string) => contentDigestOf({ revisions: rev, retractions, ...lists(s, where) }, what, fail);
   const parentEntry = registry.entries.get(parentId);
   if (!parentEntry) fail(`parent snapshot ${quote(parentId)} is not registered`);
@@ -252,7 +252,7 @@ export function nextAssessmentInput(input: NextAssessmentInputInput): NextAssess
 
   // New ID and statements.
   const nBad: Bad = (p, problem) => fail(`next${p}: ${problem}`);
-  const next = members(strictSnapshot(f.get('next'), 'next', fail) as JsonValue, '', ['id', ...STATEMENT_LISTS], nBad);
+  const next = members(strictSnapshot(f.get('next'), 'next', fail) as Held, '', ['id', ...STATEMENT_LISTS], nBad);
   const nextId = nonEmpty(next.id!, '/id', nBad);
   if (registry.entries.has(nextId)) fail(`next snapshot ID ${quote(nextId)} is already registered`);
   const harnessCells = checkStatements(next, nextId, fail);
@@ -314,7 +314,7 @@ export function nextAssessmentInput(input: NextAssessmentInputInput): NextAssess
   const contentDigest = digestOf(childRevisions, next, 'next snapshot content', 'next');
   const entry: SnapshotRegistryEntry = { snapshotId: nextId, contentDigest, parent: parentId, accepted };
   // The extended registry must itself satisfy B2b-P7 (defect guard; the checks above imply it).
-  checkRegistry([...registryCopy, entry] as unknown as JsonValue, requests, fail);
+  checkRegistry([...registryCopy, entry] as unknown as Held, requests, fail);
   const out = detach({
     revisions: childRevisions,
     retractions,

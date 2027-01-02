@@ -170,6 +170,7 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P3.14 | Assessment requests and answers typed | P3.13 | R | locked |
 | P3.15 | Assessment snapshots and re-evaluation typed | P3.14 | | locked |
 | P3.16 | Assessment statements in text, with a writer | P3.15 | | locked |
+| P3.16a | A case can hold a negative number | P3.16, P3.11b, P6.26 | | built 2027-01-01 on `feat/ppl-negative-case-numbers` |
 | P3.17 | `try:ppl` reads text programs and cases | P3.5, P3.13 | | locked |
 | P3.18 | Assessment commands use text files | P3.16, P3.17 | | locked |
 | P4.1 | CBOR encoder | P3.18 | R | locked |
@@ -186,16 +187,18 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P5.6 | Execution and preview tests moved | P5.5 | | locked |
 | P5.7 | Assessment tests moved | P5.5 | | locked |
 | P5.8 | Old record entry points and bridge removed | P5.3, P5.6, P5.7 | | built 2027-01-01 on `feat/ppl-remove-json` (03b8f694) |
-| P5.8b | Stage tests on typed records, then the stages stop reading JSON | P5.8 | | first half built on `feat/ppl-stage-tests-typed-records` (98d31b36); second half in progress |
+| P5.8b | Stage tests on typed records, then the stages stop reading JSON | P5.8 | | built: first half on `feat/ppl-stage-tests-typed-records` (98d31b36), second half on `feat/ppl-stages-typed-only` |
 | P5.9 | JSON compiler deleted | P5.1, P5.2, P5.8 | R | locked |
-| P5.10 | JSON files, dependency and CI steps removed | P5.9 | | locked |
-| P5.11 | Check that keeps JSON out; owner accepts | P5.10 | R | locked |
-| P6.1 | Every record accounted for | P5.11 | R | locked |
-| P6.2 | Set-aside records printed | P6.1 | | locked |
-| P6.3 | Policy version 1: records that disagree | P6.1 | R | locked |
-| P6.4 | `settles` clause compiled | P6.3 | | locked |
+| P5.10 | JSON files, dependency and CI steps removed | P5.9 | | built 2027-01-01 on `feat/ppl-remove-json-files`; `--json` is kept as printed output only |
+| P5.11 | Check that keeps JSON out; owner accepts | P5.10 | R | built 2027-01-01 on `feat/ppl-remove-json-files`, three gaps closed on `fix/ppl-no-json-check`. **Accepted by the owner 2027-01-01 ("Yes.", 23:50Z): phase 5, the JSON removal, is finished.** Tests may still use JSON in memory; the stricter form can be asked for |
+| P6.1 | Every record accounted for | P5.11 | R | built 2027-01-01 on `feat/ppl-record-accounting` (87d83dc0, with later review fixes on that branch) |
+| P6.2 | Set-aside records printed | P6.1 | | built 2027-01-01 on `feat/ppl-accounting-shown` (59a08e7c); rejected items printed too on `feat/ppl-text-only` |
+| P6.2a | What the result leaves out: withdrawals, rejected items, records of an undecided item | P6.2 | | built 2027-01-01 on `feat/ppl-accounting-gaps` (df0fb5b1) |
+| P6.3 | Policy version 1: records that disagree | P6.1 | R | built 2027-01-01 on `feat/ppl-disagree-v1` (94f34ec1); off until P6.8 |
+| P6.4 | `settles` clause compiled | P6.3 | | built 2027-01-01 on `feat/ppl-settles` (6a9d3585); off until P6.8 |
 | P6.5 | Ask when an answer can settle it; always ask when records disagree | P6.4 | R | locked |
 | P6.6 | Answer carries the records it settles | P6.5 | | locked |
+| P6.6a | Record selection in one place | P6.1, P6.2a (built before P6.6: it needs none of P6.4 to P6.6) | R | built 2027-01-01 on `feat/ppl-record-selection`; every step passes every record through |
 | P6.7 | Settled records stop counting | P6.6 | R | locked |
 | P6.7a | Approved by the owner 2026-12-30. Per-item disagreement handling: how a care plan writes it, designed and approved by the owner. No code. Added 2026-12-29 from the trial report. Runs beside phase 1 (owner, 2026-12-29), because it shapes the language | P0.8 | R | done |
 | P6.7b | `use latest` and `use first` on evidence | P6.7, P3.1 | R | locked |

@@ -7,27 +7,25 @@
 import {
   CauseAttributionConfigurationError,
   DEMO_AUTHORITY_RULE,
-  SAME_ENCOUNTER_RULE,
-  SAME_EPISODE_RULE,
   experimentalCauseAttribution,
   experimentalCheckAdmissibility,
   compileTextPreview,
   experimentalMateriality,
-  experimentalResolveRevisionHistory,
   experimentalSelect,
   experimentalSelectForQuery,
   type CauseAttributionResult,
   type EvaluationSnapshot,
-  type JsonValue,
+  type Held,
 } from '../index';
 import { AMEND, COMPLETE, NONINF, OTHER_CS, PIN, PKG, REFUTING, SUPPORTING, T, UNCLASSIFIED, INADMISSIBLE, fail, history, rev, sel, show, snap, sup, type J, pkg, query, source } from './support/s6-records';
+import { resolveTyped, selectForQueryTyped } from './support/typed-records';
 
 const run = (revisions: J[], retractions: J[] = [], snapshot: EvaluationSnapshot = snap()): CauseAttributionResult =>
   experimentalCauseAttribution({ package: PKG, query: 'q', s4: sel(revisions, retractions, snapshot) });
 /** Fixture notation: [cause, origin label, stage, reason] plus refs (or keys) when present. */
 const entries = (r: CauseAttributionResult) =>
   r.attribution.map((a) => [a.cause, a.label, a.stage, a.reason, ...(a.refs ? [a.refs.map(show)] : []), ...(a.keys ? [a.keys.map((k) => `${k.source}/${k.localId}`)] : [])]);
-const rejectedSnap = (items: J[]): EvaluationSnapshot => ({ id: 'snap-1', coverage: [COMPLETE], failures: [], rejectedItems: items });
+const rejectedSnap = (items: J[]): EvaluationSnapshot => ({ id: 'snap-1', coverage: [COMPLETE], failures: [], rejectedItems: items }) as unknown as EvaluationSnapshot;
 const rej = (id: string): J => ({ id, appliesTo: { snapshot: 'snap-1' }, reason: 'UnparseableItem' });
 
 // Unresolved records with known possible classes (§3.7), one per key.
@@ -117,7 +115,7 @@ describe('S6 step C: the three sources of the cause union (§4.2 step C)', () =>
     // Two payloads under one revision (PayloadConflict): each S5 finding stays on its own variant.
     const absent = rev('r11', { assertion: undefined });
     const malformed = rev('r11', { assertion: 'Perhaps', provenance: { acquisition: 'a1', sourceRecordRef: 's1:r11' } });
-    const s1 = experimentalResolveRevisionHistory({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [absent, malformed] as JsonValue[], retractions: [] });
+    const s1 = resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [absent, malformed] as Held[], retractions: [] });
     const variants = s1.keys[0]!.revisions[0]!.variants;
     const digestOf = (has: boolean) => variants.find((v) => v.canonicalPayload.includes('"assertion"') === has)!.digest;
     const v = run([absent, malformed]);
@@ -195,7 +193,8 @@ describe('S6 step C: settled boundaries', () => {
     const r = run([SUPPORTING, correction]);
     expect([r.stepB.stepA.rule, r.stepB.stepA.supporting.map(show)]).toEqual([4, ['s1/r1@1']]);
     expect(entries(r)).toEqual([['Invalid', 'unidentified:revision#1', 'gap', 'ItemRejected']]);
-    expect(r.attribution[0]!.origin).toEqual({ kind: 'gap', gap: { kind: 'RejectedItem', origin: 'S1', occurrence: 'revision', inputIndex: 1 } });
+    // Card P5.8b: the record cannot be built, so it arrives as a rejected item of the snapshot. Same cause, same label.
+    expect(r.attribution[0]!.origin).toMatchObject({ kind: 'gap', gap: { kind: 'RejectedItem', origin: 'snapshot', statement: { kind: 'rejectedItem', id: 'unidentified:revision#1' } } });
   });
 
   it('14. unresolved candidacy beside inadmissibility: the base InsufficientEvidence only; its candidacy cause is not added', () => {
@@ -255,24 +254,25 @@ describe('S6 step C: determinism, identity, ownership and immutability', () => {
   });
 
   it('17. colliding display labels keep distinct structured identities', () => {
-    // A stated rejected item whose id equals the label of S1's own unidentified occurrence #1.
-    const r = run([SUPPORTING, { recordType: T, subject: 'P1' }], [], rejectedSnap([rej('unidentified:revision#1')]));
-    expect(entries(r)).toEqual([
-      ['Invalid', 'unidentified:revision#1', 'gap', 'ItemRejected'],
-      ['Invalid', 'unidentified:revision#1', 'gap', 'ItemRejected'],
+    // A stated rejected item whose id equals the label of S1's own rejected retraction. (Card P5.8b: a record with no
+    // identity can no longer reach S1, so the S1 side is a retraction whose target names no revision.)
+    const x60 = { id: 'x60', key: { source: 's1', localId: 'r1' }, target: { source: 's1', localId: 'r1' }, author: { role: 'Amendment' }, provenance: { acquisition: 'a0', sourceRecordRef: 's1:x60' } };
+    const r = run([SUPPORTING], [x60], rejectedSnap([rej('s1:x60')]));
+    expect(entries(r).map((e) => e.slice(1))).toEqual([
+      ['s1:x60', 'gap', 'ItemRejected'],
+      ['s1:x60', 'gap', 'ItemRejected'],
     ]);
     expect(r.attribution.map((a) => (a.origin.kind === 'gap' ? a.origin.gap.origin : null)).sort()).toEqual(['S1', 'snapshot']);
     expect(new Set(r.attribution.map((a) => a.id)).size).toBe(2);
-    expect(r.causes).toEqual(['Invalid']);
   });
 
   it('context findings: one entry per binding, cause and reason, listing the affected revisions of material keys only (sorted, deduplicated)', () => {
-    const s4 = experimentalSelectForQuery({
+    const s4 = selectForQueryTyped({
       package: PKG,
       query: 'q',
       subject: 'P1',
       // r7 has the same context finding but can only be NonInformative or excluded: immaterial, so not in refs.
-      revisions: [rev('r4', { assertion: 'Denied' }), rev('r12'), rev('r7', { assertion: 'Indeterminate' })] as JsonValue[],
+      revisions: [rev('r4', { assertion: 'Denied' }), rev('r12'), rev('r7', { assertion: 'Indeterminate' })] as Held[],
       retractions: [],
       contextEncounter: { known: 'N1' },
       contextEpisode: { unknown: ['Conflicting'] },
@@ -320,7 +320,7 @@ describe('S6 step C: determinism, identity, ownership and immutability', () => {
     bad({ package: PKG, query: 'pv', s4 }, /not an EvidenceQuery/);
     const two = pkg(source({ statements: [query(), query('q2', 'pv2')] }));
     bad({ package: two, query: 'q2', s4: sel([SUPPORTING], [], snap(), two) }, /selected for query "q", not "q2"/);
-    const s1 = experimentalResolveRevisionHistory({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [], retractions: [] });
+    const s1 = resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [], retractions: [] });
     const s3 = experimentalCheckAdmissibility({ s1, valueSet: PIN, expansion: { id: PIN, expansion: [], coveredSystems: [] }, admissible: { encounter: 'same', episode: 'same', assertionKinds: ['ClinicianDocumented'] }, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
     bad({ package: PKG, query: 'q', s4: experimentalSelect({ s3 }) }, /not bound to a query/);
     const p = compileTextPreview(source({ undecided: [`undecided "H": Evidence explains 'x'`], statements: ['evidence "q": undecided "H"', 'define "pv": "q".value'] }), 'x.ppl');

@@ -9,20 +9,17 @@ import {
   DEMO_AUTHORITY_RULE,
   EpisodeCheckConfigurationError,
   S2ConfigurationError,
-  SAME_ENCOUNTER_RULE,
-  SAME_EPISODE_RULE,
   experimentalCheckEpisodeScope,
   experimentalIdentifyCandidates,
-  experimentalResolveRevisionHistory,
   type EpisodeBinding,
   type EpisodeCheckResult,
-  type JsonValue,
+  type Held,
   type KeyEpisodeScope,
   type PossibleEpisodeScope,
   type S1Result,
   type ValueSetExpansion,
 } from '../index';
-import { DEMO } from './conformance/queries';
+import { resolveTyped } from './support/typed-records';
 
 const ENV = { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] } as const;
 const PIN = 'demo-vs/item-x@1';
@@ -30,9 +27,9 @@ const VS: ValueSetExpansion = { id: PIN, expansion: [{ system: 'demo-cs', code: 
 const AMEND = { actor: 'u2', permissions: [DEMO_AMEND_PERMISSION] };
 const E1: EpisodeBinding = { known: 'E1' };
 
-type Over = Record<string, JsonValue | undefined>;
-function rev(source: string, localId: string, revision: string, over: Over = {}): JsonValue {
-  const base: Record<string, JsonValue> = {
+type Over = Record<string, Held | undefined>;
+function rev(source: string, localId: string, revision: string, over: Over = {}): Held {
+  const base: Record<string, Held> = {
     key: { source, localId },
     revision,
     recordType: ENV.recordType,
@@ -52,18 +49,18 @@ function rev(source: string, localId: string, revision: string, over: Over = {})
   return base;
 }
 const sup = (source: string, localId: string, revision: string) => ({ source, localId, revision });
-const retr = (id: string, localId: string, target: JsonValue, author: JsonValue = AMEND): JsonValue => ({
+const retr = (id: string, localId: string, target: Held, author: Held = AMEND): Held => ({
   id,
   key: { source: 's1', localId },
   target,
   author,
   provenance: { acquisition: 'a0', sourceRecordRef: `s1:${id}` },
 });
-const s1Of = (revisions: JsonValue[], retractions: JsonValue[] = []): S1Result =>
-  experimentalResolveRevisionHistory({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
+const s1Of = (revisions: Held[], retractions: Held[] = []): S1Result =>
+  resolveTyped({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
 const checkS1 = (s1: S1Result, ctx: EpisodeBinding = E1): EpisodeCheckResult =>
   experimentalCheckEpisodeScope({ s1, valueSet: PIN, expansion: VS, rule: 'same', contextEpisode: ctx });
-const check = (revisions: JsonValue[], retractions: JsonValue[] = [], ctx: EpisodeBinding = E1) => checkS1(s1Of(revisions, retractions), ctx);
+const check = (revisions: Held[], retractions: Held[] = [], ctx: EpisodeBinding = E1) => checkS1(s1Of(revisions, retractions), ctx);
 function key(r: EpisodeCheckResult, k: string): KeyEpisodeScope {
   const found = r.keys.find((x) => `${x.key.source}/${x.key.localId}` === k);
   if (!found) throw new Error(`key ${k} missing`);
@@ -120,7 +117,7 @@ describe('same-episode check: one current revision', () => {
     ['ASCII whitespace-only (case 111a)', '   '],
     ['Unicode whitespace-only (case 111b)', '\u00a0\u2003'],
     ['line terminators only', '\n\u2028'],
-  ] as [string, JsonValue][])('malformed record episode (%s) → Unresolved{Invalid}, never a mismatch (contract §2.5)', (_n, episode) => {
+  ] as [string, Held][])('malformed record episode (%s) → Unresolved{Invalid}, never a mismatch (contract §2.5)', (_n, episode) => {
     expect(shown(check([rev('s1', 'r1', '1', { episode })]), 's1/r1')).toEqual(['s1/r1@1 Unresolved[Invalid@record/FieldMalformed:episode]']);
   });
 
@@ -315,12 +312,8 @@ describe('same-episode check: rule and configuration input', () => {
   const run = (over: Record<string, unknown>) => () =>
     experimentalCheckEpisodeScope({ s1, valueSet: PIN, expansion: VS, rule: 'same', contextEpisode: E1, ...over } as never);
 
-  it('consumes the authored rule exactly as the pinned query states it', () => {
-    if ('hole' in DEMO.query.contract) throw new Error('q.demo has a contract');
-    const { admissible } = DEMO.query.contract;
-    expect(admissible.episode).toEqual(SAME_EPISODE_RULE);
-    // The authored JSON form is the compiler's to read. S3 reads the compiled setting (card P3.11).
-    expect(run({ rule: admissible.episode })).toThrow();
+  it('takes the compiled setting, and not the shape the contract digest has for it (card P3.11)', () => {
+    expect(run({ rule: { eq: [{ field: ['c', 'episode'] }, { ref: 'ctx.episode' }] } })).toThrow();
     expect(run({ rule: 'same' })).not.toThrow();
   });
 
@@ -329,7 +322,7 @@ describe('same-episode check: rule and configuration input', () => {
   it.each([
     ['a setting it does not have', { rule: 'any' }],
     ['no rule (never an implicit default)', { rule: undefined }],
-    ['the encounter rule', { rule: SAME_ENCOUNTER_RULE }],
+    ['the encounter rule', { rule: { eq: [{ field: ['c', 'encounter'] }, { ref: 'ctx.encounter' }] } }],
     ['operands swapped (recognized, not interpreted)', { rule: { eq: [{ ref: 'ctx.episode' }, { field: ['c', 'episode'] }] } }],
     ['another operator', { rule: { ne: [{ field: ['c', 'episode'] }, { ref: 'ctx.episode' }] } }],
     ['context episode missing', { contextEpisode: undefined }],

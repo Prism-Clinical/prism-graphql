@@ -24,8 +24,7 @@
     "try:ppl": "tsc -p tsconfig.build.json && node dist/try/try-ppl.js"
   },
   "dependencies": {
-    "antlr4ng": "3.1.0",
-    "canonicalize": "2.1.0"
+    "antlr4ng": "3.1.0"
   },
   "devDependencies": {
     "@types/jest": "^29.0.3",

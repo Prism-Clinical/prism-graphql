@@ -9,7 +9,6 @@
   - wrong operand and hole types;
   - missing applicability; missing or blank `explains`;
   - unknown properties, forms and kinds;
-  - unknown and misplaced `ctx.` references, with no shape cascade;
   - non-hole urgency; overlapping and unsupported disjointness;
   - two-node and self cycles;
   - transitive marker propagation; attribute-only holes;
@@ -40,7 +39,7 @@
   | Pending disjointness dropped | 5 |
   - (review of 3ecd664) editing the source after normal and preview compilation, deep-frozen results that throw on mutation, the identifiers `__proto__`, `constructor`, `toString` and `hasOwnProperty` through compilation and serialization, and the `c.assertion`-only restriction. These tests fail against the 3ecd664 compiler.
 
-  Targeted mutation checks found no surviving mutation. Each of these breaks at least one test: urgency marking the status, no transitive marking, the wrong cycle pointer, holes compiling normally, no cross-enum check, no overlap check, and a misplaced `ctx.` being accepted.
+  Targeted mutation checks found no surviving mutation. Each of these breaks at least one test: urgency marking the status, no transitive marking, the wrong place for a cycle, holes compiling normally, no cross-enum check and no overlap check.
 - **`src/__tests__/execute.test.ts`** has 44 independent I2 tests over programs compiled in the test, all with **supplied** query results. These are isolated tests, not end-to-end runs. They cover:
   - projection of Known true, Known false and Unresolved;
   - ID and cause deduplication and ordering;
@@ -80,7 +79,7 @@
   - PPL-01 to PPL-04, PPL-06a–c, PPL-07a–d and PPL-08a–c are run from raw records; PPL-05a/b have no package to run.
 
   Multi-query preview checks (PPL-08a–c, a ninth column omitted from the table above): every expected output (7) and trace `source`/`result` (7), the query list, and per query its authoring state with stages run and snapshot-statement handling. An incomplete query also gets its preview-query marker and its per-record `establishes`/`refutes` values. A complete query gets its S6 `causeAttribution` and no per-record criterion value, because its evidence trace holds only S6 summaries. Then `IncompleteAuthoring` with publication blocked. In the preview-output column, a criterion-holed query's output and trace are left to the raw run: its expected `stagesRun` is the S1–S5 that raw preview runs, and isolated preview runs none.
-- **`src/__tests__/canonical-json.test.ts`** has 28 tests of the RFC 8785 library (above).
+- **`src/__tests__/canonical-json.test.ts`** tests the text that is kept of a payload against RFC 8785.
 - **`src/__tests__/s1.test.ts`** has 99 independent tests (counting each parameterized case) whose expectations are derived by hand from the contract. They cover:
   - identical versus conflicting payloads, RFC 8785 number equality, absent versus `null`, and set-valued permissions;
   - authorized, unauthorized and undeterminable corrections;
@@ -432,7 +431,7 @@
   - **13 `assertionKind`-check assertions checked, 13 passing:** every `assertionKindScope` trace fact (EA-114, EA-115a/b, EA-116, EA-117, EA-118a–d and EA-119 to EA-122). EA-115a/b use an inline query with another authored set (digest `d-ak1`).
   - **37 combined S3 assertions checked, 37 passing:** every `admissibility` trace fact (contract §2.7): 28 in evaluation and preview fixtures written before §2.7, which agree with it, 8 in the partial-stage fixtures EA-119 to EA-124, and 1 in EA-125. Value, the complete set of mismatch reasons, and retained causes are compared.
   - **82 S4 assertions checked, 82 passing:** every `selection` and `disposition` trace fact, all in the partial-stage fixtures EA-125 to EA-141 (contract §2.8); EA-130 to EA-132 add 21, EA-133 and EA-134 13 each, EA-137 to EA-141 eight.
-  - **22 S5 criterion assertions checked, 22 passing:** every `criterion` trace fact of a complete query, all in the partial-stage fixtures EA-130 to EA-132 (contract §3.5), with value and, for `Unknown`, causes. The fixture query is wrapped in a minimal program and compiled by `experimentalCompile`, and criteria are evaluated over `experimentalSelectForQuery`’s bound result, which the runner also requires to equal the standalone S1–S4 result for the same fixture. Preview `criterion` facts are counted separately below.
+  - **22 S5 criterion assertions checked, 22 passing:** every `criterion` trace fact of a complete query, all in the partial-stage fixtures EA-130 to EA-132 (contract §3.5), with value and, for `Unknown`, causes. The fixture query is wrapped in a minimal program and compiled by `compileText`, and criteria are evaluated over `experimentalSelectForQuery`’s bound result, which the runner also requires to equal the standalone S1–S4 result for the same fixture. Preview `criterion` facts are counted separately below.
   - **2 preview criterion assertions evaluated, 2 passing:** EA-052a’s two `criterion` facts (`establishes` `Marker`, `refutes` True for s1/r2@1), checked directly against `experimentalEvaluatePreviewQuery` over the fixture query exactly as written, preview-compiled in a minimal program. A `Marker` must also name one of the query’s holes.
   - **18 preview compiler, marker and publication checks, 18 passing,** for EA-050, EA-052a and EA-052b (six each): `outcome: PreviewOnly` (preview compiles and normal compilation reports only holes), `markers` (equal to the compiler’s, with the query’s own marker in the evaluation result), `publication: Blocked` (package and result), `evidence: null` and empty `needs` (the result has no evidence or Needs field at all), and the `stagesRun` fact (`[]` for EA-050, S1–S5 for EA-052a/b). These check compilation and the absence of clinical outputs, not evidence semantics.
   - **10 S5 classification assertions checked, 10 passing:** every `classification` trace fact, checked directly with `experimentalClassifyRecord` over the bound result (contract §3.3, §3.6): `Unclassified` in EA-004 and EA-074 and `NonInformative` in EA-006 (evaluation fixtures, written before §3.6), seven in the partial-stage fixture EA-133 (`Supporting`, `Refuting`, `NonInformative`, `Unclassified{Missing}`, `Unclassified{Invalid}`, and the two variants of an unresolved key), and three in EA-139 and EA-140.

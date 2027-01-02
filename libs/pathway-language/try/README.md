@@ -34,7 +34,7 @@ The program and the patient are text (cards P3.17 and P5.8): `schematic.ppl` is 
 - A case names the program it is written for on its `program` line. A case of another program is not run. So `preview-refuted.pplcase` is the refuted patient written for the preview program.
 - A file with more than one case needs `--case "name"`.
 - After the results, the command says how many of the case's `expect` lines the program gave, and shows each one that differs with its line. This does not change the exit code. A case with no `expect` line is run and nothing is compared.
-- `--full` also prints the program trace.
+- `--full` also prints the chain behind each result, the dates of each record and the program trace.
 - An error in either file is printed as `file:line:column CODE message`, with the source line under it. Files are read as UTF-8, and a file that is not UTF-8 is an input error.
 - Above the results, the command prints what blocks publication of the program (card P6.16): `Publication: blocked by N item(s)` with each error, undecided item and unchecked citation, or a line saying the list is empty. An empty list is not an approval. It is not printed with `--json`.
 - `--documents <folder>` checks the program's citations against the files directly in that folder, each under its file name (card P6.15). A citation that fails refuses the program (exit 1). Warnings are printed above the results and the program still runs. Without it no citation is checked, and each is named on the publication list as not checked.
@@ -45,7 +45,7 @@ npm run -s try:ppl -- --program try/programs/schematic.ppl --scenario try/scenar
 
 Every diagnostic code is listed in the [library README](../README.md#diagnostic-codes).
 
-A `.json` scenario is no longer read. A `.ppl.json` program is still compiled until card P5.9, but no case runs against one, because it states no version. The `.json` files beside the text ones and `--json` go away with card P5.10.
+A `.json` scenario or program is not read, and `try/` holds none (card P5.10).
 
 | Option | Effect |
 |---|---|
@@ -102,9 +102,21 @@ Queries
   q.demo  Unresolved(Conflicting)  candidates: s1/r1@1, s2/r2@1
     causes, as attributed by S6:
       Conflicting from S6: AssertionConflict  [query]
+
+Records, for each evidence item (every record sent is listed once)
+  q.demo
+    contributed to unknown: s1/r1@1, s2/r2@1
 ```
 
-With `--full` the program trace follows. Each line gives an output, the place in the program file that produced it (`file:line:column`), its result, and the engine's explanation. Then the command says how many of the case's expected results the program gave.
+The last section says what happened to every record that was sent (card P6.2). Under each evidence item a record is on one line: `used`, `contributed to unknown`, or `set aside` with the reason. A record sent more than once says how many times. A record that could not be identified is named by its place in the input, and it is never read as a "no". Every withdrawal that was sent is listed with what it did, so a refused one is seen (card P6.2a). For an evidence item with an undecided part, a record that no stage set aside is `not judged`. Rejected items are printed from the result, and one stated for another snapshot says so. When the case states rejected items (what the source sent and no record could be made of), a section `Rejected items` follows and lists each with its reason, whether or not an evidence item needed it.
+
+A program whose evidence is written with `policy 'explicit-assertion' version '1'` treats records of more than one class as a disagreement (card P6.3): the item is `Unresolved(Conflicting)`, and under the cause the command prints the kind (`established-refuted`, `established-indeterminate` or `refuted-indeterminate`) and every record with its class and date, earliest first. A record with no full date is listed last. No record is said to be right. Under version `'0'` nothing changes.
+
+With `--full` three more sections follow.
+
+- `Chains` gives, for each finding and recommendation, the route and steps that recommend it (each step with the author's rationale and citations), then its rules, its evidence, the records of that evidence, and every citation on the way.
+- `Record dates` gives each record's own date, or `no date`. When the source entered the record and when Prism stored it are shown after it under their own names, and they never stand in for the record's own date.
+- `Program trace` comes last. Each line gives an output, the place in the program file that produced it (`file:line:column`), its result, and the engine's explanation. Then the command says how many of the case's expected results the program gave.
 
 ## Exercises
 
@@ -151,7 +163,7 @@ Copy a file before editing it, or reset it afterwards with `git checkout -- try/
 - **Some S1 history causes.** The S1 fork-fallback limitation (EA-083/EA-092) still applies, so these causes are for inspection only.
 
 **Language limits:**
-- Only the first compiler subset exists. A program has one applicability predicate, `explicit-assertion-v0` evidence queries, `evidenceValue`, `all`, and Findings.
+- A program has one applicability condition, `explicit-assertion` version `0` evidence rules, conditions with `and`, `or` and `not`, findings, and `education` recommendations.
 - There is one fictional record model, `demo-model/DemoAssessment@0.1`, and one correction-authority rule.
 - There is no clock or recency, and no other policy.
 

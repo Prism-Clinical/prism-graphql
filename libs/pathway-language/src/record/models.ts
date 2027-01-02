@@ -10,7 +10,7 @@
 
 /** What a type's own field holds. */
 export type OwnField =
-  /** One word of a closed list. `enumName` is the name the JSON compiler knows the list by, where it has one. */
+  /** One word of a closed list. `enumName` is the name a compiled criterion has for the list, where it has one. */
   | { readonly is: 'choice'; readonly allowed: readonly string[]; readonly enumName?: string }
   /** A number with its unit, exactly as sent. */
   | { readonly is: 'quantity' }

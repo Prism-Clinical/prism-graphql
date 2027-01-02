@@ -10,7 +10,6 @@ export const NOT_AVAILABLE_FORMS = {
   // Conditions (P2.4).
   limit: 'A limit on a reading or an event',
   // Evidence (P2.5).
-  'policy version 1': "Policy version '1'",
   settles: "'settles'",
   use: "'use'",
   'current within': "'current within'",
@@ -28,6 +27,8 @@ export const NOT_AVAILABLE_FORMS = {
   'quoted strength': 'A strength written in quotes',
   'clinician with patient': "'review clinician with patient'",
   'safety none': "'safety none'",
+  // P6.35 reads it.
+  medication: "'action medication'",
   reading: "A 'reading'",
   event: "An 'event'",
   known: "A 'known' rule",
@@ -35,6 +36,11 @@ export const NOT_AVAILABLE_FORMS = {
   covers: "A 'covers' statement",
   sequence: "A 'sequence'",
   'one of': "A choice of 'one of'",
+  // A plan in several files (P6.26). P6.27 gives the first two their effect, and P6.28 the other two.
+  parts: "'parts'",
+  part: 'A part of a plan in several files',
+  include: "'include'",
+  'shared name': 'A name from a shared file',
   // Until P2.7a.
 } as const;
 

@@ -250,8 +250,8 @@ describe('P6.14 warnings: written, and changing nothing', () => {
     it('a define with evidence in it that is always true, and one that is always false', () => {
       const found = warnings(...using(['A']), 'define "Either": "A holds" or not "A holds"\n', 'define "Neither": "A holds" and not "A holds"\n', flat('X', '"Either" or "Neither"'));
       expect(codes(found)).toEqual(['warning CONDITION_CONSTANT [Either]', 'warning CONDITION_CONSTANT [Neither]']);
-      expect(found[0]!.message).toBe(`"Either" is always true, whatever the patient's records say, so the evidence it reads changes nothing. Check the condition.`);
-      expect(found[1]!.message).toContain('is always false');
+      expect(found[0]!.message).toBe(`"Either" is never false: it is true once its evidence is known, and not known until then. If it is there to wait for an answer, keep it. Otherwise check the condition.`);
+      expect(found[1]!.message).toContain('is never true: it is false once its evidence is known');
     });
     it('a define that evidence can change, and a constant with no evidence in it, give nothing', () => {
       expect(warnings(...using(['A', 'B']), 'define "Both": "A holds" and "B holds"\n', 'define "Yes": true\n', flat('X', '"Both" and "Yes"'))).toEqual([]);
@@ -273,6 +273,23 @@ describe('P6.14 warnings: written, and changing nothing', () => {
       const found = warnings(...using(['A', 'B']), flat('X', '"A holds"', { excluded: 'excluded when "B holds" and not "A holds"' }));
       expect(codes(found)).toEqual(['warning CLAUSE_NO_EFFECT [X]']);
       expect(found[0]!.message).toContain("after 'excluded when'");
+    });
+    it('a requirement that only waits for an answer is not useless: "asthma is present or absent"', () => {
+      // Ben, a made-up patient: the plan applies to him and nothing is known yet about his asthma.
+      const ben: Record<string, Answer> = { B: 'T' };
+      const proposedFor = (requires: string) => {
+        const source = program(SCOPE, ...using(['Asthma', 'B']), flat('X', '"B holds"', { requires }));
+        const compiled = compileTextPreview(source, 'x.ppl');
+        if (compiled.outcome !== 'PreviewPackage') throw new Error(JSON.stringify(compiled.diagnostics));
+        return { warnings: codes(warned(source)), proposed: run(compiled.package, ben)['X']?.disposition?.value === 'Proposed' };
+      };
+      // With the line, Ben's recommendation waits for the answer, and the line is not called useless.
+      expect(proposedFor('requires "Asthma holds" or not "Asthma holds"')).toEqual({ warnings: [], proposed: false });
+      // Without it he gets the recommendation while his asthma is unknown: the line changed something.
+      expect(proposedFor('requires none').proposed).toBe(true);
+      // The same line beside a condition that already needs the answer is useless, and is still reported.
+      const source = program(SCOPE, ...using(['Asthma']), flat('X', '"Asthma holds"', { requires: 'requires "Asthma holds" or not "Asthma holds"' }));
+      expect(codes(warned(source))).toEqual(['warning CLAUSE_NO_EFFECT [X]']);
     });
     it('conditions that each change the outcome give nothing', () => {
       expect(warnings(...using(['A', 'B', 'C']), flat('X', '"A holds"', { requires: 'requires "B holds"', excluded: 'excluded when "C holds"' }))).toEqual([]);

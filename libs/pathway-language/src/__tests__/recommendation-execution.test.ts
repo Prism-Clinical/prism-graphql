@@ -6,7 +6,6 @@
  * the existing synthetic programs (accepted program files and fixtures are not changed). Schematic,
  * not clinically validated; a Proposed disposition is never approval, an order or an action taken.
  */
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   compileText as compile,
@@ -16,22 +15,20 @@ import {
   RawExecutionConfigurationError,
   RawPreviewConfigurationError,
   type CompiledPackage,
-  type JsonValue,
+  type Held,
   type NodeRef,
   type PreviewPackage,
   type RawExecutionResult,
   type SuppliedEvidence,
 } from '../index';
 // The engine's own functions, which are no longer part of the public API (card P5.8).
-import { executeFromRawRecords as executeRaw } from '../execute/raw';
-import { scenarioInput } from './support/scenario';
+import { executeRawTyped as executeRaw } from './support/typed-records';
+import { caseScenario, scenarioInput } from './support/scenario';
 import { after, demo, demoParts, location, gerd, rDemo, uti, writtenDemo, type Clauses, type Demo } from './support/programs';
 import { CTX, evidence, rev, snap, source as text, type J, type Rule } from './support/s6-records';
 import { executeTyped, previewTyped } from './support/typed-records';
 
 const ROOT = join(__dirname, '../..');
-const PA = join(ROOT, '../../docs/superpowers/records/pathway-language/provider-assessment-loop');
-const read = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
 const json = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 type Src = { [k: string]: any };
 
@@ -63,7 +60,7 @@ function normal(src: string): CompiledPackage {
   return c.package;
 }
 const SCENARIOS = ['affirmed', 'conflicting', 'corrected', 'denied', 'missing', 'other-encounter', 'other-episode', 'patient-report', 'retracted'];
-const scenario = (name: string) => scenarioInput(read(join(ROOT, `try/gerd/scenarios/${name}.json`))).input;
+const scenario = (name: string) => scenarioInput(caseScenario(join(ROOT, `try/gerd/scenarios/${name}.pplcase`))).input;
 const raw = (src: string, name: string) => executeTyped(normal(src), scenario(name));
 
 // ---------- expected-value notation (R1 IDs `s1/r1@1`)
@@ -352,7 +349,7 @@ const multi = (o: { a?: Rule; b?: Rule; applicability?: string; recs?: string[] 
       ...(o.recs ?? []),
     ],
   });
-const runMulti = (src: string, revisions: J[]) => executeTyped(normal(src), { ...CTX, revisions: revisions as JsonValue[], retractions: [], snapshot: snap() });
+const runMulti = (src: string, revisions: J[]) => executeTyped(normal(src), { ...CTX, revisions: revisions as Held[], retractions: [], snapshot: snap() });
 const node = (localId: string, revision = '1', source = 's1'): NodeRef => ({ revision: { source, localId, revision } });
 const S1_ONLY = contract({ sources: ['s1'] });
 const S2_ONLY = contract({ sources: ['s2'] });

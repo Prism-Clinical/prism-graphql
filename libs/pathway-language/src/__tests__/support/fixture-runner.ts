@@ -30,13 +30,10 @@ import { t12Problems } from './accounting';
 import { EVIDENCE_FIXTURES } from '../conformance';
 import type { EvidenceFixture, ExpectedCause, ExpectedEvidence, ExpectedNeeds, Expected, Fact, FactOf, FixtureQuery } from '../conformance/model';
 import {
-  EPISODE_ONLY_ENCOUNTER_RULE,
-  SAME_ENCOUNTER_RULE,
-  SAME_EPISODE_RULE,
   experimentalCheckAssertionKind,
   experimentalCheckAdmissibility,
-  experimentalCompile,
-  experimentalCompilePreview,
+  compileText,
+  compileTextPreview,
   experimentalEvaluatePreviewQuery,
   experimentalBaseResult,
   experimentalMateriality,
@@ -55,8 +52,9 @@ import {
   experimentalPossibleClasses,
   experimentalEvaluateCriteria,
   experimentalSelect,
-  experimentalSelectForQuery,
   type CompiledPackage,
+  type PreviewPackage,
+  type QueryContract,
   type ClassificationResult,
   type CriteriaResult,
   type PossibleSelection,
@@ -65,8 +63,7 @@ import {
   experimentalCheckEncounterScope,
   experimentalCheckEpisodeScope,
   experimentalIdentifyCandidates,
-  experimentalResolveRevisionHistory,
-  type JsonValue,
+  DEMO_AUTHORITY_RULE,
   type KeyResolution,
   type KeySelection,
   type NodeCandidacy,
@@ -77,6 +74,7 @@ import {
   type S2Result,
   experimentalQueryNeedFromRecords,
 } from '../../index';
+import { resolveTyped, selectForQueryTyped, evaluatePreviewQueryTyped } from './typed-records';
 
 /** Trace facts that S1 decides (README "Trace-assertion vocabulary"). */
 type S1Fact = 'keyResult' | 'variants' | 'occurrences' | 'rejected' | 'outOfEnvelope' | 'outsideEnvelope';
@@ -438,7 +436,7 @@ export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXT
       continue;
     }
     const { query } = fx;
-    const contract = query.query.contract;
+    const contract = fixtureContract(query);
     const exp: AnyExpected = fx.expected;
     const facts = exp.traceAssertions ?? [];
     // The stages are called here one by one, with the typed input as the typed entry points hand it on.
@@ -446,7 +444,7 @@ export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXT
     // Preview fixtures run through query-bound preview evaluation, from the fixture query as written.
     const pv = fx.kind === 'preview' ? previewFixtureQuery(query, raw) : null;
     const previewFields = pv ? checkPreviewExpectations(fx.expected as Expected['preview'], pv, report) : 0;
-    if ('hole' in contract) {
+    if (contract.kind === 'hole') {
       if (!pv) {
         report.notRun = 'query contract is an authoring hole outside a preview fixture';
         report.outOfScope = countExpected(exp);
@@ -458,92 +456,57 @@ export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXT
       if (report.previewApplicable === 0) missing.push(fx.id);
       continue;
     }
-    const result = experimentalResolveRevisionHistory({
-      envelope: { recordType: contract.retrieve.type, subject: raw.subject, sources: contract.retrieve.sources },
-      authorityRule: contract.corrections.authority,
+    const result = resolveTyped({
+      envelope: { recordType: contract.recordType, subject: raw.subject, sources: contract.sources },
+      authorityRule: contract.authorityRule as typeof DEMO_AUTHORITY_RULE,
       revisions: raw.revisions,
       retractions: raw.retractions,
     });
-    const pin = contract.retrieve.valueSet;
-    const expansion = { id: pin, ...query.valueSets[pin]! };
+    const pin = contract.valueSet;
+    const expansion = compiledPreview(query).valueSets[pin]!;
     const s2 = experimentalIdentifyCandidates({ s1: result, valueSet: pin, expansion });
     const nodes = s2Nodes(s2);
-    // The encounter check runs only where the query authors exactly the rule it implements.
-    const episodeOnly = isDeepStrictEqual(contract.admissible.encounter, EPISODE_ONLY_ENCOUNTER_RULE);
-    const enc = isDeepStrictEqual(contract.admissible.encounter, SAME_ENCOUNTER_RULE) || episodeOnly
-      ? encounterNodes(
-          experimentalCheckEncounterScope({
-            s1: result,
-            valueSet: pin,
-            expansion,
-            // The fixture states the authored JSON form; S3 reads the compiled setting (card P3.11).
-            rule: episodeOnly ? 'any' : 'same',
-            contextEncounter: raw.contextEncounter,
-          }),
-        )
-      : null;
-    // Likewise the episode check, only where the query authors exactly SAME_EPISODE_RULE.
-    const epi = isDeepStrictEqual(contract.admissible.episode, SAME_EPISODE_RULE)
-      ? experimentalCheckEpisodeScope({
-          s1: result,
-          valueSet: pin,
-          expansion,
-          rule: 'same',
-          contextEpisode: raw.contextEpisode,
-        })
-      : null;
+    const enc = encounterNodes(experimentalCheckEncounterScope({ s1: result, valueSet: pin, expansion, rule: contract.admissible.encounter, contextEncounter: raw.contextEncounter }));
+    const epi = experimentalCheckEpisodeScope({ s1: result, valueSet: pin, expansion, rule: contract.admissible.episode, contextEpisode: raw.contextEpisode });
     const episodeNodes = new Map<string, Extract<PossibleEpisodeScope, { kind: 'node' }>>();
     for (const k of epi?.keys ?? []) for (const p of k.possibilities) if (p.kind === 'node') episodeNodes.set(showRev(p.node.revision) + (p.node.digest ? `#${p.node.digest}` : ''), p);
     const episodeOutcome = (ref: string) => episodeNodes.get(ref)?.episode.outcome ?? 'not checked';
-    // The assertionKind check runs wherever the query authors the rule; an invalid rule throws (a fixture defect).
-    const akr = contract.admissible.assertionKind === undefined
-      ? null
-      : experimentalCheckAssertionKind({ s1: result, valueSet: pin, expansion, rule: contract.admissible.assertionKind.in });
+    const akr = experimentalCheckAssertionKind({ s1: result, valueSet: pin, expansion, rule: contract.admissible.assertionKinds });
     const akNodes = new Map<string, Extract<PossibleAssertionKindScope, { kind: 'node' }>>();
     for (const k of akr?.keys ?? []) for (const p of k.possibilities) if (p.kind === 'node') akNodes.set(showRev(p.node.revision) + (p.node.digest ? `#${p.node.digest}` : ''), p);
     const akOutcome = (ref: string) => akNodes.get(ref)?.assertionKind.outcome ?? 'not checked';
-    // Combined S3 (contract §2.7) wherever the query authors the three rules; config errors throw.
-    const adm = contract.admissible
-      ? experimentalCheckAdmissibility({
-          s1: result,
-          valueSet: pin,
-          expansion,
-          admissible: { episode: 'same', encounter: episodeOnly ? 'any' : 'same', assertionKinds: contract.admissible.assertionKind.in },
-          contextEncounter: raw.contextEncounter,
-          contextEpisode: raw.contextEpisode,
-        })
-      : null;
-    const s4 = adm ? experimentalSelect({ s3: adm }) : null;
-    const s4Keys = new Map((s4?.keys ?? []).map((k) => [`${k.key.source}/${k.key.localId}`, k] as const));
+    // Combined S3 (contract §2.7).
+    const adm = experimentalCheckAdmissibility({ s1: result, valueSet: pin, expansion, admissible: contract.admissible, contextEncounter: raw.contextEncounter, contextEpisode: raw.contextEpisode });
+    const s4 = experimentalSelect({ s3: adm });
+    const s4Keys = new Map((s4.keys).map((k) => [`${k.key.source}/${k.key.localId}`, k] as const));
     const s4Nodes = new Map<string, Extract<PossibleSelection, { kind: 'node' }>>();
-    for (const k of s4?.keys ?? []) for (const p of k.possibilities) if (p.kind === 'node') s4Nodes.set(showRev(p.node.revision) + (p.node.digest ? `#${p.node.digest}` : ''), p);
-    // S5 needs the compiled query: the fixture's query is wrapped in a minimal program (harness input
-    // preparation, not a language feature). A query the compiler rejects evaluates no criterion.
+    for (const k of s4.keys) for (const p of k.possibilities) if (p.kind === 'node') s4Nodes.set(showRev(p.node.revision) + (p.node.digest ? `#${p.node.digest}` : ''), p);
+    // S5 needs the query compiled in normal mode. One with an undecided item evaluates no criterion here.
     // Criteria are evaluated only over the query-bound selection (contract §3.5), whose S1–S4
     // configuration comes from the compiled query; it must agree with the standalone stages above.
     const compiledQuery = compileFixtureQuery(query);
-    const bound = typeof compiledQuery === 'string' || !s4
+    const bound = typeof compiledQuery === 'string'
       ? null
-      : experimentalSelectForQuery({
+      : selectForQueryTyped({
           package: compiledQuery,
-          query: query.query.id,
+          query: QUERY,
           // With the fixture's own snapshot statements, as received (contract §1.5).
           ...raw,
         });
     if (bound && !isDeepStrictEqual(bound, s4)) report.failures.push('query-bound selection differs from the standalone S1–S4 stages');
-    const gaps: GapRelevanceResult | null = bound && typeof compiledQuery !== 'string' ? experimentalGapRelevance({ package: compiledQuery, query: query.query.id, s4: bound }) : null;
+    const gaps: GapRelevanceResult | null = bound && typeof compiledQuery !== 'string' ? experimentalGapRelevance({ package: compiledQuery, query: QUERY, s4: bound }) : null;
     // Step A over the same bound evaluation (contract §4.2 step A): no materiality or final causes.
-    const baseRes: BaseResult | null = bound && typeof compiledQuery !== 'string' ? experimentalBaseResult({ package: compiledQuery, query: query.query.id, s4: bound }) : null;
+    const baseRes: BaseResult | null = bound && typeof compiledQuery !== 'string' ? experimentalBaseResult({ package: compiledQuery, query: QUERY, s4: bound }) : null;
     // Step B over the same bound evaluation (contract §4.2 step B): no cause union or attribution.
-    const matRes: MaterialityResult | null = bound && typeof compiledQuery !== 'string' ? experimentalMateriality({ package: compiledQuery, query: query.query.id, s4: bound }) : null;
+    const matRes: MaterialityResult | null = bound && typeof compiledQuery !== 'string' ? experimentalMateriality({ package: compiledQuery, query: QUERY, s4: bound }) : null;
     // Step C over the same bound evaluation (contract §4.2 step C): no evidence result or Needs.
-    const causeRes: CauseAttributionResult | null = bound && typeof compiledQuery !== 'string' ? experimentalCauseAttribution({ package: compiledQuery, query: query.query.id, s4: bound }) : null;
+    const causeRes: CauseAttributionResult | null = bound && typeof compiledQuery !== 'string' ? experimentalCauseAttribution({ package: compiledQuery, query: QUERY, s4: bound }) : null;
     // The final Evidence<Boolean> over the same bound evaluation (§5.1): no decision, Needs or execution.
-    const evRes: QueryEvidenceResult | null = bound && typeof compiledQuery !== 'string' ? experimentalQueryEvidence({ package: compiledQuery, query: query.query.id, s4: bound }) : null;
+    const evRes: QueryEvidenceResult | null = bound && typeof compiledQuery !== 'string' ? experimentalQueryEvidence({ package: compiledQuery, query: QUERY, s4: bound }) : null;
     // T12 (card P6.1): for every fixture that reaches evidence, every record given is accounted for once.
     if (bound && evRes) {
       const evaluation = selectionEvaluation(bound)!;
-      for (const problem of t12Problems(raw.revisions, accountFor(evaluation.settings.sources, evaluation.s1, bound, evRes))) report.failures.push(`T12: ${problem}`);
+      for (const problem of t12Problems(raw.revisions, accountFor(QUERY, evaluation.settings.sources, evaluation.s1, bound, evRes))) report.failures.push(`T12: ${problem}`);
     }
     const boundKeys = new Map<string, KeySelection>((bound?.keys ?? []).map((k) => [`${k.key.source}/${k.key.localId}`, k] as const));
     const boundNodes = new Map<string, Extract<PossibleSelection, { kind: 'node' }>>();
@@ -552,13 +515,13 @@ export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXT
       if (typeof compiledQuery === 'string') return compiledQuery;
       const p = boundNodes.get(ref);
       if (!bound || !p) return `no S4 possibility ${ref}`;
-      return experimentalEvaluateCriteria({ package: compiledQuery, query: query.query.id, s4: bound, possibility: p });
+      return experimentalEvaluateCriteria({ package: compiledQuery, query: QUERY, s4: bound, possibility: p });
     };
     const classification = (ref: string): ClassificationResult | string => {
       if (typeof compiledQuery === 'string') return compiledQuery;
       const p = boundNodes.get(ref);
       if (!bound || !p) return `no S4 possibility ${ref}`;
-      return experimentalClassifyRecord({ package: compiledQuery, query: query.query.id, s4: bound, possibility: p });
+      return experimentalClassifyRecord({ package: compiledQuery, query: QUERY, s4: bound, possibility: p });
     };
     const admNodes = new Map<string, Extract<PossibleAdmissibility, { kind: 'node' }>>();
     for (const k of adm?.keys ?? []) for (const p of k.possibilities) if (p.kind === 'node') admNodes.set(showRev(p.node.revision) + (p.node.digest ? `#${p.node.digest}` : ''), p);
@@ -631,7 +594,7 @@ export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXT
         // Key-level possible classes (contract §4.2 step B, §3.7), checked directly over the bound selection.
         report.possibleClassesApplicable += 1;
         const k = boundKeys.get(t.ref);
-        const got = typeof compiledQuery === 'string' ? compiledQuery : !bound || !k ? `no S4 key ${t.ref}` : experimentalPossibleClasses({ package: compiledQuery, query: query.query.id, s4: bound, key: k }).possibleClasses;
+        const got = typeof compiledQuery === 'string' ? compiledQuery : !bound || !k ? `no S4 key ${t.ref}` : experimentalPossibleClasses({ package: compiledQuery, query: QUERY, s4: bound, key: k }).possibleClasses;
         if (JSON.stringify(got) === JSON.stringify(t.value)) report.possibleClassesPassed += 1;
         else report.failures.push(`possibleClasses ${t.ref}: ${JSON.stringify(got)}, expected ${JSON.stringify(t.value)}`);
         continue;
@@ -680,7 +643,7 @@ export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXT
       }
       if (t.fact === 'admissibility' && enc) {
         // Combined S3 fact (checked directly above); two values also imply the encounter outcome.
-        const implied = t.value === 'Admissible' ? (episodeOnly ? 'NotConsulted' : 'Matches') : t.value === 'Inadmissible' && t.reason === 'OtherEncounter' ? 'DoesNotMatch' : null;
+        const implied = t.value === 'Admissible' ? (contract.admissible.encounter === 'any' ? 'NotConsulted' : 'Matches') : t.value === 'Inadmissible' && t.reason === 'OtherEncounter' ? 'DoesNotMatch' : null;
         if (implied) {
           report.encounterOneWay += 1;
           const got = outcomeOf(enc.get(t.ref));
@@ -849,7 +812,7 @@ export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXT
     if (exp.decision && evRes && fx.kind === 'evaluation') {
       report.decisionApplicable += 1;
       report.outOfScope -= 1; // `decision` is checked here
-      const d = experimentalQueryDecision({ package: compiledQuery as CompiledPackage, query: query.query.id, s4: bound! });
+      const d = experimentalQueryDecision({ package: compiledQuery as CompiledPackage, query: QUERY, s4: bound! });
       if (isDeepStrictEqual(d.decision, exp.decision) && isDeepStrictEqual(d.queryEvidence, evRes)) report.decisionPassed += 1;
       else report.failures.push(`decision ${JSON.stringify(d.decision)}, expected ${JSON.stringify(exp.decision)}`);
     }
@@ -857,7 +820,7 @@ export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXT
     if (exp.needs && evRes && fx.kind === 'evaluation') {
       report.needApplicable += 1;
       report.obligationsUnchecked += exp.needs.obligations.length;
-      const r = experimentalQueryNeedFromRecords({ package: compiledQuery as CompiledPackage, query: query.query.id, ...fx.input });
+      const r = experimentalQueryNeedFromRecords({ package: compiledQuery as CompiledPackage, query: QUERY, ...fx.input });
       const problems: string[] = [];
       if (!isDeepStrictEqual(r.queryEvidence, evRes)) problems.push('Need evaluation differs from the query-bound evaluation');
       const want = exp.needs.evidence;
@@ -945,22 +908,27 @@ export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXT
   return { reports, noApplicableAssertions: missing };
 }
 
-const compiledQueries = new Map<FixtureQuery, CompiledPackage | string>();
-/** The fixture query (shared or inline) wrapped in a minimal program and compiled once, or why not. */
+/** The evidence every fixture query declares. */
+const QUERY = 'q.demo';
+/** The fixture query compiled as written, or why it does not compile. */
 function compileFixtureQuery(query: FixtureQuery): CompiledPackage | string {
-  const known = compiledQueries.get(query);
+  const r = compileText(query.text, 'fixture.ppl');
+  return r.outcome === 'Compiled' ? r.package : `query does not compile: ${r.diagnostics.map((d) => `${d.code} ${d.message}`).join('; ')}`;
+}
+const compiledPreviews = new Map<FixtureQuery, PreviewPackage>();
+/** The same, compiled for preview once: every fixture that runs has a query that compiles in this mode. */
+function compiledPreview(query: FixtureQuery): PreviewPackage {
+  const known = compiledPreviews.get(query);
   if (known !== undefined) return known;
-  const r = experimentalCompile({
-    ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
-    package: { id: 'fixture', state: 'Draft' },
-    references: [],
-    valueSets: query.valueSets,
-    applicability: { id: 'fixture.scope', kind: 'Predicate', expr: { all: [] } },
-    nodes: [{ ...query.query, subject: 'patient' }, query.predicate],
-  } as JsonValue);
-  const compiled = r.outcome === 'Compiled' ? r.package : `query does not compile: ${r.diagnostics.map((d) => `${d.code} ${d.location}`).join('; ')}`;
-  compiledQueries.set(query, compiled);
-  return compiled;
+  const r = compileTextPreview(query.text, 'fixture.ppl');
+  if (r.outcome !== 'PreviewPackage') throw new Error(`query does not preview-compile: ${r.diagnostics.map((d) => `${d.code} ${d.message}`).join('; ')}`);
+  compiledPreviews.set(query, r.package);
+  return r.package;
+}
+function fixtureContract(query: FixtureQuery): QueryContract {
+  const found = compiledPreview(query).declarations.find((d) => d.id === QUERY);
+  if (found?.kind !== 'EvidenceQuery') throw new Error(`the fixture query has no evidence '${QUERY}'`);
+  return found.contract;
 }
 
 interface PreviewRun {
@@ -971,24 +939,15 @@ interface PreviewRun {
   readonly normalBlockedByHolesOnly: boolean;
 }
 
-/** The fixture query exactly as written, wrapped as for compileFixtureQuery, preview-compiled and evaluated. */
-function previewFixtureQuery(query: FixtureQuery, raw: RawExecutionInput): PreviewRun | string {
-  const program = {
-    ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
-    package: { id: 'fixture', state: 'Draft' },
-    references: [],
-    valueSets: query.valueSets,
-    applicability: { id: 'fixture.scope', kind: 'Predicate', expr: { all: [] } },
-    nodes: [{ ...query.query, subject: 'patient' }, query.predicate],
-  } as JsonValue;
-  const r = experimentalCompilePreview(program);
-  if (r.outcome !== 'PreviewPackage') return `query does not preview-compile: ${r.diagnostics.map((d) => `${d.code} ${d.location}`).join('; ')}`;
-  const normal = experimentalCompile(program);
+/** The fixture query, preview-compiled and evaluated. */
+function previewFixtureQuery(query: FixtureQuery, raw: RawExecutionInput): PreviewRun {
+  const pkg = compiledPreview(query);
+  const normal = compileText(query.text, 'fixture.ppl');
   let result: PreviewQueryResult | string;
   try {
-    result = experimentalEvaluatePreviewQuery({
-      package: r.package,
-      query: query.query.id,
+    result = evaluatePreviewQueryTyped({
+      package: pkg,
+      query: QUERY,
       subject: raw.subject,
       revisions: raw.revisions,
       retractions: raw.retractions,
@@ -1000,9 +959,9 @@ function previewFixtureQuery(query: FixtureQuery, raw: RawExecutionInput): Previ
   }
   return {
     result,
-    markers: r.package.markers,
-    publication: r.package.publication,
-    normalBlockedByHolesOnly: normal.outcome === 'CompileFailure' && normal.wellFormed && normal.diagnostics.every((d) => d.code === 'UNRESOLVED_AUTHORING_HOLE'),
+    markers: pkg.markers,
+    publication: pkg.publication,
+    normalBlockedByHolesOnly: normal.outcome === 'CompileFailure' && normal.diagnostics.every((d) => d.code === 'UNDECIDED_ITEM'),
   };
 }
 

@@ -6,6 +6,7 @@
  * Core regressions use real malformed context bindings; fault injection only where noted.
  */
 import { readFileSync } from 'node:fs';
+import { caseScenario } from './support/scenario';
 import { join } from 'node:path';
 import * as boundModule from '../bound';
 import * as evidenceModule from '../s6/evidence';
@@ -20,18 +21,17 @@ import {
   SelectionConfigurationError,
 } from '../index';
 // The engine's own functions, which are no longer part of the public API (card P5.8).
-import { executeFromRawRecords, executePreviewFromRawRecords } from '../execute/raw';
+import { executeRawTyped as executeFromRawRecords, previewRawTyped as executePreviewFromRawRecords } from './support/typed-records';
 import { EXIT, run } from '../try/try-ppl';
 import { executeTyped, previewTyped } from './support/typed-records';
 
 const ROOT = join(__dirname, '..', '..');
 type Json = { [k: string]: any }; // test documents are untyped JSON
-const load = (p: string): Json => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 // P5.6: the programs are the text files beside the JSON ones.
 const text = (p: string): string => readFileSync(join(ROOT, p), 'utf8');
 const SCHEMATIC = text('try/programs/schematic.ppl');
 const MIXED = text('try/programs/schematic-preview.ppl');
-const ESTABLISHED = load('try/scenarios/established.json');
+const ESTABLISHED: Json = caseScenario(join(ROOT, 'try/scenarios/established.pplcase'));
 
 /** `p` with `from` (written exactly once) replaced by `to`. */
 const edited = (p: string, from: string | RegExp, to: string): string => {

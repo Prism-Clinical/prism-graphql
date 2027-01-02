@@ -1,39 +1,18 @@
 /**
  * EXPERIMENTAL, NONCLINICAL. P2.3: the engine evaluates `any` (or) and `not` (R-DL-5, spec section 7).
- * The JSON compiler still refuses both forms, so each program here is a compiled package whose `define`
- * expressions are replaced by hand before the engine's one evaluator runs it.
+ * Each test states the expression itself and puts it in a compiled package, so that only the engine is tested.
  */
-import { experimentalCompile, experimentalCompilePreview, type CompiledPackage, type JsonValue, type PreviewPackage, type SuppliedEvidence } from '../../index';
+import type { CompiledPackage, PreviewPackage, SuppliedEvidence } from '../../index';
 import type { Expr } from '../../compile/types';
 import { evaluateProgram, STRING_REFS } from '../../execute/execute';
+import { compileText, compileTextPreview } from '../../text/compile';
+import { fact, HEADER, VALUE_SET } from '../text/support';
 
-type J = { [k: string]: any };
-const contract = (): J => ({
-  retrieve: { type: 'demo-model/DemoAssessment@0.1', sources: ['sa'], valueSet: 'vs/x@1' },
-  corrections: { authority: 'demo-policy/same-source-amend@1' },
-  admissible: {
-    episode: { eq: [{ field: ['c', 'episode'] }, { ref: 'ctx.episode' }] },
-    encounter: { eq: [{ field: ['c', 'encounter'] }, { ref: 'ctx.encounter' }] },
-    assertionKind: { in: ['ClinicianDocumented'] },
-  },
-  policy: 'explicit-assertion-v0',
-  establishes: { eq: [{ field: ['c', 'assertion'] }, { enum: 'AssertionValue.Affirmed' }] },
-  refutes: { eq: [{ field: ['c', 'assertion'] }, { enum: 'AssertionValue.Denied' }] },
-  obligations: [{ disjoint: ['establishes', 'refutes'] }],
-});
-const query = (id: string): J => ({ id, kind: 'EvidenceQuery', subject: 'patient', output: 'Evidence<Boolean>', contract: contract() });
-const read = (id: string): J => ({ id, kind: 'Predicate', expr: { evidenceValue: { ref: `q.${id}` } } });
-/** A program with the conditions `a` and `b`, each read from its own evidence, and `result`, a placeholder. */
-const SOURCE: J = {
-  ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
-  package: { id: 'any-not.test', state: 'Draft' },
-  valueSets: { 'vs/x@1': { expansion: [{ system: 'cs', code: 'c' }], coveredSystems: ['cs'] } },
-  applicability: { id: 'scope', kind: 'Predicate', expr: { all: [] } },
-  nodes: [query('q.a'), query('q.b'), read('a'), read('b'), { id: 'result', kind: 'Predicate', expr: { all: [{ ref: 'a' }, { ref: 'b' }] } }],
-};
+/** A program with the conditions `A holds` and `B holds`, each read from its own evidence, and `result`, a placeholder. */
+const source = (scope: string, result: string) => `${HEADER}${VALUE_SET}${scope}\n${fact('A')}${fact('B')}define "result": ${result}\n`;
 
-const A: Expr = { form: 'ref', target: 'a', location: 'x.ppl:1:1' };
-const B: Expr = { form: 'ref', target: 'b', location: 'x.ppl:1:9' };
+const A: Expr = { form: 'ref', target: 'A holds', location: 'x.ppl:1:1' };
+const B: Expr = { form: 'ref', target: 'B holds', location: 'x.ppl:1:9' };
 const any = (...args: Expr[]): Expr => ({ form: 'any', args, location: 'x.ppl:1:3' });
 const not = (arg: Expr): Expr => ({ form: 'not', arg, location: 'x.ppl:1:5' });
 
@@ -42,7 +21,7 @@ function withResult<P extends CompiledPackage | PreviewPackage>(pkg: P, expr: Ex
   return { ...pkg, declarations: pkg.declarations.map((d) => (d.id === 'result' && d.kind === 'Predicate' ? { ...d, expr } : d)) };
 }
 function compiled(): CompiledPackage {
-  const r = experimentalCompile(SOURCE as JsonValue);
+  const r = compileText(source('applicability "scope": true', '"A holds" and "B holds"'), 'x.ppl');
   if (r.outcome !== 'Compiled') throw new Error(JSON.stringify(r.diagnostics));
   return r.package;
 }
@@ -52,7 +31,7 @@ const F = (...ids: string[]): SuppliedEvidence => ({ status: 'Known', value: fal
 const U = (causes: SuppliedEvidence extends infer E ? (E extends { causes: infer C } ? C : never) : never, ...ids: string[]): SuppliedEvidence => ({ status: 'Unresolved', causes, candidateEvidenceIds: ids });
 
 const run = (expr: Expr, a: SuppliedEvidence, b: SuppliedEvidence) => {
-  const r = evaluateProgram(withResult(compiled(), expr), new Map([['q.a', a], ['q.b', b]]), STRING_REFS, 'supplied');
+  const r = evaluateProgram(withResult(compiled(), expr), new Map([['Fact A', a], ['Fact B', b]]), STRING_REFS, 'supplied');
   return { output: r.outputs['result'], trace: r.trace.find((t) => t.output === 'result')! };
 };
 const yes = (...ids: string[]) => ({ decision: { value: 'True' }, supportingEvidenceIds: ids });
@@ -85,9 +64,9 @@ describe('P2.3 any (or)', () => {
   it('traces every part, even when the first one decides', () => {
     const { trace } = run(any(A, B), T('sa/a@1'), U(['Missing']));
     expect(trace.steps.map((s) => [s.form, s.source, s.result, s.uses])).toEqual([
-      ['ref', 'x.ppl:1:1', 'True', ['a']],
-      ['ref', 'x.ppl:1:9', 'Unknown(Missing)', ['b']],
-      ['any', 'x.ppl:1:3', 'True', ['a', 'b']],
+      ['ref', 'x.ppl:1:1', 'True', ['A holds']],
+      ['ref', 'x.ppl:1:9', 'Unknown(Missing)', ['B holds']],
+      ['any', 'x.ppl:1:3', 'True', ['A holds', 'B holds']],
     ]);
     expect(trace.because).toBe('any(True, Unknown(Missing)) = True (Kleene; support from the True operands)');
   });
@@ -106,8 +85,8 @@ describe('P2.3 not', () => {
   it('is traced after its part', () => {
     const { trace } = run(not(A), U(['Missing']), T());
     expect(trace.steps.map((s) => [s.form, s.source, s.result, s.uses])).toEqual([
-      ['ref', 'x.ppl:1:1', 'Unknown(Missing)', ['a']],
-      ['not', 'x.ppl:1:5', 'Unknown(Missing)', ['a']],
+      ['ref', 'x.ppl:1:1', 'Unknown(Missing)', ['A holds']],
+      ['not', 'x.ppl:1:5', 'Unknown(Missing)', ['A holds']],
     ]);
     expect(trace.because).toBe('not Unknown(Missing) = Unknown(Missing) (the value is swapped only when it is known; causes and evidence are kept)');
   });
@@ -119,10 +98,9 @@ describe('P2.3 not', () => {
 });
 
 describe('P2.3 an undecided part still marks the whole result', () => {
-  const HOLED: J = { ...SOURCE, applicability: { id: 'scope', kind: 'Predicate', expr: { hole: { id: 'h.scope', type: 'Decision', explains: 'undecided' } } } };
   const SCOPE: Expr = { form: 'ref', target: 'scope', location: 'x.ppl:1:11' };
   const preview = (expr: Expr): PreviewPackage => {
-    const r = experimentalCompilePreview({ ...HOLED, nodes: [...HOLED['nodes'].slice(0, 4), { id: 'result', kind: 'Predicate', expr: { all: [{ ref: 'a' }, { ref: 'scope' }] } }] } as JsonValue);
+    const r = compileTextPreview(source(`undecided "h.scope": Boolean explains 'undecided'\napplicability "scope": undecided "h.scope"`, '"A holds" and "scope"'), 'x.ppl');
     if (r.outcome !== 'PreviewPackage') throw new Error(JSON.stringify(r.diagnostics));
     return withResult(r.package, expr);
   };
@@ -131,15 +109,7 @@ describe('P2.3 an undecided part still marks the whole result', () => {
     ['not', not(SCOPE)],
     ['not inside any', any(A, not(SCOPE))],
   ])('%s keeps the marker', (_name, expr) => {
-    const r = evaluateProgram(preview(expr), new Map([['q.a', T('sa/a@1')], ['q.b', T()]]), STRING_REFS, 'supplied');
+    const r = evaluateProgram(preview(expr), new Map([['Fact A', T('sa/a@1')], ['Fact B', T()]]), STRING_REFS, 'supplied');
     expect(r.outputs['result']).toEqual({ marker: { holes: ['h.scope'] } });
-  });
-});
-
-describe('P2.3 the JSON compiler still refuses both forms', () => {
-  it.each([['any', { any: [{ ref: 'a' }] }], ['not', { not: { ref: 'a' } }]])('%s', (_form, expr) => {
-    const r = experimentalCompile({ ...SOURCE, nodes: [...SOURCE['nodes'].slice(0, 4), { id: 'result', kind: 'Predicate', expr }] } as JsonValue);
-    expect(r.outcome).toBe('CompileFailure');
-    expect(r.diagnostics.map((d) => d.code)).toEqual(['UNSUPPORTED_CONSTRUCT']);
   });
 });

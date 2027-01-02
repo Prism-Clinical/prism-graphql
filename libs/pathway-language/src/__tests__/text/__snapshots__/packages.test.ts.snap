@@ -1,0 +1,977 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`src/__tests__/programs/a1-uti-synthetic.ppl compiles to the package it always did 1`] = `
+"normal: Compiled
+packageId: "trial.uti.synthetic-symptom-absence"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: []
+valueSets: {"demo-vs/item-x@1":{"id":"demo-vs/item-x@1","expansion":[{"system":"demo-cs","code":"item-x"}],"coveredSystems":["demo-cs"]}}
+dependencyEdges: [{"reader":"f.demo","read":"applicability"},{"reader":"f.demo","read":"p.demo"},{"reader":"p.demo","read":"q.demo"}]
+holes: []
+kind: "CompiledPackage"
+experimental: "nonclinical-ppl-compile-v0"
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.demo","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2","s-assess"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented","PatientReport"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"}},"assessment":{"prompt":"Synthetic UTI exercise: is the demonstration symptom item affirmed in this assessment? Denied represents an explicit denial, not an empty chart. This is not a clinical UTI assessment.","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":[]}
+{"kind":"Predicate","id":"p.demo","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.demo"}},"cites":[]}
+{"kind":"Finding","id":"f.demo","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"}]},"label":"Synthetic symptom-absence assessment — NOT an ASB diagnosis","heading":null,"urgency":null,"cites":[]}
+digest of "q.demo": e69d4cf1c1279195bd4fc55ea4c676a8dd618503109a798dfc471f29a70a2da1"
+`;
+
+exports[`src/__tests__/programs/c2-gerd-sources-edit.ppl compiles to the package it always did 1`] = `
+"normal: Compiled
+packageId: "trial.c2.gerd.sources-edit"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: []
+valueSets: {"demo-vs/item-x@1":{"id":"demo-vs/item-x@1","expansion":[{"system":"demo-cs","code":"item-x"}],"coveredSystems":["demo-cs"]}}
+dependencyEdges: [{"reader":"f.demo","read":"applicability"},{"reader":"f.demo","read":"p.demo"},{"reader":"p.demo","read":"q.demo"}]
+holes: []
+kind: "CompiledPackage"
+experimental: "nonclinical-ppl-compile-v0"
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.demo","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s-assess"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented","PatientReport"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"Synthetic GERD exercise: is the demonstration item affirmed in this assessment? This is not a clinical dysphagia assessment.","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":[]}
+{"kind":"Predicate","id":"p.demo","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.demo"}},"cites":[]}
+{"kind":"Finding","id":"f.demo","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"}]},"label":"Synthetic assessment affirmed — NOT a clinical dysphagia finding","heading":null,"urgency":null,"cites":[]}
+digest of "q.demo": 5ba96f3ad4e9dde9b72dc33ad7e91a1b4ba395a74abe271cfba53c7dbbc7b5ad"
+`;
+
+exports[`src/__tests__/programs/c2-uti-criteria-swap.ppl compiles to the package it always did 1`] = `
+"normal: Compiled
+packageId: "trial.c2.uti.criteria-swap"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: []
+valueSets: {"demo-vs/item-x@1":{"id":"demo-vs/item-x@1","expansion":[{"system":"demo-cs","code":"item-x"}],"coveredSystems":["demo-cs"]}}
+dependencyEdges: [{"reader":"f.demo","read":"applicability"},{"reader":"f.demo","read":"p.demo"},{"reader":"p.demo","read":"q.demo"}]
+holes: []
+kind: "CompiledPackage"
+experimental: "nonclinical-ppl-compile-v0"
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.demo","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2","s-assess"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented","PatientReport"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"Synthetic UTI exercise: is the demonstration symptom item affirmed in this assessment? Denied represents an explicit denial, not an empty chart. This is not a clinical UTI assessment.","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":[]}
+{"kind":"Predicate","id":"p.demo","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.demo"}},"cites":[]}
+{"kind":"Finding","id":"f.demo","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"}]},"label":"Synthetic symptom-absence assessment — NOT an ASB diagnosis","heading":null,"urgency":null,"cites":[]}
+digest of "q.demo": fe760e20d38b99230f25cd47959b83a9089a70ede25e46eb469951f6937eed27"
+`;
+
+exports[`src/__tests__/programs/examples/PPL-01.ppl compiles to the package it always did 1`] = `
+"normal: Compiled
+packageId: "schematic.demo-finding"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: []
+valueSets: {"demo-vs/item-x@1":{"id":"demo-vs/item-x@1","expansion":[{"system":"demo-cs","code":"item-x"}],"coveredSystems":["demo-cs"]}}
+dependencyEdges: [{"reader":"f.demo","read":"applicability"},{"reader":"f.demo","read":"p.demo"},{"reader":"p.demo","read":"q.demo"}]
+holes: []
+kind: "CompiledPackage"
+experimental: "nonclinical-ppl-compile-v0"
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.demo","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented","PatientReport"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"cites":[]}
+{"kind":"Predicate","id":"p.demo","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.demo"}},"cites":[]}
+{"kind":"Finding","id":"f.demo","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"}]},"label":"Schematic finding: demonstration item affirmed (nonclinical)","heading":null,"urgency":null,"cites":[]}
+digest of "q.demo": a30724dca7f8b7797aad1935e402507486486ae1fab75a0c9306f02a00a4ee6d"
+`;
+
+exports[`src/__tests__/programs/examples/PPL-02.ppl compiles to the package it always did 1`] = `
+"normal: Compiled
+packageId: "schematic.demo-finding"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: []
+valueSets: {"demo-vs/item-x@1":{"id":"demo-vs/item-x@1","expansion":[{"system":"demo-cs","code":"item-x"}],"coveredSystems":["demo-cs"]}}
+dependencyEdges: [{"reader":"f.demo","read":"applicability"},{"reader":"f.demo","read":"p.demo"},{"reader":"p.demo","read":"q.demo"}]
+holes: []
+kind: "CompiledPackage"
+experimental: "nonclinical-ppl-compile-v0"
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.demo","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented","PatientReport"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"cites":[]}
+{"kind":"Predicate","id":"p.demo","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.demo"}},"cites":[]}
+{"kind":"Finding","id":"f.demo","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"}]},"label":"Schematic finding: demonstration item affirmed (nonclinical)","heading":null,"urgency":null,"cites":[]}
+digest of "q.demo": a30724dca7f8b7797aad1935e402507486486ae1fab75a0c9306f02a00a4ee6d"
+`;
+
+exports[`src/__tests__/programs/examples/PPL-03.ppl compiles to the package it always did 1`] = `
+"normal: Compiled
+packageId: "schematic.demo-finding"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: []
+valueSets: {"demo-vs/item-x@1":{"id":"demo-vs/item-x@1","expansion":[{"system":"demo-cs","code":"item-x"}],"coveredSystems":["demo-cs"]}}
+dependencyEdges: [{"reader":"f.demo","read":"applicability"},{"reader":"f.demo","read":"p.demo"},{"reader":"p.demo","read":"q.demo"}]
+holes: []
+kind: "CompiledPackage"
+experimental: "nonclinical-ppl-compile-v0"
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.demo","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented","PatientReport"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"cites":[]}
+{"kind":"Predicate","id":"p.demo","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.demo"}},"cites":[]}
+{"kind":"Finding","id":"f.demo","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"}]},"label":"Schematic finding: demonstration item affirmed (nonclinical)","heading":null,"urgency":null,"cites":[]}
+digest of "q.demo": a30724dca7f8b7797aad1935e402507486486ae1fab75a0c9306f02a00a4ee6d"
+`;
+
+exports[`src/__tests__/programs/examples/PPL-04.ppl compiles to the package it always did 1`] = `
+"normal: CompileFailure
+  UNDECIDED_ITEM in "H-SCOPE"
+  UNDECIDED_ITEM in "H-EVIDENCE"
+  UNDECIDED_ITEM in "H-URGENCY"
+preview: PreviewPackage
+packageId: "gerd-pregnancy.alarm.progressive-dysphagia"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: [{"id":"src.gerd.l85-86","file":"../corpus/GERD-Pregnancy-Care-Pathway.txt","sha256":"937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032","lines":[85,86],"quote":{"85":"ALARM SYMPTOMS REQUIRING IMMEDIATE EVALUATION:","86":"• Progressive dysphagia (particularly solids before liquids)"}}]
+valueSets: {}
+dependencyEdges: [{"reader":"f.alarm","read":"applicability"},{"reader":"f.alarm","read":"p.alarm"},{"reader":"p.alarm","read":"q.pd"}]
+holes: [{"id":"H-EVIDENCE","type":"EvidenceSelectionContract<Boolean>","explains":"What establishes presence or explicit absence of progressive dysphagia for this alarm, from which sources, in what episode/encounter scope and window, and how conflicts resolve (Q1-Q7; A2, A3). Not decided.","cites":[]},{"id":"H-SCOPE","type":"Decision","explains":"Population and encounter scope in which this alarm applies (interpretation draft A1, A2; Q14). Not decided.","cites":[]},{"id":"H-URGENCY","type":"UrgencyRequirement","explains":"Display or finalization effect of this finding, and what 'immediate' means (Q11-Q13). Not equated with 'urgent' (lines 376, 449; Q12). Not decided.","cites":[]}]
+kind: "PreviewPackage"
+experimental: "nonclinical-ppl-compile-v0"
+publication: "Blocked"
+markers: [{"output":"applicability","holes":["H-SCOPE"]},{"output":"f.alarm.status","holes":["H-EVIDENCE","H-SCOPE"]},{"output":"f.alarm.urgency","holes":["H-URGENCY"]},{"output":"p.alarm","holes":["H-EVIDENCE"]},{"output":"q.pd","holes":["H-EVIDENCE"]}]
+inspectable: {"f.alarm.label":"Progressive dysphagia (particularly solids before liquids)","f.alarm.heading":"ALARM SYMPTOMS REQUIRING IMMEDIATE EVALUATION","f.alarm.cites":["src.gerd.l85-86"]}
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"hole","hole":"H-SCOPE"},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.pd","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"hole","hole":"H-EVIDENCE"},"cites":["src.gerd.l85-86"]}
+{"kind":"Predicate","id":"p.alarm","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.pd"}},"cites":["src.gerd.l85-86"]}
+{"kind":"Finding","id":"f.alarm","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.alarm"}]},"label":"Progressive dysphagia (particularly solids before liquids)","heading":"ALARM SYMPTOMS REQUIRING IMMEDIATE EVALUATION","urgency":{"hole":"H-URGENCY"},"cites":["src.gerd.l85-86"]}"
+`;
+
+exports[`src/__tests__/programs/examples/PPL-05a.ppl compiles to the package it always did 1`] = `
+"normal: CompileFailure
+  UNDEFINED_REFERENCE in "p.demo"
+preview: CompileFailure
+  UNDEFINED_REFERENCE in "p.demo""
+`;
+
+exports[`src/__tests__/programs/examples/PPL-06a.ppl compiles to the package it always did 1`] = `
+"normal: CompileFailure
+  UNDECIDED_ITEM in "H-URGENCY-DEMO"
+preview: PreviewPackage
+packageId: "schematic.demo-finding"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: []
+valueSets: {"demo-vs/item-x@1":{"id":"demo-vs/item-x@1","expansion":[{"system":"demo-cs","code":"item-x"}],"coveredSystems":["demo-cs"]}}
+dependencyEdges: [{"reader":"f.demo","read":"applicability"},{"reader":"f.demo","read":"p.demo"},{"reader":"p.demo","read":"q.demo"}]
+holes: [{"id":"H-URGENCY-DEMO","type":"UrgencyRequirement","explains":"Schematic attribute hole: the demonstration finding's urgency is deliberately left undecided (nonclinical).","cites":[]}]
+kind: "PreviewPackage"
+experimental: "nonclinical-ppl-compile-v0"
+publication: "Blocked"
+markers: [{"output":"f.demo.urgency","holes":["H-URGENCY-DEMO"]}]
+inspectable: {"f.demo.label":"Schematic finding: demonstration item affirmed (nonclinical)"}
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.demo","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented","PatientReport"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"cites":[]}
+{"kind":"Predicate","id":"p.demo","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.demo"}},"cites":[]}
+{"kind":"Finding","id":"f.demo","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"}]},"label":"Schematic finding: demonstration item affirmed (nonclinical)","heading":null,"urgency":{"hole":"H-URGENCY-DEMO"},"cites":[]}
+digest of "q.demo": a30724dca7f8b7797aad1935e402507486486ae1fab75a0c9306f02a00a4ee6d"
+`;
+
+exports[`src/__tests__/programs/examples/PPL-06b.ppl compiles to the package it always did 1`] = `
+"normal: CompileFailure
+  UNDECIDED_ITEM in "H-URGENCY-DEMO"
+preview: PreviewPackage
+packageId: "schematic.demo-finding"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: []
+valueSets: {"demo-vs/item-x@1":{"id":"demo-vs/item-x@1","expansion":[{"system":"demo-cs","code":"item-x"}],"coveredSystems":["demo-cs"]}}
+dependencyEdges: [{"reader":"f.demo","read":"applicability"},{"reader":"f.demo","read":"p.demo"},{"reader":"p.demo","read":"q.demo"}]
+holes: [{"id":"H-URGENCY-DEMO","type":"UrgencyRequirement","explains":"Schematic attribute hole: the demonstration finding's urgency is deliberately left undecided (nonclinical).","cites":[]}]
+kind: "PreviewPackage"
+experimental: "nonclinical-ppl-compile-v0"
+publication: "Blocked"
+markers: [{"output":"f.demo.urgency","holes":["H-URGENCY-DEMO"]}]
+inspectable: {"f.demo.label":"Schematic finding: demonstration item affirmed (nonclinical)"}
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.demo","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented","PatientReport"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"cites":[]}
+{"kind":"Predicate","id":"p.demo","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.demo"}},"cites":[]}
+{"kind":"Finding","id":"f.demo","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"}]},"label":"Schematic finding: demonstration item affirmed (nonclinical)","heading":null,"urgency":{"hole":"H-URGENCY-DEMO"},"cites":[]}
+digest of "q.demo": a30724dca7f8b7797aad1935e402507486486ae1fab75a0c9306f02a00a4ee6d"
+`;
+
+exports[`src/__tests__/programs/examples/PPL-06c.ppl compiles to the package it always did 1`] = `
+"normal: CompileFailure
+  UNDECIDED_ITEM in "H-URGENCY-DEMO"
+preview: PreviewPackage
+packageId: "schematic.demo-finding"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: []
+valueSets: {"demo-vs/item-x@1":{"id":"demo-vs/item-x@1","expansion":[{"system":"demo-cs","code":"item-x"}],"coveredSystems":["demo-cs"]}}
+dependencyEdges: [{"reader":"f.demo","read":"applicability"},{"reader":"f.demo","read":"p.demo"},{"reader":"p.demo","read":"q.demo"}]
+holes: [{"id":"H-URGENCY-DEMO","type":"UrgencyRequirement","explains":"Schematic attribute hole: the demonstration finding's urgency is deliberately left undecided (nonclinical).","cites":[]}]
+kind: "PreviewPackage"
+experimental: "nonclinical-ppl-compile-v0"
+publication: "Blocked"
+markers: [{"output":"f.demo.urgency","holes":["H-URGENCY-DEMO"]}]
+inspectable: {"f.demo.label":"Schematic finding: demonstration item affirmed (nonclinical)"}
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.demo","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented","PatientReport"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"cites":[]}
+{"kind":"Predicate","id":"p.demo","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.demo"}},"cites":[]}
+{"kind":"Finding","id":"f.demo","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"}]},"label":"Schematic finding: demonstration item affirmed (nonclinical)","heading":null,"urgency":{"hole":"H-URGENCY-DEMO"},"cites":[]}
+digest of "q.demo": a30724dca7f8b7797aad1935e402507486486ae1fab75a0c9306f02a00a4ee6d"
+`;
+
+exports[`src/__tests__/programs/examples/PPL-07a.ppl compiles to the package it always did 1`] = `
+"normal: Compiled
+packageId: "schematic.demo-finding"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: []
+valueSets: {"demo-vs/item-x@1":{"id":"demo-vs/item-x@1","expansion":[{"system":"demo-cs","code":"item-x"}],"coveredSystems":["demo-cs"]}}
+dependencyEdges: [{"reader":"f.demo","read":"applicability"},{"reader":"f.demo","read":"p.alt"},{"reader":"f.demo","read":"p.demo"},{"reader":"p.alt","read":"q.alt"},{"reader":"p.demo","read":"q.demo"}]
+holes: []
+kind: "CompiledPackage"
+experimental: "nonclinical-ppl-compile-v0"
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.alt","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.demo","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented","PatientReport"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"cites":[]}
+{"kind":"Predicate","id":"p.alt","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.alt"}},"cites":[]}
+{"kind":"Predicate","id":"p.demo","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.demo"}},"cites":[]}
+{"kind":"Finding","id":"f.demo","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"},{"form":"ref","target":"p.alt"}]},"label":"Schematic finding: demonstration item affirmed (nonclinical)","heading":null,"urgency":null,"cites":[]}
+digest of "q.alt": 44e0dd83f14067a50a6d02be53c867360b6070e3ab8ee714d340258132190ab8
+digest of "q.demo": a30724dca7f8b7797aad1935e402507486486ae1fab75a0c9306f02a00a4ee6d"
+`;
+
+exports[`src/__tests__/programs/examples/PPL-07b.ppl compiles to the package it always did 1`] = `
+"normal: Compiled
+packageId: "schematic.demo-finding"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: []
+valueSets: {"demo-vs/item-x@1":{"id":"demo-vs/item-x@1","expansion":[{"system":"demo-cs","code":"item-x"}],"coveredSystems":["demo-cs"]}}
+dependencyEdges: [{"reader":"f.demo","read":"applicability"},{"reader":"f.demo","read":"p.alt"},{"reader":"f.demo","read":"p.demo"},{"reader":"p.alt","read":"q.alt"},{"reader":"p.demo","read":"q.demo"}]
+holes: []
+kind: "CompiledPackage"
+experimental: "nonclinical-ppl-compile-v0"
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.alt","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.demo","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented","PatientReport"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"cites":[]}
+{"kind":"Predicate","id":"p.alt","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.alt"}},"cites":[]}
+{"kind":"Predicate","id":"p.demo","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.demo"}},"cites":[]}
+{"kind":"Finding","id":"f.demo","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"},{"form":"ref","target":"p.alt"}]},"label":"Schematic finding: demonstration item affirmed (nonclinical)","heading":null,"urgency":null,"cites":[]}
+digest of "q.alt": 44e0dd83f14067a50a6d02be53c867360b6070e3ab8ee714d340258132190ab8
+digest of "q.demo": a30724dca7f8b7797aad1935e402507486486ae1fab75a0c9306f02a00a4ee6d"
+`;
+
+exports[`src/__tests__/programs/examples/PPL-07c.ppl compiles to the package it always did 1`] = `
+"normal: Compiled
+packageId: "schematic.demo-finding"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: []
+valueSets: {"demo-vs/item-x@1":{"id":"demo-vs/item-x@1","expansion":[{"system":"demo-cs","code":"item-x"}],"coveredSystems":["demo-cs"]}}
+dependencyEdges: [{"reader":"f.demo","read":"applicability"},{"reader":"f.demo","read":"p.alt"},{"reader":"f.demo","read":"p.demo"},{"reader":"p.alt","read":"q.alt"},{"reader":"p.demo","read":"q.demo"}]
+holes: []
+kind: "CompiledPackage"
+experimental: "nonclinical-ppl-compile-v0"
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.alt","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.demo","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented","PatientReport"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"cites":[]}
+{"kind":"Predicate","id":"p.alt","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.alt"}},"cites":[]}
+{"kind":"Predicate","id":"p.demo","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.demo"}},"cites":[]}
+{"kind":"Finding","id":"f.demo","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"},{"form":"ref","target":"p.alt"}]},"label":"Schematic finding: demonstration item affirmed (nonclinical)","heading":null,"urgency":null,"cites":[]}
+digest of "q.alt": 44e0dd83f14067a50a6d02be53c867360b6070e3ab8ee714d340258132190ab8
+digest of "q.demo": a30724dca7f8b7797aad1935e402507486486ae1fab75a0c9306f02a00a4ee6d"
+`;
+
+exports[`src/__tests__/programs/examples/PPL-07d.ppl compiles to the package it always did 1`] = `
+"normal: Compiled
+packageId: "schematic.demo-finding"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: []
+valueSets: {"demo-vs/item-x@1":{"id":"demo-vs/item-x@1","expansion":[{"system":"demo-cs","code":"item-x"}],"coveredSystems":["demo-cs"]}}
+dependencyEdges: [{"reader":"f.demo","read":"applicability"},{"reader":"f.demo","read":"p.alt"},{"reader":"f.demo","read":"p.demo"},{"reader":"p.alt","read":"q.alt"},{"reader":"p.demo","read":"q.demo"}]
+holes: []
+kind: "CompiledPackage"
+experimental: "nonclinical-ppl-compile-v0"
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.alt","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.demo","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented","PatientReport"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"cites":[]}
+{"kind":"Predicate","id":"p.alt","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.alt"}},"cites":[]}
+{"kind":"Predicate","id":"p.demo","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.demo"}},"cites":[]}
+{"kind":"Finding","id":"f.demo","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"},{"form":"ref","target":"p.alt"}]},"label":"Schematic finding: demonstration item affirmed (nonclinical)","heading":null,"urgency":null,"cites":[]}
+digest of "q.alt": 44e0dd83f14067a50a6d02be53c867360b6070e3ab8ee714d340258132190ab8
+digest of "q.demo": a30724dca7f8b7797aad1935e402507486486ae1fab75a0c9306f02a00a4ee6d"
+`;
+
+exports[`src/__tests__/programs/examples/PPL-08a.ppl compiles to the package it always did 1`] = `
+"normal: CompileFailure
+  UNDECIDED_ITEM in "H-ALT-EST"
+preview: PreviewPackage
+packageId: "schematic.demo-finding"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: []
+valueSets: {"demo-vs/item-x@1":{"id":"demo-vs/item-x@1","expansion":[{"system":"demo-cs","code":"item-x"}],"coveredSystems":["demo-cs"]}}
+dependencyEdges: [{"reader":"f.both","read":"applicability"},{"reader":"f.both","read":"p.alt"},{"reader":"f.both","read":"p.demo"},{"reader":"f.demo","read":"applicability"},{"reader":"f.demo","read":"p.demo"},{"reader":"p.alt","read":"q.alt"},{"reader":"p.demo","read":"q.demo"}]
+holes: [{"id":"H-ALT-EST","type":"Decision","explains":"Schematic criterion hole: q.alt's establishes criterion is deliberately left undecided (nonclinical).","cites":[]}]
+kind: "PreviewPackage"
+experimental: "nonclinical-ppl-compile-v0"
+publication: "Blocked"
+markers: [{"output":"f.both.status","holes":["H-ALT-EST"]},{"output":"p.alt","holes":["H-ALT-EST"]},{"output":"q.alt","holes":["H-ALT-EST"]}]
+inspectable: {"f.both.label":"Schematic finding: both demonstration queries (nonclinical)","f.demo.label":"Schematic finding: demonstration item affirmed (nonclinical)"}
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.alt","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0-incomplete","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented","PatientReport"]},"establishes":{"kind":"hole","hole":"H-ALT-EST"},"refutes":{"kind":"complete","criterion":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"disjointness":{"status":"Pending","holes":["H-ALT-EST"]}},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.demo","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented","PatientReport"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"cites":[]}
+{"kind":"Predicate","id":"p.alt","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.alt"}},"cites":[]}
+{"kind":"Predicate","id":"p.demo","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.demo"}},"cites":[]}
+{"kind":"Finding","id":"f.both","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"},{"form":"ref","target":"p.alt"}]},"label":"Schematic finding: both demonstration queries (nonclinical)","heading":null,"urgency":null,"cites":[]}
+{"kind":"Finding","id":"f.demo","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"}]},"label":"Schematic finding: demonstration item affirmed (nonclinical)","heading":null,"urgency":null,"cites":[]}
+digest of "q.demo": a30724dca7f8b7797aad1935e402507486486ae1fab75a0c9306f02a00a4ee6d"
+`;
+
+exports[`src/__tests__/programs/examples/PPL-08b.ppl compiles to the package it always did 1`] = `
+"normal: CompileFailure
+  UNDECIDED_ITEM in "H-ALT"
+preview: PreviewPackage
+packageId: "schematic.demo-finding"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: []
+valueSets: {"demo-vs/item-x@1":{"id":"demo-vs/item-x@1","expansion":[{"system":"demo-cs","code":"item-x"}],"coveredSystems":["demo-cs"]}}
+dependencyEdges: [{"reader":"f.both","read":"applicability"},{"reader":"f.both","read":"p.alt"},{"reader":"f.both","read":"p.demo"},{"reader":"f.demo","read":"applicability"},{"reader":"f.demo","read":"p.demo"},{"reader":"p.alt","read":"q.alt"},{"reader":"p.demo","read":"q.demo"}]
+holes: [{"id":"H-ALT","type":"EvidenceSelectionContract<Boolean>","explains":"Schematic whole-contract hole: q.alt's evidence contract is deliberately left undecided (nonclinical).","cites":[]}]
+kind: "PreviewPackage"
+experimental: "nonclinical-ppl-compile-v0"
+publication: "Blocked"
+markers: [{"output":"f.both.status","holes":["H-ALT"]},{"output":"p.alt","holes":["H-ALT"]},{"output":"q.alt","holes":["H-ALT"]}]
+inspectable: {"f.both.label":"Schematic finding: both demonstration queries (nonclinical)","f.demo.label":"Schematic finding: demonstration item affirmed (nonclinical)"}
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.alt","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"hole","hole":"H-ALT"},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.demo","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented","PatientReport"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"cites":[]}
+{"kind":"Predicate","id":"p.alt","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.alt"}},"cites":[]}
+{"kind":"Predicate","id":"p.demo","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.demo"}},"cites":[]}
+{"kind":"Finding","id":"f.both","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"},{"form":"ref","target":"p.alt"}]},"label":"Schematic finding: both demonstration queries (nonclinical)","heading":null,"urgency":null,"cites":[]}
+{"kind":"Finding","id":"f.demo","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"}]},"label":"Schematic finding: demonstration item affirmed (nonclinical)","heading":null,"urgency":null,"cites":[]}
+digest of "q.demo": a30724dca7f8b7797aad1935e402507486486ae1fab75a0c9306f02a00a4ee6d"
+`;
+
+exports[`src/__tests__/programs/examples/PPL-08c.ppl compiles to the package it always did 1`] = `
+"normal: CompileFailure
+  UNDECIDED_ITEM in "H-DEMO-REF"
+  UNDECIDED_ITEM in "H-ALT"
+preview: PreviewPackage
+packageId: "schematic.demo-finding"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: []
+valueSets: {"demo-vs/item-x@1":{"id":"demo-vs/item-x@1","expansion":[{"system":"demo-cs","code":"item-x"}],"coveredSystems":["demo-cs"]}}
+dependencyEdges: [{"reader":"f.both","read":"applicability"},{"reader":"f.both","read":"p.alt"},{"reader":"f.both","read":"p.demo"},{"reader":"f.demo","read":"applicability"},{"reader":"f.demo","read":"p.demo"},{"reader":"p.alt","read":"q.alt"},{"reader":"p.demo","read":"q.demo"}]
+holes: [{"id":"H-ALT","type":"EvidenceSelectionContract<Boolean>","explains":"Schematic whole-contract hole: q.alt's evidence contract is deliberately left undecided (nonclinical).","cites":[]},{"id":"H-DEMO-REF","type":"Decision","explains":"Schematic criterion hole: q.demo's refutes criterion is deliberately left undecided (nonclinical).","cites":[]}]
+kind: "PreviewPackage"
+experimental: "nonclinical-ppl-compile-v0"
+publication: "Blocked"
+markers: [{"output":"f.both.status","holes":["H-ALT","H-DEMO-REF"]},{"output":"f.demo.status","holes":["H-DEMO-REF"]},{"output":"p.alt","holes":["H-ALT"]},{"output":"p.demo","holes":["H-DEMO-REF"]},{"output":"q.alt","holes":["H-ALT"]},{"output":"q.demo","holes":["H-DEMO-REF"]}]
+inspectable: {"f.both.label":"Schematic finding: both demonstration queries (nonclinical)","f.demo.label":"Schematic finding: demonstration item affirmed (nonclinical)"}
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.alt","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"hole","hole":"H-ALT"},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.demo","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0-incomplete","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented","PatientReport"]},"establishes":{"kind":"complete","criterion":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"}},"refutes":{"kind":"hole","hole":"H-DEMO-REF"},"disjointness":{"status":"Pending","holes":["H-DEMO-REF"]}},"cites":[]}
+{"kind":"Predicate","id":"p.alt","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.alt"}},"cites":[]}
+{"kind":"Predicate","id":"p.demo","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.demo"}},"cites":[]}
+{"kind":"Finding","id":"f.both","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"},{"form":"ref","target":"p.alt"}]},"label":"Schematic finding: both demonstration queries (nonclinical)","heading":null,"urgency":null,"cites":[]}
+{"kind":"Finding","id":"f.demo","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"}]},"label":"Schematic finding: demonstration item affirmed (nonclinical)","heading":null,"urgency":null,"cites":[]}"
+`;
+
+exports[`src/__tests__/programs/gerd-preview.ppl compiles to the package it always did 1`] = `
+"normal: CompileFailure
+  UNDECIDED_ITEM in "H-SCOPE"
+  UNDECIDED_ITEM in "H-EVIDENCE"
+  UNDECIDED_ITEM in "H-URGENCY"
+preview: PreviewPackage
+packageId: "gerd-pregnancy.alarm.progressive-dysphagia"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: [{"id":"src.gerd.l85-86","file":"../../../../docs/superpowers/records/pathway-language/corpus/GERD-Pregnancy-Care-Pathway.txt","sha256":"937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032","lines":[85,86],"quote":{"85":"ALARM SYMPTOMS REQUIRING IMMEDIATE EVALUATION:","86":"• Progressive dysphagia (particularly solids before liquids)"}}]
+valueSets: {}
+dependencyEdges: [{"reader":"f.alarm","read":"applicability"},{"reader":"f.alarm","read":"p.alarm"},{"reader":"p.alarm","read":"q.pd"}]
+holes: [{"id":"H-EVIDENCE","type":"EvidenceSelectionContract<Boolean>","explains":"What establishes presence or explicit absence of progressive dysphagia for this alarm, from which sources, in what episode/encounter scope and window, and how conflicts resolve (Q1-Q7; A2, A3). Not decided.","cites":[]},{"id":"H-SCOPE","type":"Decision","explains":"Population and encounter scope in which this alarm applies (interpretation draft A1, A2; Q14). Not decided.","cites":[]},{"id":"H-URGENCY","type":"UrgencyRequirement","explains":"Display or finalization effect of this finding, and what 'immediate' means (Q11-Q13). Not equated with 'urgent' (lines 376, 449; Q12). Not decided.","cites":[]}]
+kind: "PreviewPackage"
+experimental: "nonclinical-ppl-compile-v0"
+publication: "Blocked"
+markers: [{"output":"applicability","holes":["H-SCOPE"]},{"output":"f.alarm.status","holes":["H-EVIDENCE","H-SCOPE"]},{"output":"f.alarm.urgency","holes":["H-URGENCY"]},{"output":"p.alarm","holes":["H-EVIDENCE"]},{"output":"q.pd","holes":["H-EVIDENCE"]}]
+inspectable: {"f.alarm.label":"Progressive dysphagia (particularly solids before liquids)","f.alarm.heading":"ALARM SYMPTOMS REQUIRING IMMEDIATE EVALUATION","f.alarm.cites":["src.gerd.l85-86"]}
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"hole","hole":"H-SCOPE"},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.pd","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"hole","hole":"H-EVIDENCE"},"cites":["src.gerd.l85-86"]}
+{"kind":"Predicate","id":"p.alarm","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.pd"}},"cites":["src.gerd.l85-86"]}
+{"kind":"Finding","id":"f.alarm","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.alarm"}]},"label":"Progressive dysphagia (particularly solids before liquids)","heading":"ALARM SYMPTOMS REQUIRING IMMEDIATE EVALUATION","urgency":{"hole":"H-URGENCY"},"cites":["src.gerd.l85-86"]}"
+`;
+
+exports[`src/__tests__/programs/gerd-progressive-dysphagia.ppl compiles to the package it always did 1`] = `
+"normal: CompileFailure
+  UNDECIDED_ITEM in "H-SCOPE"
+  UNDECIDED_ITEM in "H-EVIDENCE"
+  UNDECIDED_ITEM in "H-URGENCY"
+preview: PreviewPackage
+packageId: "gerd-pregnancy.alarm.progressive-dysphagia"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: [{"id":"src.gerd.l85-86","file":"../corpus/GERD-Pregnancy-Care-Pathway.txt","sha256":"937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032","lines":[85,86],"quote":{"85":"ALARM SYMPTOMS REQUIRING IMMEDIATE EVALUATION:","86":"• Progressive dysphagia (particularly solids before liquids)"}}]
+valueSets: {}
+dependencyEdges: [{"reader":"f.alarm","read":"applicability"},{"reader":"f.alarm","read":"p.alarm"},{"reader":"p.alarm","read":"q.pd"}]
+holes: [{"id":"H-EVIDENCE","type":"EvidenceSelectionContract<Boolean>","explains":"What establishes presence or explicit absence of progressive dysphagia for this alarm, from which sources, in what episode/encounter scope and window, and how conflicts resolve (Q1-Q7; A2, A3). Not decided.","cites":[]},{"id":"H-SCOPE","type":"Decision","explains":"Population and encounter scope in which this alarm applies (interpretation draft A1, A2; Q14). Not decided.","cites":[]},{"id":"H-URGENCY","type":"UrgencyRequirement","explains":"Display or finalization effect of this finding, and what 'immediate' means (Q11-Q13). Not equated with 'urgent' (lines 376, 449; Q12). Not decided.","cites":[]}]
+kind: "PreviewPackage"
+experimental: "nonclinical-ppl-compile-v0"
+publication: "Blocked"
+markers: [{"output":"applicability","holes":["H-SCOPE"]},{"output":"f.alarm.status","holes":["H-EVIDENCE","H-SCOPE"]},{"output":"f.alarm.urgency","holes":["H-URGENCY"]},{"output":"p.alarm","holes":["H-EVIDENCE"]},{"output":"q.pd","holes":["H-EVIDENCE"]}]
+inspectable: {"f.alarm.label":"Progressive dysphagia (particularly solids before liquids)","f.alarm.heading":"ALARM SYMPTOMS REQUIRING IMMEDIATE EVALUATION","f.alarm.cites":["src.gerd.l85-86"]}
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"hole","hole":"H-SCOPE"},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.pd","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"hole","hole":"H-EVIDENCE"},"cites":["src.gerd.l85-86"]}
+{"kind":"Predicate","id":"p.alarm","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.pd"}},"cites":["src.gerd.l85-86"]}
+{"kind":"Finding","id":"f.alarm","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.alarm"}]},"label":"Progressive dysphagia (particularly solids before liquids)","heading":"ALARM SYMPTOMS REQUIRING IMMEDIATE EVALUATION","urgency":{"hole":"H-URGENCY"},"cites":["src.gerd.l85-86"]}"
+`;
+
+exports[`src/__tests__/programs/gerd-synthetic.ppl compiles to the package it always did 1`] = `
+"normal: Compiled
+packageId: "trial.gerd.synthetic-assessment"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: []
+valueSets: {"demo-vs/item-x@1":{"id":"demo-vs/item-x@1","expansion":[{"system":"demo-cs","code":"item-x"}],"coveredSystems":["demo-cs"]}}
+dependencyEdges: [{"reader":"f.demo","read":"applicability"},{"reader":"f.demo","read":"p.demo"},{"reader":"p.demo","read":"q.demo"}]
+holes: []
+kind: "CompiledPackage"
+experimental: "nonclinical-ppl-compile-v0"
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.demo","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2","s-assess"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented","PatientReport"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"Synthetic GERD exercise: is the demonstration item affirmed in this assessment? This is not a clinical dysphagia assessment.","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":[]}
+{"kind":"Predicate","id":"p.demo","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.demo"}},"cites":[]}
+{"kind":"Finding","id":"f.demo","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"}]},"label":"Synthetic assessment affirmed — NOT a clinical dysphagia finding","heading":null,"urgency":null,"cites":[]}
+digest of "q.demo": fe760e20d38b99230f25cd47959b83a9089a70ede25e46eb469951f6937eed27"
+`;
+
+exports[`src/__tests__/programs/r1-gerd-education-sketch.ppl compiles to the package it always did 1`] = `
+"normal: CompileFailure
+  UNDECIDED_ITEM in "H-SCOPE"
+  UNDECIDED_ITEM in "H-EDU-SAFETY"
+  UNDECIDED_ITEM in "H-EDU-INDICATION"
+  UNDECIDED_ITEM in "H-EDU-PREREQUISITES"
+  UNDECIDED_ITEM in "H-EDU-EXCLUSIONS"
+preview: PreviewPackage
+packageId: "gerd-pregnancy.education.small-frequent-meals"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: [{"id":"src.gerd.l104-110","file":"../../../corpus/GERD-Pregnancy-Care-Pathway.txt","sha256":"937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032","lines":[104,110],"quote":{"104":"FIRST-LINE: LIFESTYLE AND DIETARY MODIFICATIONS (Grade B-C Evidence)","106":"Dietary Recommendations:","107":"• Avoid fatty/fried foods, spicy foods, citrus, tomatoes, chocolate, peppermint, caffeine","108":"• Eliminate alcohol consumption","109":"• Eat smaller, more frequent meals (4-6 small meals vs 3 large meals)","110":"• Avoid eating within 3 hours of bedtime (critical modification)"}}]
+valueSets: {}
+dependencyEdges: [{"reader":"r.gerd.small-frequent-meals","read":"applicability"}]
+holes: [{"id":"H-EDU-EXCLUSIONS","type":"Decision","explains":"Whether any patient condition or concurrent plan excludes this advice (the passage states none; for example, whether a separately prescribed meal schedule takes precedence). Not decided.","cites":[]},{"id":"H-EDU-INDICATION","type":"Decision","explains":"Who the first-line dietary modification at line 109 is for: which GERD diagnosis or symptom evidence (CLINICAL DIAGNOSIS, lines 68-100), in what episode/encounter scope, and whether \\"FIRST-LINE\\" in a stepped-care approach (lines 101-104) implies a treatment-history condition. The current query subset cannot express diagnosis or treatment history (gap R1-G1). Not decided.","cites":[]},{"id":"H-EDU-PREREQUISITES","type":"Decision","explains":"Whether anything must already hold or be completed before this action is proposed. The passage (lines 104-110) states no prerequisite; whether that means none is required is not yet reviewed. Not decided.","cites":[]},{"id":"H-EDU-SAFETY","type":"SafetyRequirement","explains":"Which safety checks, from an approved, versioned safety-policy artifact (Stage A §8.1), this education action requires for the intended use. No such policy exists. Not decided; education is not presumed exempt.","cites":[]},{"id":"H-SCOPE","type":"Decision","explains":"Population and encounter scope in which this pathway proposes new recommendations (the existing GERD H-SCOPE question; Q14). Not decided.","cites":[]}]
+kind: "PreviewPackage"
+experimental: "nonclinical-ppl-compile-v0"
+publication: "Blocked"
+markers: [{"output":"applicability","holes":["H-SCOPE"]},{"output":"r.gerd.small-frequent-meals.baseEligibility","holes":["H-EDU-EXCLUSIONS","H-EDU-INDICATION","H-EDU-PREREQUISITES","H-SCOPE"]},{"output":"r.gerd.small-frequent-meals.disposition","holes":["H-EDU-EXCLUSIONS","H-EDU-INDICATION","H-EDU-PREREQUISITES","H-EDU-SAFETY","H-SCOPE"]},{"output":"r.gerd.small-frequent-meals.exclusions","holes":["H-EDU-EXCLUSIONS"]},{"output":"r.gerd.small-frequent-meals.indication","holes":["H-EDU-INDICATION","H-SCOPE"]},{"output":"r.gerd.small-frequent-meals.prerequisites","holes":["H-EDU-PREREQUISITES"]}]
+inspectable: {"r.gerd.small-frequent-meals.action":{"kind":"Education","text":"Eat smaller, more frequent meals (4-6 small meals vs 3 large meals)","cites":["src.gerd.l104-110"]}}
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"hole","hole":"H-SCOPE"},"cites":[]}
+{"kind":"Recommendation","id":"r.gerd.small-frequent-meals","action":{"kind":"Education","text":"Eat smaller, more frequent meals (4-6 small meals vs 3 large meals)","cites":["src.gerd.l104-110"]},"indication":{"form":"hole","hole":"H-EDU-INDICATION"},"prerequisites":{"kind":"hole","hole":"H-EDU-PREREQUISITES"},"exclusions":{"kind":"hole","hole":"H-EDU-EXCLUSIONS"},"safety":{"kind":"hole","hole":"H-EDU-SAFETY"},"review":"clinician_required","cites":["src.gerd.l104-110"]}"
+`;
+
+exports[`src/__tests__/programs/r1-uti-education-sketch.ppl compiles to the package it always did 1`] = `
+"normal: CompileFailure
+  UNDECIDED_ITEM in "H-SCOPE"
+  UNDECIDED_ITEM in "H-EDU-SAFETY"
+  UNDECIDED_ITEM in "H-EDU-INDICATION"
+  UNDECIDED_ITEM in "H-EDU-PREREQUISITES"
+  UNDECIDED_ITEM in "H-EDU-EXCLUSIONS"
+preview: PreviewPackage
+packageId: "uti-pregnancy.education.hydration"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: [{"id":"src.uti.l148-155","file":"../../../corpus/UTI_Pregnancy_Care_Pathway.txt","sha256":"f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188","lines":[148,155],"quote":{"148":"Mitigation Strategies","149":"- Universal screening at first prenatal visit","150":"- Prompt treatment of asymptomatic bacteriuria","151":"- Test of cure after treatment","152":"- Suppressive therapy for recurrent infections","153":"- Patient education on adequate hydration","154":"- Counseling on proper perineal hygiene","155":"- Prompt evaluation of any urinary symptoms"}}]
+valueSets: {}
+dependencyEdges: [{"reader":"r.uti.hydration-education","read":"applicability"}]
+holes: [{"id":"H-EDU-EXCLUSIONS","type":"Decision","explains":"Whether any patient condition or concurrent plan excludes or modifies hydration advice (the passage states none). Not decided.","cites":[]},{"id":"H-EDU-INDICATION","type":"Decision","explains":"Who the mitigation strategy at line 153 is for: every patient in scope (as \\"Universal screening\\" at line 149 might suggest for that item only), or only patients with bacteriuria, cystitis or the risk factors at lines 125-146. Not decided.","cites":[]},{"id":"H-EDU-PREREQUISITES","type":"Decision","explains":"Whether anything must already hold or be completed before this action is proposed. The passage (lines 148-155) states no prerequisite; whether that means none is required is not yet reviewed. Not decided.","cites":[]},{"id":"H-EDU-SAFETY","type":"SafetyRequirement","explains":"Which safety checks, from an approved, versioned safety-policy artifact (Stage A §8.1), this education action requires for the intended use. No such policy exists. Not decided; education is not presumed exempt.","cites":[]},{"id":"H-SCOPE","type":"Decision","explains":"Population and encounter scope in which this UTI-in-pregnancy pathway proposes new recommendations. Not decided.","cites":[]}]
+kind: "PreviewPackage"
+experimental: "nonclinical-ppl-compile-v0"
+publication: "Blocked"
+markers: [{"output":"applicability","holes":["H-SCOPE"]},{"output":"r.uti.hydration-education.baseEligibility","holes":["H-EDU-EXCLUSIONS","H-EDU-INDICATION","H-EDU-PREREQUISITES","H-SCOPE"]},{"output":"r.uti.hydration-education.disposition","holes":["H-EDU-EXCLUSIONS","H-EDU-INDICATION","H-EDU-PREREQUISITES","H-EDU-SAFETY","H-SCOPE"]},{"output":"r.uti.hydration-education.exclusions","holes":["H-EDU-EXCLUSIONS"]},{"output":"r.uti.hydration-education.indication","holes":["H-EDU-INDICATION","H-SCOPE"]},{"output":"r.uti.hydration-education.prerequisites","holes":["H-EDU-PREREQUISITES"]}]
+inspectable: {"r.uti.hydration-education.action":{"kind":"Education","text":"Patient education on adequate hydration","cites":["src.uti.l148-155"]}}
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"hole","hole":"H-SCOPE"},"cites":[]}
+{"kind":"Recommendation","id":"r.uti.hydration-education","action":{"kind":"Education","text":"Patient education on adequate hydration","cites":["src.uti.l148-155"]},"indication":{"form":"hole","hole":"H-EDU-INDICATION"},"prerequisites":{"kind":"hole","hole":"H-EDU-PREREQUISITES"},"exclusions":{"kind":"hole","hole":"H-EDU-EXCLUSIONS"},"safety":{"kind":"hole","hole":"H-EDU-SAFETY"},"review":"clinician_required","cites":["src.uti.l148-155"]}"
+`;
+
+exports[`src/__tests__/programs/r6-gerd-education.ppl compiles to the package it always did 1`] = `
+"normal: Compiled
+packageId: "trial.r6.gerd.education-companion"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: [{"id":"src.gerd.l104-110","file":"../../../corpus/GERD-Pregnancy-Care-Pathway.txt","sha256":"937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032","lines":[104,110],"quote":{"104":"FIRST-LINE: LIFESTYLE AND DIETARY MODIFICATIONS (Grade B-C Evidence)","106":"Dietary Recommendations:","107":"• Avoid fatty/fried foods, spicy foods, citrus, tomatoes, chocolate, peppermint, caffeine","108":"• Eliminate alcohol consumption","109":"• Eat smaller, more frequent meals (4-6 small meals vs 3 large meals)","110":"• Avoid eating within 3 hours of bedtime (critical modification)"}},{"id":"src.gerd.l68-72","file":"../../../corpus/GERD-Pregnancy-Care-Pathway.txt","sha256":"937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032","lines":[68,72],"quote":{"68":"CLINICAL DIAGNOSIS","71":"Symptom-Based Diagnosis:","72":"GERD diagnosis in pregnancy is primarily clinical. When classic symptoms are present without alarm features, empiric therapy is appropriate without additional diagnostic testing (ACG 2022, Strong Recommendation)."}}]
+valueSets: {"trial-vs/r6-gerd-clinician-reported@0":{"id":"trial-vs/r6-gerd-clinician-reported@0","expansion":[{"system":"trial-r6-cs","code":"gerd-clinician-reported"}],"coveredSystems":["trial-r6-cs"]}}
+dependencyEdges: [{"reader":"p.gerd.clinician-reported","read":"q.gerd.clinician-reported"},{"reader":"r.gerd.small-frequent-meals","read":"applicability"},{"reader":"r.gerd.small-frequent-meals","read":"p.gerd.clinician-reported"}]
+holes: []
+kind: "CompiledPackage"
+experimental: "nonclinical-ppl-compile-v0"
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.gerd.clinician-reported","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2","s-assess"],"valueSet":"trial-vs/r6-gerd-clinician-reported@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"R6 TRIAL, NONCLINICAL: In this pregnancy episode and encounter, does the clinician report a clinical diagnosis of GERD for this patient? Your answer is recorded as a clinician-documented assertion; the engine does not diagnose. Answering does not approve, order or deliver any education.","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src.gerd.l68-72"]}
+{"kind":"Predicate","id":"p.gerd.clinician-reported","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.gerd.clinician-reported"}},"cites":[]}
+{"kind":"Recommendation","id":"r.gerd.small-frequent-meals","action":{"kind":"Education","text":"Eat smaller, more frequent meals (4-6 small meals vs 3 large meals)","cites":["src.gerd.l104-110"]},"indication":{"form":"ref","target":"p.gerd.clinician-reported"},"prerequisites":{"kind":"elements","elements":[]},"exclusions":{"kind":"elements","elements":[]},"safety":{"kind":"policy","policy":"nonclinical-no-safety-checks@0"},"review":"clinician_required","cites":["src.gerd.l104-110"]}
+digest of "q.gerd.clinician-reported": c1453073d05ea2e2768ca39e5e3a45855c2db5938f17217343ce517f6da8abff"
+`;
+
+exports[`src/__tests__/programs/r6-gerd-education-companion.ppl compiles to the package it always did 1`] = `
+"normal: Compiled
+packageId: "trial.r6.gerd.education-companion"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: [{"id":"src.gerd.l104-110","file":"../../../corpus/GERD-Pregnancy-Care-Pathway.txt","sha256":"937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032","lines":[104,110],"quote":{"104":"FIRST-LINE: LIFESTYLE AND DIETARY MODIFICATIONS (Grade B-C Evidence)","106":"Dietary Recommendations:","107":"• Avoid fatty/fried foods, spicy foods, citrus, tomatoes, chocolate, peppermint, caffeine","108":"• Eliminate alcohol consumption","109":"• Eat smaller, more frequent meals (4-6 small meals vs 3 large meals)","110":"• Avoid eating within 3 hours of bedtime (critical modification)"}},{"id":"src.gerd.l68-72","file":"../../../corpus/GERD-Pregnancy-Care-Pathway.txt","sha256":"937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032","lines":[68,72],"quote":{"68":"CLINICAL DIAGNOSIS","71":"Symptom-Based Diagnosis:","72":"GERD diagnosis in pregnancy is primarily clinical. When classic symptoms are present without alarm features, empiric therapy is appropriate without additional diagnostic testing (ACG 2022, Strong Recommendation)."}}]
+valueSets: {"trial-vs/r6-gerd-clinician-reported@0":{"id":"trial-vs/r6-gerd-clinician-reported@0","expansion":[{"system":"trial-r6-cs","code":"gerd-clinician-reported"}],"coveredSystems":["trial-r6-cs"]}}
+dependencyEdges: [{"reader":"p.gerd.clinician-reported","read":"q.gerd.clinician-reported"},{"reader":"r.gerd.small-frequent-meals","read":"applicability"},{"reader":"r.gerd.small-frequent-meals","read":"p.gerd.clinician-reported"}]
+holes: []
+kind: "CompiledPackage"
+experimental: "nonclinical-ppl-compile-v0"
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.gerd.clinician-reported","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2","s-assess"],"valueSet":"trial-vs/r6-gerd-clinician-reported@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"R6 TRIAL, NONCLINICAL: In this pregnancy episode and encounter, does the clinician report a clinical diagnosis of GERD for this patient? Your answer is recorded as a clinician-documented assertion; the engine does not diagnose. Answering does not approve, order or deliver any education.","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src.gerd.l68-72"]}
+{"kind":"Predicate","id":"p.gerd.clinician-reported","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.gerd.clinician-reported"}},"cites":[]}
+{"kind":"Recommendation","id":"r.gerd.small-frequent-meals","action":{"kind":"Education","text":"Eat smaller, more frequent meals (4-6 small meals vs 3 large meals)","cites":["src.gerd.l104-110"]},"indication":{"form":"ref","target":"p.gerd.clinician-reported"},"prerequisites":{"kind":"elements","elements":[]},"exclusions":{"kind":"elements","elements":[]},"safety":{"kind":"policy","policy":"nonclinical-no-safety-checks@0"},"review":"clinician_required","cites":["src.gerd.l104-110"]}
+digest of "q.gerd.clinician-reported": c1453073d05ea2e2768ca39e5e3a45855c2db5938f17217343ce517f6da8abff"
+`;
+
+exports[`src/__tests__/programs/r6-uti-education-companion.ppl compiles to the package it always did 1`] = `
+"normal: Compiled
+packageId: "trial.r6.uti.education-companion"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: [{"id":"src.uti.l140-146","file":"../../../corpus/UTI_Pregnancy_Care_Pathway.txt","sha256":"f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188","lines":[140,146],"quote":{"140":"Risk Stratification for Progression","141":"Without treatment of ASB:","145":"With acute cystitis:"}},{"id":"src.uti.l148-155","file":"../../../corpus/UTI_Pregnancy_Care_Pathway.txt","sha256":"f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188","lines":[148,155],"quote":{"148":"Mitigation Strategies","149":"- Universal screening at first prenatal visit","150":"- Prompt treatment of asymptomatic bacteriuria","151":"- Test of cure after treatment","152":"- Suppressive therapy for recurrent infections","153":"- Patient education on adequate hydration","154":"- Counseling on proper perineal hygiene","155":"- Prompt evaluation of any urinary symptoms"}}]
+valueSets: {"trial-vs/r6-uti-clinician-reported@0":{"id":"trial-vs/r6-uti-clinician-reported@0","expansion":[{"system":"trial-r6-cs","code":"uti-clinician-reported"}],"coveredSystems":["trial-r6-cs"]}}
+dependencyEdges: [{"reader":"p.uti.clinician-reported","read":"q.uti.clinician-reported"},{"reader":"r.uti.hydration-education","read":"applicability"},{"reader":"r.uti.hydration-education","read":"p.uti.clinician-reported"}]
+holes: []
+kind: "CompiledPackage"
+experimental: "nonclinical-ppl-compile-v0"
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.uti.clinician-reported","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2","s-assess"],"valueSet":"trial-vs/r6-uti-clinician-reported@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"R6 TRIAL, NONCLINICAL: In this pregnancy episode and encounter, does the clinician report a current urinary tract infection (asymptomatic bacteriuria or acute cystitis) for this patient? Your answer is recorded as a clinician-documented assertion; the engine does not diagnose. Answering does not approve, order or deliver any education.","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src.uti.l140-146"]}
+{"kind":"Predicate","id":"p.uti.clinician-reported","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.uti.clinician-reported"}},"cites":[]}
+{"kind":"Recommendation","id":"r.uti.hydration-education","action":{"kind":"Education","text":"Patient education on adequate hydration","cites":["src.uti.l148-155"]},"indication":{"form":"ref","target":"p.uti.clinician-reported"},"prerequisites":{"kind":"elements","elements":[]},"exclusions":{"kind":"elements","elements":[]},"safety":{"kind":"policy","policy":"nonclinical-no-safety-checks@0"},"review":"clinician_required","cites":["src.uti.l148-155"]}
+digest of "q.uti.clinician-reported": 6cf04bae0400cf92b6cdbd1d0638ab8416dd7916e7dc9edde10f03211852e216"
+`;
+
+exports[`src/__tests__/programs/r9-gerd-education-episode-only.ppl compiles to the package it always did 1`] = `
+"normal: Compiled
+packageId: "trial.r9.gerd.education-episode-only"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: [{"id":"src.gerd.l104-110","file":"../../../corpus/GERD-Pregnancy-Care-Pathway.txt","sha256":"937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032","lines":[104,110],"quote":{"104":"FIRST-LINE: LIFESTYLE AND DIETARY MODIFICATIONS (Grade B-C Evidence)","106":"Dietary Recommendations:","107":"• Avoid fatty/fried foods, spicy foods, citrus, tomatoes, chocolate, peppermint, caffeine","108":"• Eliminate alcohol consumption","109":"• Eat smaller, more frequent meals (4-6 small meals vs 3 large meals)","110":"• Avoid eating within 3 hours of bedtime (critical modification)"}},{"id":"src.gerd.l68-72","file":"../../../corpus/GERD-Pregnancy-Care-Pathway.txt","sha256":"937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032","lines":[68,72],"quote":{"68":"CLINICAL DIAGNOSIS","71":"Symptom-Based Diagnosis:","72":"GERD diagnosis in pregnancy is primarily clinical. When classic symptoms are present without alarm features, empiric therapy is appropriate without additional diagnostic testing (ACG 2022, Strong Recommendation)."}}]
+valueSets: {"trial-vs/r6-gerd-clinician-reported@0":{"id":"trial-vs/r6-gerd-clinician-reported@0","expansion":[{"system":"trial-r6-cs","code":"gerd-clinician-reported"}],"coveredSystems":["trial-r6-cs"]}}
+dependencyEdges: [{"reader":"p.gerd.clinician-reported","read":"q.gerd.clinician-reported"},{"reader":"r.gerd.small-frequent-meals","read":"applicability"},{"reader":"r.gerd.small-frequent-meals","read":"p.gerd.clinician-reported"}]
+holes: []
+kind: "CompiledPackage"
+experimental: "nonclinical-ppl-compile-v0"
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.gerd.clinician-reported","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2","s-assess"],"valueSet":"trial-vs/r6-gerd-clinician-reported@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"any","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"R6 TRIAL, NONCLINICAL: In this pregnancy episode and encounter, does the clinician report a clinical diagnosis of GERD for this patient? Your answer is recorded as a clinician-documented assertion; the engine does not diagnose. Answering does not approve, order or deliver any education.","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src.gerd.l68-72"]}
+{"kind":"Predicate","id":"p.gerd.clinician-reported","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.gerd.clinician-reported"}},"cites":[]}
+{"kind":"Recommendation","id":"r.gerd.small-frequent-meals","action":{"kind":"Education","text":"Eat smaller, more frequent meals (4-6 small meals vs 3 large meals)","cites":["src.gerd.l104-110"]},"indication":{"form":"ref","target":"p.gerd.clinician-reported"},"prerequisites":{"kind":"elements","elements":[]},"exclusions":{"kind":"elements","elements":[]},"safety":{"kind":"policy","policy":"nonclinical-no-safety-checks@0"},"review":"clinician_required","cites":["src.gerd.l104-110"]}
+digest of "q.gerd.clinician-reported": 052ea3c087c545c67246be2318949b3e33040a2d6d99b5a893b84d878bb765cd"
+`;
+
+exports[`src/__tests__/programs/r9-uti-education-episode-only.ppl compiles to the package it always did 1`] = `
+"normal: Compiled
+packageId: "trial.r9.uti.education-episode-only"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: [{"id":"src.uti.l140-146","file":"../../../corpus/UTI_Pregnancy_Care_Pathway.txt","sha256":"f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188","lines":[140,146],"quote":{"140":"Risk Stratification for Progression","141":"Without treatment of ASB:","145":"With acute cystitis:"}},{"id":"src.uti.l148-155","file":"../../../corpus/UTI_Pregnancy_Care_Pathway.txt","sha256":"f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188","lines":[148,155],"quote":{"148":"Mitigation Strategies","149":"- Universal screening at first prenatal visit","150":"- Prompt treatment of asymptomatic bacteriuria","151":"- Test of cure after treatment","152":"- Suppressive therapy for recurrent infections","153":"- Patient education on adequate hydration","154":"- Counseling on proper perineal hygiene","155":"- Prompt evaluation of any urinary symptoms"}}]
+valueSets: {"trial-vs/r6-uti-clinician-reported@0":{"id":"trial-vs/r6-uti-clinician-reported@0","expansion":[{"system":"trial-r6-cs","code":"uti-clinician-reported"}],"coveredSystems":["trial-r6-cs"]}}
+dependencyEdges: [{"reader":"p.uti.clinician-reported","read":"q.uti.clinician-reported"},{"reader":"r.uti.hydration-education","read":"applicability"},{"reader":"r.uti.hydration-education","read":"p.uti.clinician-reported"}]
+holes: []
+kind: "CompiledPackage"
+experimental: "nonclinical-ppl-compile-v0"
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.uti.clinician-reported","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2","s-assess"],"valueSet":"trial-vs/r6-uti-clinician-reported@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"any","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"R6 TRIAL, NONCLINICAL: In this pregnancy episode and encounter, does the clinician report a current urinary tract infection (asymptomatic bacteriuria or acute cystitis) for this patient? Your answer is recorded as a clinician-documented assertion; the engine does not diagnose. Answering does not approve, order or deliver any education.","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src.uti.l140-146"]}
+{"kind":"Predicate","id":"p.uti.clinician-reported","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.uti.clinician-reported"}},"cites":[]}
+{"kind":"Recommendation","id":"r.uti.hydration-education","action":{"kind":"Education","text":"Patient education on adequate hydration","cites":["src.uti.l148-155"]},"indication":{"form":"ref","target":"p.uti.clinician-reported"},"prerequisites":{"kind":"elements","elements":[]},"exclusions":{"kind":"elements","elements":[]},"safety":{"kind":"policy","policy":"nonclinical-no-safety-checks@0"},"review":"clinician_required","cites":["src.uti.l148-155"]}
+digest of "q.uti.clinician-reported": e6fd77bdd2382930bf48821fbc7104b9e35ab252ff93349331d25851d51562b6"
+`;
+
+exports[`src/__tests__/programs/routes.ppl compiles to the package it always did 1`] = `
+"normal: CompileFailure
+  MISSING_CLAUSE in null
+  UNDEFINED_REFERENCE in "At 36 weeks"
+  UNDEFINED_REFERENCE in "At 36 weeks"
+  UNDEFINED_REFERENCE in "At 36 weeks"
+  TYPE_MISMATCH in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+preview: CompileFailure
+  MISSING_CLAUSE in null
+  UNDEFINED_REFERENCE in "At 36 weeks"
+  UNDEFINED_REFERENCE in "At 36 weeks"
+  UNDEFINED_REFERENCE in "At 36 weeks"
+  TYPE_MISMATCH in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor"
+  UNDEFINED_REFERENCE in "In labor""
+`;
+
+exports[`src/__tests__/programs/schematic.ppl compiles to the package it always did 1`] = `
+"normal: Compiled
+packageId: "schematic.demo-finding"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: []
+valueSets: {"demo-vs/item-x@1":{"id":"demo-vs/item-x@1","expansion":[{"system":"demo-cs","code":"item-x"}],"coveredSystems":["demo-cs"]}}
+dependencyEdges: [{"reader":"f.demo","read":"applicability"},{"reader":"f.demo","read":"p.demo"},{"reader":"p.demo","read":"q.demo"}]
+holes: []
+kind: "CompiledPackage"
+experimental: "nonclinical-ppl-compile-v0"
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.demo","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented","PatientReport"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"cites":[]}
+{"kind":"Predicate","id":"p.demo","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.demo"}},"cites":[]}
+{"kind":"Finding","id":"f.demo","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"}]},"label":"Schematic finding: demonstration item affirmed (nonclinical)","heading":null,"urgency":null,"cites":[]}
+digest of "q.demo": a30724dca7f8b7797aad1935e402507486486ae1fab75a0c9306f02a00a4ee6d"
+`;
+
+exports[`src/__tests__/programs/schematic-demo-finding.ppl compiles to the package it always did 1`] = `
+"normal: Compiled
+packageId: "schematic.demo-finding"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: []
+valueSets: {"demo-vs/item-x@1":{"id":"demo-vs/item-x@1","expansion":[{"system":"demo-cs","code":"item-x"}],"coveredSystems":["demo-cs"]}}
+dependencyEdges: [{"reader":"f.demo","read":"applicability"},{"reader":"f.demo","read":"p.demo"},{"reader":"p.demo","read":"q.demo"}]
+holes: []
+kind: "CompiledPackage"
+experimental: "nonclinical-ppl-compile-v0"
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.demo","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented","PatientReport"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"cites":[]}
+{"kind":"Predicate","id":"p.demo","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.demo"}},"cites":[]}
+{"kind":"Finding","id":"f.demo","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"}]},"label":"Schematic finding: demonstration item affirmed (nonclinical)","heading":null,"urgency":null,"cites":[]}
+digest of "q.demo": a30724dca7f8b7797aad1935e402507486486ae1fab75a0c9306f02a00a4ee6d"
+`;
+
+exports[`src/__tests__/programs/spec.ppl compiles to the package it always did 1`] = `
+"normal: CompileFailure
+  SYNTAX_ERROR in "GERD 104-110"
+preview: CompileFailure
+  SYNTAX_ERROR in "GERD 104-110""
+`;
+
+exports[`src/__tests__/programs/uti.ppl compiles to the package it always did 1`] = `
+"normal: CompileFailure
+  UNDECIDED_ITEM in "H-NITRO-T2"
+  UNDECIDED_ITEM in "H-NITRO-T3"
+  UNDECIDED_ITEM in "H-TMP-T2"
+  UNDECIDED_ITEM in "H-TMP-T3"
+preview: PreviewPackage
+packageId: "gap.uti-161-210"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: [{"id":"src","file":"UTI_Pregnancy_Care_Pathway.txt","sha256":"f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188","lines":[161,210],"quote":{"161":"Treatment of Asymptomatic Bacteriuria and Acute Cystitis","163":"First-Line Antibiotic Regimens (Outpatient)","165":"Cephalexin (Preferred First-Line)","166":"- Dose: 250-500 mg PO twice daily (BID)","167":"- Duration: 5-7 days","168":"- RxNorm: 309114 (Cephalexin 500mg capsule), 309112 (Cephalexin 250mg capsule)","169":"- Notes: Safe throughout pregnancy; ACOG first-line empiric choice","171":"Nitrofurantoin","172":"- Dose: 50-100 mg PO 2-4 times daily (BID-QID)","173":"- Duration: 5-7 days","174":"- RxNorm: 1648755 (Nitrofurantoin macrocrystals 100mg capsule), 7454 (Nitrofurantoin ingredient)","175":"- CRITICAL CONTRAINDICATIONS:","176":"  * Avoid at term (38-42 weeks gestation) - risk of neonatal hemolytic anemia","177":"  * Avoid with G6PD deficiency","178":"  * Acceptable in first/second trimester only if no alternatives","180":"Fosfomycin","181":"- Dose: 3 grams PO once (single dose)","182":"- RxNorm: 808917 (Fosfomycin 3g powder sachet)","183":"- Notes: High compliance; use if culture shows sensitivity; convenient single-dose therapy","185":"Amoxicillin-Clavulanate","186":"- Dose: 500/125 mg PO twice daily (BID) OR 875/125 mg PO BID","187":"- Duration: 5-7 days","188":"- RxNorm: 617296 (Amoxicillin-clavulanate 500/125mg), 562508 (Amoxicillin-clavulanate 875/125mg)","189":"- Notes: Broader spectrum option","191":"Trimester-Specific Antibiotic Selection","193":"First Trimester Considerations:","194":"- Preferred: Cephalexin or Amoxicillin-clavulanate","195":"- Nitrofurantoin and Trimethoprim-sulfamethoxazole: Use ONLY if no appropriate alternatives exist (per ACOG)","196":"- Avoid TMP-SMX in first trimester when possible (theoretical neural tube defect risk)","198":"Second Trimester:","199":"- All standard agents acceptable","200":"- Continue to prefer cephalexin as first-line","202":"Third Trimester:","203":"- Cephalexin: Safe throughout","204":"- Amoxicillin-clavulanate: Safe throughout","205":"- AVOID at term (38-42 weeks):","206":"  * Nitrofurantoin (neonatal hemolytic anemia risk)","207":"  * Trimethoprim-sulfamethoxazole (kernicterus risk from bilirubin displacement)","209":"Important Treatment Principles:","210":"- Three-day regimens NOT recommended in pregnancy - use 5-7 day courses"}}]
+valueSets: {"vs/fosfo@0":{"id":"vs/fosfo@0","expansion":[{"system":"gap-cs","code":"fosfo"}],"coveredSystems":["gap-cs"]},"vs/g6pd@0":{"id":"vs/g6pd@0","expansion":[{"system":"gap-cs","code":"g6pd"}],"coveredSystems":["gap-cs"]},"vs/infection@0":{"id":"vs/infection@0","expansion":[{"system":"gap-cs","code":"infection"}],"coveredSystems":["gap-cs"]},"vs/noalt@0":{"id":"vs/noalt@0","expansion":[{"system":"gap-cs","code":"noalt"}],"coveredSystems":["gap-cs"]},"vs/pregnant@0":{"id":"vs/pregnant@0","expansion":[{"system":"gap-cs","code":"pregnant"}],"coveredSystems":["gap-cs"]},"vs/t1@0":{"id":"vs/t1@0","expansion":[{"system":"gap-cs","code":"t1"}],"coveredSystems":["gap-cs"]},"vs/t2@0":{"id":"vs/t2@0","expansion":[{"system":"gap-cs","code":"t2"}],"coveredSystems":["gap-cs"]},"vs/t3early@0":{"id":"vs/t3early@0","expansion":[{"system":"gap-cs","code":"t3early"}],"coveredSystems":["gap-cs"]},"vs/term@0":{"id":"vs/term@0","expansion":[{"system":"gap-cs","code":"term"}],"coveredSystems":["gap-cs"]}}
+dependencyEdges: [{"reader":"applicability","read":"p.infection"},{"reader":"applicability","read":"p.pregnant"},{"reader":"f.amox","read":"applicability"},{"reader":"f.avoid-nitro-g6pd","read":"applicability"},{"reader":"f.avoid-nitro-g6pd","read":"p.g6pd"},{"reader":"f.avoid-nitro-term","read":"applicability"},{"reader":"f.avoid-nitro-term","read":"p.term"},{"reader":"f.avoid-tmp-term","read":"applicability"},{"reader":"f.avoid-tmp-term","read":"p.term"},{"reader":"f.ceph","read":"applicability"},{"reader":"f.fosfo","read":"applicability"},{"reader":"f.fosfo","read":"p.fosfo"},{"reader":"f.nitro-t1","read":"applicability"},{"reader":"f.nitro-t1","read":"p.noalt"},{"reader":"f.nitro-t1","read":"p.not-g6pd"},{"reader":"f.nitro-t1","read":"p.t1"},{"reader":"f.nitro-t2","read":"applicability"},{"reader":"f.nitro-t2","read":"p.noalt"},{"reader":"f.nitro-t2","read":"p.not-g6pd"},{"reader":"f.nitro-t2","read":"p.t2"},{"reader":"f.nitro-t2-alt","read":"applicability"},{"reader":"f.nitro-t2-alt","read":"p.H-NITRO-T2"},{"reader":"f.nitro-t2-alt","read":"p.not-g6pd"},{"reader":"f.nitro-t2-alt","read":"p.not-noalt"},{"reader":"f.nitro-t2-alt","read":"p.t2"},{"reader":"f.nitro-t3","read":"applicability"},{"reader":"f.nitro-t3","read":"p.H-NITRO-T3"},{"reader":"f.nitro-t3","read":"p.not-g6pd"},{"reader":"f.nitro-t3","read":"p.t3early"},{"reader":"f.tmp-t1","read":"applicability"},{"reader":"f.tmp-t1","read":"p.noalt"},{"reader":"f.tmp-t1","read":"p.t1"},{"reader":"f.tmp-t2","read":"applicability"},{"reader":"f.tmp-t2","read":"p.H-TMP-T2"},{"reader":"f.tmp-t2","read":"p.t2"},{"reader":"f.tmp-t3","read":"applicability"},{"reader":"f.tmp-t3","read":"p.H-TMP-T3"},{"reader":"f.tmp-t3","read":"p.t3early"},{"reader":"p.H-NITRO-T2","read":"q.H-NITRO-T2"},{"reader":"p.H-NITRO-T3","read":"q.H-NITRO-T3"},{"reader":"p.H-TMP-T2","read":"q.H-TMP-T2"},{"reader":"p.H-TMP-T3","read":"q.H-TMP-T3"},{"reader":"p.fosfo","read":"q.fosfo"},{"reader":"p.g6pd","read":"q.g6pd"},{"reader":"p.infection","read":"q.infection"},{"reader":"p.noalt","read":"q.noalt"},{"reader":"p.not-g6pd","read":"q.not-g6pd"},{"reader":"p.not-noalt","read":"q.not-noalt"},{"reader":"p.pregnant","read":"q.pregnant"},{"reader":"p.t1","read":"q.t1"},{"reader":"p.t2","read":"q.t2"},{"reader":"p.t3early","read":"q.t3early"},{"reader":"p.term","read":"q.term"}]
+holes: [{"id":"H-NITRO-T2","type":"EvidenceSelectionContract<Boolean>","explains":"Line 178 says only if no alternatives; line 200 says all standard agents are acceptable.","cites":[]},{"id":"H-NITRO-T3","type":"EvidenceSelectionContract<Boolean>","explains":"The source gives no rule for 28-37 weeks.","cites":[]},{"id":"H-TMP-T2","type":"EvidenceSelectionContract<Boolean>","explains":"Line 200 says all standard agents are acceptable; this drug is not in the regimen list.","cites":[]},{"id":"H-TMP-T3","type":"EvidenceSelectionContract<Boolean>","explains":"The source gives no rule for 28-37 weeks.","cites":[]}]
+kind: "PreviewPackage"
+experimental: "nonclinical-ppl-compile-v0"
+publication: "Blocked"
+markers: [{"output":"f.nitro-t2-alt.status","holes":["H-NITRO-T2"]},{"output":"f.nitro-t3.status","holes":["H-NITRO-T3"]},{"output":"f.tmp-t2.status","holes":["H-TMP-T2"]},{"output":"f.tmp-t3.status","holes":["H-TMP-T3"]},{"output":"p.H-NITRO-T2","holes":["H-NITRO-T2"]},{"output":"p.H-NITRO-T3","holes":["H-NITRO-T3"]},{"output":"p.H-TMP-T2","holes":["H-TMP-T2"]},{"output":"p.H-TMP-T3","holes":["H-TMP-T3"]},{"output":"q.H-NITRO-T2","holes":["H-NITRO-T2"]},{"output":"q.H-NITRO-T3","holes":["H-NITRO-T3"]},{"output":"q.H-TMP-T2","holes":["H-TMP-T2"]},{"output":"q.H-TMP-T3","holes":["H-TMP-T3"]}]
+inspectable: {"f.amox.label":"Amoxicillin-clavulanate 500/125 mg or 875/125 mg PO twice daily, 5-7 days","f.amox.cites":["src"],"f.avoid-nitro-g6pd.label":"AVOID nitrofurantoin with G6PD deficiency","f.avoid-nitro-g6pd.cites":["src"],"f.avoid-nitro-term.label":"AVOID nitrofurantoin at term (38-42 weeks): neonatal hemolytic anemia","f.avoid-nitro-term.cites":["src"],"f.avoid-tmp-term.label":"AVOID trimethoprim-sulfamethoxazole at term (38-42 weeks): kernicterus","f.avoid-tmp-term.cites":["src"],"f.ceph.label":"Cephalexin (preferred first-line) 250-500 mg PO twice daily, 5-7 days","f.ceph.cites":["src"],"f.fosfo.label":"Fosfomycin 3 g PO once","f.fosfo.cites":["src"],"f.nitro-t1.label":"Nitrofurantoin 50-100 mg PO 2-4 times daily, 5-7 days (first trimester, no appropriate alternative)","f.nitro-t1.cites":["src"],"f.nitro-t2.label":"Nitrofurantoin 50-100 mg PO 2-4 times daily, 5-7 days (second trimester, no appropriate alternative)","f.nitro-t2.cites":["src"],"f.nitro-t2-alt.label":"Nitrofurantoin 50-100 mg PO 2-4 times daily, 5-7 days (second trimester, alternatives exist)","f.nitro-t2-alt.cites":["src"],"f.nitro-t3.label":"Nitrofurantoin 50-100 mg PO 2-4 times daily, 5-7 days (28 to <38 weeks)","f.nitro-t3.cites":["src"],"f.tmp-t1.label":"Trimethoprim-sulfamethoxazole (first trimester, no appropriate alternative; source gives no dose)","f.tmp-t1.cites":["src"],"f.tmp-t2.label":"Trimethoprim-sulfamethoxazole (second trimester)","f.tmp-t2.cites":["src"],"f.tmp-t3.label":"Trimethoprim-sulfamethoxazole (28 to <38 weeks)","f.tmp-t3.cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.H-NITRO-T2","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"hole","hole":"H-NITRO-T2"},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.H-NITRO-T3","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"hole","hole":"H-NITRO-T3"},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.H-TMP-T2","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"hole","hole":"H-TMP-T2"},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.H-TMP-T3","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"hole","hole":"H-TMP-T3"},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.fosfo","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"vs/fosfo@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"Does the urine culture show fosfomycin sensitivity?","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.g6pd","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"vs/g6pd@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"any","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"Does the patient have G6PD deficiency?","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.infection","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"vs/infection@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"Does the patient have asymptomatic bacteriuria or acute cystitis?","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.noalt","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"vs/noalt@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"Is there NO appropriate alternative antibiotic?","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.not-g6pd","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"vs/g6pd@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"any","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"}},"assessment":{"prompt":"Does the patient have G6PD deficiency?","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.not-noalt","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"vs/noalt@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"}},"assessment":{"prompt":"Is there NO appropriate alternative antibiotic?","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.pregnant","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"vs/pregnant@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"any","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"Is the patient currently pregnant?","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.t1","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"vs/t1@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"Is the patient in the first trimester (<14 weeks)?","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.t2","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"vs/t2@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"Is the patient in the second trimester (14 to <28 weeks)?","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.t3early","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"vs/t3early@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"Is the patient at 28 to <38 weeks?","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.term","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"vs/term@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"Is the patient at term (38-42 weeks)?","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src"]}
+{"kind":"Predicate","id":"p.H-NITRO-T2","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.H-NITRO-T2"}},"cites":[]}
+{"kind":"Predicate","id":"p.H-NITRO-T3","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.H-NITRO-T3"}},"cites":[]}
+{"kind":"Predicate","id":"p.H-TMP-T2","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.H-TMP-T2"}},"cites":[]}
+{"kind":"Predicate","id":"p.H-TMP-T3","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.H-TMP-T3"}},"cites":[]}
+{"kind":"Predicate","id":"p.fosfo","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.fosfo"}},"cites":[]}
+{"kind":"Predicate","id":"p.g6pd","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.g6pd"}},"cites":[]}
+{"kind":"Predicate","id":"p.infection","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.infection"}},"cites":[]}
+{"kind":"Predicate","id":"p.noalt","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.noalt"}},"cites":[]}
+{"kind":"Predicate","id":"p.not-g6pd","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.not-g6pd"}},"cites":[]}
+{"kind":"Predicate","id":"p.not-noalt","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.not-noalt"}},"cites":[]}
+{"kind":"Predicate","id":"p.pregnant","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.pregnant"}},"cites":[]}
+{"kind":"Predicate","id":"p.t1","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.t1"}},"cites":[]}
+{"kind":"Predicate","id":"p.t2","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.t2"}},"cites":[]}
+{"kind":"Predicate","id":"p.t3early","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.t3early"}},"cites":[]}
+{"kind":"Predicate","id":"p.term","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.term"}},"cites":[]}
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[{"form":"ref","target":"p.pregnant"},{"form":"ref","target":"p.infection"}]},"cites":[]}
+{"kind":"Finding","id":"f.amox","status":{"form":"ref","target":"applicability"},"label":"Amoxicillin-clavulanate 500/125 mg or 875/125 mg PO twice daily, 5-7 days","heading":null,"urgency":null,"cites":["src"]}
+{"kind":"Finding","id":"f.avoid-nitro-g6pd","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.g6pd"}]},"label":"AVOID nitrofurantoin with G6PD deficiency","heading":null,"urgency":null,"cites":["src"]}
+{"kind":"Finding","id":"f.avoid-nitro-term","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.term"}]},"label":"AVOID nitrofurantoin at term (38-42 weeks): neonatal hemolytic anemia","heading":null,"urgency":null,"cites":["src"]}
+{"kind":"Finding","id":"f.avoid-tmp-term","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.term"}]},"label":"AVOID trimethoprim-sulfamethoxazole at term (38-42 weeks): kernicterus","heading":null,"urgency":null,"cites":["src"]}
+{"kind":"Finding","id":"f.ceph","status":{"form":"ref","target":"applicability"},"label":"Cephalexin (preferred first-line) 250-500 mg PO twice daily, 5-7 days","heading":null,"urgency":null,"cites":["src"]}
+{"kind":"Finding","id":"f.fosfo","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.fosfo"}]},"label":"Fosfomycin 3 g PO once","heading":null,"urgency":null,"cites":["src"]}
+{"kind":"Finding","id":"f.nitro-t1","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.t1"},{"form":"ref","target":"p.noalt"},{"form":"ref","target":"p.not-g6pd"}]},"label":"Nitrofurantoin 50-100 mg PO 2-4 times daily, 5-7 days (first trimester, no appropriate alternative)","heading":null,"urgency":null,"cites":["src"]}
+{"kind":"Finding","id":"f.nitro-t2","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.t2"},{"form":"ref","target":"p.noalt"},{"form":"ref","target":"p.not-g6pd"}]},"label":"Nitrofurantoin 50-100 mg PO 2-4 times daily, 5-7 days (second trimester, no appropriate alternative)","heading":null,"urgency":null,"cites":["src"]}
+{"kind":"Finding","id":"f.nitro-t2-alt","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.t2"},{"form":"ref","target":"p.not-noalt"},{"form":"ref","target":"p.not-g6pd"},{"form":"ref","target":"p.H-NITRO-T2"}]},"label":"Nitrofurantoin 50-100 mg PO 2-4 times daily, 5-7 days (second trimester, alternatives exist)","heading":null,"urgency":null,"cites":["src"]}
+{"kind":"Finding","id":"f.nitro-t3","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.t3early"},{"form":"ref","target":"p.not-g6pd"},{"form":"ref","target":"p.H-NITRO-T3"}]},"label":"Nitrofurantoin 50-100 mg PO 2-4 times daily, 5-7 days (28 to <38 weeks)","heading":null,"urgency":null,"cites":["src"]}
+{"kind":"Finding","id":"f.tmp-t1","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.t1"},{"form":"ref","target":"p.noalt"}]},"label":"Trimethoprim-sulfamethoxazole (first trimester, no appropriate alternative; source gives no dose)","heading":null,"urgency":null,"cites":["src"]}
+{"kind":"Finding","id":"f.tmp-t2","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.t2"},{"form":"ref","target":"p.H-TMP-T2"}]},"label":"Trimethoprim-sulfamethoxazole (second trimester)","heading":null,"urgency":null,"cites":["src"]}
+{"kind":"Finding","id":"f.tmp-t3","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.t3early"},{"form":"ref","target":"p.H-TMP-T3"}]},"label":"Trimethoprim-sulfamethoxazole (28 to <38 weeks)","heading":null,"urgency":null,"cites":["src"]}
+digest of "q.fosfo": 73806441f8d41030629e318d8ccdbed4048395d48e0d00c8c45f2f78fe3b68b0
+digest of "q.g6pd": 735af1c47e84ef6e53e3954fe7011953f876092f696c5253b2c2b0d54188f22d
+digest of "q.infection": 7563c0150386a6a3e7308d43697c66a68ad2aded45b00b283fdaa7dcb9a195ae
+digest of "q.noalt": 10345027a1fff24a2ca2f880b380bf8072c72e189ff0f1aa375f114756daf1f8
+digest of "q.not-g6pd": f655195c991a4f4b31804d2b1d0d65a7c2e2b3ad5e3574c077c36267ed72d56e
+digest of "q.not-noalt": f057eb12001fa75d8cc7bc9d2e8bcab4fab6fad52b734050d7ed1451d52fe7f2
+digest of "q.pregnant": 243e98d7c88d2e11e237eb2115348941d37b0130ecf03e52d190b4b5d3df0cff
+digest of "q.t1": cebcdd6f433dfcb88d51f9a4be88c27b8524e0ac83898bea16cf177307d3b25a
+digest of "q.t2": a42ce49b2b2dd2ac2391472fe96718d8c019318ad2ffb4715d92dd23deadd03e
+digest of "q.t3early": dcb1c97b0fb46b77ddbff7ffd500ae753c4ff0d9711f17a74fd2612818bc8dc9
+digest of "q.term": 4b20a5c9822a30f9fa09a5acb2eefe64094e67148b72bc1302d7dd0595256180"
+`;
+
+exports[`src/__tests__/programs/uti-treatment.ppl compiles to the package it always did 1`] = `
+"normal: CompileFailure
+  UNDECIDED_ITEM in "H-NITRO-T2"
+  UNDECIDED_ITEM in "H-NITRO-T3"
+  UNDECIDED_ITEM in "H-TMP-T2"
+  UNDECIDED_ITEM in "H-TMP-T3"
+preview: PreviewPackage
+packageId: "gap.uti-161-210"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: [{"id":"src","file":"UTI_Pregnancy_Care_Pathway.txt","sha256":"f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188","lines":[161,210],"quote":{"161":"Treatment of Asymptomatic Bacteriuria and Acute Cystitis","163":"First-Line Antibiotic Regimens (Outpatient)","165":"Cephalexin (Preferred First-Line)","166":"- Dose: 250-500 mg PO twice daily (BID)","167":"- Duration: 5-7 days","168":"- RxNorm: 309114 (Cephalexin 500mg capsule), 309112 (Cephalexin 250mg capsule)","169":"- Notes: Safe throughout pregnancy; ACOG first-line empiric choice","171":"Nitrofurantoin","172":"- Dose: 50-100 mg PO 2-4 times daily (BID-QID)","173":"- Duration: 5-7 days","174":"- RxNorm: 1648755 (Nitrofurantoin macrocrystals 100mg capsule), 7454 (Nitrofurantoin ingredient)","175":"- CRITICAL CONTRAINDICATIONS:","176":"  * Avoid at term (38-42 weeks gestation) - risk of neonatal hemolytic anemia","177":"  * Avoid with G6PD deficiency","178":"  * Acceptable in first/second trimester only if no alternatives","180":"Fosfomycin","181":"- Dose: 3 grams PO once (single dose)","182":"- RxNorm: 808917 (Fosfomycin 3g powder sachet)","183":"- Notes: High compliance; use if culture shows sensitivity; convenient single-dose therapy","185":"Amoxicillin-Clavulanate","186":"- Dose: 500/125 mg PO twice daily (BID) OR 875/125 mg PO BID","187":"- Duration: 5-7 days","188":"- RxNorm: 617296 (Amoxicillin-clavulanate 500/125mg), 562508 (Amoxicillin-clavulanate 875/125mg)","189":"- Notes: Broader spectrum option","191":"Trimester-Specific Antibiotic Selection","193":"First Trimester Considerations:","194":"- Preferred: Cephalexin or Amoxicillin-clavulanate","195":"- Nitrofurantoin and Trimethoprim-sulfamethoxazole: Use ONLY if no appropriate alternatives exist (per ACOG)","196":"- Avoid TMP-SMX in first trimester when possible (theoretical neural tube defect risk)","198":"Second Trimester:","199":"- All standard agents acceptable","200":"- Continue to prefer cephalexin as first-line","202":"Third Trimester:","203":"- Cephalexin: Safe throughout","204":"- Amoxicillin-clavulanate: Safe throughout","205":"- AVOID at term (38-42 weeks):","206":"  * Nitrofurantoin (neonatal hemolytic anemia risk)","207":"  * Trimethoprim-sulfamethoxazole (kernicterus risk from bilirubin displacement)","209":"Important Treatment Principles:","210":"- Three-day regimens NOT recommended in pregnancy - use 5-7 day courses"}}]
+valueSets: {"vs/fosfo@0":{"id":"vs/fosfo@0","expansion":[{"system":"gap-cs","code":"fosfo"}],"coveredSystems":["gap-cs"]},"vs/g6pd@0":{"id":"vs/g6pd@0","expansion":[{"system":"gap-cs","code":"g6pd"}],"coveredSystems":["gap-cs"]},"vs/infection@0":{"id":"vs/infection@0","expansion":[{"system":"gap-cs","code":"infection"}],"coveredSystems":["gap-cs"]},"vs/noalt@0":{"id":"vs/noalt@0","expansion":[{"system":"gap-cs","code":"noalt"}],"coveredSystems":["gap-cs"]},"vs/pregnant@0":{"id":"vs/pregnant@0","expansion":[{"system":"gap-cs","code":"pregnant"}],"coveredSystems":["gap-cs"]},"vs/t1@0":{"id":"vs/t1@0","expansion":[{"system":"gap-cs","code":"t1"}],"coveredSystems":["gap-cs"]},"vs/t2@0":{"id":"vs/t2@0","expansion":[{"system":"gap-cs","code":"t2"}],"coveredSystems":["gap-cs"]},"vs/t3early@0":{"id":"vs/t3early@0","expansion":[{"system":"gap-cs","code":"t3early"}],"coveredSystems":["gap-cs"]},"vs/term@0":{"id":"vs/term@0","expansion":[{"system":"gap-cs","code":"term"}],"coveredSystems":["gap-cs"]}}
+dependencyEdges: [{"reader":"applicability","read":"p.infection"},{"reader":"applicability","read":"p.pregnant"},{"reader":"f.amox","read":"applicability"},{"reader":"f.avoid-nitro-g6pd","read":"applicability"},{"reader":"f.avoid-nitro-g6pd","read":"p.g6pd"},{"reader":"f.avoid-nitro-term","read":"applicability"},{"reader":"f.avoid-nitro-term","read":"p.term"},{"reader":"f.avoid-tmp-term","read":"applicability"},{"reader":"f.avoid-tmp-term","read":"p.term"},{"reader":"f.ceph","read":"applicability"},{"reader":"f.fosfo","read":"applicability"},{"reader":"f.fosfo","read":"p.fosfo"},{"reader":"f.nitro-t1","read":"applicability"},{"reader":"f.nitro-t1","read":"p.noalt"},{"reader":"f.nitro-t1","read":"p.not-g6pd"},{"reader":"f.nitro-t1","read":"p.t1"},{"reader":"f.nitro-t2","read":"applicability"},{"reader":"f.nitro-t2","read":"p.noalt"},{"reader":"f.nitro-t2","read":"p.not-g6pd"},{"reader":"f.nitro-t2","read":"p.t2"},{"reader":"f.nitro-t2-alt","read":"applicability"},{"reader":"f.nitro-t2-alt","read":"p.H-NITRO-T2"},{"reader":"f.nitro-t2-alt","read":"p.not-g6pd"},{"reader":"f.nitro-t2-alt","read":"p.not-noalt"},{"reader":"f.nitro-t2-alt","read":"p.t2"},{"reader":"f.nitro-t3","read":"applicability"},{"reader":"f.nitro-t3","read":"p.H-NITRO-T3"},{"reader":"f.nitro-t3","read":"p.not-g6pd"},{"reader":"f.nitro-t3","read":"p.t3early"},{"reader":"f.tmp-t1","read":"applicability"},{"reader":"f.tmp-t1","read":"p.noalt"},{"reader":"f.tmp-t1","read":"p.t1"},{"reader":"f.tmp-t2","read":"applicability"},{"reader":"f.tmp-t2","read":"p.H-TMP-T2"},{"reader":"f.tmp-t2","read":"p.t2"},{"reader":"f.tmp-t3","read":"applicability"},{"reader":"f.tmp-t3","read":"p.H-TMP-T3"},{"reader":"f.tmp-t3","read":"p.t3early"},{"reader":"p.H-NITRO-T2","read":"q.H-NITRO-T2"},{"reader":"p.H-NITRO-T3","read":"q.H-NITRO-T3"},{"reader":"p.H-TMP-T2","read":"q.H-TMP-T2"},{"reader":"p.H-TMP-T3","read":"q.H-TMP-T3"},{"reader":"p.fosfo","read":"q.fosfo"},{"reader":"p.g6pd","read":"q.g6pd"},{"reader":"p.infection","read":"q.infection"},{"reader":"p.noalt","read":"q.noalt"},{"reader":"p.not-g6pd","read":"q.not-g6pd"},{"reader":"p.not-noalt","read":"q.not-noalt"},{"reader":"p.pregnant","read":"q.pregnant"},{"reader":"p.t1","read":"q.t1"},{"reader":"p.t2","read":"q.t2"},{"reader":"p.t3early","read":"q.t3early"},{"reader":"p.term","read":"q.term"}]
+holes: [{"id":"H-NITRO-T2","type":"EvidenceSelectionContract<Boolean>","explains":"Line 178 says only if no alternatives; line 200 says all standard agents are acceptable.","cites":[]},{"id":"H-NITRO-T3","type":"EvidenceSelectionContract<Boolean>","explains":"The source gives no rule for 28-37 weeks.","cites":[]},{"id":"H-TMP-T2","type":"EvidenceSelectionContract<Boolean>","explains":"Line 200 says all standard agents are acceptable; this drug is not in the regimen list.","cites":[]},{"id":"H-TMP-T3","type":"EvidenceSelectionContract<Boolean>","explains":"The source gives no rule for 28-37 weeks.","cites":[]}]
+kind: "PreviewPackage"
+experimental: "nonclinical-ppl-compile-v0"
+publication: "Blocked"
+markers: [{"output":"f.nitro-t2-alt.status","holes":["H-NITRO-T2"]},{"output":"f.nitro-t3.status","holes":["H-NITRO-T3"]},{"output":"f.tmp-t2.status","holes":["H-TMP-T2"]},{"output":"f.tmp-t3.status","holes":["H-TMP-T3"]},{"output":"p.H-NITRO-T2","holes":["H-NITRO-T2"]},{"output":"p.H-NITRO-T3","holes":["H-NITRO-T3"]},{"output":"p.H-TMP-T2","holes":["H-TMP-T2"]},{"output":"p.H-TMP-T3","holes":["H-TMP-T3"]},{"output":"q.H-NITRO-T2","holes":["H-NITRO-T2"]},{"output":"q.H-NITRO-T3","holes":["H-NITRO-T3"]},{"output":"q.H-TMP-T2","holes":["H-TMP-T2"]},{"output":"q.H-TMP-T3","holes":["H-TMP-T3"]}]
+inspectable: {"f.amox.label":"Amoxicillin-clavulanate 500/125 mg or 875/125 mg PO twice daily, 5-7 days","f.amox.cites":["src"],"f.avoid-nitro-g6pd.label":"AVOID nitrofurantoin with G6PD deficiency","f.avoid-nitro-g6pd.cites":["src"],"f.avoid-nitro-term.label":"AVOID nitrofurantoin at term (38-42 weeks): neonatal hemolytic anemia","f.avoid-nitro-term.cites":["src"],"f.avoid-tmp-term.label":"AVOID trimethoprim-sulfamethoxazole at term (38-42 weeks): kernicterus","f.avoid-tmp-term.cites":["src"],"f.ceph.label":"Cephalexin (preferred first-line) 250-500 mg PO twice daily, 5-7 days","f.ceph.cites":["src"],"f.fosfo.label":"Fosfomycin 3 g PO once","f.fosfo.cites":["src"],"f.nitro-t1.label":"Nitrofurantoin 50-100 mg PO 2-4 times daily, 5-7 days (first trimester, no appropriate alternative)","f.nitro-t1.cites":["src"],"f.nitro-t2.label":"Nitrofurantoin 50-100 mg PO 2-4 times daily, 5-7 days (second trimester, no appropriate alternative)","f.nitro-t2.cites":["src"],"f.nitro-t2-alt.label":"Nitrofurantoin 50-100 mg PO 2-4 times daily, 5-7 days (second trimester, alternatives exist)","f.nitro-t2-alt.cites":["src"],"f.nitro-t3.label":"Nitrofurantoin 50-100 mg PO 2-4 times daily, 5-7 days (28 to <38 weeks)","f.nitro-t3.cites":["src"],"f.tmp-t1.label":"Trimethoprim-sulfamethoxazole (first trimester, no appropriate alternative; source gives no dose)","f.tmp-t1.cites":["src"],"f.tmp-t2.label":"Trimethoprim-sulfamethoxazole (second trimester)","f.tmp-t2.cites":["src"],"f.tmp-t3.label":"Trimethoprim-sulfamethoxazole (28 to <38 weeks)","f.tmp-t3.cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.H-NITRO-T2","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"hole","hole":"H-NITRO-T2"},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.H-NITRO-T3","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"hole","hole":"H-NITRO-T3"},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.H-TMP-T2","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"hole","hole":"H-TMP-T2"},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.H-TMP-T3","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"hole","hole":"H-TMP-T3"},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.fosfo","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"vs/fosfo@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"Does the urine culture show fosfomycin sensitivity?","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.g6pd","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"vs/g6pd@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"any","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"Does the patient have G6PD deficiency?","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.infection","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"vs/infection@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"Does the patient have asymptomatic bacteriuria or acute cystitis?","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.noalt","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"vs/noalt@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"Is there NO appropriate alternative antibiotic?","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.not-g6pd","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"vs/g6pd@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"any","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"}},"assessment":{"prompt":"Does the patient have G6PD deficiency?","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.not-noalt","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"vs/noalt@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"}},"assessment":{"prompt":"Is there NO appropriate alternative antibiotic?","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.pregnant","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"vs/pregnant@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"any","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"Is the patient currently pregnant?","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.t1","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"vs/t1@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"Is the patient in the first trimester (<14 weeks)?","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.t2","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"vs/t2@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"Is the patient in the second trimester (14 to <28 weeks)?","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.t3early","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"vs/t3early@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"Is the patient at 28 to <38 weeks?","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src"]}
+{"kind":"EvidenceQuery","id":"q.term","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"vs/term@0","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"Is the patient at term (38-42 weeks)?","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":["src"]}
+{"kind":"Predicate","id":"p.H-NITRO-T2","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.H-NITRO-T2"}},"cites":[]}
+{"kind":"Predicate","id":"p.H-NITRO-T3","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.H-NITRO-T3"}},"cites":[]}
+{"kind":"Predicate","id":"p.H-TMP-T2","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.H-TMP-T2"}},"cites":[]}
+{"kind":"Predicate","id":"p.H-TMP-T3","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.H-TMP-T3"}},"cites":[]}
+{"kind":"Predicate","id":"p.fosfo","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.fosfo"}},"cites":[]}
+{"kind":"Predicate","id":"p.g6pd","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.g6pd"}},"cites":[]}
+{"kind":"Predicate","id":"p.infection","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.infection"}},"cites":[]}
+{"kind":"Predicate","id":"p.noalt","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.noalt"}},"cites":[]}
+{"kind":"Predicate","id":"p.not-g6pd","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.not-g6pd"}},"cites":[]}
+{"kind":"Predicate","id":"p.not-noalt","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.not-noalt"}},"cites":[]}
+{"kind":"Predicate","id":"p.pregnant","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.pregnant"}},"cites":[]}
+{"kind":"Predicate","id":"p.t1","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.t1"}},"cites":[]}
+{"kind":"Predicate","id":"p.t2","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.t2"}},"cites":[]}
+{"kind":"Predicate","id":"p.t3early","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.t3early"}},"cites":[]}
+{"kind":"Predicate","id":"p.term","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.term"}},"cites":[]}
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[{"form":"ref","target":"p.pregnant"},{"form":"ref","target":"p.infection"}]},"cites":[]}
+{"kind":"Finding","id":"f.amox","status":{"form":"ref","target":"applicability"},"label":"Amoxicillin-clavulanate 500/125 mg or 875/125 mg PO twice daily, 5-7 days","heading":null,"urgency":null,"cites":["src"]}
+{"kind":"Finding","id":"f.avoid-nitro-g6pd","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.g6pd"}]},"label":"AVOID nitrofurantoin with G6PD deficiency","heading":null,"urgency":null,"cites":["src"]}
+{"kind":"Finding","id":"f.avoid-nitro-term","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.term"}]},"label":"AVOID nitrofurantoin at term (38-42 weeks): neonatal hemolytic anemia","heading":null,"urgency":null,"cites":["src"]}
+{"kind":"Finding","id":"f.avoid-tmp-term","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.term"}]},"label":"AVOID trimethoprim-sulfamethoxazole at term (38-42 weeks): kernicterus","heading":null,"urgency":null,"cites":["src"]}
+{"kind":"Finding","id":"f.ceph","status":{"form":"ref","target":"applicability"},"label":"Cephalexin (preferred first-line) 250-500 mg PO twice daily, 5-7 days","heading":null,"urgency":null,"cites":["src"]}
+{"kind":"Finding","id":"f.fosfo","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.fosfo"}]},"label":"Fosfomycin 3 g PO once","heading":null,"urgency":null,"cites":["src"]}
+{"kind":"Finding","id":"f.nitro-t1","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.t1"},{"form":"ref","target":"p.noalt"},{"form":"ref","target":"p.not-g6pd"}]},"label":"Nitrofurantoin 50-100 mg PO 2-4 times daily, 5-7 days (first trimester, no appropriate alternative)","heading":null,"urgency":null,"cites":["src"]}
+{"kind":"Finding","id":"f.nitro-t2","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.t2"},{"form":"ref","target":"p.noalt"},{"form":"ref","target":"p.not-g6pd"}]},"label":"Nitrofurantoin 50-100 mg PO 2-4 times daily, 5-7 days (second trimester, no appropriate alternative)","heading":null,"urgency":null,"cites":["src"]}
+{"kind":"Finding","id":"f.nitro-t2-alt","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.t2"},{"form":"ref","target":"p.not-noalt"},{"form":"ref","target":"p.not-g6pd"},{"form":"ref","target":"p.H-NITRO-T2"}]},"label":"Nitrofurantoin 50-100 mg PO 2-4 times daily, 5-7 days (second trimester, alternatives exist)","heading":null,"urgency":null,"cites":["src"]}
+{"kind":"Finding","id":"f.nitro-t3","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.t3early"},{"form":"ref","target":"p.not-g6pd"},{"form":"ref","target":"p.H-NITRO-T3"}]},"label":"Nitrofurantoin 50-100 mg PO 2-4 times daily, 5-7 days (28 to <38 weeks)","heading":null,"urgency":null,"cites":["src"]}
+{"kind":"Finding","id":"f.tmp-t1","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.t1"},{"form":"ref","target":"p.noalt"}]},"label":"Trimethoprim-sulfamethoxazole (first trimester, no appropriate alternative; source gives no dose)","heading":null,"urgency":null,"cites":["src"]}
+{"kind":"Finding","id":"f.tmp-t2","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.t2"},{"form":"ref","target":"p.H-TMP-T2"}]},"label":"Trimethoprim-sulfamethoxazole (second trimester)","heading":null,"urgency":null,"cites":["src"]}
+{"kind":"Finding","id":"f.tmp-t3","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.t3early"},{"form":"ref","target":"p.H-TMP-T3"}]},"label":"Trimethoprim-sulfamethoxazole (28 to <38 weeks)","heading":null,"urgency":null,"cites":["src"]}
+digest of "q.fosfo": 73806441f8d41030629e318d8ccdbed4048395d48e0d00c8c45f2f78fe3b68b0
+digest of "q.g6pd": 735af1c47e84ef6e53e3954fe7011953f876092f696c5253b2c2b0d54188f22d
+digest of "q.infection": 7563c0150386a6a3e7308d43697c66a68ad2aded45b00b283fdaa7dcb9a195ae
+digest of "q.noalt": 10345027a1fff24a2ca2f880b380bf8072c72e189ff0f1aa375f114756daf1f8
+digest of "q.not-g6pd": f655195c991a4f4b31804d2b1d0d65a7c2e2b3ad5e3574c077c36267ed72d56e
+digest of "q.not-noalt": f057eb12001fa75d8cc7bc9d2e8bcab4fab6fad52b734050d7ed1451d52fe7f2
+digest of "q.pregnant": 243e98d7c88d2e11e237eb2115348941d37b0130ecf03e52d190b4b5d3df0cff
+digest of "q.t1": cebcdd6f433dfcb88d51f9a4be88c27b8524e0ac83898bea16cf177307d3b25a
+digest of "q.t2": a42ce49b2b2dd2ac2391472fe96718d8c019318ad2ffb4715d92dd23deadd03e
+digest of "q.t3early": dcb1c97b0fb46b77ddbff7ffd500ae753c4ff0d9711f17a74fd2612818bc8dc9
+digest of "q.term": 4b20a5c9822a30f9fa09a5acb2eefe64094e67148b72bc1302d7dd0595256180"
+`;
+
+exports[`try/gerd/source-preview.ppl compiles to the package it always did 1`] = `
+"normal: CompileFailure
+  UNDECIDED_ITEM in "H-SCOPE"
+  UNDECIDED_ITEM in "H-EVIDENCE"
+  UNDECIDED_ITEM in "H-URGENCY"
+preview: PreviewPackage
+packageId: "gerd-pregnancy.alarm.progressive-dysphagia"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: [{"id":"src.gerd.l85-86","file":"../../../../docs/superpowers/records/pathway-language/corpus/GERD-Pregnancy-Care-Pathway.txt","sha256":"937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032","lines":[85,86],"quote":{"85":"ALARM SYMPTOMS REQUIRING IMMEDIATE EVALUATION:","86":"• Progressive dysphagia (particularly solids before liquids)"}}]
+valueSets: {}
+dependencyEdges: [{"reader":"f.alarm","read":"applicability"},{"reader":"f.alarm","read":"p.alarm"},{"reader":"p.alarm","read":"q.pd"}]
+holes: [{"id":"H-EVIDENCE","type":"EvidenceSelectionContract<Boolean>","explains":"What establishes presence or explicit absence of progressive dysphagia for this alarm, from which sources, in what episode/encounter scope and window, and how conflicts resolve (Q1-Q7; A2, A3). Not decided.","cites":[]},{"id":"H-SCOPE","type":"Decision","explains":"Population and encounter scope in which this alarm applies (interpretation draft A1, A2; Q14). Not decided.","cites":[]},{"id":"H-URGENCY","type":"UrgencyRequirement","explains":"Display or finalization effect of this finding, and what 'immediate' means (Q11-Q13). Not equated with 'urgent' (lines 376, 449; Q12). Not decided.","cites":[]}]
+kind: "PreviewPackage"
+experimental: "nonclinical-ppl-compile-v0"
+publication: "Blocked"
+markers: [{"output":"applicability","holes":["H-SCOPE"]},{"output":"f.alarm.status","holes":["H-EVIDENCE","H-SCOPE"]},{"output":"f.alarm.urgency","holes":["H-URGENCY"]},{"output":"p.alarm","holes":["H-EVIDENCE"]},{"output":"q.pd","holes":["H-EVIDENCE"]}]
+inspectable: {"f.alarm.label":"Progressive dysphagia (particularly solids before liquids)","f.alarm.heading":"ALARM SYMPTOMS REQUIRING IMMEDIATE EVALUATION","f.alarm.cites":["src.gerd.l85-86"]}
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"hole","hole":"H-SCOPE"},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.pd","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"hole","hole":"H-EVIDENCE"},"cites":["src.gerd.l85-86"]}
+{"kind":"Predicate","id":"p.alarm","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.pd"}},"cites":["src.gerd.l85-86"]}
+{"kind":"Finding","id":"f.alarm","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.alarm"}]},"label":"Progressive dysphagia (particularly solids before liquids)","heading":"ALARM SYMPTOMS REQUIRING IMMEDIATE EVALUATION","urgency":{"hole":"H-URGENCY"},"cites":["src.gerd.l85-86"]}"
+`;
+
+exports[`try/gerd/synthetic.ppl compiles to the package it always did 1`] = `
+"normal: Compiled
+packageId: "trial.gerd.synthetic-assessment"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: []
+valueSets: {"demo-vs/item-x@1":{"id":"demo-vs/item-x@1","expansion":[{"system":"demo-cs","code":"item-x"}],"coveredSystems":["demo-cs"]}}
+dependencyEdges: [{"reader":"f.demo","read":"applicability"},{"reader":"f.demo","read":"p.demo"},{"reader":"p.demo","read":"q.demo"}]
+holes: []
+kind: "CompiledPackage"
+experimental: "nonclinical-ppl-compile-v0"
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.demo","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2","s-assess"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented","PatientReport"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"assessment":{"prompt":"Synthetic GERD exercise: is the demonstration item affirmed in this assessment? This is not a clinical dysphagia assessment.","answerType":"ReportedAssertion","answers":{"affirmed":{"enum":"AssertionValue.Affirmed"},"denied":{"enum":"AssertionValue.Denied"}}},"cites":[]}
+{"kind":"Predicate","id":"p.demo","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.demo"}},"cites":[]}
+{"kind":"Finding","id":"f.demo","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"}]},"label":"Synthetic assessment affirmed — NOT a clinical dysphagia finding","heading":null,"urgency":null,"cites":[]}
+digest of "q.demo": fe760e20d38b99230f25cd47959b83a9089a70ede25e46eb469951f6937eed27"
+`;
+
+exports[`try/programs/schematic.ppl compiles to the package it always did 1`] = `
+"normal: Compiled
+packageId: "schematic.demo-finding"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: []
+valueSets: {"demo-vs/item-x@1":{"id":"demo-vs/item-x@1","expansion":[{"system":"demo-cs","code":"item-x"}],"coveredSystems":["demo-cs"]}}
+dependencyEdges: [{"reader":"f.demo","read":"applicability"},{"reader":"f.demo","read":"p.demo"},{"reader":"p.demo","read":"q.demo"}]
+holes: []
+kind: "CompiledPackage"
+experimental: "nonclinical-ppl-compile-v0"
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.demo","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented","PatientReport"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"cites":[]}
+{"kind":"Predicate","id":"p.demo","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.demo"}},"cites":[]}
+{"kind":"Finding","id":"f.demo","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"}]},"label":"Schematic finding: demonstration item affirmed (nonclinical)","heading":null,"urgency":null,"cites":[]}
+digest of "q.demo": a30724dca7f8b7797aad1935e402507486486ae1fab75a0c9306f02a00a4ee6d"
+`;
+
+exports[`try/programs/schematic-preview.ppl compiles to the package it always did 1`] = `
+"normal: CompileFailure
+  UNDECIDED_ITEM in "H-ALT-EST"
+preview: PreviewPackage
+packageId: "schematic.demo-finding-preview"
+libraryVersion: "0"
+languageVersion: "ppl-2"
+capabilityProfileVersion: "ppl-core-v0"
+applicabilityId: "applicability"
+references: []
+valueSets: {"demo-vs/item-x@1":{"id":"demo-vs/item-x@1","expansion":[{"system":"demo-cs","code":"item-x"}],"coveredSystems":["demo-cs"]}}
+dependencyEdges: [{"reader":"f.both","read":"applicability"},{"reader":"f.both","read":"p.alt"},{"reader":"f.both","read":"p.demo"},{"reader":"f.demo","read":"applicability"},{"reader":"f.demo","read":"p.demo"},{"reader":"p.alt","read":"q.alt"},{"reader":"p.demo","read":"q.demo"}]
+holes: [{"id":"H-ALT-EST","type":"Decision","explains":"Schematic criterion hole: q.alt's establishes criterion is deliberately left undecided (nonclinical).","cites":[]}]
+kind: "PreviewPackage"
+experimental: "nonclinical-ppl-compile-v0"
+publication: "Blocked"
+markers: [{"output":"f.both.status","holes":["H-ALT-EST"]},{"output":"p.alt","holes":["H-ALT-EST"]},{"output":"q.alt","holes":["H-ALT-EST"]}]
+inspectable: {"f.both.label":"Schematic finding: both demonstration queries (nonclinical)","f.demo.label":"Schematic finding: demonstration item affirmed (nonclinical)"}
+{"kind":"Predicate","id":"applicability","applicability":true,"expr":{"form":"all","args":[]},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.alt","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0-incomplete","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented","PatientReport"]},"establishes":{"kind":"hole","hole":"H-ALT-EST"},"refutes":{"kind":"complete","criterion":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"disjointness":{"status":"Pending","holes":["H-ALT-EST"]}},"cites":[]}
+{"kind":"EvidenceQuery","id":"q.demo","subject":"patient","output":"Evidence<Boolean>","contract":{"kind":"explicit-assertion-v0","policyVersion":"0","settles":null,"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":"demo-vs/item-x@1","authorityRule":"demo-policy/same-source-amend@1","admissible":{"episode":"same","encounter":"same","assertionKinds":["ClinicianDocumented","PatientReport"]},"establishes":{"field":"assertion","enumType":"AssertionValue","value":"Affirmed"},"refutes":{"field":"assertion","enumType":"AssertionValue","value":"Denied"}},"cites":[]}
+{"kind":"Predicate","id":"p.alt","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.alt"}},"cites":[]}
+{"kind":"Predicate","id":"p.demo","applicability":false,"expr":{"form":"evidenceValue","arg":{"form":"ref","target":"q.demo"}},"cites":[]}
+{"kind":"Finding","id":"f.both","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"},{"form":"ref","target":"p.alt"}]},"label":"Schematic finding: both demonstration queries (nonclinical)","heading":null,"urgency":null,"cites":[]}
+{"kind":"Finding","id":"f.demo","status":{"form":"all","args":[{"form":"ref","target":"applicability"},{"form":"ref","target":"p.demo"}]},"label":"Schematic finding: demonstration item affirmed (nonclinical)","heading":null,"urgency":null,"cites":[]}
+digest of "q.demo": a30724dca7f8b7797aad1935e402507486486ae1fab75a0c9306f02a00a4ee6d"
+`;

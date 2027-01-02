@@ -5,13 +5,13 @@
 import {
   DEMO_AMEND_PERMISSION,
   compileText,
-  experimentalSelectForQuery,
   type CompiledPackage,
   type EvaluationSnapshot,
-  type JsonValue,
+  type Held,
   type NodeRef,
   type SelectionResult,
 } from '../../index';
+import { selectForQueryTyped } from './typed-records';
 
 export type J = { [k: string]: any };
 export const T = 'demo-model/DemoAssessment@0.1';
@@ -87,10 +87,10 @@ export const sup = (localId: string, revision = '1') => ({ source: 's1', localId
 export const retract = (id: string, localId: string, author: J = AMEND): J => ({ id, key: { source: 's1', localId }, target: sup(localId), author, provenance: { acquisition: 'a0', sourceRecordRef: `s1:${id}` } });
 export const COMPLETE: J = { id: 'cov-all', appliesTo: { snapshot: 'snap-1' }, recordType: T, subject: 'P1', sources: ['s1', 's2'], status: 'Complete', attestedBy: 'demo-adapter@1' };
 export const fail = (id: string, over: J = {}): J => ({ id, attempt: `a-${id}`, appliesTo: { snapshot: 'snap-1' }, outcome: 'Failed', recordType: T, subject: 'P1', sources: ['s1'], ...over });
-export const snap = (coverage: J[] = [COMPLETE], failures: J[] = [], id = 'snap-1'): EvaluationSnapshot => ({ id, coverage, failures, rejectedItems: [] });
+export const snap = (coverage: J[] = [COMPLETE], failures: J[] = [], id = 'snap-1'): EvaluationSnapshot => ({ id, coverage, failures, rejectedItems: [] }) as unknown as EvaluationSnapshot;
 export const CTX = { subject: 'P1', contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } } as const;
 export const sel = (revisions: J[], retractions: J[] = [], snapshot: EvaluationSnapshot | 'none' = snap(), pkg = PKG): SelectionResult =>
-  experimentalSelectForQuery({ package: pkg, query: 'q', revisions: revisions as JsonValue[], retractions: retractions as JsonValue[], ...CTX, ...(snapshot === 'none' ? {} : { snapshot }) });
+  selectForQueryTyped({ package: pkg, query: 'q', revisions: revisions as Held[], retractions: retractions as Held[], ...CTX, ...(snapshot === 'none' ? {} : { snapshot }) });
 
 export const show = (n: NodeRef) => `${n.revision.source}/${n.revision.localId}@${n.revision.revision}${n.digest ? '#' + n.digest : ''}`;
 

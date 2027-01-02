@@ -4,8 +4,8 @@ This is the authoritative implementation-status table. **Implemented** means imp
 
 | Capability | Status | Evidence |
 |---|---|---|
-| Program compilation (first subset) | Implemented | `experimentalCompile`, `src/compile/`; `compile.test.ts`, `program-examples.test.ts`; [first-program contract](../../../../docs/superpowers/records/pathway-language/first-program-implementation-contract.md) I1 |
-| Preview compilation | Implemented | `experimentalCompilePreview`; same tests; I1 |
+| Program compilation | Implemented | `compileText`, `src/text/compile.ts`; `compile.test.ts`, `program-examples.test.ts`; [first-program contract](../../../../docs/superpowers/records/pathway-language/first-program-implementation-contract.md) I1 |
+| Preview compilation | Implemented | `compileTextPreview`; same tests, `text/undecided.test.ts` |
 | Authoring holes | Implemented for whole positions only | For example: a whole applicability expression, a whole criterion or query contract, a Finding attribute, a whole Recommendation component. A hole inside an expression is a compile error (I1; R1 §2) |
 | Execution over supplied query results | Implemented | `experimentalExecuteWithSuppliedQueryResults` and the preview variant; `execute.test.ts`; I2 |
 | Raw-record execution | Implemented | `experimentalExecuteFromRecords` (typed records; the raw function is internal since card P5.8); `raw-execution.test.ts`; I6 |
@@ -36,5 +36,5 @@ This is the authoritative implementation-status table. **Implemented** means imp
 | Production service integration | Not supported | No consumer outside this package ([M1](../../../../docs/superpowers/records/pathway-language/merge-readiness/artifacts/M1.md)) |
 | Clinical review and approval | Not supported | `finalization: "NotSupported"`. No clinical question in the GERD or UTI material has been adjudicated |
 | Human usability validation | Prepared; awaiting a human participant | [C3](../../../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/C3.md) is `awaiting-human-review` |
-| Textual syntax, visual editor, serialized IR | Not supported | JSON source only. No stable IR, manifest, signing or persistence |
+| Visual editor, serialized IR | Not supported | Programs are PPL text. No stable IR, manifest, signing or persistence |
 

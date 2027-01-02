@@ -14,7 +14,7 @@ One Recommendation kind exists: a fixed **Education** action, as specified in th
 | `review` | `"clinician_required"`. The output says `reviewRequirement: "Clinician"` and `finalization: "NotSupported"` |
 | `disposition` | `{value, reason, qualifications}` from the reducer below |
 | `unresolvedComponents` | Which of indication, prerequisites and exclusions are Unknown |
-| Evidence and trace | `indication`, `prerequisites` and `exclusions` carry supporting or candidate IDs. The trace adds `<id>.indication`, `.prerequisites`, `.exclusions`, `.baseEligibility` and `.disposition` with JSON Pointers, and `.disposition` names the Stage A row |
+| Evidence and trace | `indication`, `prerequisites` and `exclusions` carry supporting or candidate IDs. The trace adds `<id>.indication`, `.prerequisites`, `.exclusions`, `.baseEligibility` and `.disposition` with the place where each is written, and `.disposition` names the Stage A row |
 
 **Disposition rules** (R1 §3, applied in order):
 

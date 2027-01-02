@@ -10,10 +10,7 @@ import {
   MAX_JSON_DEPTH,
   PreviewEvaluationConfigurationError,
   QuerySelectionConfigurationError,
-  SAME_ENCOUNTER_RULE,
-  SAME_EPISODE_RULE,
   compileTextPreview,
-  experimentalEvaluatePreviewQuery,
   experimentalGapRelevance,
   experimentalResolveRevisionHistory,
   experimentalCheckAdmissibility,
@@ -23,7 +20,7 @@ import {
   type EvaluationSnapshot,
   type Gap,
   type GapRelevanceResult,
-  type JsonValue,
+  type Held,
   type SelectionResult,
   absent,
   malformed,
@@ -37,6 +34,7 @@ import { oldStatement, valueKey } from '../s1/payload';
 import { changes } from './support/changes';
 import { sha } from './support/digest';
 import { pkg, query, source } from './support/s6-records';
+import { resolveTyped, selectForQueryTyped, evaluatePreviewQueryTyped } from './support/typed-records';
 
 type J = { [k: string]: any };
 const T = 'demo-model/DemoAssessment@0.1';
@@ -78,10 +76,15 @@ const fail = (id: string, over: J = {}): J => {
   return f;
 };
 const rej = (id: string, over: J = {}): J => ({ id, appliesTo: { snapshot: 'snap-1' }, reason: 'UnparseableItem', ...over });
-const snap = (coverage: J[] = [COMPLETE], failures: J[] = [], rejectedItems: J[] = [], id = 'snap-1'): EvaluationSnapshot => ({ id, coverage, failures, rejectedItems });
+const snap = (coverage: J[] = [COMPLETE], failures: J[] = [], rejectedItems: J[] = [], id = 'snap-1'): EvaluationSnapshot => ({ id, coverage, failures, rejectedItems }) as unknown as EvaluationSnapshot;
 const CTX = { subject: 'P1', contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } } as const;
+/**
+ * Card P5.8b: the records and statements of this file reach the stages as typed records. The tests of how the JSON
+ * reader refused what is not data (depth, cycles, values JSON does not have) went with that reader; the builder's own
+ * refusals are in `record/not-data.test.ts`.
+ */
 const sel = (snapshot: EvaluationSnapshot | undefined, revisions: J[] = [rev('r1')], retractions: J[] = [], pkg = PKG, query = 'q'): SelectionResult =>
-  experimentalSelectForQuery({ package: pkg, query, revisions: revisions as JsonValue[], retractions: retractions as JsonValue[], ...CTX, ...(snapshot ? { snapshot } : {}) });
+  selectForQueryTyped({ package: pkg, query, revisions: revisions as never, retractions: retractions as never, ...CTX, ...(snapshot ? { snapshot } : {}) });
 // Card P3.13: every run is also made with typed statements, and must give the same result. A statement is
 // converted where the builder takes it and its old form is the JSON it came from; the others stay JSON.
 const TYPED_FIELDS = {
@@ -100,7 +103,7 @@ function typedWhereReadable(list: keyof typeof TYPED_FIELDS, given: unknown): un
       ...Object.fromEntries(names.map((n) => [n, Object.hasOwn(s, n) ? present(s[n]) : absent])),
       unrecognized: [],
     } as never);
-    if (valueKey(oldStatement(built as never)) !== valueKey(s as JsonValue)) return given;
+    if (valueKey(oldStatement(built as never)) !== valueKey(s as Held)) return given;
     typedStatements += 1;
     return built;
   } catch {
@@ -286,7 +289,9 @@ describe('S6 gap relevance: failures and rejected items (§4.1 dimension table)'
     expect(gap(r, 's2:x60')).toMatchObject({ kind: 'RejectedItem', origin: 'S1', relevant: true, causes: ['Missing'], item: { kind: 'UnattributableRetraction', retraction: { source: 's2', id: 'x60' }, cause: 'Missing' } });
     expect(verdicts(gap(r, 's2:x60'))).toEqual({ recordType: 'Unstated', subject: 'Unstated', sources: 'Overlaps' });
     expect(gap(r, 's1:x61')).toMatchObject({ origin: 'S1', relevant: true, causes: ['Invalid'] });
-    expect(gap(r, 'unidentified:revision#1')).toMatchObject({ origin: 'S1', relevant: true, causes: ['Invalid'], item: { kind: 'UnidentifiedOccurrence', occurrence: 'revision', inputIndex: 1 } });
+    // Card P5.8b: a record with no readable identity cannot be built, so it arrives as a rejected item of the snapshot.
+    // It is the same relevant gap with the same cause; only where it is said to come from differs.
+    expect(gap(r, 'unidentified:revision#1')).toMatchObject({ origin: 'snapshot', relevant: true, causes: ['Invalid'], item: { id: 'unidentified:revision#1', reason: 'NotReadable', appliesTo: { snapshot: 'snap-1' } } });
     expect(labels(r.relevant)).toEqual(['s1:x61', 's2:x60', 'unidentified:revision#1']);
   });
 
@@ -361,9 +366,9 @@ describe('S6 gap relevance: ownership of the evaluation', () => {
 
   it('another query of the same package, or a standalone selection, is rejected', () => {
     const two = compiled(source({ library: 'test.s6', statements: [query(), query('q2', 'pv2')] }));
-    const s4 = experimentalSelectForQuery({ package: two, query: 'q', revisions: [], retractions: [], ...CTX, snapshot: snap() });
+    const s4 = selectForQueryTyped({ package: two, query: 'q', revisions: [], retractions: [], ...CTX, snapshot: snap() });
     bad({ package: two, query: 'q2', s4 }, /selected for query "q", not "q2"/);
-    const s1 = experimentalResolveRevisionHistory({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [], retractions: [] });
+    const s1 = resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [], retractions: [] });
     const s3 = experimentalCheckAdmissibility({ s1, valueSet: PIN, expansion: { id: PIN, expansion: [], coveredSystems: [] }, admissible: { encounter: 'same', episode: 'same', assertionKinds: ['ClinicianDocumented'] }, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
     bad({ package: PKG, query: 'q', s4: experimentalSelect({ s3 }) }, /not bound to a query/);
   });
@@ -372,7 +377,7 @@ describe('S6 gap relevance: ownership of the evaluation', () => {
     const p = compileTextPreview(source({ library: 'test.s6', undecided: [`undecided "H": Evidence explains 'x'`], statements: ['evidence "q": undecided "H"', 'define "pv": "q".value'] }), 'x.ppl');
     if (p.outcome !== 'PreviewPackage') throw new Error('preview');
     bad({ package: p.package, query: 'q', s4: sel(snap()) }, /preview packages are not evaluated here/);
-    expect(() => experimentalEvaluatePreviewQuery({ package: p.package, query: 'q', revisions: [], retractions: [], ...CTX, snapshot: snap() } as never)).toThrow(PreviewEvaluationConfigurationError);
+    expect(() => evaluatePreviewQueryTyped({ package: p.package, query: 'q', revisions: [], retractions: [], ...CTX, snapshot: snap() } as never)).toThrow(PreviewEvaluationConfigurationError);
   });
 
   it('the snapshot is validated structurally at selection; an omitted list is never read as empty', () => {
@@ -381,8 +386,8 @@ describe('S6 gap relevance: ownership of the evaluation', () => {
     badSel({ id: 'snap-1', coverage: [], failures: [], rejectedItems: [], extra: 1 }, /unexpected snapshot field\(s\) extra/);
     badSel({ id: 1, coverage: [], failures: [], rejectedItems: [] }, /snapshot.id must be a string/);
     badSel({ id: 's', coverage: {}, failures: [], rejectedItems: [] }, /snapshot.coverage must be an array/);
-    badSel({ id: 's', coverage: [{ status: 'Complete' }], failures: [], rejectedItems: [] }, /snapshot.coverage\[0\] must be an object with a string id/);
-    badSel({ id: 's', coverage: [], failures: ['f1'], rejectedItems: [] }, /snapshot.failures\[0\]/);
+    badSel({ id: 's', coverage: [{ status: 'Complete' }], failures: [], rejectedItems: [] }, /snapshot.coverage\[0\] was not made by the builder/);
+    badSel({ id: 's', coverage: [], failures: ['f1'], rejectedItems: [] }, /snapshot.failures\[0\] was not made by the builder/);
     expect(() => sel({ id: 's', coverage: [], failures: [], rejectedItems: [] })).not.toThrow(QuerySelectionConfigurationError);
   });
 
@@ -403,7 +408,7 @@ describe('S6 gap relevance: ownership of the evaluation', () => {
   });
 
   it('the subject comes from the same evaluation: another subject makes P1 failures irrelevant and P2 ones relevant', () => {
-    const s4 = experimentalSelectForQuery({ package: PKG, query: 'q', revisions: [], retractions: [], ...CTX, subject: 'P2', snapshot: snap([cov('c', 'Complete', { subject: 'P2' })], [fail('f1'), fail('f2', { subject: 'P2' })]) });
+    const s4 = selectForQueryTyped({ package: PKG, query: 'q', revisions: [], retractions: [], ...CTX, subject: 'P2', snapshot: snap([cov('c', 'Complete', { subject: 'P2' })], [fail('f1'), fail('f2', { subject: 'P2' })]) });
     const r = experimentalGapRelevance({ package: PKG, query: 'q', s4 });
     expect([r.envelope.subject, labels(r.relevant), labels(r.irrelevant)]).toEqual(['P2', ['f2'], ['f1']]);
   });
@@ -427,7 +432,7 @@ describe('S6 gap relevance: no clinical conclusion; immutability', () => {
     const s = snap([COMPLETE], failures);
     const s4 = sel(s);
     failures[0]!.subject = 'P1';
-    (s.coverage as J[]).length = 0;
+    (s.coverage as unknown as J[]).length = 0;
     const r = experimentalGapRelevance({ package: PKG, query: 'q', s4 });
     expect([labels(r.relevant), labels(r.irrelevant), r.cells.map((c) => c.status)]).toEqual([[], ['f1'], ['Complete', 'Complete']]);
     const isDeepFrozen = (x: unknown): boolean => !x || typeof x !== 'object' || (Object.isFrozen(x) && Object.values(x).every(isDeepFrozen));
@@ -437,68 +442,6 @@ describe('S6 gap relevance: no clinical conclusion; immutability', () => {
 });
 
 describe('S6 gap relevance: review of 8e6c46f — JSON validity, identity, unrecognized members', () => {
-  const badSel = (snapshot: unknown, pattern: RegExp) => {
-    expect(() => sel(snapshot as never)).toThrow(QuerySelectionConfigurationError);
-    expect(() => sel(snapshot as never)).toThrow(pattern);
-  };
-
-  it('a sparse source array is a configuration error at selection, never valid disjoint sources', () => {
-    badSel(snap([COMPLETE], [fail('f1', { sources: new Array(1) })]), /snapshot\.failures\[0\]\.sources: sparse array/);
-    // eslint-disable-next-line no-sparse-arrays
-    badSel(snap([COMPLETE], [fail('f1', { sources: [, 's3'] })]), /sparse array/);
-    badSel(snap([cov('c', 'Complete', { sources: new Array(2) })]), /snapshot\.coverage\[0\]\.sources: sparse array/);
-    badSel(snap(new Array(1) as J[]), /snapshot\.coverage: sparse array/);
-  });
-
-  it('other non-JSON values are rejected before canonicalization', () => {
-    const extra = Object.assign(['s1'], { scope: 'x' });
-    const accessor = Object.defineProperty(fail('f1'), 'subject', { get: () => 'P2', enumerable: true });
-    class Statement {
-      id = 'f1';
-    }
-    for (const [failure, pattern] of [
-      [fail('f1', { sources: extra }), /extra array member/],
-      [accessor, /accessor/],
-      [new Statement(), /not a plain object/],
-      [{ ...fail('f1'), subject: undefined as unknown as string, encounter: 'N1' }, /undefined is not JSON/],
-      [fail('f1', { attempt: Number.NaN }), /non-finite number/],
-      [{ ...fail('f1'), [Symbol('s')]: 1 }, /symbol key/],
-      [fail('f1', { subject: '\uD800' }), /lone surrogate/],
-    ] as const) badSel(snap([COMPLETE], [failure as J]), pattern);
-  });
-
-  it('cyclic statements are a configuration error with the cycle path, not a stack overflow (review of 3e0f967)', () => {
-    const self = fail('f1');
-    self['appliesTo'] = self;
-    badSel(snap([COMPLETE], [self]), /snapshot\.failures\[0\]\.appliesTo: cycle \(refers back to snapshot\.failures\[0\]\)/);
-    const a: J = { snapshot: 'snap-1' };
-    const b: J = { back: a };
-    a['via'] = [b];
-    badSel(snap([COMPLETE], [fail('f1', { appliesTo: a })]), /snapshot\.failures\[0\]\.appliesTo\.via\[0\]\.back: cycle \(refers back to snapshot\.failures\[0\]\.appliesTo\)/);
-    const list: J[] = [COMPLETE];
-    list.push(list as unknown as J);
-    badSel(snap(list), /snapshot\.coverage\[1\]: cycle \(refers back to snapshot\.coverage\)/);
-  });
-
-  it('nesting is limited to MAX_JSON_DEPTH levels below the list, counting the statement as level 1 (review of f8801bf)', () => {
-    expect(MAX_JSON_DEPTH).toBe(32);
-    // `levels` containers, outermost first: deep(1) is {}.
-    const deep = (levels: number, array = false): J => {
-      let v: J = {};
-      for (let i = 1; i < levels; i++) v = (array ? [v] : { d: v }) as J;
-      return v;
-    };
-    // Statement (level 1) + 31 containers: the deepest is level 32, exactly at the limit.
-    expect(() => sel(snap([COMPLETE], [fail('f1', { extra: deep(31) })]))).not.toThrow();
-    expect(() => sel(snap([COMPLETE], [fail('f1', { extra: deep(31, true) })]))).not.toThrow();
-    // One level beyond: the path names the first container past the limit.
-    badSel(snap([COMPLETE], [fail('f1', { extra: deep(32) })]), new RegExp(`^snapshot\\.failures\\[0\\]\\.extra${'\\.d'.repeat(31)}: nested more than 32 levels deep`));
-    badSel(snap([COMPLETE], [fail('f1', { extra: deep(32, true) })]), new RegExp(`^snapshot\\.failures\\[0\\]\\.extra${'\\[0\\]'.repeat(31)}: nested more than 32 levels deep`));
-    // Very deep input is a configuration error, not a stack overflow.
-    badSel(snap([deep(200_000)]), /^snapshot\.coverage\[0\](\.d){32}: nested more than 32 levels deep/);
-    badSel(snap([COMPLETE], [fail('f1', { extra: deep(200_000, true) })]), /nested more than 32 levels deep/);
-  });
-
   it('an object shared by separate branches, forming no cycle, is accepted', () => {
     const sources = ['s3'];
     const applies = { snapshot: 'snap-1' };
@@ -528,8 +471,9 @@ describe('S6 gap relevance: review of 8e6c46f — JSON validity, identity, unrec
   });
 
   it('gaps with one label are in the order of what their identities say, as before card P4.6', () => {
-    const r = run(snap([COMPLETE], [], [rej('unidentified:revision#1')]), [rev('r1'), { recordType: T, subject: 'P1' }]);
-    expect(r.gaps.map((g) => [g.ref.label, g.origin])).toEqual([['unidentified:revision#1', 'S1'], ['unidentified:revision#1', 'snapshot']]);
+    const x60 = { id: 'x60', key: { source: 's2', localId: 'r1' }, target: { source: 's2', localId: 'r1' }, author: AMEND, provenance: { acquisition: 'a0', sourceRecordRef: 's2:x60' } };
+    const r = run(snap([COMPLETE], [], [rej('s2:x60')]), [rev('r1')], [x60]);
+    expect(r.gaps.map((g) => [g.ref.label, g.origin])).toEqual([['s2:x60', 'S1'], ['s2:x60', 'snapshot']]);
   });
 
   it('keys are unique across gaps and statements, and relevant and irrelevant never share one', () => {
@@ -567,131 +511,6 @@ describe('S6 gap relevance: review of 8e6c46f — JSON validity, identity, unrec
     const a = run(snap([cov('cov-all', 'Complete', { appliesTo: { snapshot: 'snap-1', scope: 'x' } })]));
     expect(a.statements[0]).toMatchObject({ malformed: ['appliesTo'], current: true });
     expect(a.cells.map((x) => x.status)).toEqual(['Unknown', 'Unknown']);
-  });
-});
-
-describe('S1 occurrence nesting: depth and cycles in revisions and retractions (review of 055552f)', () => {
-  // `levels` containers, outermost first: deep(1) is {}.
-  const deep = (levels: number, array = false): J => {
-    let v: J = {};
-    for (let i = 1; i < levels; i++) v = (array ? [v] : { d: v }) as J;
-    return v;
-  };
-  const s1 = (revisions: J[], retractions: J[] = []) =>
-    experimentalResolveRevisionHistory({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: revisions as JsonValue[], retractions: retractions as JsonValue[] });
-  const retraction = (over: J = {}): J => ({ id: 'x1', key: { source: 's1', localId: 'r1' }, target: { source: 's1', localId: 'r1', revision: '1' }, author: AMEND, provenance: { acquisition: 'a0', sourceRecordRef: 's1:x1' }, ...over });
-  const status = (r: ReturnType<typeof s1>) => r.keys.map((k) => [`${k.key.source}/${k.key.localId}`, k.status]);
-  const tooDeep = (path: string, segment: string, n: number) => `not representable: ${path}${segment.repeat(n)}: nested more than 32 levels deep`;
-
-  /** Each case through standalone S1 and through query-bound selection with gap relevance. */
-  function both(revisions: J[], retractions: J[], unidentified: { kind: 'revision' | 'retraction'; inputIndex: number; reason: string | RegExp }[], keys: (string | null)[][]) {
-    const r = s1(revisions, retractions);
-    // S1 order: by kind (code point), then input index.
-    expect(r.unidentified).toHaveLength(unidentified.length);
-    unidentified.forEach((u, i) => expect(r.unidentified[i]).toEqual({ kind: u.kind, inputIndex: u.inputIndex, reason: typeof u.reason === 'string' ? u.reason : expect.stringMatching(u.reason) }));
-    expect(status(r)).toEqual(keys);
-    // Query-bound: never a configuration error; each rejected occurrence is a relevant Invalid gap.
-    const g = run(snap(), revisions, retractions);
-    const expected = unidentified.map((u) => `unidentified:${u.kind}#${u.inputIndex}`);
-    expect(labels(g.relevant)).toEqual(expected);
-    for (const l of expected) expect(gap(g, l)).toMatchObject({ kind: 'RejectedItem', origin: 'S1', relevant: true, causes: ['Invalid'] });
-  }
-
-  it('exactly at the limit (the occurrence is level 1, the deepest container level 32) is accepted and retained', () => {
-    both([rev('r1', { note: deep(31) }), rev('r2', { note: deep(31, true) })], [], [], [['s1/r1', 'Current'], ['s1/r2', 'Current']]);
-    // Retained metadata: provenance (level 2) with an undeclared member reaching level 32.
-    const prov = { acquisition: 'a0', sourceRecordRef: 's1:r1', extra: deep(30) };
-    const r = s1([rev('r1', { provenance: prov })]);
-    expect(r.unidentified).toEqual([]);
-    expect(JSON.stringify(r.keys[0]!.revisions[0]!.variants[0]!.occurrences[0]!.provenance)).toBe(JSON.stringify(prov));
-    both([rev('r1', { provenance: prov, concept: { system: 'demo-cs', code: deep(30) } })], [retraction({ note: deep(31) })], [], [['s1/r1', 'Retracted']]);
-  });
-
-  it('one level beyond is a rejected occurrence naming the first container past the limit, in payload, metadata or undeclared fields', () => {
-    both(
-      [rev('r1'), rev('r2', { note: deep(32) }), rev('r3', { provenance: { acquisition: 'a0', sourceRecordRef: 's1:r3', extra: deep(31, true) } }), rev('r4', { concept: { system: 'demo-cs', code: deep(31) } })],
-      [retraction({ note: deep(32) })],
-      [
-        { kind: 'retraction', inputIndex: 0, reason: tooDeep('retractions[0].note', '.d', 31) },
-        { kind: 'revision', inputIndex: 1, reason: tooDeep('revisions[1].note', '.d', 31) },
-        { kind: 'revision', inputIndex: 2, reason: tooDeep('revisions[2].provenance.extra', '[0]', 30) },
-        { kind: 'revision', inputIndex: 3, reason: tooDeep('revisions[3].concept.code', '.d', 30) },
-      ],
-      // The rejected retraction does not apply: r1 stays Current, and only the relevant gap records the loss.
-      [['s1/r1', 'Current']],
-    );
-  });
-
-  it('very deep input is a rejected occurrence, not a stack overflow or configuration error', () => {
-    both(
-      [rev('r1', { note: deep(200_000) }), rev('r2', { provenance: { acquisition: 'a0', sourceRecordRef: 's1:r2', extra: deep(200_000, true) } })],
-      [retraction({ note: deep(200_000) })],
-      [
-        { kind: 'retraction', inputIndex: 0, reason: tooDeep('retractions[0].note', '.d', 31) },
-        { kind: 'revision', inputIndex: 0, reason: tooDeep('revisions[0].note', '.d', 31) },
-        { kind: 'revision', inputIndex: 1, reason: tooDeep('revisions[1].provenance.extra', '[0]', 30) },
-      ],
-      [],
-    );
-  });
-
-  it('cycles are rejected occurrences with the path of both ends', () => {
-    const self = rev('r2');
-    self['note'] = self;
-    const prov: J = { acquisition: 'a0', sourceRecordRef: 's1:r3' };
-    prov['self'] = prov;
-    const target: J = { source: 's1', localId: 'r1', revision: '1' };
-    target['extra'] = { back: target };
-    both(
-      [rev('r1'), self, rev('r3', { provenance: prov })],
-      [retraction({ target })],
-      [
-        { kind: 'retraction', inputIndex: 0, reason: 'not representable: retractions[0].target.extra.back: cycle (refers back to retractions[0].target)' },
-        { kind: 'revision', inputIndex: 1, reason: 'not representable: revisions[1].note: cycle (refers back to revisions[1])' },
-        { kind: 'revision', inputIndex: 2, reason: 'not representable: revisions[2].provenance.self: cycle (refers back to revisions[2].provenance)' },
-      ],
-      [['s1/r1', 'Current']],
-    );
-  });
-
-  it('lone surrogates and non-finite numbers anywhere in the occurrence, member names included, are rejected occurrences (review of c75b2e9)', () => {
-    const prov = (ref: string, over: J = {}): J => ({ acquisition: 'a0', sourceRecordRef: ref, ...over });
-    const rep = (path: string, what: string) => `not representable: ${path}: ${what} (RFC 8785)`;
-    both(
-      [
-        rev('r1'),
-        rev('r2', { provenance: prov('s1:r2', { acquisition: '\uD800' }) }),
-        rev('r3', { provenance: prov('s1:r3', { attempt: Infinity }) }),
-        rev('r4', { note: 'ok\uDC00' }),
-        rev('r5', { score: Number.NaN }),
-        rev('r6', { ['\uD800x']: 1 }),
-        rev('r7', { provenance: prov('s1:r7', { ['k\uDBFF']: 'v' }) }),
-        rev('r8', { note: [1, -Infinity] }),
-        // Well-formed surrogate pairs are ordinary text, in values and member names.
-        rev('r9', { note: '😀', provenance: prov('s1:r9', { ['😀']: 'v' }) }),
-      ],
-      [retraction({ provenance: prov('\uDFFF') }), retraction({ id: 'x2', note: Infinity }), retraction({ id: 'x3', ['\uD800']: 'v' })],
-      [
-        { kind: 'retraction', inputIndex: 0, reason: rep('retractions[0].provenance.sourceRecordRef', 'lone surrogate') },
-        { kind: 'retraction', inputIndex: 1, reason: rep('retractions[1].note', 'non-finite number') },
-        { kind: 'retraction', inputIndex: 2, reason: rep('retractions[2]', 'member name with a lone surrogate') },
-        { kind: 'revision', inputIndex: 1, reason: rep('revisions[1].provenance.acquisition', 'lone surrogate') },
-        { kind: 'revision', inputIndex: 2, reason: rep('revisions[2].provenance.attempt', 'non-finite number') },
-        { kind: 'revision', inputIndex: 3, reason: rep('revisions[3].note', 'lone surrogate') },
-        { kind: 'revision', inputIndex: 4, reason: rep('revisions[4].score', 'non-finite number') },
-        { kind: 'revision', inputIndex: 5, reason: rep('revisions[5]', 'member name with a lone surrogate') },
-        { kind: 'revision', inputIndex: 6, reason: rep('revisions[6].provenance', 'member name with a lone surrogate') },
-        { kind: 'revision', inputIndex: 7, reason: rep('revisions[7].note[1]', 'non-finite number') },
-      ],
-      // No rejected retraction applies; r1 and r9 are Current.
-      [['s1/r1', 'Current'], ['s1/r9', 'Current']],
-    );
-  });
-
-  it('objects shared across occurrences and fields, forming no cycle, are accepted', () => {
-    const prov = { acquisition: 'a0', sourceRecordRef: 's1:shared' };
-    const note = { text: ['a', 'b'] };
-    both([rev('r1', { provenance: prov, note, note2: note }), rev('r2', { provenance: prov, concept: { system: 'demo-cs', code: 'item-x' } })], [retraction({ provenance: prov, note })], [], [['s1/r1', 'Retracted'], ['s1/r2', 'Current']]);
   });
 });
 

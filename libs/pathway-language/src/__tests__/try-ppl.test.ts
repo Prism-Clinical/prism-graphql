@@ -160,10 +160,10 @@ describe('try:ppl failures', () => {
     expect(tryPpl('--program', PROGRAM, '--scenario', join(dir, 'absent.pplcase')).code).toBe(EXIT.input);
     expect(tryPpl('--program', PROGRAM).code).toBe(EXIT.input);
     expect(tryPpl('--program', PROGRAM, '--scenario', scenario('missing'), '--verbose').code).toBe(EXIT.input);
-    // A JSON program is still compiled until card P5.9, but no case is a case of it: it states no version.
-    const old = tryPpl('--program', 'try/programs/schematic.ppl.json', '--scenario', scenario('established'));
-    expect([old.code, old.stdout]).toEqual([EXIT.input, '']);
-    expect(old.stderr).toContain('states no version, so this case cannot name the version it runs against. It was not run.');
+    // Nor is a JSON program (card P5.9), with or without the options that only text has.
+    for (const more of [[], ['--preview'], ['--json'], ['--documents', dir]]) {
+      expect(tryPpl('--program', 'try/programs/schematic.ppl.json', '--scenario', scenario('established'), ...more)).toEqual({ code: EXIT.input, stdout: '', stderr: 'input error: program file try/programs/schematic.ppl.json is not a .ppl file: a program is written in PPL text\n' });
+    }
   });
 });
 
@@ -410,14 +410,11 @@ describe('try:ppl --documents checks the citations of a text program (card P6.15
     expect(r.stdout).not.toMatch(/Citations:|CITATION_HASH/);
     expect(r.stdout).toMatch(/^Publication: blocked by 1 item\(s\)\n.*silent\.ppl:\d+:\d+ CITATION_NOT_CHECKED /);
   });
-  it('input errors: a folder that is not there, no folder named, and a JSON program', () => {
+  it('input errors: a folder that is not there, and no folder named', () => {
     const missing = tryPpl('--program', program('m.ppl'), '--scenario', CASE, '--documents', join(dir, 'nowhere'));
     expect(missing.code).toBe(EXIT.input);
     expect(missing.stderr).toMatch(/cannot read the documents folder/);
     expect(tryPpl('--program', TEXT, '--scenario', CASE, '--documents').code).toBe(EXIT.input);
-    const json = tryPpl('--program', 'try/programs/schematic.ppl.json', '--scenario', scenario('refuted'), '--documents', documents('docs-json', {}));
-    expect(json.code).toBe(EXIT.input);
-    expect(json.stderr).toMatch(/--documents is for a \.ppl program/);
   });
 });
 
@@ -435,8 +432,220 @@ describe('try:ppl prints what blocks publication (card P6.16)', () => {
     expect(r.code).toBe(EXIT.evaluated);
     expect(r.stdout).toMatch(/^Publication: blocked by \d+ item\(s\)\ntry\/programs\/schematic-preview\.ppl:\d+:\d+ UNDECIDED_ITEM /);
   });
-  it('--json and a JSON program are unchanged: the list is not printed', () => {
+  it('--json is unchanged: the list is not printed', () => {
     expect(tryPpl('--program', 'try/programs/schematic.ppl', '--scenario', CASE, '--json').stdout).not.toContain('Publication:');
-    expect(tryPpl('--program', 'try/programs/schematic.ppl.json', '--scenario', 'try/scenarios/refuted.json').stdout).not.toContain('Publication:');
+  });
+});
+
+describe('try:ppl prints every record of each evidence item, and --full the chain behind a result (card P6.2)', () => {
+  const record = (source: string, id: string, assertion: string, code = 'item-x') =>
+    `  record Tuple { source: '${source}', localId: '${id}', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', ` +
+    `concept: Tuple { system: '${code === 'item-x' ? 'demo-cs' : 'trial-r6-cs'}', code: '${code}' }, assertion: '${assertion}', assertionKind: 'ClinicianDocumented', ` +
+    `author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: '${source}:${id}:1' } }\n`;
+  const head = (library: string, sources: string) =>
+    `case "C"\n  program ${library} version '0'\n  subject 'P1' episode 'E1' encounter 'N1'\n  snapshot 'snap-1'\n  failures none retractions none rejected none\n` +
+    `  coverage Tuple { id: 'cov-all', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { ${sources} }, status: 'Complete', attestedBy: 'demo-adapter@1' }\n`;
+  const section = (stdout: string, title: string) => stdout.slice(stdout.indexOf(title)).split('\n\n')[0]!.split('\n').slice(1);
+
+  it('Denied with Indeterminate prints the Indeterminate record, and a record sent twice says so', () => {
+    const file = write('c.pplcase', head('"schematic.demo-finding"', "'s1', 's2'") + record('s1', 'r1', 'Denied') + record('s2', 'r2', 'Indeterminate') + record('s2', 'r2', 'Indeterminate') + record('s9', 'r3', 'Affirmed'));
+    const r = tryPpl('--program', PROGRAM, '--scenario', file);
+    expect(r.code).toBe(EXIT.evaluated);
+    expect(r.stdout).toContain('f.demo  False');
+    expect(section(r.stdout, 'Records, for each evidence item')).toEqual([
+      '  q.demo',
+      '    used: s1/r1@1',
+      '    set aside, source not declared: s9/r3@1',
+      '    set aside, indeterminate: s2/r2@1 (sent 2 times)',
+    ]);
+  });
+
+  it('every rejected item is printed with its reason, also one that no evidence item needs (card P5.8b)', () => {
+    const rejected =
+      "  rejected Tuple { id: 'rej-mine', appliesTo: 'snap-1', reason: 'UnparseableItem', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1' } }\n" +
+      "  rejected Tuple { id: 'rej-other', appliesTo: 'snap-1', reason: 'NotReadable', sources: { 's-elsewhere' } }\n";
+    const file = write('j.pplcase', head('"schematic.demo-finding"', "'s1', 's2'").replace(' rejected none', '') + rejected + record('s1', 'r1', 'Denied'));
+    const r = tryPpl('--program', PROGRAM, '--scenario', file);
+    expect(r.code).toBe(EXIT.evaluated);
+    expect(section(r.stdout, 'Rejected items')).toEqual(['  rej-mine: UnparseableItem', '  rej-other: NotReadable']);
+    // The one in a source the plan reads keeps the answer unknown; the other changes nothing and is still listed.
+    expect(r.stdout).not.toContain('f.demo  False');
+    // A run with none prints no such section.
+    expect(tryPpl('--program', PROGRAM, '--scenario', scenario('missing')).stdout).not.toContain('Rejected items');
+  });
+
+  it('a record with no readable revision is listed by its place, and no record at all is said', () => {
+    const none = tryPpl('--program', PROGRAM, '--scenario', scenario('missing'));
+    expect(section(none.stdout, 'Records, for each evidence item')).toEqual(['  q.demo', '    no record was sent']);
+  });
+
+  it('--full for a proposed recommendation names its citation, with the rules, evidence and records it rests on', () => {
+    const program = 'src/__tests__/programs/r6-gerd-education-companion.ppl';
+    const file = write('r.pplcase', head('"trial.r6.gerd.education-companion"', "'s1', 's2', 's-assess'") + record('s1', 'r1', 'Affirmed', 'gerd-clinician-reported'));
+    const plain = tryPpl('--program', program, '--scenario', file);
+    expect(plain.stdout).toContain('r.gerd.small-frequent-meals  Proposed / ELIGIBLE');
+    expect(plain.stdout).not.toContain('Chains (');
+    const full = tryPpl('--program', program, '--scenario', file, '--full');
+    const chain = section(full.stdout, 'Chains (');
+    const own = chain.slice(chain.indexOf('  r.gerd.small-frequent-meals') + 1).filter((line, i, all) => all.slice(0, i + 1).every((l) => l.startsWith('    ')));
+    expect(own.find((l) => l.startsWith('    citations: '))).toMatch(/src\.gerd\.l\d+-\d+ \(.+, lines \d+-\d+\)/);
+    expect(own.some((l) => l.startsWith('    rules: ') && l !== '    rules: none')).toBe(true);
+    expect(own.some((l) => /^    records of .+: used: s1\/r1@1$/.test(l))).toBe(true);
+  });
+  const ROUTED = [
+    'ppl 2',
+    "library X version '1'",
+    'nonclinical',
+    'definitions {',
+    `  codesystem "demo-cs": 'demo-cs'`,
+    `  valueset "VS": 'vs/x' version '1'`,
+    `  expansion "VS" covers "demo-cs" codes { 'item-x' from "demo-cs" }`,
+    '  citation "c.step"',
+    "    file 'guide.txt'",
+    "    sha256 '937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032'",
+    '    lines 3 to 4',
+    "    quote line 3 'Offer the leaflet.'",
+    '}',
+    'applicability "In scope": true',
+    'evidence "Fact A"',
+    "  policy 'explicit-assertion' version '0'",
+    "  records 'demo-model/DemoAssessment' version '0.1'",
+    "  sources 's1'",
+    '  concept in "VS"',
+    "  corrections 'demo-policy/same-source-amend' version '1'",
+    "  admit episode same, encounter same, kind 'ClinicianDocumented'",
+    "  established when assertion = 'Affirmed'",
+    "  refuted when assertion = 'Denied'",
+    'define "A holds": "Fact A".value',
+    `recommendation "X" action education 'X text' direction for strength none indicated by routes requires none excluded when none safety 'nonclinical-no-safety-checks' version '0' review clinician`,
+    'root "Route R" when "A holds" {',
+    '  step "Step S" when "A holds"',
+    "    rationale 'why this step is here'",
+    '    cites "c.step"',
+    '  { recommend "X" }',
+    '}',
+    '',
+  ].join('\n');
+
+  it("--full prints a step's rationale and citation with the step, in the chain route, node, rules; a citation only on a step is named", () => {
+    const program = write('routed.ppl', ROUTED);
+    const file = write('routed.pplcase', head("X", "'s1'").replace("version '0'", "version '1'") + record('s1', 'r1', 'Affirmed'));
+    const full = tryPpl('--program', program, '--scenario', file, '--full');
+    expect(full.code).toBe(EXIT.evaluated);
+    expect(section(full.stdout, 'Chains (')).toEqual([
+      '  X',
+      '    route: root "Route R" > step "Step S"',
+      '    step "Step S": rationale "why this step is here"; cites c.step (guide.txt, lines 3-4)',
+      '    rules: In scope, A holds',
+      '    evidence: Fact A',
+      '    records of Fact A: used: s1/r1@1',
+      '    citations: c.step (guide.txt, lines 3-4)',
+    ]);
+    // No compiler-made name is shown (R-SHAPE-29): the rules of the two nodes are the nodes.
+    expect(section(full.stdout, 'Chains (').join('\n')).not.toMatch(/rules: .*(Route R|Step S)/);
+  });
+
+  it('--full shows the three dates of a record apart: its own date, or "no date" whatever else it has', () => {
+    const dated = (id: string, dates: string) => record('s1', id, 'Affirmed').replace(' }\n', `, ${dates} }\n`);
+    const file = write(
+      'dates.pplcase',
+      head('"schematic.demo-finding"', "'s1', 's2'").replace("  snapshot 'snap-1'\n", "  snapshot 'snap-1'\n  zone 'America/New_York'\n") +
+        record('s1', 'r0', 'Affirmed') +
+        dated('r1', 'observed: @2026-12-27, recorded: @2026-12') +
+        dated('r2', 'recorded: @2026-07-04T09:30:00.000-04:00, storedAt: @2026-12-27T20:00:05.250-05:00'),
+    );
+    const full = tryPpl('--program', PROGRAM, '--scenario', file, '--full');
+    expect(full.code).toBe(EXIT.evaluated);
+    expect(section(full.stdout, 'Record dates (')).toEqual([
+      '  s1/r0@1  no date',
+      '  s1/r1@1  2026-12-27; entered in the source 2026-12',
+      '  s1/r2@1  no date; entered in the source 2026-07-04 (2026-07-04T13:30:00.000Z UTC, zone America/New_York); stored by Prism 2026-12-28T01:00:05.250Z',
+    ]);
+    expect(tryPpl('--program', PROGRAM, '--scenario', file).stdout).not.toContain('Record dates');
+  });
+  it('P6.2a: a refused withdrawal and a rejected item for another snapshot are printed from the result', () => {
+    const clerk = "  retraction Tuple { id: 'x1', source: 's1', localId: 'r1', target: Tuple { source: 's1', localId: 'r1', revision: '1' }, author: Tuple { actor: 'clerk', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 's1:x1' } }\n";
+    const then = "  rejected Tuple { id: 'rej-then', appliesTo: 'snap-0', reason: 'UnparseableItem', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's-elsewhere' } }\n";
+    const file = write('w.pplcase', head('"schematic.demo-finding"', "'s1', 's2'").replace('failures none retractions none rejected none', 'failures none') + record('s1', 'r1', 'Denied') + clerk + then);
+    const r = tryPpl('--program', PROGRAM, '--scenario', file);
+    expect(r.stderr).toBe('');
+    expect(r.stdout).toContain('f.demo  False');
+    expect(section(r.stdout, 'Records, for each evidence item')).toEqual(['  q.demo', '    used: s1/r1@1', '    withdrawal s1/x1: refused, and the record is kept (its author may not withdraw this record)']);
+    expect(section(r.stdout, 'Rejected items (')).toEqual(['  rej-then: UnparseableItem (not stated for this snapshot)']);
+  });
+
+  describe("policy version '1': records that disagree (card P6.3, SPEC R-FIX-4, T13)", () => {
+    const one = () => write('one.ppl', readFileSync(PROGRAM, 'utf8').replace("policy 'explicit-assertion' version '0'", "policy 'explicit-assertion' version '1'"));
+    const shown = (program: string, name: string, ...records: string[]) => {
+      const r = tryPpl('--program', program, '--scenario', write(name, head('"schematic.demo-finding"', "'s1', 's2'") + records.join('')));
+      expect(r.code).toBe(EXIT.evaluated);
+      return r.stdout;
+    };
+    const finding = (stdout: string) => /f\.demo {2}(\S+)/.exec(stdout)![1];
+    const disagreement = (stdout: string) => stdout.split('\n').filter((line) => line.startsWith('        ') && !line.startsWith('          ')).map((line) => line.trim());
+    const dated = (text: string, date: string) => text.replace(' }\n', `, observed: @${date} }\n`);
+
+    it.each([
+      ['Affirmed', 'Denied', 'established-refuted'],
+      ['Affirmed', 'Indeterminate', 'established-indeterminate'],
+      ['Denied', 'Indeterminate', 'refuted-indeterminate'],
+    ])('%s with %s is unknown and names the kind %s', (a, b, kind) => {
+      const out = shown(one(), 'k.pplcase', record('s1', 'r1', a), record('s2', 'r2', b));
+      expect(finding(out)).toBe('Unknown(Conflicting):');
+      expect(disagreement(out)).toEqual([`the records disagree (${kind}), earliest first:`]);
+      expect(section(out, 'Records, for each evidence item')).toEqual(['  q.demo', '    contributed to unknown: s1/r1@1, s2/r2@1']);
+    });
+
+    it("under version '0' the same records give today's results, and no kind", () => {
+      const results = [['Affirmed', 'Denied'], ['Affirmed', 'Indeterminate'], ['Denied', 'Indeterminate']].map(([a, b]) => {
+        const out = shown(PROGRAM, 'z.pplcase', record('s1', 'r1', a!), record('s2', 'r2', b!));
+        expect(disagreement(out)).toEqual([]);
+        return finding(out);
+      });
+      expect(results).toEqual(['Unknown(Conflicting):', 'True:', 'False:']);
+    });
+
+    it('lists every record with its class and date, earliest first, and a record with no usable date last; none is given precedence', () => {
+      const out = shown(one(), 'd.pplcase', dated(record('s1', 'r1', 'Affirmed'), '2026-12-27'), record('s1', 'r0', 'Affirmed'), dated(record('s2', 'r2', 'Indeterminate'), '2026-12-01'), dated(record('s2', 'r3', 'Affirmed'), '2026-12'));
+      expect(finding(out)).toBe('Unknown(Conflicting):');
+      expect(out.split('\n').filter((line) => line.startsWith('          '))).toEqual([
+        '          s2/r2@1  indeterminate  2026-12-01',
+        '          s1/r1@1  established  2026-12-27',
+        '          s1/r0@1  established  no usable date, so listed last',
+        '          s2/r3@1  established  no usable date, so listed last',
+      ]);
+    });
+
+    it('two rules that swap established and refuted over the same Denied and Indeterminate records are both unknown', () => {
+      const swapped = write('swapped.ppl', readFileSync(one(), 'utf8').replace("established when assertion = 'Affirmed'", "established when assertion = 'Denied'").replace("refuted when assertion = 'Denied'", "refuted when assertion = 'Affirmed'"));
+      const records = [record('s1', 'r1', 'Denied'), record('s2', 'r2', 'Indeterminate')];
+      expect(disagreement(shown(one(), 's1.pplcase', ...records))).toEqual(['the records disagree (refuted-indeterminate), earliest first:']);
+      expect(disagreement(shown(swapped, 's2.pplcase', ...records))).toEqual(['the records disagree (established-indeterminate), earliest first:']);
+    });
+
+    it("a rule with refuted when assertion = 'Indeterminate' can still give no", () => {
+      const program = write('no.ppl', readFileSync(one(), 'utf8').replace("refuted when assertion = 'Denied'", "refuted when assertion = 'Indeterminate'"));
+      expect(finding(shown(program, 'n.pplcase', record('s1', 'r1', 'Indeterminate'), record('s2', 'r2', 'Indeterminate')))).toBe('False:');
+    });
+
+    it('records that all do neither do not disagree: the evidence is not enough, as before', () => {
+      const out = shown(one(), 'i.pplcase', record('s1', 'r1', 'Indeterminate'), record('s2', 'r2', 'Indeterminate'));
+      expect(finding(out)).toBe('Unknown(InsufficientEvidence):');
+      expect(disagreement(out)).toEqual([]);
+    });
+
+    it('a record outside the episode never disagrees with one inside it', () => {
+      const out = shown(one(), 'e.pplcase', record('s1', 'r1', 'Affirmed'), record('s2', 'r2', 'Indeterminate').replace("episode: 'E1'", "episode: 'E2'"));
+      expect(finding(out)).toBe('True:');
+    });
+
+    it("a record that might be admitted and might do neither is a possible disagreement: unknown with that record's own causes, and True under version '0'", () => {
+      const possible = record('s2', 'r2', 'Indeterminate').replace("encounter: 'N1', ", '');
+      expect(finding(shown(PROGRAM, 'p0.pplcase', record('s1', 'r1', 'Affirmed'), possible))).toBe('True:');
+      const out = shown(one(), 'p1.pplcase', record('s1', 'r1', 'Affirmed'), possible);
+      expect(finding(out)).toMatch(/^Unknown\(/);
+      expect(out).toMatch(/from S3: .*\[s2\/r2@1/);
+      expect(disagreement(out)).toEqual([]);
+    });
   });
 });

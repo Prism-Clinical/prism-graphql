@@ -15,17 +15,18 @@ import {
   experimentalSelectForQuery,
   type CompiledPackage,
   type EvaluationSnapshot,
-  type JsonValue,
+  type Held,
   type NodeRef,
   type RawExecutionResult,
   type RawSingleQueryExecutionResult,
   type SuppliedEvidence,
 } from '../index';
 // The engine's own functions, which are no longer part of the public API (card P5.8).
-import { executeFromRawRecords } from '../execute/raw';
+import { executeRawTyped as executeFromRawRecords } from './support/typed-records';
 import { location } from './support/programs';
 import { COMPLETE, CTX, REFUTING, SUPPORTING, T, fail, pkg, query, rev, show, snap, source as text, type J } from './support/s6-records';
 import { executeTyped } from './support/typed-records';
+import { resolveTyped, selectForQueryTyped } from './support/typed-records';
 
 /** One query `q`; `pv = evidenceValue(ref q)`; `p2 = all(ref pv, ref pv)`; Finding `f = all(ref scope, ref p2)`. */
 const REST = ['define "p2": "pv" and "pv"', 'finding "f": "scope" and "p2"', "  label 'Schematic finding (nonclinical)'"];
@@ -34,7 +35,7 @@ const source = (applicability = 'true', statements: string[] = [query(), ...REST
 const compiled = (program: string): CompiledPackage => pkg(program);
 const PROG = compiled(source());
 
-const input = (revisions: J[], snapshot: EvaluationSnapshot = snap(), retractions: J[] = []) => ({ ...CTX, revisions: revisions as JsonValue[], retractions: retractions as JsonValue[], snapshot });
+const input = (revisions: J[], snapshot: EvaluationSnapshot = snap(), retractions: J[] = []) => ({ ...CTX, revisions: revisions as Held[], retractions: retractions as Held[], snapshot });
 /** A one-query program keeps the one-query result shape. */
 const single = (r: RawExecutionResult): RawSingleQueryExecutionResult => {
   if (r.scope !== 'one-query-program-from-raw-records') throw new Error(`expected the one-query shape, got ${r.scope}`);
@@ -128,7 +129,7 @@ describe('raw-input execution: computed evidence, identity and ownership', () =>
   it('9-10. the program reads exactly the standalone query evidence of the same inputs, provenance included', () => {
     const records = [SUPPORTING, rev('r8', { provenance: undefined })];
     const r = run(records);
-    const s4 = experimentalSelectForQuery({ package: PROG, query: 'q', ...input(records) });
+    const s4 = selectForQueryTyped({ package: PROG, query: 'q', ...input(records) });
     const standalone = experimentalQueryEvidence({ package: PROG, query: 'q', s4 });
     expect(r.queryEvidence).toEqual(standalone);
     expect(r.outputs['q']).toEqual({ evidence: standalone.evidence, origin: 'computed' });
@@ -151,7 +152,7 @@ describe('raw-input execution: computed evidence, identity and ownership', () =>
 
   it('12. variant digests survive selection, evidence, evidenceValue, all and the Finding', () => {
     const records = [rev('r11'), rev('r11', { assertion: 'Denied', provenance: { acquisition: 'a1', sourceRecordRef: 's1:r11' } })];
-    const digests = experimentalResolveRevisionHistory({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: records as JsonValue[], retractions: [] })
+    const digests = resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: records as Held[], retractions: [] })
       .keys[0]!.revisions[0]!.variants.map((v) => v.digest).sort();
     expect(digests).toHaveLength(2);
     const r = run(records);
@@ -201,9 +202,9 @@ describe('raw-input execution: computed evidence, identity and ownership', () =>
     }
     bad(PROG, null, /input must be an object/);
     bad(PROG, { ...CTX, revisions: [], retractions: [] }, /a snapshot is required/);
-    bad(JSON.parse(JSON.stringify(PROG)), ok, /produced by experimentalCompile/);
-    bad({ ...PROG }, ok, /produced by experimentalCompile/);
-    bad(compileText(source(), 'x.ppl'), ok, /produced by experimentalCompile/); // a compile result, not its package
+    bad(JSON.parse(JSON.stringify(PROG)), ok, /produced by compileText/);
+    bad({ ...PROG }, ok, /produced by compileText/);
+    bad(compileText(source(), 'x.ppl'), ok, /produced by compileText/); // a compile result, not its package
     const p = compileTextPreview(source('true', ['evidence "q": undecided "H"', 'define "pv": "q".value', ...REST], [`undecided "H": Evidence explains 'x'`]), 'x.ppl');
     if (p.outcome !== 'PreviewPackage') throw new Error('preview');
     bad(p.package, ok, /preview packages are not executed here/);
@@ -223,7 +224,7 @@ describe('raw-input execution: computed evidence, identity and ownership', () =>
     records[1]!['assertion'] = 'Affirmed';
     (records[0]!['key'] as J)['localId'] = 'changed';
     expect(JSON.stringify(r)).toBe(before);
-    expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'query', 'queryEvidence', 'recordAccounting', 'scope', 'snapshot', 'trace'].sort());
+    expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'query', 'queryEvidence', 'recordAccounting', 'rejectedItems', 'scope', 'snapshot', 'trace'].sort());
     expect([r.outcome, r.experimental, r.scope, r.mode, r.packageId, r.query, r.snapshot, r.notRun]).toEqual(['Executed', 'nonclinical-ppl-raw-input-execution-v0', 'one-query-program-from-raw-records', 'normal', 'test.i6', 'q', 'snap-1', ['Needs', 'Acquisition', 'Preview', 'MultiQuery']]);
     for (const f of ['needs', 'markers', 'publication', 'inspectable', 'marker']) expect(JSON.stringify(r)).not.toContain(`"${f}"`);
   });

@@ -2,13 +2,13 @@
  * Engineering expectations only; no clinical interpretation is approved by this trial.
  *
  * On text programs (P5.3): each test compiles the text program and runs the scenario itself, where it used to
- * call the `try:ppl` tool on the JSON program. That tool reads JSON until card P3.17. No test was dropped.
+ * call the `try:ppl` tool on the JSON program. No test was dropped.
  */
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
 import { compileText, compileTextPreview } from '../index';
-import { scenarioInput } from './support/scenario';
+import { caseScenario, scenarioInput } from './support/scenario';
 import { executeTyped, previewTyped } from './support/typed-records';
 const ROOT = join(__dirname, '../..');
 const DIR = 'try/gerd';
@@ -19,7 +19,7 @@ const names = ['affirmed', 'denied', 'missing', 'conflicting', 'other-encounter'
 const expected = ['True', 'False', 'Missing', 'Conflicting', 'Inadmissible', 'Inadmissible', 'True', 'True', 'Missing'];
 /** Compiles the program text and runs one scenario. */
 function execute(program: string, name: string, preview = false): any {
-  const input = scenarioInput(JSON.parse(load(`${DIR}/scenarios/${name}.json`))).input;
+  const input = scenarioInput(caseScenario(join(ROOT, `${DIR}/scenarios/${name}.pplcase`))).input;
   const r = preview ? compileTextPreview(program, 'x.ppl') : compileText(program, 'x.ppl');
   if (r.outcome === 'CompileFailure') throw new Error(JSON.stringify(r.diagnostics));
   return r.outcome === 'Compiled' ? executeTyped(r.package, input) : previewTyped(r.package, input);

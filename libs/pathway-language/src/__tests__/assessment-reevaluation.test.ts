@@ -300,11 +300,11 @@ describe('verified-transition, program and context binding', () => {
     expect(validation('G', loop('G'), 'yes')).toMatchObject({ outcome: 'rejected' });
     const l = loop('G');
     const a = validation('G', l, 'affirmed');
-    const t2 = nextInput({ package: PKG.G, parent: json(l.parent), requests: json(l.requests), registry: json(l.registry), accepted: [a], next: statements('snap-2') } as never);
+    const t2 = nextInput(typed.withTypedParent({ package: PKG.G, parent: json(l.parent), requests: json(l.requests), registry: json(l.registry), accepted: [a], next: statements('snap-2') }) as never);
     const after: Loop = { pkg: PKG.G, parent: json({ revisions: t2.revisions, retractions: t2.retractions, snapshot: t2.snapshot }) as Content, requests: l.requests, registry: json(t2.registry) as unknown[] };
     const dup = validation('G', after, 'affirmed');
     expect(dup.outcome).toBe('duplicate');
-    expect(() => nextInput({ package: PKG.G, parent: json(after.parent), requests: json(after.requests), registry: json(after.registry), accepted: [dup], next: statements('snap-3') } as never)).toThrow(AssessmentSnapshotConfigurationError);
+    expect(() => nextInput(typed.withTypedParent({ package: PKG.G, parent: json(after.parent), requests: json(after.requests), registry: json(after.registry), accepted: [dup], next: statements('snap-3') }) as never)).toThrow(AssessmentSnapshotConfigurationError);
   });
   it('immutable output; caller context unchanged and unfrozen; no result reused between sides', () => {
     const ctx = { known: 'E1' };
@@ -384,7 +384,6 @@ describe('typed records in the assessment loop (cards P3.14, P3.15)', () => {
 
   it('a typed record with no date is exactly the content it was as JSON: the registered digest is unchanged', () => {
     expect(ask([typedChart()], registered([old]))).toMatchObject({ outcome: 'accepted' });
-    expect(ask([old], registered([old]), statements('snap-1'))).toMatchObject({ outcome: 'accepted' });
   });
 
   it('a stated stored-at time is part of the content, under its own name', () => {
@@ -402,8 +401,8 @@ describe('typed records in the assessment loop (cards P3.14, P3.15)', () => {
 
   it('a built value of the wrong kind is refused where it stands; trusted state stays plain data', () => {
     expect(() => ask([typedCoverage(chart('snap-1'))], registered([old]))).toThrow(/revisions\/0: a built CoverageStatement, not an EvidenceRecord/);
-    expect(() => ask([old], registered([old]), { ...statements('snap-1'), failures: [typedChart()] })).toThrow(/snapshot\/failures\/0: a built EvidenceRecord, not an AcquisitionFailure/);
-    expect(() => ask([old], [typedChart()])).toThrow(/registry\/0: NotPlainData/);
+    expect(() => ask([typedChart()], registered([old]), { ...typedStatements('snap-1'), failures: [typedChart()] })).toThrow(/snapshot\/failures\/0: a built EvidenceRecord, not an AcquisitionFailure/);
+    expect(() => ask([typedChart()], [typedChart()])).toThrow(/registry\/0: NotPlainData/);
   });
 
   /** The whole loop over typed content: accepted, appended as a typed record, evaluated. */

@@ -13,7 +13,7 @@
  * program-level materiality, fulfiller selection or acquisition. Causes are reported exactly as S6
  * attributes them (including the EA-083/EA-092 limitation) and must not drive acquisition.
  */
-import { compiledKind, detach } from './compile/compile';
+import { compiledKind, detach } from './compile/registry';
 import type { CompiledPackage } from './compile/types';
 import { QuerySelectionConfigurationError, selectForQuery } from './bound';
 import { evaluateWhatMatters } from './execute/execute';
@@ -40,7 +40,7 @@ export const alwaysAsked = (causes: readonly Cause[]): boolean => causes.include
 export class QueryNeedConfigurationError extends Error {}
 
 export interface QueryNeedInput extends RawExecutionInput {
-  /** A CompiledPackage produced by experimentalCompile in this process (not a copy; not a preview). */
+  /** A CompiledPackage produced by compileText in this process (not a copy; not a preview). */
   readonly package: CompiledPackage;
   /** The ID of one of its EvidenceQuery declarations: the explicitly requested query. */
   readonly query: string;
@@ -80,7 +80,7 @@ export function queryNeed(input: QueryNeedInput): QueryNeedResult {
   const pkg = f.get('package') as CompiledPackage;
   const kind = compiledKind(pkg);
   if (kind === 'PreviewPackage') fail('preview packages are rejected: authoring holes never produce Needs, and this slice evaluates complete queries only');
-  if (kind !== 'CompiledPackage') fail('package must be a CompiledPackage produced by experimentalCompile in this process');
+  if (kind !== 'CompiledPackage') fail('package must be a CompiledPackage produced by compileText in this process');
   const query = f.get('query') as string;
 
   // One captured input, used for both identity and evidence.

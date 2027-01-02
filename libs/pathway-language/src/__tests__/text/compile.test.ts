@@ -1,28 +1,25 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { caseScenario } from '../support/scenario';
 import { compiledKind } from '../../compile/registry';
 import { evaluateProgram, STRING_REFS } from '../../execute/execute';
+import * as library from '../../index';
 import {
   compileText,
   compileTextPreview,
-  experimentalCompile,
-  experimentalCompilePreview,
   experimentalValidateAssessmentResponse,
-  type JsonValue,
   type PplDiagnostic,
 } from '../../index';
 // The engine's own functions, which are no longer part of the public API (card P5.8).
 import { queryNeed } from '../../need';
 import { parseProgram } from '../../text/parse';
-import { asPpl2 } from '../support/convert/compare';
 import { fact, HEADER, recommendation, VALUE_SET } from './support';
 import { executeTyped } from '../support/typed-records';
 
 const LIB = join(__dirname, '../../..');
 const read = (path: string) => readFileSync(join(LIB, path), 'utf8');
-/** Positions differ between text and JSON: a text position is `file:line:column`, a JSON one is a pointer. */
-// A JSON program has no library version; the text compiler keeps the one on the `library` line (card P3.5).
-const withoutLocations = (value: unknown) => JSON.parse(JSON.stringify(value, (key, v) => (key === 'location' || key === 'locations' || key === 'source' || key === 'libraryVersion' ? undefined : v)));
+/** Statements in another order stand at other positions. */
+const withoutLocations = (value: unknown) => JSON.parse(JSON.stringify(value, (key, v) => (key === 'location' || key === 'locations' || key === 'source' ? undefined : v)));
 const show = (d: PplDiagnostic) => `${d.code} ${d.span.start.line}:${d.span.start.column} [${d.rule}] ${d.message}`;
 const codes = (r: { diagnostics: readonly PplDiagnostic[] }) => r.diagnostics.map((d) => d.code);
 const random = (seed: number) => () => {
@@ -55,32 +52,31 @@ const engineInput = (s: any) => ({
   contextEpisode: s.context.episode,
   snapshot: { id: s.snapshot, coverage: s.coverage, failures: s.failures, rejectedItems: s.rejectedItems },
 });
-const SCENARIOS = readdirSync(join(LIB, 'try/scenarios')).filter((f) => f.endsWith('.json')).sort();
-const scenario = (file: string) => JSON.parse(read(`try/scenarios/${file}`));
+const SCENARIOS = readdirSync(join(LIB, 'try/scenarios')).filter((f) => f.endsWith('.pplcase') && !f.startsWith('preview-')).sort();
+const scenario = (file: string) => caseScenario(join(LIB, 'try/scenarios', file));
 
 describe('P2.8 the schematic program runs end to end from text', () => {
   const text = compileText(read('src/__tests__/programs/schematic.ppl'), 'schematic.ppl');
-  const json = experimentalCompile(JSON.parse(read('try/programs/schematic.ppl.json')) as JsonValue);
   if (text.outcome !== 'Compiled') throw new Error(text.diagnostics.map(show).join('\n'));
-  if (json.outcome !== 'Compiled') throw new Error('the JSON program must compile');
 
   it('compiles with nothing to report, to a package the engine knows as its own', () => {
     expect(text.diagnostics).toEqual([]);
     expect(compiledKind(text.package)).toBe('CompiledPackage');
     expect(Object.isFrozen(text.package) && Object.isFrozen(text.package.declarations[0])).toBe(true);
   });
-  it('the package equals the JSON compiler\'s, ignoring positions: same order, same dependencies', () => {
-    expect(withoutLocations(text.package)).toEqual(asPpl2(json.package)(withoutLocations(json.package)));
-    expect(text.package.declarations.map((d) => d.id)).toEqual(json.package.declarations.map((d) => d.id));
+  it('the package has each declaration after what it reads, and every dependency', () => {
+    expect(text.package.declarations.map((d) => d.id)).toEqual(['applicability', 'q.demo', 'p.demo', 'f.demo']);
     expect(text.package.dependencyEdges.map((e) => `${e.reader} reads ${e.read}`)).toEqual(['f.demo reads applicability', 'f.demo reads p.demo', 'p.demo reads q.demo']);
     expect(text.package.dependencyEdges.map((e) => e.locations.length)).toEqual([1, 1, 1]);
   });
-  it('there are four scenarios', () => expect(SCENARIOS).toEqual(['conflicting.json', 'established.json', 'missing.json', 'refuted.json']));
-  it.each(SCENARIOS)('%s: records in, the same result out as from the JSON program', (file) => {
-    const input = engineInput(scenario(file)) as never;
-    const fromText = executeTyped(text.package, input);
-    expect(withoutLocations(fromText)).toEqual(asPpl2(json.package)(withoutLocations(executeTyped(json.package, input))));
-    expect(JSON.stringify(fromText)).toContain('f.demo');
+  it('there are four scenarios', () => expect(SCENARIOS).toEqual(['conflicting.pplcase', 'established.pplcase', 'missing.pplcase', 'refuted.pplcase']));
+  it.each([
+    ['conflicting.pplcase', { value: 'Unknown', causes: ['Conflicting'] }],
+    ['established.pplcase', { value: 'True' }],
+    ['missing.pplcase', { value: 'Unknown', causes: ['Missing'] }],
+    ['refuted.pplcase', { value: 'False' }],
+  ])('%s: records in, the result out', (file, status) => {
+    expect(executeTyped(text.package, engineInput(scenario(file)) as never).outputs['f.demo']).toMatchObject({ status });
   });
   it('the four scenarios give four different results, so the comparison is not empty', () => {
     const results = SCENARIOS.map((file) => JSON.stringify(withoutLocations(executeTyped(text.package, engineInput(scenario(file)) as never))));
@@ -127,29 +123,6 @@ describe('P2.8 the schematic program runs end to end from text', () => {
     }
     // Three definitions and four other statements can be written in 6 x 24 = 144 orders.
     expect(texts.size).toBeGreaterThan(100);
-  });
-});
-
-describe('P2.8 preview from text', () => {
-  it.each([
-    ['gerd-preview.ppl', 'try/gerd/source-preview.ppl.json'],
-    ['gerd-synthetic.ppl', 'try/gerd/synthetic.ppl.json'],
-    ['r6-gerd-education.ppl', '../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R6/gerd-education.companion.ppl.json'],
-  ])('%s gives the JSON compiler\'s preview package, ignoring positions', (textFile, jsonFile) => {
-    const text = compileTextPreview(read(`src/__tests__/programs/${textFile}`), textFile);
-    const json = experimentalCompilePreview(JSON.parse(read(jsonFile)) as JsonValue);
-    if (text.outcome !== 'PreviewPackage' || json.outcome !== 'PreviewPackage') throw new Error('both must compile as previews');
-    expect(withoutLocations(text.package)).toEqual(asPpl2(json.package)(withoutLocations(json.package)));
-    expect(compiledKind(text.package)).toBe('PreviewPackage');
-  });
-  it('the UTI draft compiles as a preview with the JSON compiler\'s markers, undecided items and order', () => {
-    const text = compileTextPreview(read('src/__tests__/programs/uti.ppl'), 'uti.ppl');
-    const json = experimentalCompilePreview(JSON.parse(read('../../docs/superpowers/records/pathway-language/gap-analysis/uti-treatment/uti.ppl.json')) as JsonValue);
-    if (text.outcome !== 'PreviewPackage' || json.outcome !== 'PreviewPackage') throw new Error('both must compile as previews');
-    expect(text.package.markers).toEqual(json.package.markers);
-    expect(withoutLocations(text.package.holes)).toEqual(withoutLocations(json.package.holes));
-    expect(text.package.declarations.map((d) => d.id)).toEqual(json.package.declarations.map((d) => d.id));
-    expect(text.package.publication).toBe('Blocked');
   });
 });
 
@@ -306,4 +279,16 @@ describe('P2.8 the author does not write an approval state (R-LANG-3)', () => {
     expect(result.package.packageId).toBe('X');
     expect(JSON.stringify(result.package)).not.toMatch(/state|Approved|Draft/u);
   });
+});
+
+it('the text compilers are the only compilers, and they take text: an object is a type error (card P5.9)', () => {
+  // `tsc` checks this: an unused `@ts-expect-error` is itself an error.
+  const notRun = () => [
+    // @ts-expect-error a program is text, never an object
+    compileText({ package: { id: 'X' } }, 'x.ppl'),
+    // @ts-expect-error the same for a preview
+    compileTextPreview({ package: { id: 'X' } }, 'x.ppl'),
+  ];
+  expect(typeof notRun).toBe('function');
+  expect(Object.keys(library).filter((name) => /compile/i.test(name)).sort()).toEqual(['compileText', 'compileTextPreview']);
 });

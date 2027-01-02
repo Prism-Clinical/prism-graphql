@@ -9,7 +9,7 @@
  *
  * No Need, program expression or graph runs here.
  */
-import { detach } from '../compile/compile';
+import { detach } from '../compile/registry';
 import { projectEvidence } from '../execute/project';
 import type { DecisionValue } from '../execute/types';
 import { queryEvidence, QueryEvidenceConfigurationError, type QueryEvidenceInput, type QueryEvidenceResult } from '../s6/evidence';

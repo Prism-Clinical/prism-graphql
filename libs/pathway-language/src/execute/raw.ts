@@ -24,10 +24,11 @@
  * marker through its dependent expressions, and publication stays blocked.
  */
 import { builtKind } from '../record/build';
-import { compiledKind, contractHoles, detach } from '../compile/compile';
+import { contractHoles } from '../compile/markers';
+import { compiledKind, detach } from '../compile/registry';
 import type { CompiledPackage } from '../compile/types';
-import { accountFor, type ItemAccounting } from '../account';
-import { checkSnapshot, selectionEvaluation, selectForPreviewCompleteQuery, selectForQuery, QuerySelectionConfigurationError, type EvaluationSnapshot, type QuerySelectionInput } from '../bound';
+import { accountFor, accountForUnread, type ItemAccounting } from '../account';
+import { checkSnapshot, selectWithSettings, selectionEvaluation, selectForPreviewCompleteQuery, selectForQuery, QuerySelectionConfigurationError, type EvaluationSnapshot, type QuerySelectionInput } from '../bound';
 import type { PreviewPackage } from '../compile/types';
 import { evaluatePreviewQuery, PreviewEvaluationConfigurationError, type PreviewQueryResult } from '../preview';
 import { MAX_JSON_DEPTH } from '../s1/payload';
@@ -83,6 +84,8 @@ interface RawExecutionCommon {
   readonly trace: readonly TraceEntry[];
   /** Every record the run was given, once for each evidence item, in the order of the item IDs (card P6.1, SPEC R-FIX-3). It explains the results and changes none. */
   readonly recordAccounting: readonly ItemAccounting[];
+  /** Every rejected item the run was given (card P6.2a). */
+  readonly rejectedItems: readonly RejectedItemLine[];
 }
 
 /**
@@ -121,8 +124,7 @@ const RUNTIME_FIELDS = ['subject', 'revisions', 'retractions', 'contextEncounter
  * a cycle stays a cycle, and a container deeper than S1's limit becomes an empty container of the
  * same kind, which S1 rejects at the same path without reading it. Accessors and non-plain
  * prototypes (which could carry inherited accessors) are rejected without invoking anything, and so
- * are functions: canonicalization would call a function-valued `toJSON`, and a function's answer can
- * change between reads. A data member named `toJSON` holding a JSON value stays ordinary data.
+ * are functions: no data holds one. A data member named `toJSON` is ordinary data.
  * Symbol-keyed members are dropped: S1 and S3 never read them. Only the copies are frozen.
 
  * ponytail: shared acyclic objects are copied once per path, so a deliberately shared DAG costs as
@@ -158,10 +160,9 @@ function captureList(v: unknown, name: string, fail: (m: string) => never): read
   const out: unknown[] = new Array(v.length);
   for (let i = 0; i < v.length; i += 1) {
     const d = Object.getOwnPropertyDescriptor(v, i);
-    if (!d) continue; // a hole stays a hole
-    if (!('value' in d)) fail(`${name}[${i}] is an accessor; runtime records must be data`);
     // A typed record is frozen by its builder and is known only by being that exact object, so it is kept, not copied.
-    out[i] = builtKind(d.value) === null ? capture(d.value, `${name}[${i}]`, fail) : d.value;
+    if (!d || !('value' in d) || builtKind(d.value) === null) return fail(`${name}[${i}] was not made by the builder in src/record/build.ts`);
+    out[i] = d.value;
   }
   return Object.freeze(out);
 }
@@ -185,13 +186,29 @@ const nodeLabel = (n: NodeRef) => `${n.revision.source}/${n.revision.localId}@${
 /** Structured identity (§5.3 tuple, digest included); the label is display only. */
 export const NODE_REFS: RefOps<NodeRef> = { kind: 'node-refs', compare: compareNodes, label: nodeLabel };
 
+/** A rejected item as the result carries it (card P6.2a). `current` is false for one stated for another snapshot, or for none that can be read. */
+export interface RejectedItemLine {
+  readonly id: string;
+  /** Null when no reason was stated; `unreadable` when one was sent and could not be read. */
+  readonly reason: string | null | { readonly unreadable: string };
+  readonly current: boolean;
+}
+
+/** Every rejected item that was sent, in the order sent. Nothing that was sent goes unlisted, whatever was evaluated. */
+export const rejectedItemsOf = (snapshot: EvaluationSnapshot): readonly RejectedItemLine[] =>
+  snapshot.rejectedItems.map((item) => ({
+    id: item.id,
+    reason: item.reason.state === 'present' ? item.reason.value : item.reason.state === 'absent' ? null : { unreadable: item.reason.text },
+    current: item.appliesTo.state === 'present' && item.appliesTo.value === snapshot.id,
+  }));
+
 export function executeFromRawRecords(pkg: CompiledPackage, input: RawExecutionInput): RawExecutionResult {
   const fail = (m: string): never => {
     throw new RawExecutionConfigurationError(m);
   };
   const kind = compiledKind(pkg);
   if (kind === 'PreviewPackage') fail('preview packages are not executed here');
-  if (kind !== 'CompiledPackage') fail('expected a CompiledPackage produced by experimentalCompile in this process');
+  if (kind !== 'CompiledPackage') fail('expected a CompiledPackage produced by compileText in this process');
   if (input === null || typeof input !== 'object') fail('input must be an object');
   const extra = Object.keys(input).filter((k) => !RUNTIME_FIELDS.includes(k));
   // In particular a query, supplied results, evidence, decisions, stage results, IDs or authored settings.
@@ -214,7 +231,7 @@ export function executeFromRawRecords(pkg: CompiledPackage, input: RawExecutionI
       const result = queryEvidence({ package: pkg, query: q.id, s4 });
       results.push(result);
       const { s1, settings } = selectionEvaluation(s4)!;
-      recordAccounting.push(accountFor(settings.sources, s1, s4, result));
+      recordAccounting.push(accountFor(q.id, settings.sources, s1, s4, result));
     }
   } catch (e) {
     // The original error is kept as `cause`, with its message; anything else is a defect and propagates as is.
@@ -231,6 +248,7 @@ export function executeFromRawRecords(pkg: CompiledPackage, input: RawExecutionI
     snapshot: shared.snapshot.id,
     ...program,
     recordAccounting: recordAccounting.sort((a, b) => compareCodePoints(a.query, b.query)),
+    rejectedItems: rejectedItemsOf(shared.snapshot),
   } as const;
   if (results.length === 1) {
     return detach({ ...common, scope: 'one-query-program-from-raw-records', query: results[0]!.query, queryEvidence: results[0]!, notRun: ['Needs', 'Acquisition', 'Preview', 'MultiQuery'] } as unknown as RawExecutionResult);
@@ -310,8 +328,10 @@ interface RawPreviewCommon {
   readonly findingAttributes: { readonly [findingId: string]: FindingAttributes };
   /** Program trace. Each query's entry states what ran; its stage results are in its `previewQuery` or `queryEvidence`. */
   readonly trace: readonly TraceEntry[];
-  /** As in a normal run (card P6.1), for each complete evidence item. An item with an authoring hole selects no records, so it has none. */
+  /** As in a normal run (card P6.1). An item with an undecided part is accounted for as far as its stages ran (card P6.2a). */
   readonly recordAccounting: readonly ItemAccounting[];
+  /** Every rejected item the run was given (card P6.2a). */
+  readonly rejectedItems: readonly RejectedItemLine[];
   readonly notRun: readonly string[];
   readonly remainingScope: string;
 }
@@ -357,7 +377,7 @@ export function executePreviewFromRawRecords(pkg: PreviewPackage, input: RawExec
   };
   const kind = compiledKind(pkg);
   if (kind === 'CompiledPackage') fail('a CompiledPackage is executed by experimentalExecuteFromRecords; this entry point takes a PreviewPackage');
-  if (kind !== 'PreviewPackage') fail('expected a PreviewPackage produced by experimentalCompilePreview in this process');
+  if (kind !== 'PreviewPackage') fail('expected a PreviewPackage produced by compileTextPreview in this process');
   if (input === null || typeof input !== 'object') fail('input must be an object');
   const extra = Object.keys(input).filter((k) => !RUNTIME_FIELDS.includes(k));
   // In particular a query, supplied results, markers, decisions, stage results, token maps or authored settings.
@@ -377,6 +397,7 @@ export function executePreviewFromRawRecords(pkg: PreviewPackage, input: RawExec
     snapshot: snapshot.id,
     markers: pkg.markers,
     inspectable: pkg.inspectable,
+    rejectedItems: rejectedItemsOf(snapshot),
   } as const;
   const remainingScope = 'One or more EvidenceQueries, each holed or complete. Programs with zero queries, Needs and acquisition are not executed here.';
 
@@ -394,12 +415,18 @@ export function executePreviewFromRawRecords(pkg: PreviewPackage, input: RawExec
         const ev = queryEvidence({ package: pkg as unknown as CompiledPackage, query: q.id, s4 });
         results.push({ query: q.id, queryAuthoring: 'Complete', snapshotStatements: 'ReadByS6', queryEvidence: ev, stagesRun: COMPLETE_STAGES, notRun: [] });
         const { s1, settings } = selectionEvaluation(s4)!;
-        recordAccounting.push(accountFor(settings.sources, s1, s4, ev));
+        recordAccounting.push(accountFor(q.id, settings.sources, s1, s4, ev));
       } else {
         const pq = evaluatePreviewQuery({ ...runtime, package: pkg, query: q.id });
         const ran: readonly string[] = pq.stagesRun;
         const notRun = [...['S1', 'S2', 'S3', 'S4', 'S5'].filter((x) => !ran.includes(x)), ...HOLED_QUERY_NOT_RUN];
         results.push({ query: q.id, queryAuthoring: 'Incomplete', snapshotStatements: 'ValidatedNotRead', previewQuery: pq, stagesRun: pq.stagesRun, notRun });
+        // The records of an item with an undecided part are accounted for as far as its stages ran (card P6.2a).
+        if (q.contract.kind === 'hole') recordAccounting.push(accountForUnread(q.id, runtime.revisions.length));
+        else {
+          const { s1, s4 } = selectWithSettings(q.contract, pkg.valueSets, runtime, fail);
+          recordAccounting.push(accountFor(q.id, q.contract.sources, s1, s4, null));
+        }
       }
     }
   } catch (e) {

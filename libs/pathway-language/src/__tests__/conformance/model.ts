@@ -22,7 +22,6 @@ import {
   DEMO_AMEND_PERMISSION,
   present,
   type AcquisitionFailure,
-  type AssertionKind,
   type Author,
   type CellStatus,
   type ContextCause,
@@ -43,30 +42,8 @@ import {
 
 // ---------- The query
 
-type Criterion = { readonly eq: readonly [{ readonly field: readonly ['c', 'assertion'] }, { readonly enum: string }] };
-type Hole = { readonly hole: { readonly id: string; readonly type: string; readonly explains: string } };
-type SameRule<N extends 'episode' | 'encounter'> = { readonly eq: readonly [{ readonly field: readonly ['c', N] }, { readonly ref: `ctx.${N}` }] };
-type Contract = {
-  readonly retrieve: { readonly type: string; readonly sources: readonly string[]; readonly valueSet: string };
-  readonly corrections: { readonly authority: 'demo-policy/same-source-amend@1' };
-  readonly admissible: {
-    readonly episode: SameRule<'episode'>;
-    readonly encounter: SameRule<'encounter'> | { readonly anyInEpisode: true };
-    readonly assertionKind: { readonly in: readonly AssertionKind[] };
-  };
-  readonly policy: 'explicit-assertion-v0';
-  readonly establishes: Criterion | Hole;
-  readonly refutes: Criterion | Hole;
-  readonly obligations: readonly [{ readonly disjoint: readonly ['establishes', 'refutes'] }];
-};
-
-/** A query as today's compiler reads it. `contractDigest` is a symbol: fixtures with one symbol share one computed digest. */
-export type FixtureQuery = {
-  readonly contractDigest: string;
-  readonly query: { readonly id: string; readonly kind: 'EvidenceQuery'; readonly output: 'Evidence<Boolean>'; readonly contract: Contract | Hole };
-  readonly predicate: { readonly id: string; readonly kind: 'Predicate'; readonly expr: { readonly evidenceValue: { readonly ref: string } } };
-  readonly valueSets: { readonly [pin: string]: { readonly expansion: readonly { readonly system: string; readonly code: string }[]; readonly coveredSystems: readonly string[] } };
-};
+/** A query as a small care plan in text. `contractDigest` is a symbol: fixtures with one symbol share one computed digest. */
+export type FixtureQuery = { readonly contractDigest: string; readonly text: string };
 
 // ---------- The expected facts. A `ref` is in the notation of the fixtures: a key `s1/r1`, a revision `s1/r1@1`, a variant `s1/r1@1#<digest>`.
 
@@ -144,7 +121,7 @@ export type Expected = {
     readonly publication: 'Blocked';
     readonly traceAssertions: readonly Fact[];
   };
-  readonly compilation: { readonly outcome: 'CompileFailure'; readonly diagnostics: readonly { readonly location: string; readonly code: null }[]; readonly preview: null; readonly needs: null };
+  readonly compilation: { readonly outcome: 'CompileFailure'; readonly diagnostics: readonly string[]; readonly preview: null; readonly needs: null };
 };
 
 type Of<K extends keyof Expected, Input> = {

@@ -7,26 +7,22 @@ import {
   CriteriaConfigurationError,
   DEMO_AMEND_PERMISSION,
   DEMO_AUTHORITY_RULE,
-  SAME_ENCOUNTER_RULE,
-  SAME_EPISODE_RULE,
   experimentalCheckAdmissibility,
   experimentalClassifyRecord,
   experimentalPossibleClasses,
-  experimentalResolveRevisionHistory,
   experimentalSelect,
-  experimentalSelectForQuery,
   type CompiledPackage,
-  type JsonValue,
+  type Held,
   type KeySelection,
   type PossibleClassesResult,
   type SelectionResult,
 } from '../index';
 import { pkg, query, source } from './support/s6-records';
+import { resolveTyped, selectForQueryTyped } from './support/typed-records';
 
 const RT = 'demo-model/DemoAssessment@0.1';
 const PIN = 'demo-vs/item-x@1';
 const EXP = [{ system: 'demo-cs', code: 'item-x' }];
-const ADM = { encounter: SAME_ENCOUNTER_RULE, episode: SAME_EPISODE_RULE, assertionKind: { in: ['ClinicianDocumented'] } };
 /** The same three rules as the compiled settings that S3 reads (card P3.11). */
 const TYPED_ADM = { encounter: 'same', episode: 'same', assertionKinds: ['ClinicianDocumented'] } as const;
 const AMEND = { actor: 'u2', permissions: [DEMO_AMEND_PERMISSION] };
@@ -35,9 +31,9 @@ function compiled(id = 'test.s5p'): CompiledPackage {
 }
 const PKG = compiled();
 
-type Over = Record<string, JsonValue | undefined>;
-function rev(localId: string, revision: string, over: Over = {}): Record<string, JsonValue> {
-  const base: Record<string, JsonValue> = {
+type Over = Record<string, Held | undefined>;
+function rev(localId: string, revision: string, over: Over = {}): Record<string, Held> {
+  const base: Record<string, Held> = {
     key: { source: 's1', localId },
     revision,
     recordType: RT,
@@ -59,17 +55,17 @@ function rev(localId: string, revision: string, over: Over = {}): Record<string,
 const sup = (localId: string, revision: string) => ({ source: 's1', localId, revision });
 /** An unauthorized correction: history stays unresolved between @1 and @2. */
 const unauthorized = (localId: string, over: Over = {}) => rev(localId, '2', { supersedes: sup(localId, '1'), author: { actor: 'u2' }, ...over });
-const retraction = (id: string, localId: string, author: JsonValue) => ({ id, key: { source: 's1', localId }, target: sup(localId, '1'), author, provenance: { acquisition: 'a0', sourceRecordRef: `s1:${id}` } });
+const retraction = (id: string, localId: string, author: Held) => ({ id, key: { source: 's1', localId }, target: sup(localId, '1'), author, provenance: { acquisition: 'a0', sourceRecordRef: `s1:${id}` } });
 
-const sel = (revisions: JsonValue[], retractions: JsonValue[] = [], pkg = PKG): SelectionResult =>
-  experimentalSelectForQuery({ package: pkg, query: 'q', subject: 'P1', revisions, retractions, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
+const sel = (revisions: Held[], retractions: Held[] = [], pkg = PKG): SelectionResult =>
+  selectForQueryTyped({ package: pkg, query: 'q', subject: 'P1', revisions, retractions, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
 const keyOf = (s4: SelectionResult, k: string): KeySelection => {
   const found = s4.keys.find((x) => `${x.key.source}/${x.key.localId}` === k);
   if (!found) throw new Error(`key ${k} missing`);
   return found;
 };
 const run = (s4: SelectionResult, k: string, pkg = PKG) => experimentalPossibleClasses({ package: pkg, query: 'q', s4, key: keyOf(s4, k) });
-const pc = (revisions: JsonValue[], k = 's1/r1', retractions: JsonValue[] = []) => run(sel(revisions, retractions), k);
+const pc = (revisions: Held[], k = 's1/r1', retractions: Held[] = []) => run(sel(revisions, retractions), k);
 /** [classes] and, per possibility, its [class, basis] pairs. */
 const brief = (r: PossibleClassesResult) => ({ classes: r.possibleClasses, per: r.possibilities.map((p) => p.contributes.map((c) => `${c.class}:${c.basis}`)) });
 const ALL_ASSERTION = ['Supporting:Unclassified', 'Refuting:Unclassified', 'NonInformative:Unclassified'];
@@ -121,7 +117,7 @@ describe('possible classes: unresolved history uses the represented possibilitie
     const recs = [rev('r1', '1', { assertion: 'Affirmed' }), rev('r1', '1', { assertion: 'Denied', provenance: { acquisition: 'a1' } })];
     const r = pc(recs);
     expect(r.possibleClasses).toEqual(['Supporting', 'Refuting']);
-    const s1 = experimentalResolveRevisionHistory({ envelope: { recordType: RT, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: recs, retractions: [] });
+    const s1 = resolveTyped({ envelope: { recordType: RT, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: recs, retractions: [] });
     const byDigest = new Map(s1.keys[0]!.revisions[0]!.variants.map((v) => [v.digest, JSON.parse(v.canonicalPayload).assertion === 'Affirmed' ? 'Supporting' : 'Refuting']));
     expect(r.possibilities).toHaveLength(2);
     for (const p of r.possibilities) {
@@ -265,7 +261,7 @@ describe('possible classes: ownership boundary', () => {
     expect(twin).toEqual(s4);
     expect(call({ key: keyOf(twin, k) })).toThrow(/not a key of this S4 result/);
     expect(call({ key: { ...key } })).toThrow(/not a key of this S4 result/);
-    const s1 = experimentalResolveRevisionHistory({ envelope: { recordType: RT, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [rev('r1', '1'), rev('r2', '1'), rev('r3', '1', { encounter: 'N0' })], retractions: [retraction('x1', 'r2', AMEND)] });
+    const s1 = resolveTyped({ envelope: { recordType: RT, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [rev('r1', '1'), rev('r2', '1'), rev('r3', '1', { encounter: 'N0' })], retractions: [retraction('x1', 'r2', AMEND)] });
     const unbound = experimentalSelect({ s3: experimentalCheckAdmissibility({ s1, valueSet: PIN, expansion: { id: PIN, expansion: EXP, coveredSystems: ['demo-cs'] }, admissible: TYPED_ADM, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } }) });
     expect(call({ s4: unbound, key: keyOf(unbound, k) })).toThrow(/not bound to a query/);
   });

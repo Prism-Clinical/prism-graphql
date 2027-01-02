@@ -7,7 +7,7 @@
  * proximity: only the record's own `episode` field is compared. The result is detached and
  * deep-frozen.
  */
-import { detach } from '../compile/compile';
+import { detach } from '../compile/registry';
 import { quote } from '../quote';
 import { readText } from '../s1/payload';
 import type { Payload } from '../s1/payload';

@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { caseScenario } from '../support/scenario';
 import { compileText, experimentalNeedIdentity } from '../../index';
 import { parseProgram } from '../../text/parse';
 import { executeTyped } from '../support/typed-records';
@@ -192,7 +193,7 @@ describe('order never matters (R-DL-4)', () => {
   };
   const POSITIONS = new Set(['location', 'locations', 'source', 'trace']);
   const plain = (value: unknown): unknown => JSON.parse(JSON.stringify(value, (key, v) => (POSITIONS.has(key) ? undefined : v)));
-  const scenarios = readdirSync(join(LIB, 'try/scenarios')).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(readFileSync(join(LIB, 'try/scenarios', f), 'utf8')));
+  const scenarios = readdirSync(join(LIB, 'try/scenarios')).filter((f) => f.endsWith('.pplcase') && !f.startsWith('preview-')).sort().map((f) => caseScenario(join(LIB, 'try/scenarios', f)));
   /** What a program comes to: its package without places, the identity of each need with its contract digest, and its results. */
   const outcome = (text: string) => {
     const compiled = compileText(text, 'schematic.ppl');

@@ -1,11 +1,10 @@
 /**
  * EXPERIMENTAL, NONCLINICAL. What a preview package says about its undecided items (contract §7; R1 §4):
- * the marked outputs and the attributes that stay inspectable. Shared by the JSON compiler and the text
- * compiler. Declarations must be in dependency order, as both compilers produce them.
+ * the marked outputs and the attributes that stay inspectable. Declarations must be
+ * in dependency order, as the compiler produces them.
  */
 import { compareCodePoints } from '../s1/resolve';
-import type { JsonValue } from '../s1/types';
-import type { CompiledProgram, Expr, PreviewMarker, QueryContract, RecommendationGroup } from './types';
+import type { CompiledProgram, Expr, Inspectable, PreviewMarker, QueryContract, RecommendationGroup } from './types';
 
 /** The hole IDs a query contract contains: its whole-contract hole or its criterion holes, in that order. */
 export function contractHoles(c: QueryContract): string[] {
@@ -63,8 +62,8 @@ export function markers(p: CompiledProgram): PreviewMarker[] {
   return out.sort((x, y) => compareCodePoints(x.output, y.output));
 }
 
-export function inspectable(p: CompiledProgram): { [output: string]: JsonValue } {
-  const out: { [output: string]: JsonValue } = {};
+export function inspectable(p: CompiledProgram): Inspectable {
+  const out: { [output: string]: Inspectable[string] } = {};
   for (const d of [...p.declarations].sort((x, y) => compareCodePoints(x.id, y.id))) {
     if (d.kind === 'Recommendation') {
       out[`${d.id}.action`] = { kind: d.action.kind, text: d.action.text, cites: [...d.action.cites] };

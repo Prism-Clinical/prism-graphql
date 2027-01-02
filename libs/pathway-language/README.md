@@ -6,8 +6,8 @@ This page is short on purpose. It says what the package is and where each subjec
 
 The package holds two things:
 
-- **The engine that runs today** (`src/compile/`, `src/s1/` to `src/s7/`, `src/execute/` and the files beside them). The guide describes this engine, and in places still shows its older JSON program form (`*.ppl.json`). The commands run text programs (`*.ppl`) on cases (`*.pplcase`) only, since card P5.8.
-- **The text language** (`src/text/`, `src/case/`): programs written as PPL text (`*.ppl`) and cases written as text (`*.pplcase`), compiled for the same engine. It is described in [The text language](#the-text-language) below. Its rules are in the [foundation spec](../../docs/superpowers/specs/2026-12-24-ppl-text-cql-foundation-design.md) and its build cards are in the [plan](../../docs/superpowers/plans/2026-12-24-ppl-foundation/README.md). Text replaces JSON; the JSON form is still read until card P5.8 removes it.
+- **The engine that runs today** (`src/compile/`, `src/s1/` to `src/s7/`, `src/execute/` and the files beside them). The guide describes this engine. The commands run text programs (`*.ppl`) on cases (`*.pplcase`) only.
+- **The text language** (`src/text/`, `src/case/`): programs written as PPL text (`*.ppl`) and cases written as text (`*.pplcase`), compiled for the same engine. It is described in [The text language](#the-text-language) below. Its rules are in the [foundation spec](../../docs/superpowers/specs/2026-12-24-ppl-text-cql-foundation-design.md) and its build cards are in the [plan](../../docs/superpowers/plans/2026-12-24-ppl-foundation/README.md).
 
 Sessions working here: read [`CLAUDE.md`](CLAUDE.md) first.
 
@@ -118,7 +118,7 @@ A case file reports its own errors with the same codes, mostly `SYNTAX_ERROR`, `
 - **Citations are checked only when documents are supplied.** Without them a compile result does not say whether a citation was checked.
 - **One evidence policy.** `explicit-assertion` version `0`; the newer policy and the choices about disagreeing records are later cards (P6.2 to P6.7).
 - **One action kind** for a recommendation, `education`.
-- **The JSON program form still exists, for now.** The commands run text programs on cases only (card P5.8). A `*.ppl.json` program is still compiled until card P5.9, and no case runs against one. A text program has language version `ppl-2` and a JSON one `ppl-1`, so their rule identities differ by design.
+- **Programs are text only.** The JSON compiler is gone (card P5.9); its last version is at the tag `ppl-last-json`. `try/` holds no JSON file (card P5.10).
 - **Named timeframes (card P6.7n)** are read and checked (`period`, `during`), but no program that uses `during` runs yet. The cards that make them work are not built.
 - **The publication list is not an approval.** It holds errors, undecided items and unchecked citations. Clinical review is separate and is not built.
 
@@ -185,7 +185,7 @@ The local commands and what each CI job runs: [docs/guide/testing-and-ci.md](doc
 | Path | Contents |
 |---|---|
 | `src/index.ts` | The public API of the engine |
-| `src/compile/`, `src/s1/` to `src/s7/`, `src/execute/` | Compiler, evidence pipeline and execution for JSON programs |
+| `src/compile/`, `src/s1/` to `src/s7/`, `src/execute/` | What a compiled package holds, the evidence pipeline and execution |
 | `src/text/` | The text parser: source checks, syntax errors and the tree |
 | `src/text/outline.ts` | A program's statements with their places and citations, for a screen that shows a plan beside its source. Used by `apps/ppl-service` |
 | `src/text/analyze.ts` | Finds recommendations that can never be proposed (card P6.12) evidence that no record can match (card P6.13) and, as warnings, what is written and changes nothing (card P6.14), before any patient is seen. Not connected to the compiler until phase 6 |

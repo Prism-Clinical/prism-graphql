@@ -9,7 +9,7 @@ const r = experimentalEvaluateCriteria({ package: pkg, query: 'q.demo', s4, poss
 
 **Input.** Exactly `{ package, query, s4, possibility }`; anything else throws `CriteriaConfigurationError`, which is never a criterion value.
 
-- `package`: a `CompiledPackage` from `experimentalCompile` in this process, authenticated through the compiler’s private registry. A copy is rejected, and so is a `PreviewPackage`, so holes are never turned into `Missing` or `False`.
+- `package`: a `CompiledPackage` from `compileText` in this process, authenticated through the compiler’s private registry. A copy is rejected, and so is a `PreviewPackage`, so holes are never turned into `Missing` or `False`.
 - `query`: the ID of an `EvidenceQuery` declaration in that package.
 - `s4`: an S4 result `experimentalSelectForQuery` produced in this process for exactly this `package` object and `query` ID (below).
 - `possibility`: one of that result’s own possibility objects, by identity. A copy, or an identical possibility of another result, is rejected.

@@ -396,7 +396,8 @@ export function readStructure(written: string): UnreadValue | null {
       if (character === 'u') {
         const hex = written.slice(at + 1, at + 5);
         if (!/^[0-9a-fA-F]{4}$/.test(hex)) bad();
-        out += String.fromCharCode(parseInt(hex, 16));
+        // The four hex digits of an escape, as a character code. No text becomes a number by a built-in here (card P5.11).
+        out += String.fromCharCode([...hex.toLowerCase()].reduce((code, digit) => code * 16 + '0123456789abcdef'.indexOf(digit), 0));
         at += 4;
       } else out += ESCAPES[character] ?? character;
     }

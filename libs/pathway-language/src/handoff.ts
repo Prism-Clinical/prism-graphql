@@ -13,7 +13,7 @@
  * references and drops the binding by design: evidence is retrieved only from the in-process result
  * of the same evaluation.
  */
-import { detach } from './compile/compile';
+import { detach } from './compile/registry';
 import type { Payload } from './s1/payload';
 
 /** Explicit failure of the handoff itself: never patient uncertainty. */

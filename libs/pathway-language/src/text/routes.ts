@@ -16,7 +16,7 @@ import type {
   NodeItemContext,
   SequenceDeclarationContext,
 } from './grammar/generated/PplParser';
-import { spanBetween } from './text';
+import { shownName, spanBetween } from './text';
 import type { FoundClause, TreeTools } from './text';
 import type { RecommendNode, RootNode, RouteKind, RouteNode, SequenceNode, StopNode } from './tree';
 
@@ -24,7 +24,7 @@ type Named = ParserRuleContext & { identifier(): IdentifierContext; annotation()
 
 function builders(tools: TreeTools) {
   const { file, report, check, annotations, condition } = tools;
-  const { spanOf, name, word, words } = helpers(tools);
+  const { spanOf, name, ref, word, words } = helpers(tools);
 
   /** A node that holds `items`: its stops, its recommend lines and the nodes inside it. */
   const node = <K extends RouteKind>(kind: K, ctx: Named, when: ExpressionContext | null, items: readonly NodeItemContext[]): RouteNode<K> => {
@@ -43,10 +43,10 @@ function builders(tools: TreeTools) {
         check('stop when', span, stop.clauses);
         stops.push({ span, condition: condition(item.expression()), rationale: stop.rationale, cites: stop.cites });
       } else if (item instanceof RecommendItemContext) {
-        const target = name(item.identifier());
+        const target = ref(item.reference());
         recommends.push({ span, name: target });
         // Two lines for one recommendation in one node are a repeat (R-SHAPE-5).
-        found.push({ clause: 'recommend', span, key: `"${target.value}"` });
+        found.push({ clause: 'recommend', span, key: shownName(target) });
       } else if (item instanceof StepItemContext) {
         children.push(node('step', item, item.expression(), item.nodeItem()));
       } else if (item instanceof GroupItemContext) {
@@ -92,17 +92,18 @@ function builders(tools: TreeTools) {
   };
 
   const sequence = (ctx: SequenceDeclarationContext, list: readonly AnnotationContext[]): SequenceNode => {
-    const [nameCtx, event, other] = ctx.identifier();
+    const nameCtx = ctx.identifier();
+    const [event, other] = ctx.reference();
     const { clauses, rationale, cites } = annotations(list);
-    check('sequence', spanBetween(file, ctx.start!, nameCtx!.stop!), clauses);
+    check('sequence', spanBetween(file, ctx.start!, nameCtx.stop!), clauses);
     const last = list.at(-1)?.stop ?? ctx.stop!;
     return {
       kind: 'sequence',
       span: spanBetween(file, ctx.start!, last),
-      name: name(nameCtx!),
-      event: name(event!),
+      name: name(nameCtx),
+      event: ref(event!),
       order: word<'after' | 'before'>(words(ctx)[1]!),
-      other: name(other!),
+      other: ref(other!),
       rationale,
       cites,
     };

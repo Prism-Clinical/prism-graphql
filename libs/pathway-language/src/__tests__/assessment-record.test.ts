@@ -190,15 +190,15 @@ describe('ownership (PA-032): configuration errors, never evidence', () => {
   });
   it('duplicate, rejected and malformed outcomes produce no evidence', () => {
     const v = validation('G', 'affirmed');
-    const duplicate = validate({
+    const duplicate = validate(withTypedContent({
       ...v,
-      revisions: [expected('G', 'Affirmed')],
+      revisions: [expected('G', 'Affirmed')] as never,
       registry: [
         { snapshotId: 'snap-1', contentDigest: N_DIGEST, parent: null, accepted: [] },
         { snapshotId: 'snap-2', contentDigest: { scheme: 'ppl-snapshot-content/1', sha256: '2fe56c312833206f43d2210992a5618bec7766d90d3c07718e845fab123d99ad' }, parent: 'snap-1', accepted: [{ requestId: 'req-g-1', responseId: 'resp-g-1', payloadDigest: sha({ scheme: 'ppl-assessment-response/1', requestId: 'req-g-1', responseId: 'resp-g-1', binding: binding('G'), answer: 'affirmed', actorId: ACTOR }) }] },
       ],
       snapshot: { ...JSON.parse(JSON.stringify(snapshot)), id: 'snap-2', coverage: snapshot.coverage.map((c) => ({ ...c, id: c.id.replace('snap-1', 'snap-2'), appliesTo: { snapshot: 'snap-2' } })) },
-    });
+    }));
     const rejected = validate(withTypedContent(validation('G', 'yes')));
     const malformed = validate(withTypedContent({ ...v, submission: { ...(v.submission as object), role: 'provider' } }));
     expect([duplicate.outcome, rejected.outcome, malformed.outcome]).toStrictEqual(['duplicate', 'rejected', 'malformed']);

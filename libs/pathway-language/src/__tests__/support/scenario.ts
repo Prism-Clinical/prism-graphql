@@ -1,8 +1,12 @@
 /**
- * Test support. The JSON scenario files of `try/` as engine input, for the tests that still read them (the files
- * go with card P5.10). This was `scenarioInput` of the try command until its JSON path was removed (card P5.8).
+ * Test support. A scenario in the shape the JSON scenario files of `try/` had, as engine input, for the tests that
+ * build their inputs from one. The files went with card P5.10; `caseScenario` reads the case file in their place.
+ * `scenarioInput` was the try command's own until its JSON path was removed (card P5.8).
  */
+import { readFileSync } from 'node:fs';
+import { parseCases } from '../../case/parse';
 import type { RawExecutionInput } from '../../index';
+import { oldForm } from '../../s1/payload';
 
 export class InputError extends Error {}
 
@@ -42,3 +46,39 @@ export function scenarioInput(s: unknown): { input: RawExecutionInput; descripti
   } as unknown as RawExecutionInput;
   return { input, description: (s.description as string | undefined) ?? null };
 }
+
+/** As the tests read a parsed JSON file: untyped. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Scenario = { [k: string]: any };
+
+/**
+ * Card P5.10: a scenario of `try/` is a case file. This gives the patient of one case file in the shape the JSON
+ * scenario files had (`records`, `retractions`, `coverage`, `failures`, `rejectedItems`, each value in its old
+ * form), for the tests that build their inputs from it. `description` is the comment on the file's first line.
+ */
+export function caseScenario(path: string): Scenario {
+  const text = readFileSync(path, 'utf8');
+  const parsed = parseCases(text, path);
+  const [node, ...others] = parsed.tree?.cases ?? [];
+  if (parsed.diagnostics.length > 0 || node === undefined || others.length > 0) throw new InputError(`${path} is not one case with no error: ${JSON.stringify(parsed.diagnostics)}`);
+  const old = (statements: readonly { readonly built: unknown }[]) => statements.map((s) => oldForm(s.built));
+  const first = text.split('\n')[0]!;
+  return {
+    ...(first.startsWith('// ') ? { description: first.slice(3) } : {}),
+    snapshot: node.snapshot!.value,
+    context: { subject: node.context!.subject, episode: node.context!.episode, encounter: node.context!.encounter },
+    records: old(node.records),
+    retractions: old(node.retractions),
+    coverage: old(node.coverage),
+    failures: old(node.failures),
+    rejectedItems: old(node.rejected),
+  };
+}
+
+/** Card P5.10: the actor and the chart statements of the assessment trial, which were JSON files in `try/assess/`. Each call gives a new value. */
+export const assessActor = (): Scenario => ({ actorId: 'synthetic-provider-1', grants: [{ action: 'respond-assessment', subject: 'P1' }] });
+export const assessChart = (): Scenario => ({
+  coverage: [{ id: 'cov-chart-snap-2', appliesTo: { snapshot: 'snap-2' }, recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'], status: 'Complete', attestedBy: 'demo-adapter@1' }],
+  failures: [],
+  rejectedItems: [],
+});

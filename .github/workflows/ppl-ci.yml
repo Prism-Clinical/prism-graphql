@@ -78,9 +78,6 @@ jobs:
       - name: Test inventory (no empty, partial or skipped suite)
         if: ${{ !cancelled() }}
         run: node ../../.github/scripts/ppl-test-inventory.cjs "$RUNNER_TEMP/jest-results.json"
-      - name: Canonicalization cross-version check (canonicalize 5.1.0 vs runtime 2.1.0, with negative control)
-        working-directory: .
-        run: node docs/superpowers/records/pathway-language/merge-readiness/artifacts/M1/canonical-crosscheck.cjs
 
   validators:
     name: PPL conformance, programs and whitespace

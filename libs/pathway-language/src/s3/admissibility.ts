@@ -6,7 +6,7 @@
  * mismatch → Inadmissible (unresolved findings kept); otherwise UnresolvedAdmissibility. Picks no
  * current revision, produces no key-level outcome, and decides no materiality (S4–S6).
  */
-import { detach } from '../compile/compile';
+import { detach } from '../compile/registry';
 import { bindEvidence, boundEvidence, EvidenceHandoffError } from '../handoff';
 import { quote } from '../quote';
 import { retainedPayload } from '../s1/payload';
@@ -51,7 +51,7 @@ const INPUT_FIELDS = ['s1', 'valueSet', 'expansion', 'admissible', 'contextEncou
 const RULES = ['assertionKind', 'encounter', 'episode'] as const;
 /** The members of the compiled `admissible` settings. */
 const SETTINGS = ['assertionKinds', 'encounter', 'episode'] as const;
-const nodeId = (n: NodeRef) => JSON.stringify([n.revision.source, n.revision.localId, n.revision.revision, n.digest ?? null]);
+const nodeId = (n: NodeRef) => quote([n.revision.source, n.revision.localId, n.revision.revision, n.digest ?? null]);
 
 type RuleOutcomes = { readonly encounter: EncounterOutcome; readonly episode: EpisodeOutcome; readonly assertionKind: AssertionKindOutcome };
 
@@ -91,7 +91,7 @@ export function checkAdmissibility(input: AdmissibilityCheckInput): Admissibilit
   if (admissible === null || typeof admissible !== 'object' || Array.isArray(admissible)) fail('admissible must be the compiled admissible settings');
   const authored = Object.keys(admissible as object).sort(compareCodePoints);
   // Exactly the three rules of this subset: none supplied by default, no other rule accepted.
-  if (JSON.stringify(authored) !== JSON.stringify([...SETTINGS])) fail(`admissible must state exactly ${SETTINGS.join(', ')}; got ${authored.join(', ') || 'none'}`);
+  if (quote(authored) !== quote([...SETTINGS])) fail(`admissible must state exactly ${SETTINGS.join(', ')}; got ${authored.join(', ') || 'none'}`);
   const a = admissible;
 
   // All three from the same s1 and S2 parameters; each validates its own rule and context first.
@@ -100,18 +100,18 @@ export function checkAdmissibility(input: AdmissibilityCheckInput): Admissibilit
   const ak = checkAssertionKind({ s1, valueSet, expansion, rule: a.assertionKinds });
 
   // Evidence for the handoff (contract §2.8), taken now, from the S1 result the three checks read.
-  const s1Keys = new Map<string, KeyResolution>(s1.keys.map((k) => [JSON.stringify([k.key.source, k.key.localId]), k]));
+  const s1Keys = new Map<string, KeyResolution>(s1.keys.map((k) => [quote([k.key.source, k.key.localId]), k]));
   const evidence: (Payload | undefined)[][] = [];
   const byNode = <T extends { kind: string; node?: NodeRef }>(ps: readonly T[]) => new Map(ps.flatMap((p) => (p.node ? [[nodeId(p.node), p] as const] : [])));
   const keys = enc.keys.map((ke, i): KeyAdmissibility => {
     const kp = epi.keys[i];
     const kk = ak.keys[i];
-    if (!kp || !kk || JSON.stringify(kp.key) !== JSON.stringify(ke.key) || JSON.stringify(kk.key) !== JSON.stringify(ke.key)) {
+    if (!kp || !kk || quote(kp.key) !== quote(ke.key) || quote(kk.key) !== quote(ke.key)) {
       throw new Error('invariant: the three checks disagree on keys of one S1 result');
     }
     const ep = byNode(kp.possibilities);
     const kn = byNode(kk.possibilities);
-    const k1 = s1Keys.get(JSON.stringify([ke.key.source, ke.key.localId]));
+    const k1 = s1Keys.get(quote([ke.key.source, ke.key.localId]));
     if (!k1) throw new EvidenceHandoffError(`key ${quote(ke.key)} is not in the S1 result`);
     const keyEvidence: (Payload | undefined)[] = [];
     evidence.push(keyEvidence);

@@ -1,7 +1,9 @@
+import { quote } from '../quote';
 import type { CompiledDeclaration, Expr } from '../compile/types';
 import { compareCodePoints } from '../s1/resolve';
 import type { PplCode, PplDiagnostic } from './diagnostic';
 import { locationOf, lowerCondition } from './lower-conditions';
+import { inSeveralFiles } from './names';
 import type { NameTable } from './names';
 import type { Span } from './span';
 import type { ProgramNode, RecommendationNode, RecommendNode, RouteNode, TextNode } from './tree';
@@ -47,11 +49,14 @@ function nodesOf(tree: ProgramNode): RouteNode[] {
 
 const reaches = (node: RouteNode): boolean => node.recommends.length > 0 || node.children.some(reaches);
 
-/** How a recommendation's action is compared: its kind and its text, exactly (R-SHAPE-25). */
-const actionKey = (node: RecommendationNode): string | null => (node.action ? JSON.stringify([node.action.kind.value, node.action.text.value]) : null);
+/**
+ * How a recommendation's action is compared: its kind and its text, exactly (R-SHAPE-25). Null for a medication,
+ * which is not compared until P6.21 compares every field of it: the name alone would join two different doses.
+ */
+const actionKey = (node: RecommendationNode): string | null => (node.action && 'text' in node.action ? quote([node.action.kind.value, node.action.text.value]) : null);
 /** The same, with letter case and spacing set aside. */
 const looseActionKey = (node: RecommendationNode): string | null =>
-  node.action ? JSON.stringify([node.action.kind.value, node.action.text.value.toLowerCase().split(/\s+/u).filter(Boolean).join(' ')]) : null;
+  node.action && 'text' in node.action ? quote([node.action.kind.value, node.action.text.value.toLowerCase().split(/\s+/u).filter(Boolean).join(' ')]) : null;
 
 export function lowerRoutes(tree: ProgramNode, names: NameTable, applicabilityId: string | null): LoweredRoutes {
   const diagnostics: PplDiagnostic[] = [];
@@ -139,7 +144,8 @@ export function lowerRoutes(tree: ProgramNode, names: NameTable, applicabilityId
     if (recommendation.indicated?.kind !== 'routes') continue;
     const name = recommendation.name.value;
     if (!named.has(name)) {
-      reporter(name)('RECOMMENDATION_NOT_REACHED', recommendation.indicated.span, `"${name}" is indicated by routes, and no route leads to it. Write recommend "${name}" in a root or a step, or give it a condition with 'indicated when'.`);
+      // In a plan in several files the route may be in another one.
+      if (!inSeveralFiles(tree)) reporter(name)('RECOMMENDATION_NOT_REACHED', recommendation.indicated.span, `"${name}" is indicated by routes, and no route leads to it. Write recommend "${name}" in a root or a step, or give it a condition with 'indicated when'.`);
       continue;
     }
     const own = routes.get(name) ?? [];

@@ -6,15 +6,8 @@
  * carry no clinical meaning and must not be used for patient care.
  */
 
+import type { Held } from './payload';
 import type { AnyRecord, EvidenceRecord, Retraction } from '../record/types';
-
-export type JsonValue =
-  | null
-  | boolean
-  | number
-  | string
-  | readonly JsonValue[]
-  | { readonly [key: string]: JsonValue };
 
 /** Source-scoped record identity (contract §1.1). */
 export interface RecordKey {
@@ -57,12 +50,10 @@ export interface S1Input {
   /** Only the schematic nonclinical rule of contract §1.3 is supported. */
   readonly authorityRule: typeof DEMO_AUTHORITY_RULE;
   /**
-   * Typed records (card P3.10), which S1 reads itself. TEMPORARY (P5.8b): a JSON value is still taken as a raw
-   * occurrence, because the stage tests pass JSON. The entry points of the public API pass typed records only
-   * (card P5.8). Never mutated.
+   * Typed records (card P3.10), which S1 reads itself, and nothing else (card P5.8b). Never mutated.
    */
-  readonly revisions: readonly (AnyRecord | JsonValue)[];
-  readonly retractions: readonly (Retraction | JsonValue)[];
+  readonly revisions: readonly AnyRecord[];
+  readonly retractions: readonly Retraction[];
 }
 
 /** The subset of Stage A §4.1 causes that S1 can produce. */
@@ -125,12 +116,12 @@ export interface Rejection {
 export interface UndeclaredField {
   /** Dotted path, as in diagnostic `UndeclaredField(<path>)`. */
   readonly path: string;
-  readonly value: JsonValue;
+  readonly value: Held;
 }
 
 export interface Occurrence {
   /** Raw provenance (occurrence metadata, not payload). */
-  readonly provenance: JsonValue | null;
+  readonly provenance: Held;
   /** Dotted paths of fields outside the declared evidence model (diagnostic `UndeclaredField`). */
   readonly undeclaredPaths: readonly string[];
   /** The same undeclared fields with their verbatim values, sorted by path. Never payload. */

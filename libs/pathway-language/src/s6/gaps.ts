@@ -17,13 +17,12 @@
  * coincide across kinds (a failure named `cell:s1` and the coverage cell for s1).
  */
 import { queryContract, selectionEvaluation, selectionQuery, type EvaluationSnapshot } from '../bound';
-import { detach } from '../compile/compile';
+import { detach } from '../compile/registry';
 import type { CompiledPackage } from '../compile/types';
 import { idHash } from '../identity/encode';
 import { quote } from '../quote';
-import { builtKind } from '../record/build';
 import type { AcquisitionFailure, CoverageStatement, RejectedItem } from '../record/types';
-import { oldStatement, payloadText, shown, unread, valueKey, type Held, type Payload, type Received, type ReceivedStatement } from '../s1/payload';
+import { oldStatement, payloadText, shown, unread, valueKey, type Held, type Payload } from '../s1/payload';
 import { compareCodePoints } from '../s1/resolve';
 import { DEMO_AUTHORITY_RULE, type RecordKey, type RetractionRef } from '../s1/types';
 import { CONTEXT_CAUSES } from '../s3/scope';
@@ -72,7 +71,7 @@ export interface DimensionCheck {
   readonly dimension: GapDimension;
   readonly verdict: DimensionVerdict;
   /** The stated value, verbatim; absent when unstated. */
-  readonly value?: Received;
+  readonly value?: Held;
   readonly proves: boolean;
 }
 
@@ -158,7 +157,7 @@ export type Gap =
       /** Identical occurrences merged into this item (the same digest). */
       readonly occurrences: number;
       /** The statement as received (origin `snapshot`), or the S1 rejected item. */
-      readonly item: ReceivedStatement | S1RejectedItem;
+      readonly item: Payload | S1RejectedItem;
     });
 
 export interface StatementTrace {
@@ -167,8 +166,8 @@ export interface StatementTrace {
   /** Malformed members, and members outside the contract §1.5 format (rejected, never ignored). */
   readonly malformed: readonly string[];
   readonly occurrences: number;
-  /** The statement in its old JSON form (a typed statement is shown in that form too). */
-  readonly item: ReceivedStatement;
+  /** The statement as plain data, in its old form. */
+  readonly item: Payload;
 }
 
 export type GapDiagnostic =
@@ -250,11 +249,11 @@ interface Entry {
   readonly malformed: string[];
 }
 
-function entries(kind: keyof typeof FORMATS, items: readonly (CoverageStatement | AcquisitionFailure | RejectedItem | ReceivedStatement)[], snapshot: string): Entry[] {
+function entries(kind: keyof typeof FORMATS, items: readonly (CoverageStatement | AcquisitionFailure | RejectedItem)[], snapshot: string): Entry[] {
   const groups = new Map<string, Map<string, { item: Obj; n: number }>>();
   for (const raw of items) {
-    // A typed statement is read in its old form, so that it is the same statement as the JSON one.
-    const item = builtKind(raw) === null ? (raw as Obj) : oldStatement(raw as CoverageStatement);
+    // A typed statement is read in its old form, which its digest is made of.
+    const item = oldStatement(raw);
     const digest = idHash({ scheme: STATEMENT_SCHEME, statement: unread(item) });
     const byId = groups.get(item['id'] as string) ?? new Map<string, { item: Obj; n: number }>();
     groups.set(item['id'] as string, byId);
@@ -319,7 +318,7 @@ function dimensions(item: Obj, malformed: readonly string[], scope: Scope, extra
   ];
 }
 
-function itemGap(kind: 'AcquisitionFailure' | 'RejectedItem', origin: 'snapshot' | 'S1', ref: GapRef, dims: DimensionCheck[], findings: GapFinding[], malformed: readonly string[], occurrences: number, item: ReceivedStatement | S1RejectedItem): Gap {
+function itemGap(kind: 'AcquisitionFailure' | 'RejectedItem', origin: 'snapshot' | 'S1', ref: GapRef, dims: DimensionCheck[], findings: GapFinding[], malformed: readonly string[], occurrences: number, item: Payload | S1RejectedItem): Gap {
   const provenBy = dims.filter((d) => d.proves).map((d) => d.dimension);
   return {
     kind,
@@ -417,10 +416,10 @@ export function gapRelevance(input: GapRelevanceInput): GapRelevanceResult {
   for (const f of failures.filter((x) => x.current)) {
     const findings: GapFinding[] = [{ cause: 'Unavailable', reason: 'AcquisitionFailed' }];
     if (f.malformed.length > 0) findings.push({ cause: 'Invalid', reason: 'AcquisitionFailed' });
-    itemGaps.push(itemGap('AcquisitionFailure', 'snapshot', statementGapRef('AcquisitionFailure', f), dimensions(f.item, f.malformed, scope, ['valueSet', 'episode', 'encounter']), findings, f.malformed, f.occurrences, shown(f.item) as ReceivedStatement));
+    itemGaps.push(itemGap('AcquisitionFailure', 'snapshot', statementGapRef('AcquisitionFailure', f), dimensions(f.item, f.malformed, scope, ['valueSet', 'episode', 'encounter']), findings, f.malformed, f.occurrences, shown(f.item) as Payload));
   }
   for (const r of rejected.filter((x) => x.current)) {
-    itemGaps.push(itemGap('RejectedItem', 'snapshot', statementGapRef('RejectedItem', r), dimensions(r.item, r.malformed, scope, []), [{ cause: 'Invalid', reason: 'ItemRejected' }], r.malformed, r.occurrences, shown(r.item) as ReceivedStatement));
+    itemGaps.push(itemGap('RejectedItem', 'snapshot', statementGapRef('RejectedItem', r), dimensions(r.item, r.malformed, scope, []), [{ cause: 'Invalid', reason: 'ItemRejected' }], r.malformed, r.occurrences, shown(r.item) as Payload));
   }
   // S1's own rejected items (§2.1 step 6; §1.7). Their dimensions are their known fields: a
   // retraction states its source only; an occurrence without identity states none.
@@ -436,7 +435,7 @@ export function gapRelevance(input: GapRelevanceInput): GapRelevanceResult {
     itemGaps.push(itemGap('RejectedItem', 'S1', ref, dimensions({}, [], scope, []), [{ cause: 'Invalid', reason: 'ItemRejected' }], [], 1, item));
   }
   const gaps = [...cellGaps, ...itemGaps].sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || byLabel(a.ref, b.ref));
-  const statements: StatementTrace[] = [...coverage, ...failures, ...rejected].map((e) => ({ ref: e.ref, current: e.current, malformed: e.malformed, occurrences: e.occurrences, item: shown(e.item) as ReceivedStatement }));
+  const statements: StatementTrace[] = [...coverage, ...failures, ...rejected].map((e) => ({ ref: e.ref, current: e.current, malformed: e.malformed, occurrences: e.occurrences, item: shown(e.item) as Payload }));
   return detach({
     experimental: 'nonclinical-s6-gap-relevance-v0',
     stage: 'S6',

@@ -7,6 +7,7 @@ import type { PplCode, PplDiagnostic } from './diagnostic';
 import { lowerOverrides, lowerRoutes } from './lower-routes';
 import { locationOf, lowerCondition } from './lower-conditions';
 import { lowerAsk, lowerEvidence, pinnedId } from './lower-evidence';
+import { inSeveralFiles } from './names';
 import type { NameTable } from './names';
 import { notAvailableYet, type NotAvailableForm } from './not-available';
 import { checkPeriod, periodThatNames } from './period';
@@ -97,7 +98,7 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
         continue;
       }
       // R-LANG-17: one code written through two names for one code system is one code listed twice.
-      const key = JSON.stringify([id, code.value]);
+      const key = quote([id, code.value]);
       const earlier = seen.get(key);
       if (earlier === undefined) {
         seen.set(key, code);
@@ -153,7 +154,7 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
         report('NOT_AVAILABLE_YET', node.ask.span, "A question can be asked only when 'admit' lists the kind 'ClinicianDocumented', because the answer is recorded as one.");
       }
     }
-    if (contract && contract.kind !== 'hole' && !expansions.has(contract.valueSet)) {
+    if (contract && contract.kind !== 'hole' && !expansions.has(contract.valueSet) && !inSeveralFiles(tree)) {
       report('UNDEFINED_REFERENCE', node.concept!.span, `The value set "${node.concept!.value}" has no expansion, so no record could match it. Add an 'expansion' for it.`);
     }
     if (failed || contract === null) return null;
@@ -199,6 +200,8 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
   };
 
   const recommendation = (node: RecommendationNode): Declaration<'Recommendation'> | null => {
+    const action = node.action !== null && 'text' in node.action ? node.action : null;
+    if (node.action !== null && action === null) unavailable('medication', node.action.kind.span);
     if (node.direction?.value === 'against') unavailable('direction against', node.direction.span);
     if (node.strength?.words) unavailable('quoted strength', node.strength.span);
     if (node.review?.withPatient) unavailable('clinician with patient', node.review.span);
@@ -221,7 +224,7 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
         report('NOT_AVAILABLE_YET', node.safety.span, `Only the safety statement '${id}' version '${version}' is available so far. It says that no checks are declared; it is not clinical clearance.`);
       }
     }
-    if (failed || node.action === null || indication === null || prerequisites === null || exclusions === null || safety === null || node.review === null || node.direction === null || node.strength === null) {
+    if (failed || action === null || indication === null || prerequisites === null || exclusions === null || safety === null || node.review === null || node.direction === null || node.strength === null) {
       return null;
     }
     // A recommendation has one citation list; its action carries the same one (R-LANG-9).
@@ -229,7 +232,7 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
     return {
       kind: 'Recommendation',
       id: node.name.value,
-      action: { kind: 'Education', text: node.action.text.value, cites: cited },
+      action: { kind: 'Education', text: action.text.value, cites: cited },
       indication,
       prerequisites,
       exclusions,
@@ -254,6 +257,11 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
     failed = false;
     expansion(statement);
   }
+
+  rule = null;
+  if (tree.part) unavailable('part', tree.part.span);
+  if (tree.parts) unavailable('parts', tree.parts.span);
+  for (const include of tree.includes ?? []) unavailable('include', include.span);
 
   const declarations: CompiledDeclaration[] = [];
   const references: CompiledReference[] = [];
@@ -338,7 +346,7 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
     }
   }
   rule = null;
-  if (applicabilities.length === 0) {
+  if (applicabilities.length === 0 && !inSeveralFiles(tree)) {
     report('MISSING_CLAUSE', tree.library.span, "This program has no 'applicability'. Every program says whom it is for; write applicability \"In scope\": true if it is for everyone.");
   }
 

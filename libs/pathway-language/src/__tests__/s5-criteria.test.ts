@@ -7,19 +7,16 @@ import {
   CriteriaConfigurationError,
   DEMO_AMEND_PERMISSION,
   DEMO_AUTHORITY_RULE,
-  SAME_ENCOUNTER_RULE,
-  SAME_EPISODE_RULE,
   experimentalCheckAdmissibility,
   compileText,
   compileTextPreview,
   experimentalEvaluateCriteria,
-  experimentalResolveRevisionHistory,
   experimentalSelect,
   experimentalSelectForQuery,
   QuerySelectionConfigurationError,
   type CompiledPackage,
   type CriteriaResult,
-  type JsonValue,
+  type Held,
   type KeySelection,
   type PossibleSelection,
   type S1Result,
@@ -28,13 +25,13 @@ import {
 } from '../index';
 import { location } from './support/programs';
 import { pkg, query, source } from './support/s6-records';
+import { resolveTyped, selectForQueryTyped } from './support/typed-records';
 
 type J = { [k: string]: any };
 const ENV = { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] } as const;
 const PIN = 'demo-vs/item-x@1';
 const VS: ValueSetExpansion = { id: PIN, expansion: [{ system: 'demo-cs', code: 'item-x' }], coveredSystems: ['demo-cs'] };
 const AMEND = { actor: 'u2', permissions: [DEMO_AMEND_PERMISSION] };
-const ADM = { encounter: SAME_ENCOUNTER_RULE, episode: SAME_EPISODE_RULE, assertionKind: { in: ['ClinicianDocumented'] } };
 /** The same three rules as the compiled settings that S3 reads (card P3.11). */
 const TYPED_ADM = { encounter: 'same', episode: 'same', assertionKinds: ['ClinicianDocumented'] } as const;
 
@@ -48,9 +45,9 @@ const EST = location(program(), "assertion = 'Affirmed'");
 const REF = location(program(), "assertion = 'Denied'");
 const PKG = compiled();
 
-type Over = Record<string, JsonValue | undefined>;
-function rev(source: string, localId: string, revision: string, over: Over = {}): Record<string, JsonValue> {
-  const base: Record<string, JsonValue> = {
+type Over = Record<string, Held | undefined>;
+function rev(source: string, localId: string, revision: string, over: Over = {}): Record<string, Held> {
+  const base: Record<string, Held> = {
     key: { source, localId },
     revision,
     recordType: ENV.recordType,
@@ -70,13 +67,13 @@ function rev(source: string, localId: string, revision: string, over: Over = {})
   return base;
 }
 const sup = (source: string, localId: string, revision: string) => ({ source, localId, revision });
-const s1Of = (revisions: JsonValue[], retractions: JsonValue[] = []): S1Result =>
-  experimentalResolveRevisionHistory({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
+const s1Of = (revisions: Held[], retractions: Held[] = []): S1Result =>
+  resolveTyped({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
 const s3Of = (s1: S1Result) =>
   experimentalCheckAdmissibility({ s1, valueSet: PIN, expansion: VS, admissible: TYPED_ADM, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
 /** Query-bound selection (contract §3.5): every authored setting comes from `pkg`'s query. */
-const sel = (revisions: JsonValue[], retractions: JsonValue[] = [], pkg: CompiledPackage = PKG, query = 'q'): SelectionResult =>
-  experimentalSelectForQuery({ package: pkg, query, subject: 'P1', revisions, retractions, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
+const sel = (revisions: Held[], retractions: Held[] = [], pkg: CompiledPackage = PKG, query = 'q'): SelectionResult =>
+  selectForQueryTyped({ package: pkg, query, subject: 'P1', revisions, retractions, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
 function key(r: SelectionResult, k: string): KeySelection {
   const found = r.keys.find((x) => `${x.key.source}/${x.key.localId}` === k);
   if (!found) throw new Error(`key ${k} missing`);
@@ -89,7 +86,7 @@ function values(r: CriteriaResult): [string, string] {
   if (r.outcome !== 'Evaluated') throw new Error(`not evaluated: ${r.reason}`);
   return [r.establishes.result.value, r.refutes.result.value];
 }
-const one = (assertion: JsonValue | undefined) => {
+const one = (assertion: Held | undefined) => {
   const s4 = sel([rev('s1', 'r1', '1', { assertion })]);
   return run(s4, first(s4, 's1/r1'));
 };
@@ -163,7 +160,7 @@ describe('S5 criteria: contract §3.4 values', () => {
     // Past the ceiling of the number module the text is the number's exact text, not a rounded one.
     ['a number past the ceiling of the number module', 1e300, 'number', '1e300'],
   ])('%s: both Unknown{Invalid, FieldMalformed:assertion}, with its kind and text', (_n, assertion, kind, text) => {
-    const r = one(assertion as JsonValue);
+    const r = one(assertion as Held);
     if (r.outcome !== 'Evaluated') throw new Error('not evaluated');
     expect(r.establishes.result).toEqual(INVALID);
     expect(r.refutes.result).toEqual(INVALID);
@@ -384,8 +381,8 @@ describe('S5 criteria: query-to-evidence binding (contract §3.5)', () => {
     const overrides: Record<string, unknown> = {
       valueSet: PIN,
       expansion: VS,
-      admissible: { ...ADM, assertionKind: { in: [] } },
-      rule: SAME_ENCOUNTER_RULE,
+      admissible: { encounter: 'same', episode: 'same', assertionKinds: [] },
+      rule: 'same',
       envelope: ENV,
       sources: ['s1', 's9'],
       recordType: ENV.recordType,
@@ -394,8 +391,8 @@ describe('S5 criteria: query-to-evidence binding (contract §3.5)', () => {
       s3: s3Of(s1Of(RECS)),
     };
     for (const [field, value] of Object.entries(overrides)) {
-      expect(() => experimentalSelectForQuery({ ...base, [field]: value } as never)).toThrow(QuerySelectionConfigurationError);
-      expect(() => experimentalSelectForQuery({ ...base, [field]: value } as never)).toThrow(new RegExp(`unexpected input field\\(s\\) ${field};`));
+      expect(() => selectForQueryTyped({ ...base, [field]: value } as never)).toThrow(QuerySelectionConfigurationError);
+      expect(() => selectForQueryTyped({ ...base, [field]: value } as never)).toThrow(new RegExp(`unexpected input field\\(s\\) ${field};`));
     }
   });
 
@@ -405,7 +402,7 @@ describe('S5 criteria: query-to-evidence binding (contract §3.5)', () => {
     expect(s4.keys).toEqual([]);
     // An S1 result resolved under another envelope cannot be supplied at all (previous test), and
     // the authentic S4 built from it through the standalone stages is unbound:
-    const foreign = experimentalResolveRevisionHistory({ envelope: { ...ENV, sources: ['s9'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [rev('s9', 'r1', '1')], retractions: [] });
+    const foreign = resolveTyped({ envelope: { ...ENV, sources: ['s9'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [rev('s9', 'r1', '1')], retractions: [] });
     const unbound = experimentalSelect({ s3: s3Of(foreign) });
     expect(key(unbound, 's9/r1').status).toBe('Selected');
     expect(() => run(unbound, first(unbound, 's9/r1'))).toThrow(/not bound to a query/);
@@ -443,7 +440,7 @@ describe('S5 criteria: query-to-evidence binding (contract §3.5)', () => {
     const preview = compileTextPreview(program(), 'x.ppl');
     if (preview.outcome !== 'PreviewPackage') throw new Error('preview');
     const call = (pkg: unknown, query: string) => () =>
-      experimentalSelectForQuery({ package: pkg as CompiledPackage, query, subject: 'P1', revisions: RECS, retractions: [], contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
+      selectForQueryTyped({ package: pkg as CompiledPackage, query, subject: 'P1', revisions: RECS, retractions: [], contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
     expect(call(preview.package, 'q')).toThrow(/preview packages/);
     expect(call(JSON.parse(JSON.stringify(PKG)), 'q')).toThrow(/CompiledPackage produced/);
     expect(call(PKG, 'pv')).toThrow(/not an EvidenceQuery/);

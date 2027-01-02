@@ -16,12 +16,12 @@
  * result of this very run, so gap relevance reads one evaluation's inputs and never reattaches
  * statements or S1 rejected items afterwards by matching identifiers.
  */
-import { compiledKind, contractHoles, detach } from './compile/compile';
+import { contractHoles } from './compile/markers';
+import { compiledKind } from './compile/registry';
 import type { CompiledPackage, ExplicitAssertionContract, ExplicitAssertionSettings, PreviewPackage } from './compile/types';
 import { quote } from './quote';
 import { builtKind } from './record/build';
 import type { AcquisitionFailure, CoverageStatement, RejectedItem } from './record/types';
-import { jsonValueProblem, type ReceivedStatement } from './s1/payload';
 import { resolveRevisionHistory } from './s1/resolve';
 import type { S1Input, S1Result } from './s1/types';
 import { checkAdmissibility } from './s3/admissibility';
@@ -35,7 +35,7 @@ export class QuerySelectionConfigurationError extends Error {}
 
 /** Runtime inputs only: there is no field for a value set, expansion, rule, envelope, authority or earlier-stage result. */
 export interface QuerySelectionInput {
-  /** A CompiledPackage produced by experimentalCompile in this process. */
+  /** A CompiledPackage produced by compileText in this process. */
   readonly package: CompiledPackage;
   /** The ID of a complete EvidenceQuery declaration in `package`. */
   readonly query: string;
@@ -58,10 +58,10 @@ export interface QuerySelectionInput {
 export interface EvaluationSnapshot {
   /** The current snapshot ID; statements whose `appliesTo.snapshot` differs are not current. */
   readonly id: string;
-  /** Typed statements (card P3.13). TEMPORARY (P5.8b): the old JSON form is still taken, because the stage tests pass it. */
-  readonly coverage: readonly (CoverageStatement | ReceivedStatement)[];
-  readonly failures: readonly (AcquisitionFailure | ReceivedStatement)[];
-  readonly rejectedItems: readonly (RejectedItem | ReceivedStatement)[];
+  /** Typed statements (card P3.13), and nothing else (card P5.8b). */
+  readonly coverage: readonly CoverageStatement[];
+  readonly failures: readonly AcquisitionFailure[];
+  readonly rejectedItems: readonly RejectedItem[];
 }
 
 const INPUT_FIELDS = ['package', 'query', 'subject', 'revisions', 'retractions', 'contextEncounter', 'contextEpisode', 'snapshot'];
@@ -125,22 +125,15 @@ export function checkSnapshot(v: unknown, fail: (m: string) => never): Evaluatio
   if (typeof s.id !== 'string') fail('snapshot.id must be a string');
   for (const f of ['coverage', 'failures', 'rejectedItems'] as const) {
     if (!Array.isArray(s[f])) fail(`snapshot.${f} must be an array`);
-    // Statements made by the builder are read as they are; they are left out of the JSON check (a hole stays a hole).
-    const json = s[f].some((x) => builtKind(x) !== null) ? s[f].map((x) => (builtKind(x) === null ? x : null)) : s[f];
-    // Strict JSON first, so canonicalization and deduplication only ever see plain JSON values.
-    const problem = jsonValueProblem(json, `snapshot.${f}`);
-    if (problem) fail(`${problem}; snapshot statements must be plain JSON values`);
-    s[f].forEach((x, i) => {
-      const kind = builtKind(x);
-      if (kind !== null) {
-        if (kind !== STATEMENT_KINDS[f]) fail(`snapshot.${f}[${i}] is a built ${kind}, not a ${STATEMENT_KINDS[f]}`);
-        return;
-      }
-      if (x === null || typeof x !== 'object' || Array.isArray(x) || typeof (x as { id?: unknown }).id !== 'string') fail(`snapshot.${f}[${i}] must be an object with a string id`);
-    });
+    // Only statements made by the builder (card P5.8b). By index, so that a hole is refused too.
+    for (let i = 0; i < s[f].length; i += 1) {
+      const kind = builtKind(Object.getOwnPropertyDescriptor(s[f], i)?.value);
+      if (kind === null) fail(`snapshot.${f}[${i}] was not made by the builder in src/record/build.ts`);
+      if (kind !== STATEMENT_KINDS[f]) fail(`snapshot.${f}[${i}] is a built ${kind}, not a ${STATEMENT_KINDS[f]}`);
+    }
   }
-  // A copy of a built statement would no longer count as built, so only the JSON ones are copied.
-  const kept = <T extends object>(list: readonly T[]): readonly T[] => Object.freeze(list.map((x) => (builtKind(x) === null ? detach(x) : x)));
+  // A copy of a built statement would no longer count as built, so the statements are kept and only the lists are copied.
+  const kept = <T extends object>(list: readonly T[]): readonly T[] => Object.freeze([...list]);
   return Object.freeze({ id: s.id, coverage: kept(s.coverage), failures: kept(s.failures), rejectedItems: kept(s.rejectedItems) });
 }
 
@@ -180,7 +173,7 @@ export function queryContract(pkg: unknown, query: unknown, fail: (m: string) =>
     const b = typeof s4 === 'object' && s4 !== null && previewCompleteSelections.has(s4) ? bindings.get(s4) : undefined;
     // Holes are authoring state, not patient uncertainty (§6.1): no other route evaluates a preview query.
     if (!b || b.package !== pkg || b.query !== query) fail('preview packages are not evaluated here; authoring holes are never Missing or False');
-  } else if (kind !== 'CompiledPackage') fail('package must be a CompiledPackage produced by experimentalCompile in this process');
+  } else if (kind !== 'CompiledPackage') fail('package must be a CompiledPackage produced by compileText in this process');
   const decl = (pkg as CompiledPackage).declarations.find((d) => d.id === query);
   if (!decl || decl.kind !== 'EvidenceQuery') return fail(`query ${quote(query)} is not an EvidenceQuery of the package`);
   // Unreachable for a CompiledPackage (compile() checks every contract is complete) and for a preview selection (checked when it was made).
@@ -209,7 +202,7 @@ export function selectForQuery(input: QuerySelectionInput): SelectionResult {
  * query ID exactly as `selectForQuery` binds it, and is the capability `queryContract` checks.
  */
 export function selectForPreviewCompleteQuery(pkg: PreviewPackage, query: string, input: RuntimeInput & { readonly snapshot: EvaluationSnapshot }, fail: (m: string) => never): SelectionResult {
-  if (compiledKind(pkg) !== 'PreviewPackage') fail('expected a PreviewPackage produced by experimentalCompilePreview in this process');
+  if (compiledKind(pkg) !== 'PreviewPackage') fail('expected a PreviewPackage produced by compileTextPreview in this process');
   const decl = pkg.declarations.find((d) => d.id === query);
   if (!decl || decl.kind !== 'EvidenceQuery') return fail(`query ${quote(query)} is not an EvidenceQuery of the package`);
   const contract = decl.contract;

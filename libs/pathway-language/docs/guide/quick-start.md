@@ -1,6 +1,6 @@
 ## Quick start
 
-**Needs:** Node and npm, plus network access to the npm registry for `npm ci`. Nothing else: no database, Docker stack, Epic connection, Prism service or credentials. The package depends only on `canonicalize@2.1.0` at runtime, and `src/` imports nothing outside Node built-ins and that library.
+**Needs:** Node and npm, plus network access to the npm registry for `npm ci`. Nothing else: no database, Docker stack, Epic connection, Prism service or credentials. At runtime the package needs `antlr4ng`, which the generated parser uses. `src/` imports nothing else outside Node built-ins.
 
 **Versions.** The package declares no `engines` field.
 - **Verified on 2026-12-14:** Node 20.20.0 (npm 10.8.2), Node 22.24.0 (npm 10.9.9) and Node 24.24.0 (npm 11.21.3). Every command below gave the same results on all three, from a clean clone.
@@ -37,6 +37,10 @@ Findings
 
 Queries
   q.demo  Known(true)  supporting: s1/r1@1
+
+Records, for each evidence item (every record sent is listed once)
+  q.demo
+    used: s1/r1@1
 ```
 
 Swap the scenario to see the other outcomes. Each one exits 0, because an Unknown result is a valid evaluation, not an error.

@@ -10,7 +10,7 @@ import {
   experimentalQueryDecision,
   experimentalQueryEvidence,
   type EvaluationSnapshot,
-  type JsonValue,
+  type Held,
   type QueryDecisionResult,
   type SuppliedEvidence,
 } from '../index';

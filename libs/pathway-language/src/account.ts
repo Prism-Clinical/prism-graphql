@@ -10,44 +10,20 @@
  * The same bytes sent twice are one record. A record with no readable key or revision has no reference, so it
  * is listed apart, by its place in the input.
  */
-import type { NodeRef, RevisionRef, S1Result, UndeclaredField } from './s1/types';
+import { quote } from './quote';
+import { compareCodePoints } from './s1/resolve';
+import type { NodeRef, RetractionRef, RevisionRef, S1Result, UndeclaredField } from './s1/types';
 import type { SelectionResult } from './s4/types';
 import { compareNodes } from './s6/base';
+import { SET_ASIDE_REASONS, type SetAsideReason, type WithdrawalReason } from './select/reasons';
 import type { QueryEvidenceResult } from './s6/evidence';
 
 /**
- * Why a record is set aside: one closed list, with the one text that is printed for each (card P6.1 [MC]).
- * The first seventeen are the reasons of SPEC R-FIX-3. Several have no giver yet: `settledByAnswer` (P6.7),
- * `notTheLatest` and `notTheFirst` (P6.7b), the three time reasons (TIME section 9.1), `enteredInError` and
- * `cancelled` (P6.7m). The last three are not in R-FIX-3's list, and the engine cannot account for every
- * record without them.
+ * Why a record is set aside: the one closed list of `src/select/reasons.ts`, which also holds the one text that is
+ * printed for each (card P6.6a). Nothing here holds a text of its own.
  */
-export const ACCOUNT_REASONS = {
-  wrongEpisode: 'wrong episode',
-  wrongEncounter: 'wrong encounter',
-  kindNotAdmitted: 'kind not admitted',
-  sourceNotDeclared: 'source not declared',
-  codeNotInValueSet: 'code not in the value set',
-  amended: 'amended',
-  retracted: 'retracted',
-  unauthorizedAmendment: 'unauthorized amendment',
-  indeterminate: 'indeterminate',
-  settledByAnswer: 'settled by an answer',
-  notTheLatest: 'not the latest',
-  notTheFirst: 'not the first',
-  tooEarly: 'too early',
-  beforeTheEvent: 'before the event',
-  notFromBeforeThisEpisode: 'not from before this episode',
-  enteredInError: 'entered in error',
-  cancelled: 'cancelled',
-  /** Another record type or another patient: the item never reads it. */
-  otherTypeOrPatient: 'not a record of this type for this patient',
-  /** A correction that is refused for a reason other than its author: it names another key, patient or record type. */
-  invalidAmendment: 'invalid amendment',
-  /** A record that could not be judged, where no reading of it could have changed the item's result. */
-  couldNotChangeResult: 'could not change the result',
-} as const;
-export type AccountReason = keyof typeof ACCOUNT_REASONS;
+export { SET_ASIDE_REASONS as ACCOUNT_REASONS };
+export type AccountReason = SetAsideReason;
 
 /**
  * `copies` is how many of the records sent this line stands for: 1, or more when the same record was sent more
@@ -56,8 +32,21 @@ export type AccountReason = keyof typeof ACCOUNT_REASONS;
  * because nothing read them. So the copies of all lines and the records listed apart are the records sent (T12).
  */
 export type AccountEntry =
-  | { readonly record: NodeRef; readonly copies: number; readonly status: 'used' | 'contributedToUnknown'; readonly reason: null }
+  /** `notJudged` (card P6.2a): the item has an undecided part, so no record of it is used or counted as unknown. */
+  | { readonly record: NodeRef; readonly copies: number; readonly status: 'used' | 'contributedToUnknown' | 'notJudged'; readonly reason: null }
   | { readonly record: NodeRef; readonly copies: number; readonly status: 'setAside'; readonly reason: AccountReason };
+
+/**
+ * One withdrawal that was sent, and what it did (card P6.2a). `removed`: its record is withdrawn. `noEffect`: the
+ * record was already replaced, refused or not of this item. `refused`: it is not allowed, and the record is kept.
+ * `inDoubt`: it left its record in doubt. `notRead`: it names no record that can be read, or its source is not
+ * one the item declares. `reason` is the stage's own word for it, and null when the withdrawal was applied.
+ */
+export interface WithdrawalLine {
+  readonly withdrawal: RetractionRef;
+  readonly outcome: 'removed' | 'noEffect' | 'refused' | 'inDoubt' | 'notRead';
+  readonly reason: WithdrawalReason | null;
+}
 
 export interface ItemAccounting {
   /** The evidence item. */
@@ -68,41 +57,61 @@ export interface ItemAccounting {
   readonly unidentified: readonly { readonly inputIndex: number; readonly reason: string }[];
   /** Fields outside the record model, with their record. They are kept and never read. */
   readonly unrecognizedFields: readonly { readonly record: NodeRef; readonly fields: readonly UndeclaredField[] }[];
+  /** Every withdrawal with an identity, once, by source and id. A refused one is here and nowhere else in the result. */
+  readonly withdrawals: readonly WithdrawalLine[];
+  /** Withdrawals with no readable identity, by place in the input. */
+  readonly unidentifiedWithdrawals: readonly { readonly inputIndex: number; readonly reason: string }[];
+  /** Above zero only when the whole rule of the item is undecided: no stage ran, and this many records were sent and not read. */
+  readonly recordsNotRead: number;
 }
 
-const id = (n: NodeRef): string => JSON.stringify([n.revision.source, n.revision.localId, n.revision.revision, n.digest ?? null]);
+const id = (n: NodeRef): string => quote([n.revision.source, n.revision.localId, n.revision.revision, n.digest ?? null]);
 const sameRef = (a: RevisionRef, b: RevisionRef): boolean => a.source === b.source && a.localId === b.localId && a.revision === b.revision;
 const setAside = (record: NodeRef, reason: AccountReason, copies: number): AccountEntry => ({ record, copies, status: 'setAside', reason });
 
 /** INTERNAL. The accounting of one item, from the results of its own evaluation. */
-export function accountFor(sources: readonly string[], s1: S1Result, s4: SelectionResult, result: QueryEvidenceResult): ItemAccounting {
-  const stepB = result.trace.stepB;
-  const known = result.evidence.status === 'Known';
-  const used = new Set(result.evidence.status === 'Known' ? result.evidence.supportingEvidenceIds.map(id) : []);
+/** The accounting of an item whose whole rule is undecided: no stage ran, so nothing can be said of any record. */
+export const accountForUnread = (query: string, records: number): ItemAccounting => ({ query, accounting: [], unidentified: [], unrecognizedFields: [], withdrawals: [], unidentifiedWithdrawals: [], recordsNotRead: records });
+
+/**
+ * INTERNAL. The accounting of one item, from the results of its own evaluation. `result` is null for an item
+ * with an undecided criterion (card P6.2a): the stages up to selection ran, so what they set aside is set aside,
+ * and every other record is `notJudged`.
+ */
+export function accountFor(query: string, sources: readonly string[], s1: S1Result, s4: SelectionResult, result: QueryEvidenceResult | null): ItemAccounting {
+  const stepB = result?.trace.stepB;
+  const known = result?.evidence.status === 'Known';
+  const used = new Set(result?.evidence.status === 'Known' ? result.evidence.supportingEvidenceIds.map(id) : []);
   const entries: AccountEntry[] = [];
   const unrecognizedFields: { record: NodeRef; fields: UndeclaredField[] }[] = [];
 
   for (const key of s1.keys) {
     const sameKey = (k: { readonly key: { readonly source: string; readonly localId: string } }): boolean => k.key.source === key.key.source && k.key.localId === key.key.localId;
     const selection = s4.keys.find(sameKey);
-    const base = stepB.stepA.keys.find(sameKey);
-    const material = stepB.records.find(sameKey)?.material ?? false;
-    if (!selection || !base) throw new Error('invariant: every key of S1 is a key of S4 and of the base result');
+    const base = stepB?.stepA.keys.find(sameKey);
+    const material = stepB?.records.find(sameKey)?.material ?? false;
+    if (!selection || (stepB && !base)) throw new Error('invariant: every key of S1 is a key of S4 and of the base result');
 
     /** A current record of the key, by what the later stages made of the key. */
     const current = (record: NodeRef, copies: number): AccountEntry => {
       const setAside = (r: NodeRef, reason: AccountReason): AccountEntry => ({ record: r, copies, status: 'setAside', reason });
       const unjudged = (): AccountEntry => (material ? { record, copies, status: 'contributedToUnknown', reason: null } : setAside(record, 'couldNotChangeResult'));
+      const judged = stepB !== undefined && base !== undefined;
       switch (selection.status) {
         case 'Selected':
-          if (base.role === 'NonInformative') return setAside(record, 'indeterminate');
+          if (!judged) return { record, copies, status: 'notJudged', reason: null };
+          if (base.role === 'NonInformative') {
+            // Under policy version '1' it disagrees with another record, so it is a record of the unknown (P6.3).
+            const disagrees = stepB.stepA.baseCauses.some((c) => c.cause === 'Conflicting' && c.refs.some((r) => id(r) === id(record)));
+            return disagrees ? { record, copies, status: 'contributedToUnknown', reason: null } : setAside(record, 'indeterminate');
+          }
           if (base.role === 'Unclassified') return unjudged();
           // Supporting or refuting. With a known result it is one of the records the result names; otherwise
           // it is a record of an unknown: it disagrees with another, or a gap could hold the other answer.
           if (known && !used.has(id(record))) throw new Error('invariant: with a known result, every supporting or refuting record is named by it');
           return { record, copies, status: known ? 'used' : 'contributedToUnknown', reason: null };
         case 'Unresolved':
-          return unjudged();
+          return judged ? unjudged() : { record, copies, status: 'notJudged', reason: null };
         case 'Inadmissible': {
           const p = selection.possibilities.find((x) => x.kind === 'node' && id(x.node) === id(record));
           const rules = p && p.kind === 'node' && 'rules' in p ? p.rules : undefined;
@@ -122,7 +131,7 @@ export function accountFor(sources: readonly string[], s1: S1Result, s4: Selecti
     for (const revision of key.revisions) {
       for (const variant of revision.variants) {
         const record: NodeRef = revision.variants.length > 1 ? { revision: revision.ref, digest: variant.digest } : { revision: revision.ref };
-        const fields = new Map(variant.occurrences.flatMap((o) => o.undeclaredFields).map((f) => [JSON.stringify([f.path, f.value]), f])); // ponytail: the same field sent with its members in another order is listed twice
+        const fields = new Map(variant.occurrences.flatMap((o) => o.undeclaredFields).map((f) => [quote([f.path, f.value]), f])); // ponytail: the same field sent with its members in another order is listed twice
         if (fields.size > 0) unrecognizedFields.push({ record, fields: [...fields.values()] });
         const copies = variant.occurrences.length;
         if (revision.state === 'superseded') entries.push(setAside(record, 'amended', copies));
@@ -149,10 +158,29 @@ export function accountFor(sources: readonly string[], s1: S1Result, s4: Selecti
   entries.sort((a, b) => compareNodes(a.record, b.record));
   const twice = entries.find((e, i) => i > 0 && id(entries[i - 1]!.record) === id(e.record));
   if (twice) throw new Error(`invariant: the record ${id(twice.record)} is accounted for twice`);
+  // Every withdrawal that was sent (card P6.2a). S1 lists each one from a declared source with what it did; one
+  // from another source, or for a key no record of this item has, was never evaluated.
+  const withdrawals: WithdrawalLine[] = s1.retractions.map(({ ref, effect }): WithdrawalLine => {
+    if (effect.kind === 'Removed') return { withdrawal: ref, outcome: 'removed', reason: null };
+    if (effect.kind === 'NoEffect') return { withdrawal: ref, outcome: 'noEffect', reason: effect.reason };
+    if (effect.kind === 'Rejected') return { withdrawal: ref, outcome: 'refused', reason: effect.reason };
+    if (effect.kind === 'Defect') return { withdrawal: ref, outcome: 'inDoubt', reason: effect.reason };
+    return { withdrawal: ref, outcome: 'notRead', reason: `Unattributable:${effect.cause}` };
+  });
+  const listed = new Set(withdrawals.map((w) => quote([w.withdrawal.source, w.withdrawal.id])));
+  for (const o of s1.outsideEnvelope) {
+    if (o.kind !== 'retraction' || listed.has(quote([o.ref.source, o.ref.id]))) continue;
+    listed.add(quote([o.ref.source, o.ref.id]));
+    withdrawals.push({ withdrawal: o.ref, outcome: 'notRead', reason: sources.includes(o.ref.source) ? 'NoRecordOfThisItem' : 'SourceNotDeclared' });
+  }
+  withdrawals.sort((a, b) => compareCodePoints(a.withdrawal.source, b.withdrawal.source) || compareCodePoints(a.withdrawal.id, b.withdrawal.id));
   return {
-    query: result.query,
+    query,
     accounting: entries,
     unidentified: s1.unidentified.filter((u) => u.kind === 'revision').map(({ inputIndex, reason }) => ({ inputIndex, reason })),
     unrecognizedFields: unrecognizedFields.sort((a, b) => compareNodes(a.record, b.record)),
+    withdrawals,
+    unidentifiedWithdrawals: s1.unidentified.filter((u) => u.kind === 'retraction').map(({ inputIndex, reason }) => ({ inputIndex, reason })),
+    recordsNotRead: 0,
   };
 }

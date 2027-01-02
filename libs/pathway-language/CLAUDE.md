@@ -7,7 +7,7 @@ Experimental and nonclinical. Open the smallest file that answers the question. 
 | You need | Open |
 |---|---|
 | What the package is, commands, source map | [`README.md`](README.md) (short) |
-| One subject of the JSON engine (a stage, the compiler, tests) | The list in [`docs/guide.md`](docs/guide.md), then one file in `docs/guide/` |
+| One subject of the engine (a stage, the compiler, tests) | The list in [`docs/guide.md`](docs/guide.md), then one file in `docs/guide/` |
 | The status of every build card, and the shared rules for cards | [`plans/2026-12-24-ppl-foundation/README.md`](../../docs/superpowers/plans/2026-12-24-ppl-foundation/README.md) |
 | One build card, such as P1.4 | `docs/superpowers/plans/2026-12-24-ppl-foundation/phases-1-7/P1.4.md`. Read `0-intro.md` and the card's `phase-N-….md` in the same folder with it. Phase 0 cards are in `phase-0-trial/` |
 | One rule, such as R-LANG-7 | Search for `\*\*R-LANG-7\*\*` under `docs/superpowers/specs/`. The match is the part that defines it. R-FIX rules are headings in SPEC, one part each. R-READ and R-CASE numbers are used by more than one spec, so check which spec the match is in |

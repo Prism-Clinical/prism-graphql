@@ -22,15 +22,16 @@ import {
   experimentalResolveRevisionHistory as resolve,
   type CompiledPackage,
   type EvaluationSnapshot,
-  type JsonValue,
+  type Held,
   type NodeRef,
   type RawExecutionResult,
   type RawMultiQueryExecutionResult,
 } from '../index';
 // The engine's own functions, which are no longer part of the public API (card P5.8).
-import { executeFromRawRecords } from '../execute/raw';
+import { executeRawTyped as executeFromRawRecords } from './support/typed-records';
 import { AMEND, COMPLETE, CTX, REFUTING, SUPPORTING, T, evidence, fail, pkg, rev, show, snap, source as text, sup, type J, type Rule } from './support/s6-records';
 import { executeTyped, previewTyped } from './support/typed-records';
+import { resolveTyped, selectForQueryTyped } from './support/typed-records';
 
 const list = (values: string[]) => values.map((v) => `'${v}'`).join(', ');
 /** The base rule with some settings replaced (sources, assertionKinds, inverted criteria). */
@@ -52,7 +53,7 @@ const WITH_URGENCY_HOLE = () => source(undefined, undefined, undefined, false, [
 const S1_ONLY = contract({ sources: ['s1'] });
 const S2_ONLY = contract({ sources: ['s2'] });
 
-const input = (revisions: J[], snapshot: EvaluationSnapshot = snap(), retractions: J[] = []) => ({ ...CTX, revisions: revisions as JsonValue[], retractions: retractions as JsonValue[], snapshot });
+const input = (revisions: J[], snapshot: EvaluationSnapshot = snap(), retractions: J[] = []) => ({ ...CTX, revisions: revisions as Held[], retractions: retractions as Held[], snapshot });
 const multi = (r: RawExecutionResult): RawMultiQueryExecutionResult => {
   if (r.scope !== 'multi-query-program-from-raw-records') throw new Error(`expected the multi-query shape, got ${r.scope}`);
   return r;
@@ -163,7 +164,7 @@ describe('multi-query raw execution: per-query contracts over one shared input',
     const records = [SUPPORTING, rev('r6', { assertionKind: 'PatientReport' }), s2('r2', { assertion: 'Denied' })];
     const r = run(pkg, records);
     for (const q of ['qa', 'qb']) {
-      const s4 = experimentalSelectForQuery({ package: pkg, query: q, ...input(records) });
+      const s4 = selectForQueryTyped({ package: pkg, query: q, ...input(records) });
       expect(evidenceOf(r, q)).toEqual(experimentalQueryEvidence({ package: pkg, query: q, s4 }));
     }
   });
@@ -274,10 +275,10 @@ describe('multi-query raw execution: determinism, ownership and failure', () => 
     // A per-query snapshot map is not a snapshot.
     bad(pkg, { ...ok, snapshot: { qa: snap(), qb: snap() } }, /unexpected snapshot field/);
     bad(pkg, { ...CTX, revisions: [], retractions: [] }, /a snapshot is required/);
-    bad(JSON.parse(JSON.stringify(pkg)), ok, /produced by experimentalCompile/);
-    bad({ ...pkg }, ok, /produced by experimentalCompile/);
-    bad(Object.assign(Object.create(Object.getPrototypeOf(pkg)), pkg), ok, /produced by experimentalCompile/);
-    bad(compileText(source(), 'x.ppl'), ok, /produced by experimentalCompile/);
+    bad(JSON.parse(JSON.stringify(pkg)), ok, /produced by compileText/);
+    bad({ ...pkg }, ok, /produced by compileText/);
+    bad(Object.assign(Object.create(Object.getPrototypeOf(pkg)), pkg), ok, /produced by compileText/);
+    bad(compileText(source(), 'x.ppl'), ok, /produced by compileText/);
     bad(compiled(text({ library: 'test.i6.multi', statements: [finding('f', '"scope"', 'x')] })), ok, /one or more EvidenceQueries; the package has 0/);
     const p = compileTextPreview(WITH_URGENCY_HOLE(), 'x.ppl');
     if (p.outcome !== 'PreviewPackage') throw new Error('preview');
@@ -295,7 +296,7 @@ describe('multi-query raw execution: determinism, ownership and failure', () => 
   it('17. a one-query program keeps the one-query result shape exactly', () => {
     const r = executeTyped(compiled(text()), input([SUPPORTING]));
     expect(r.scope).toBe('one-query-program-from-raw-records');
-    expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'query', 'queryEvidence', 'recordAccounting', 'scope', 'snapshot', 'trace'].sort());
+    expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'query', 'queryEvidence', 'recordAccounting', 'rejectedItems', 'scope', 'snapshot', 'trace'].sort());
     expect(r.notRun).toEqual(['Needs', 'Acquisition', 'Preview', 'MultiQuery']);
   });
 
@@ -309,9 +310,9 @@ describe('multi-query raw execution: determinism, ownership and failure', () => 
     records[0]!['assertion'] = 'Denied';
     (records[1]!['key'] as J)['localId'] = 'changed';
     records.push(rev('r99'));
-    (sn.coverage as J[]).length = 0;
+    (sn.coverage as unknown as J[]).length = 0;
     expect(JSON.stringify(r)).toBe(before);
-    expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'queries', 'queryEvidenceResults', 'recordAccounting', 'scope', 'snapshot', 'trace'].sort());
+    expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'queries', 'queryEvidenceResults', 'recordAccounting', 'rejectedItems', 'scope', 'snapshot', 'trace'].sort());
     expect([r.outcome, r.experimental, r.scope, r.mode, r.packageId, r.snapshot, r.notRun]).toEqual(['Executed', 'nonclinical-ppl-raw-input-execution-v0', 'multi-query-program-from-raw-records', 'normal', 'test.i6.multi', 'snap-1', ['Needs', 'Acquisition', 'Preview']]);
     for (const f of ['needs', 'markers', 'publication', 'inspectable', 'marker', 'acquisition"', 'query"']) expect(Object.keys(r)).not.toContain(f);
     expect(JSON.stringify(r)).not.toMatch(/"needs"|"markers"|"publication"/);
@@ -329,27 +330,13 @@ describe('multi-query raw execution: one stable evaluation input (review of e366
     return { r, reads: () => reads };
   };
 
-  it('rejects an accessor record without invoking it (the review counterexample)', () => {
-    const { r, reads } = flipping();
-    expect(() => executeFromRawRecords(TWIN(), input([r]))).toThrow(RawExecutionConfigurationError);
-    expect(() => executeFromRawRecords(TWIN(), input([r]))).toThrow(/revisions\[0\]\.assertion is an accessor/);
-    expect(reads()).toBe(0);
-  });
-
-  it('rejects accessors anywhere in records, retractions, list slots and contexts, never invoking them', () => {
+  // Card P5.8b: records, retractions and statements are made by the builder, which has these tests (record/not-data.test.ts). The contexts are still captured here.
+  it('rejects accessors in contexts, never invoking them', () => {
     let calls = 0;
     const getter = { enumerable: true, get: () => { calls += 1; return 's1'; } };
-    const nested = rev('r1');
-    nested['key'] = Object.defineProperty({ localId: 'r1' }, 'source', getter);
-    const slot: J[] = [];
-    Object.defineProperty(slot, 0, getter);
-    const retraction = Object.defineProperty({ id: 'x1', key: { source: 's1', localId: 'r1' } }, 'target', getter);
     const ctx = Object.defineProperty({}, 'known', getter);
     const pkg = TWIN();
     const cases: [unknown, RegExp][] = [
-      [input([nested]), /revisions\[0\]\.key\.source is an accessor/],
-      [{ ...input([]), revisions: slot }, /revisions\[0\] is an accessor/],
-      [input([SUPPORTING], snap(), [retraction]), /retractions\[0\]\.target is an accessor/],
       [{ ...input([SUPPORTING]), contextEncounter: ctx }, /contextEncounter\.known is an accessor/],
     ];
     for (const [inp, msg] of cases) {
@@ -359,18 +346,11 @@ describe('multi-query raw execution: one stable evaluation input (review of e366
     expect(calls).toBe(0);
   });
 
-  it('rejects function values without invoking them: a function-valued toJSON (review of 32121be)', () => {
+  it('rejects function values in contexts without invoking them: a function-valued toJSON (review of 32121be)', () => {
     let calls = 0;
     const fn = () => (++calls === 1 ? 'Affirmed' : 'Denied');
-    const counterexample = rev('r1', { assertion: { toJSON: fn } });
-    expect(() => executeFromRawRecords(TWIN(), input([counterexample]))).toThrow(RawExecutionConfigurationError);
-    expect(() => executeFromRawRecords(TWIN(), input([counterexample]))).toThrow(/revisions\[0\]\.assertion\.toJSON is a function/);
     const pkg = TWIN();
     const cases: [unknown, RegExp][] = [
-      [input([rev('r1', { assertion: fn })]), /revisions\[0\]\.assertion is a function/],
-      [input([rev('r1', { key: { source: 's1', localId: 'r1', toJSON: fn } })]), /revisions\[0\]\.key\.toJSON is a function/],
-      [input([fn as unknown as J]), /revisions\[0\] is a function/],
-      [input([SUPPORTING], snap(), [{ id: 'x1', key: { source: 's1', localId: 'r1' }, target: { toJSON: fn } }]), /retractions\[0\]\.target\.toJSON is a function/],
       [{ ...input([SUPPORTING]), contextEncounter: { toJSON: fn } }, /contextEncounter\.toJSON is a function/],
       [{ ...input([SUPPORTING]), contextEpisode: { nested: [fn] } }, /contextEpisode\.nested\[0\] is a function/],
     ];
@@ -386,19 +366,14 @@ describe('multi-query raw execution: one stable evaluation input (review of e366
     const records = [rev('r1', { extra: { toJSON: 'Denied' } }), rev('r2', { assertion: { toJSON: 'Denied' } })];
     const r = run(pkg, records);
     for (const q of ['qa', 'qb']) {
-      const s4 = experimentalSelectForQuery({ package: pkg, query: q, ...input(records) });
+      const s4 = selectForQueryTyped({ package: pkg, query: q, ...input(records) });
       expect(evidenceOf(r, q)).toEqual(experimentalQueryEvidence({ package: pkg, query: q, s4 }));
     }
   });
 
-  it('rejects non-plain prototypes, which could carry inherited accessors', () => {
-    let calls = 0;
-    class Rec { get assertion() { calls += 1; return 'Affirmed'; } }
-    const inherited = Object.assign(new Rec(), rev('r1', { assertion: undefined }));
-    expect(() => executeFromRawRecords(TWIN(), input([inherited]))).toThrow(/revisions\[0\] is not a plain object/);
+  it('rejects a list of another class', () => {
     class List extends Array {}
     expect(() => executeFromRawRecords(TWIN(), { ...input([]), revisions: List.from([SUPPORTING]) } as never)).toThrow(/revisions must be a plain array/);
-    expect(calls).toBe(0);
   });
 
   it('reads each value once: a proxy that changes its answer between reads gives every query the same data', () => {
@@ -415,50 +390,5 @@ describe('multi-query raw execution: one stable evaluation input (review of e366
     expect(descriptorReads).toBe(1);
     expect(evidenceOf(r, 'qa').evidence).toEqual(evidenceOf(r, 'qb').evidence);
     expect(decisions(r)['f']).toEqual([TRUE, ['s1/r1@1']]);
-  });
-
-  it('S1 judges the captured records exactly as the originals: malformed occurrences keep their rejection', () => {
-    const cyc = rev('c1');
-    cyc['extra'] = { back: cyc };
-    const root: J = {};
-    let deep = root;
-    for (let i = 0; i < 40; i += 1) deep = deep['n'] = {};
-    const nonEnumerableKey = rev('n1');
-    Object.defineProperty(nonEnumerableKey, 'key', { value: { source: 's1', localId: 'n1' }, enumerable: false });
-    const shared = { acquisition: 'a0', sourceRecordRef: 's1:sh' };
-    const records = [
-      cyc, rev('d1', { extra: root }), rev('s1x', { assertion: '\uD800' }), rev('nan', { extra: NaN }), nonEnumerableKey,
-      5, null, undefined, Object.assign(Object.create(null), rev('np')), rev('sh1', { provenance: shared }), rev('sh2', { provenance: shared }), SUPPORTING,
-    ] as J[];
-    const sparse = [...records];
-    delete sparse[7];
-    const retractions = [{ id: 'x1', key: { source: 's1', localId: 'c1' }, target: sup('c1'), author: AMEND, extra: { n: { n: {} } } }] as J[];
-    const cycR = retractions[0]!;
-    (cycR['extra'] as J)['n']['n']['up'] = cycR;
-    const pkg = compiled(source(contract(), S1_ONLY));
-    const bound = require('../bound') as typeof import('../bound');
-    const spy = jest.spyOn(bound, 'selectForQuery');
-    try {
-      const r = multi(executeFromRawRecords(pkg, input(sparse, snap(), retractions)));
-      expect(spy).toHaveBeenCalledTimes(2);
-      const T0 = T;
-      const s1 = (revisions: unknown, rets: unknown) => resolve({ envelope: { recordType: T0, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: revisions as JsonValue[], retractions: rets as JsonValue[] });
-      for (const [arg] of spy.mock.calls) {
-        // The copies, not the caller's objects, and the same S1 verdicts (unidentified reasons included).
-        expect(arg.revisions).not.toBe(sparse);
-        expect(Object.prototype.hasOwnProperty.call(arg.revisions, 7)).toBe(false);
-        expect(s1(arg.revisions, arg.retractions)).toEqual(s1(sparse, retractions));
-      }
-      // Each query equals its standalone evaluation over the caller's original objects.
-      for (const q of ['qa', 'qb']) {
-        const s4 = experimentalSelectForQuery({ package: pkg, query: q, ...input(sparse, snap(), retractions) });
-        expect(evidenceOf(r, q)).toEqual(experimentalQueryEvidence({ package: pkg, query: q, s4 }));
-      }
-    } finally {
-      spy.mockRestore();
-    }
-    // Caller-owned objects are neither frozen nor changed.
-    for (const x of [cyc, root, shared, sparse, retractions[0]]) expect(Object.isFrozen(x)).toBe(false);
-    expect(cyc['extra'].back).toBe(cyc);
   });
 });

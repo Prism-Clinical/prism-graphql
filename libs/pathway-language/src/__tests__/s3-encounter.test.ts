@@ -9,19 +9,17 @@ import {
   DEMO_AUTHORITY_RULE,
   EncounterCheckConfigurationError,
   S2ConfigurationError,
-  SAME_ENCOUNTER_RULE,
   experimentalCheckEncounterScope,
   experimentalIdentifyCandidates,
-  experimentalResolveRevisionHistory,
   type EncounterBinding,
   type EncounterCheckResult,
-  type JsonValue,
+  type Held,
   type KeyEncounterScope,
   type PossibleEncounterScope,
   type S1Result,
   type ValueSetExpansion,
 } from '../index';
-import { DEMO } from './conformance/queries';
+import { resolveTyped } from './support/typed-records';
 
 const ENV = { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] } as const;
 const PIN = 'demo-vs/item-x@1';
@@ -29,9 +27,9 @@ const VS: ValueSetExpansion = { id: PIN, expansion: [{ system: 'demo-cs', code: 
 const AMEND = { actor: 'u2', permissions: [DEMO_AMEND_PERMISSION] };
 const N1: EncounterBinding = { known: 'N1' };
 
-type Over = Record<string, JsonValue | undefined>;
-function rev(source: string, localId: string, revision: string, over: Over = {}): JsonValue {
-  const base: Record<string, JsonValue> = {
+type Over = Record<string, Held | undefined>;
+function rev(source: string, localId: string, revision: string, over: Over = {}): Held {
+  const base: Record<string, Held> = {
     key: { source, localId },
     revision,
     recordType: ENV.recordType,
@@ -51,16 +49,16 @@ function rev(source: string, localId: string, revision: string, over: Over = {})
   return base;
 }
 const sup = (source: string, localId: string, revision: string) => ({ source, localId, revision });
-const retr = (id: string, localId: string, target: JsonValue, author: JsonValue = AMEND): JsonValue => ({
+const retr = (id: string, localId: string, target: Held, author: Held = AMEND): Held => ({
   id,
   key: { source: 's1', localId },
   target,
   author,
   provenance: { acquisition: 'a0', sourceRecordRef: `s1:${id}` },
 });
-const s1Of = (revisions: JsonValue[], retractions: JsonValue[] = []): S1Result =>
-  experimentalResolveRevisionHistory({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
-function check(revisions: JsonValue[], retractions: JsonValue[] = [], ctx: EncounterBinding = N1): EncounterCheckResult {
+const s1Of = (revisions: Held[], retractions: Held[] = []): S1Result =>
+  resolveTyped({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
+function check(revisions: Held[], retractions: Held[] = [], ctx: EncounterBinding = N1): EncounterCheckResult {
   return checkS1(s1Of(revisions, retractions), ctx);
 }
 const checkS1 = (s1: S1Result, ctx: EncounterBinding = N1): EncounterCheckResult =>
@@ -108,7 +106,7 @@ describe('same-encounter check: one current revision', () => {
     ['ASCII whitespace-only (case 106)', '   '],
     ['Unicode whitespace-only (case 106)', '\u00a0\u2003'],
     ['line terminators only', '\n\u2028'],
-  ] as [string, JsonValue][])('malformed record encounter (%s) → Unresolved{Invalid}', (_n, encounter) => {
+  ] as [string, Held][])('malformed record encounter (%s) → Unresolved{Invalid}', (_n, encounter) => {
     expect(shown(check([rev('s1', 'r4', '1', { encounter })]), 's1/r4')).toEqual(['s1/r4@1 Unresolved[Invalid@record/FieldMalformed:encounter]']);
   });
 
@@ -279,12 +277,8 @@ describe('same-encounter check: rule and configuration input', () => {
   const run = (over: Record<string, unknown>) => () =>
     experimentalCheckEncounterScope({ s1, valueSet: PIN, expansion: VS, rule: 'same', contextEncounter: N1, ...over } as never);
 
-  it('consumes the authored rule exactly as the pinned query states it', () => {
-    if ('hole' in DEMO.query.contract) throw new Error('q.demo has a contract');
-    const { admissible } = DEMO.query.contract;
-    expect(admissible.encounter).toEqual(SAME_ENCOUNTER_RULE);
-    // The authored JSON form is the compiler's to read. S3 reads the compiled setting (card P3.11).
-    expect(run({ rule: admissible.encounter })).toThrow();
+  it('takes the compiled setting, and not the shape the contract digest has for it (card P3.11)', () => {
+    expect(run({ rule: { eq: [{ field: ['c', 'encounter'] }, { ref: 'ctx.encounter' }] } })).toThrow();
     expect(run({ rule: 'same' })).not.toThrow();
   });
 
