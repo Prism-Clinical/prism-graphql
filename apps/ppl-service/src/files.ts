@@ -10,7 +10,7 @@ const MAX_FILES = 64;
 const MAX_NAME = 200;
 const MAX_LINES = 20_000;
 /** Of the texts themselves, whatever they take in a request. */
-export const MAX_BYTES = 2_097_152;
+const MAX_BYTES = 2_097_152;
 export const TOO_LARGE = 'These files are larger than 2 MB together.';
 
 /** Why these files are too much for one request, or null. It is asked before a check starts (SUBMIT R-SUB-19). */

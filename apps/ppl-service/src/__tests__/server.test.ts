@@ -80,7 +80,7 @@ it('refuses too many files and too much text before any check runs', async () =>
   expect((await ask('Check', { files: Array.from({ length: 65 }, (_, i) => ({ name: `${i}`, text: '' })) })).errors![0]!.message).toBe('There are 65 files. At most 64 can be submitted together.');
   const big = await ask('Check', { files: [{ name: 'a', text: 'x'.repeat(2_097_153) }] });
   expect(big.errors![0]!.message).toBe('These files are larger than 2 MB together.');
-  const huge = await ask('Check', { files: [{ name: 'a', text: 'x'.repeat(13_000_000) }] });
+  const huge = await ask('Check', { files: [{ name: 'a', text: 'x'.repeat(4_600_000) }] });
   expect([huge.status, huge.errors]).toEqual([413, [{ message: 'These files are larger than 2 MB together.' }]]);
   const long = await ask('Check', { files: [{ name: 'n'.repeat(201), text: '' }] });
   expect(long.errors![0]!.message).toBe('A file name is longer than 200 characters.');
@@ -92,6 +92,22 @@ it('refuses too many files and too much text before any check runs', async () =>
   // Each quotation mark takes two bytes in the request. Only the text itself counts.
   expect((await ask('Check', { files: [{ name: 'a', text: '"'.repeat(2_097_152) }] })).errors).toBeUndefined();
   expect(check).toHaveBeenCalledTimes(2);
+});
+
+it('works on eight large requests at a time, and still answers the small ones', async () => {
+  let release = () => {};
+  const held = new Promise<void>((done) => { release = done; });
+  let begun = 0;
+  const ask = await start({ runCheck: async (files) => { begun += 1; if (files[0]!.text.length > 100) await held; return checkFiles(files); } });
+  const large = () => ask('Check', { files: [{ name: 'a', text: 'x'.repeat(300_000) }] });
+  const eight = Array.from({ length: 8 }, large);
+  while (begun < 8) await new Promise((done) => setTimeout(done, 10));
+  const more = await large();
+  expect([more.status, more.errors]).toEqual([503, [{ message: 'Too many large files are being worked on. Try again in a moment.' }]]);
+  expect((await ask('Check', { files: [{ name: 'a', text: 'x' }] })).errors).toBeUndefined();
+  release();
+  expect((await Promise.all(eight)).map(({ status }) => status)).toEqual(Array(8).fill(200));
+  expect((await large()).status).toBe(200);
 });
 
 it.each([
@@ -168,6 +184,17 @@ describe('test patients', () => {
     const after = await later(ask, id);
     expect(names(after.tested)).toEqual(['nothing serious']);
     expect(after.tests).toMatchObject([{ withPlan: true }, { name: 'more.pplcase', withPlan: false, authorName: 'Bo' }]);
+  });
+
+  it('still runs those of a plan that was saved when a request could bring more, and refuses to add to them', async () => {
+    const store = new Store(pool);
+    const ask = await start({ store });
+    const { id } = (await ask('Submit', { files: FILES, authorName: 'Ada' })).data.submit.submission;
+    const filler = `// ${'x'.repeat(997)}\n`.repeat(120);
+    const files = Array.from({ length: 18 }, (_, i) => ({ name: `${i}.pplcase`, text: second.replace('nothing serious', `patient ${i}`) + filler }));
+    await store.addTests(id, 0, files, 'file', 'Ben');
+    expect((await later(ask, id)).tested.cases.map((c: { status: string }) => c.status)).toEqual(Array(18).fill('passed'));
+    expect((await ask('AddTests', { id, files: [{ name: 'one.pplcase', text: second }], authorName: 'Ben' })).errors![0]!.message).toBe('These files are larger than 2 MB together.');
   });
 
   it('keeps none that cannot be read', async () => {

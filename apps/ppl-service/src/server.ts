@@ -8,15 +8,18 @@ import { GraphQLError } from 'graphql';
 import type { CheckResult } from './check';
 import type { PatientInput } from './form';
 import { DraftRefused, type Drafts, type DraftSummary, type FileEdit } from './drafts';
-import { MAX_BYTES, roleOf, TOO_LARGE, tooMuch, type SubmittedFile } from './files';
+import { roleOf, TOO_LARGE, tooMuch, type SubmittedFile } from './files';
 import { FirstSeen } from './first-seen';
 import { OPERATIONS } from './operations';
 import type { runJob } from './run-check';
 import { ANSWER_MS, CheckCrashed, CheckTimeout, TooBusy, type RunOptions } from './run-check';
 import { StoreFull, TestsChanged, TextRemoved, VersionFinished, type Store, type StoredTest, type Submission, type SubmissionSummary } from './store';
 
-/** A character takes up to six bytes in JSON, such as \u0001. So a request that is larger holds more than MAX_BYTES of text. */
-const MAX_REQUEST = 6 * MAX_BYTES + 65_536;
+/** A quotation mark or a line ending takes two bytes in JSON, so MAX_BYTES of any real text fit. The dashboard's page knows this number too (lib/ppl/limits.ts). */
+const MAX_REQUEST = 4_500_000;
+/** Each request above LARGE holds megabytes until it is answered, so only so many are worked on at a time. */
+const LARGE = 262_144;
+const MAX_LARGE = 8;
 /** Tests run at every opening of their page, so a set that is kept may take half of what a check may take. */
 const KEEP_MS = 5_000;
 /** Two sets of tests, each on two plans: four times what one set may take, and the texts. */
@@ -47,6 +50,22 @@ const onlyOurs: RequestHandler = (req, res, next) => {
   req.body = { operationName, variables: variables ?? {}, query: OPERATIONS[operationName] };
   next();
 };
+
+function fewLarge(): RequestHandler {
+  let now = 0;
+  return (req, res, next) => {
+    // Without a length it could be any size.
+    if (Number(req.headers['content-length'] ?? Infinity) <= LARGE) { next(); return; }
+    if (now >= MAX_LARGE) {
+      res.status(503).json({ errors: [{ message: 'Too many large files are being worked on. Try again in a moment.' }] });
+      req.resume();
+      return;
+    }
+    now += 1;
+    res.once('close', () => { now -= 1; });
+    next();
+  };
+}
 
 /** The HTTP server, not yet listening. It answers POST /graphql and GET /health. */
 export async function createServer({ store, drafts, runCheck, runJob, libraryBuild }: ServiceParts): Promise<Server> {
@@ -193,10 +212,11 @@ export async function createServer({ store, drafts, runCheck, runJob, libraryBui
         earlierDrafts: async (_: unknown, { id }: { id: string }) => (await drafts.earlier(id)).map(dated),
         libraryBuild: () => libraryBuild,
       },
+      // What is saved is checked whatever its size: the limits are for what comes in, and have been others before.
       Submission: {
         check: (submission: Submission) => {
           const texts = textsOf(submission, []);
-          return texts && check(texts);
+          return texts && runCheck(texts);
         },
         versionFinished: async ({ library, version }: Submission) => {
           const found = await store.finished(library, version);
@@ -207,7 +227,7 @@ export async function createServer({ store, drafts, runCheck, runJob, libraryBui
         tested: (submission: Submission, { later }: { later: boolean }) => {
           const tests = group(submission, later);
           const texts = tests.length === 0 ? null : textsOf(submission, tests);
-          return texts && check(texts);
+          return texts && runCheck(texts);
         },
       },
       Mutation: {
@@ -306,7 +326,7 @@ export async function createServer({ store, drafts, runCheck, runJob, libraryBui
   const app = express();
   app.disable('x-powered-by');
   app.get('/health', (_req, res) => { res.json({ status: 'pass' }); });
-  app.post('/graphql', express.json({ limit: MAX_REQUEST }), onlyOurs, expressMiddleware(apollo));
+  app.post('/graphql', fewLarge(), express.json({ limit: MAX_REQUEST }), onlyOurs, expressMiddleware(apollo));
   const refuse: ErrorRequestHandler = (error, _req, res, _next) => {
     const message = error.type === 'entity.too.large' ? TOO_LARGE : 'The request could not be read.';
     res.status(error.status ?? 500).json({ errors: [{ message }] });
