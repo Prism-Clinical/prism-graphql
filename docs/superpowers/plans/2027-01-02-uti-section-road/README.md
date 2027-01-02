@@ -55,11 +55,14 @@ Lanes: **N** numbers and dates, **M** medications, **A** allergy check, **U** th
 
 P6.46 and P6.48 make results easier to read. The section can be written without them, but a reviewer needs them to judge it.
 
-**What three of these cards must settle**, found when P6.31 joined:
+**What three of these cards must settle**, found when P6.31 and P6.33 joined:
 
 - **P6.42 owns numbers that can't be read.** `recordSteps` throws for a number that is not exact, and patient data must never stop a run. The record builder already refuses such a number, so no record it makes gets that far. P6.42 still checks before it calls `recordSteps`, and makes the value unreadable (`Invalid`), whatever its unit is. Its test passes a hand-made field past the builder: not a number, and past the ceiling, each in the reading's unit and in another one.
 - **P6.38 refuses every unit that would make `recordSteps` throw.** The parser already refuses `hours` and other words. Left for P6.38 are a step of zero and a step in another unit, such as `unit days step 1 'h'`.
 - **P6.47 turns days into steps.** P6.33 works in days and a reading in steps, and they are equal only when the step is one day. P6.47 asks `advancedTo` for the days that were added (recorded value 0), multiplies them by the steps in one day, and adds the result to the recorded steps. If a day is not a whole number of steps, as with `unit weeks step 1 week`, `advances daily` is an error for the author at that clause. Tests: a step of 1 day, of 0.5 day and of 1 week. P6.65 (`reaches`) does the same.
+- **P6.47 also settles what `advancedTo` leaves open.** The order is: `recordSteps` first, so a negative recorded value is already `Invalid`; then the growing of each record; then `chosenValue`, because `agreed` compares the values after growing (R-READ-4). `chosenValue` refuses a record from later on the run date, which `advancedTo` counts. All four reasons of `advancedTo` become `Invalid` (R-ADV-2), and the result keeps the reason. It adds the test that P6.33 lacks: a record before the run date whose UTC hour is 13 or later.
+
+For every example writer: when a comparison of two `bigint` values fails and Jest runs several workers, the name of the failing test isn't shown. Compare them as text, or run that file with `-i`.
 
 ## Finishing it
 
@@ -107,7 +110,7 @@ P6.46 and P6.48 make results easier to read. The section can be written without 
 | P6.86, P6.87 | `during current` and `during` an earlier timeframe | 83 to 85 |
 | P6.88 | **Approved.** Age from the plan's named timeframe, by default, and the author's way to turn it off. An age that rests on the last period alone is used, and the result says so | 44, 83 |
 | P6.89 | **Approved.** The cases that give no age or ask the provider: an old or ended pregnancy, due dates that disagree, a written-down age that differs. A plan can change each | 69, 86, 88 |
-| P6.90 | An age at an event, which also counts back | 65 |
+| P6.90 | An age at an event, which also counts back (R-AT-2). `advancedTo` can't count back, so it needs a function of its own | 65 |
 | P6.91 | The date on which a result next changes | 47 |
 | P6.92 | Blood pressure: two numbers from one record | 44 |
 | P6.93 | Clearer errors for numbers and units | 41 |
