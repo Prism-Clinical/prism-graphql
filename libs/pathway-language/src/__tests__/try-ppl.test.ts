@@ -651,7 +651,7 @@ describe('try:ppl prints every record of each evidence item, and --full the chai
       expect(disagreement(out)).toEqual(['the records may disagree (established-indeterminate), earliest first:']);
       expect(section(out, 'Questions for the provider')).toEqual([
         '  q.demo',
-        '    question (the default): "The records disagree about: q.demo"',
+        '    question (the default): "The records may disagree about: q.demo"',
         '      answers: Yes, No, Cannot tell',
         '      the records may disagree (established-indeterminate), earliest first; none is said to be right:',
         '        s1/r1@1  established  no usable date, so listed last',

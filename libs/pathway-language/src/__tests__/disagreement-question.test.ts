@@ -114,6 +114,21 @@ describe('a disagreement that is only possible (point f)', () => {
     expect(listed(r)).toEqual(['s1/r1@1 Supporting', 's2/r9@1 NonInformative possible:AdmissibilityUnresolved']);
     expect(r.need.kind).toBe('evidence');
   });
+  it('beside a source that was not fully read, the same two records give the same question (review of P6.5)', () => {
+    const records = [A, rev('r9', { assertion: 'Indeterminate', encounter: undefined }, 's1')];
+    const complete = need(null, records);
+    const r = need(null, records, snap([{ ...COMPLETE, sources: ['s1'] }]));
+    expect(complete.disagreement).toMatchObject({ kind: 'established-indeterminate', possible: true });
+    expect(r.disagreement).toEqual(complete.disagreement);
+    // The uncertain record's own causes are there too, as with complete sources, and the gap is shown beside the question.
+    expect(r.queryEvidence.evidence).toMatchObject({ status: 'Unresolved', causes: ['Missing', 'Conflicting', 'InsufficientEvidence'] });
+    expect(r.cannotAsk).toEqual({ notSettled: ['missing'], gaps: ['cell:s2'] });
+    expect(r.need.kind).toBe('evidence');
+  });
+  it('the default question says the records may disagree when that is all that is known', () => {
+    expect(need(null, [A, rev('r9', { assertion: 'Indeterminate', encounter: undefined }, 's2')]).disagreement!.text).toBe('The records may disagree about: q');
+    expect(need(null, [A, D]).disagreement!.text).toBe('The records disagree about: q');
+  });
   it('two versions of one record that conflict give one question that lists both', () => {
     const r = need(null, [rev('r1'), rev('r1', { assertion: 'Denied' })]);
     expect(r.queryEvidence.evidence.status === 'Unresolved' && r.queryEvidence.evidence.causes).toContain('Conflicting');

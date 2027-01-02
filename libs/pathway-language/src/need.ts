@@ -90,7 +90,7 @@ export function questionsOf(pkg: { readonly declarations: readonly CompiledDecla
         possible: conflict.records!.some((r) => r.possible !== undefined),
         records: conflict.records!,
         from: own ? 'plan' : 'default',
-        text: own ? decl.assessment!.prompt : `The records disagree about: ${query}`,
+        text: own ? decl.assessment!.prompt : `The records ${conflict.records!.some((r) => r.possible !== undefined) ? 'may disagree' : 'disagree'} about: ${query}`,
         answers: own ? ['Affirmed', 'Denied'] : DEFAULT_DISAGREEMENT_ANSWERS,
       }
     : null;
