@@ -1,0 +1,21 @@
+# For the real server: test patients (slice 3) and comparing versions (slice 4). If a commit changes, try the steps again on a test copy first.
+LIVE=/home/claude/live
+GRAPHQL_REPO=/home/claude/workspace/prism-graphql
+DASHBOARD_REPO=/home/claude/workspace/prism-admin-dashboard
+SERVICE_COMMIT=9a2299b0
+DASHBOARD_COMMIT=971c5d4
+MIGRATIONS='002_tests 003_taken_tests'
+# The folder of the service that runs now.
+SERVICE_BEFORE=/home/claude/live/prism-graphql/apps/ppl-service
+# What only the new service and the new pages have.
+NEW_REQUEST='{"operationName":"Tests","variables":{"id":"none","later":false}}'
+NEW_PAGE=tests
+SERVICE_PORT=4018
+TRY_SERVICE_PORT=4019
+TRY_PORT=3018
+DASHBOARD_PORT=3001
+DASHBOARD_PROCESS=admin-dashboard
+ADMIN_PSQL='sudo -u postgres psql'
+ADMIN_DUMP='sudo -u postgres pg_dump'
+DB_PORT=5432
+export PM2_HOME=/home/claude/.pm2

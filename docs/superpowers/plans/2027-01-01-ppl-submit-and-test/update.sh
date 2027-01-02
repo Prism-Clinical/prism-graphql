@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# Puts newer commits of the care plan pages live, one step at a time, or takes them back. go-live.sh came before it.
+# Read ../2027-01-02-ppl-update-go-live.md first.
+# Usage: update.sh <settings> <step>     steps: code build database service swap save | undo-swap undo-service
+set -euo pipefail
+. "$1"
+SERVICE=$LIVE/prism-graphql-$SERVICE_COMMIT/apps/ppl-service
+BUILD=$LIVE/prism-admin-dashboard-$DASHBOARD_COMMIT
+SECRET=$LIVE/ppl-service.env
+BEFORE=$LIVE/dashboard-build-before-$DASHBOARD_COMMIT
+
+answers() { # answers <address> <status> [text that the answer must hold] [more for curl]
+  local body
+  for _ in $(seq 20); do
+    body=$(curl -s -m 10 -w '\n%{http_code}' "${@:4}" "$1" || true)
+    if [[ ${body##*$'\n'} == "$2" && $body == *"${3:-}"* ]]; then echo "ok  $1 $2"; return; fi
+    sleep 0.5
+  done
+  echo "NOT $2${3:+ with $3}: $1" >&2; return 1
+}
+lists() { answers "$1" 200 '{"data":{"submissions":' -H 'Content-Type: application/json' -d '{"operationName":"Submissions"}'; }
+newest() { # newest <address>: a request that only the new service answers
+  answers "$1" 200 '{"data":{"submission":null}}' -H 'Content-Type: application/json' -d "$NEW_REQUEST"
+}
+pages() { answers "http://127.0.0.1:$1/" 200 && answers "http://127.0.0.1:$1/care-plans" 200 'Submit a care plan' && lists "http://127.0.0.1:$1/care-plans/api/graphql"; }
+start() { # start <folder of the service>: as go-live.sh starts it
+  env -i HOME="$HOME" PATH="$PATH" PM2_HOME="$PM2_HOME" NODE_OPTIONS=--max-old-space-size=384 \
+    pm2 start "$1/dist/index.js" --name ppl-service --cwd "$1" \
+    --max-memory-restart 1200M --exp-backoff-restart-delay 100 --node-args "--env-file=$SECRET"
+}
+
+case $2 in
+  code)
+    git -C "$GRAPHQL_REPO" worktree add --detach "$LIVE/prism-graphql-$SERVICE_COMMIT" "$SERVICE_COMMIT"
+    for part in libs/pathway-language apps/ppl-service; do
+      npm --prefix "$LIVE/prism-graphql-$SERVICE_COMMIT/$part" ci --no-audit --no-fund
+      npm --prefix "$LIVE/prism-graphql-$SERVICE_COMMIT/$part" run build
+    done
+    cat "$SERVICE/dist/library-build.txt" ;;
+  build)
+    git -C "$DASHBOARD_REPO" worktree add --detach "$BUILD" "$DASHBOARD_COMMIT"
+    echo "PPL_SERVICE_URL=http://127.0.0.1:$SERVICE_PORT" > "$BUILD/.env.production.local"
+    npm --prefix "$BUILD" ci --no-audit --no-fund
+    npm --prefix "$BUILD" run build
+    env -C "$BUILD" node node_modules/next/dist/bin/next start -H 127.0.0.1 -p "$TRY_PORT" & tried=$!
+    trap 'kill $tried' EXIT
+    pages "$TRY_PORT" ;;
+  database)
+    umask 077
+    copy=$LIVE/ppl_db-before-$SERVICE_COMMIT.sql
+    [[ ! -e $copy ]] || { echo "$copy exists already" >&2; exit 1; }
+    $ADMIN_DUMP ppl_db > "$copy"
+    # All of them or none. The service that runs now does not know the new tables, and goes on.
+    { echo 'SET ROLE ppl;'; for file in $MIGRATIONS; do cat "$SERVICE/db/$file.sql"; done; } | $ADMIN_PSQL -q -1 -v ON_ERROR_STOP=1 -d ppl_db
+    $ADMIN_PSQL -d ppl_db -c '\dt'
+    lists "http://127.0.0.1:$SERVICE_PORT/graphql" ;;
+  service)
+    # First beside the one that runs, on a port of its own. What the environment says goes before the file.
+    env -i PATH="$PATH" PORT="$TRY_SERVICE_PORT" node "--env-file=$SECRET" "$SERVICE/dist/index.js" & tried=$!
+    trap 'kill $tried' EXIT
+    newest "http://127.0.0.1:$TRY_SERVICE_PORT/graphql" && lists "http://127.0.0.1:$TRY_SERVICE_PORT/graphql"
+    pm2 delete ppl-service
+    start "$SERVICE"
+    # Through the dashboard as well, whose pages are still the earlier ones.
+    newest "http://127.0.0.1:$SERVICE_PORT/graphql" && pages "$DASHBOARD_PORT" ;;
+  swap)
+    # Either one is left by a swap that stopped. Copying onto it would put a mixed build live.
+    for left in "$BEFORE" "$DASHBOARD_REPO/.next.new"; do
+      [[ ! -e $left ]] || { echo "$left exists already. See \"If a step stops half way\" on the page of the first go-live." >&2; exit 1; }
+    done
+    cp -a "$BUILD/.next" "$DASHBOARD_REPO/.next.new"
+    mv "$DASHBOARD_REPO/.next" "$BEFORE"
+    mv "$DASHBOARD_REPO/.next.new" "$DASHBOARD_REPO/.next"
+    pm2 restart "$DASHBOARD_PROCESS"
+    pages "$DASHBOARD_PORT"
+    # The new page of a plan that was saved before. The earlier build has no such page.
+    id=$(curl -s -m 10 "http://127.0.0.1:$SERVICE_PORT/graphql" -H 'Content-Type: application/json' -d '{"operationName":"Submissions"}' | grep -o '"id":"[0-9a-f-]*"' | tail -1 | cut -d'"' -f4)
+    answers "http://127.0.0.1:$DASHBOARD_PORT/care-plans/$id/$NEW_PAGE" 200 ;;
+  undo-swap)
+    [[ -d $BEFORE ]] || { echo 'there is no earlier build to go back to' >&2; exit 1; }
+    # A swap that stopped between its two moves left no build there at all.
+    [[ ! -e $DASHBOARD_REPO/.next ]] || mv "$DASHBOARD_REPO/.next" "$LIVE/dashboard-build-undone-$(date +%s)"
+    mv "$BEFORE" "$DASHBOARD_REPO/.next"
+    pm2 restart "$DASHBOARD_PROCESS"
+    pages "$DASHBOARD_PORT" ;;
+  undo-service) # after undo-swap, because the new pages need the new service
+    pm2 delete ppl-service || true
+    start "$SERVICE_BEFORE"
+    lists "http://127.0.0.1:$SERVICE_PORT/graphql" ;;
+  save)
+    cp -p "$PM2_HOME/dump.pm2" "$PM2_HOME/dump.pm2.$(date +%s)"
+    pm2 save ;;
+  *) echo "no such step: $2" >&2; exit 1 ;;
+esac

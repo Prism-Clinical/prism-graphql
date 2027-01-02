@@ -149,8 +149,8 @@ Each slice is usable by itself. Build steps: [the plan](../plans/2027-01-01-ppl-
 | 3 | Case files: run, Tests page | 1, 2, the exports |
 | 4 | Changes page; versions; carrying tests over | 3 |
 | 5 | Try a patient on a form | 3, records that meet a fact |
-| 5a | Marking a version finished (R-SUB-5; R-SUB-6 once slice 6 exists) | 4 |
-| 5b | Removing a test patient (`removeTest`) | 3 |
+| 5a | Marking a version finished (R-SUB-5; R-SUB-6 once slice 6 exists). Built on 2027-01-02, not reviewed. The plan and its documents count as the text, test patients do not. The mark cannot be undone and is not an approval | 4 |
+| 5b | Removing a test patient (`removeTest`), also one that came with the plan. Built on 2027-01-02, not reviewed. The page keeps showing who removed it, when, and its text | 3 |
 | 5c | Carrying tests over by itself when the version is raised (R-SUB-15). Slice 4 makes the author choose | 4 |
 | 6 | Plans in several files, shared files | 2, P6.26 to P6.30 |
 | 7 | The plan in words | The review model |
