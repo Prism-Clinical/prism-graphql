@@ -300,13 +300,16 @@ evidence "Severe reaction to penicillin"
 ```
 
 - **R-FLEX-20** `use any established` is a further choice of `use` on `evidence`. One record that certainly belongs and says yes makes the fact "yes", whatever the others say, also beside one that cannot be read. With no such record the others are judged as under `use agreed`. `use any refuted` is the same for "no". A provider's answer counts as one more record. Readings and events have no yes or no, so there it is an error.
-- **R-FLEX-21** `disagreement` is an optional clause on `evidence`, `reading`, `event` and `allergy`:
+- **R-FLEX-21** `disagreement` is an optional clause on `evidence`, `reading`, `event` and `allergy`, and on `period` for its start:
 
 | The plan writes | When the records disagree |
 |---|---|
-| Nothing, or `disagreement asked always` | The provider is asked, also when the answer would change nothing for this patient |
+| Nothing, on a `period`, for starts that differ *(owner, 2027-01-02)* | As `disagreement asked where it matters` |
+| Nothing anywhere else, or `disagreement asked always` | The provider is asked, also when the answer would change nothing for this patient |
 | `disagreement asked where it matters` | The provider is asked only when the answer could change something, as for every other question (SPEC R-FIX-6) |
 | `disagreement not asked` | No question. The fact stays not known |
+
+  **The exception for the start of a timeframe.** The owner approved it for pregnancy dates: with due dates of 14 and 20 April, "from 38 weeks" is no on 2 January by either, so nobody is asked; on 2 April the dates give different answers, and the provider is. The language knows no pregnancy, so the exception holds for the start of any named timeframe, wherever it is used. It covers records of one event and `starts` lines that differ ([AGE](2027-01-02-ppl-timeframe-age-design.md) R-PREG-19, with the timeframes for which an author should write `asked always`). The end of a timeframe, and an event used for anything else, keep the default of the other row.
 
 - **R-FLEX-22** `known … false when` may list `conflicting`. So a plan that leaves a disagreement open can also say what to do then. This lifts a part of IMPROVE R-KNOWN-3. With the default, the question is still asked and stays open beside the recommendation, as IMPROVE R-KNOWN-6 has it for a missing fact.
 - What no plan changes, by section 2: the records that disagree are always shown, with what the plan did about them. "These records disagree. This plan does not ask about it", or "One record says yes, and this plan takes that as enough", with the others listed. A disagreement that the plan leaves open is never a "no" by itself. A read that failed still holds a "yes" back (section 10.1).

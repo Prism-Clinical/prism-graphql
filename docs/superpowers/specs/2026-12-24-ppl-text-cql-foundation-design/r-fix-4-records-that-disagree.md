@@ -4,6 +4,8 @@
 
 **Changed by the owner on 2027-01-01:** what this rule says about the provider is the **default**, for a care plan that says nothing. "The care plan should specify that", and "there shouldn't be just a complete uh broad rule that says that providers have to settle disagreements". A plan may say that one record is enough, that the provider is asked only where it matters, or that the disagreement is left open without a question. It is always shown. The words are in [FLEX](../2027-01-01-ppl-plan-defaults-design.md) section 9 (R-FLEX-20 to R-FLEX-22), built by card P6.24.
 
+**One exception to the default, 2027-01-02:** when the possible starts of a named timeframe differ, the provider is asked only where the answer could change this patient's result, unless the plan says otherwise. Where this rule says "always" or "whether or not the evidence matters", it does not speak of those. They are still always shown. [PREG](../2027-01-01-ppl-epic-pregnancy-design.md) R-PREG-2, R-FLEX-21.
+
 **Rule** *(decided by the owner on 2026-12-27; it replaces the first version, which made only Denied with Indeterminate unknown)*
 
 - PPL never picks a winner between a patient's records by a rule of its own. No record wins for being newer, and no answer wins for being the cautious one. A care plan may say, at the item, that a later record replaces an earlier one (below), or that one record of a class is enough (R-FLEX-20).

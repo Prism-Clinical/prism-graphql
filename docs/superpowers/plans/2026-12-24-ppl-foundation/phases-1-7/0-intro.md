@@ -41,6 +41,8 @@
 
 **Time since an event 2027-01-02** (branch `docs/ppl-time-since-event`). Lines marked [TE] in P3.0a, P6.7d and P6.7p come from the first separate review of VOCAB 6.2, whose changes are listed in VOCAB section 16. One small card is written, in [`2027-01-02-time-since-event`](../../2027-01-02-time-since-event/E1.md). The others wait until the UTI treatment section works.
 
+**The days of a named timeframe 2027-01-02** (branch `docs/ppl-timeframe-age`). Lines marked [AG] in P6.7o, P6.7q, P6.11 and P6.24 come from AGE = [`2027-01-02-ppl-timeframe-age-design.md`](../../../specs/2027-01-02-ppl-timeframe-age-design.md), which carries the defaults the owner approved that day. Starts of a timeframe that differ are asked about only where it matters. Its cards are on `docs/ppl-uti-road`.
+
 **`NOT_AVAILABLE_YET` [LI].** The spec says "not available yet" without a code. This is that code (IMPROVE section 10). The parser reads a new form into the tree. The compiler refuses it with this code, at the form, until the slice that gives it effect. A form is never accepted and ignored.
 
 Each card follows the same steps: write the listed tests, see them fail, build, see them pass, run the full suite and typecheck, commit, push, stop. Needs and review marks are in the [README table](../README.md#slices-and-status). New test files go in `src/__tests__/`, under a folder matching the source.

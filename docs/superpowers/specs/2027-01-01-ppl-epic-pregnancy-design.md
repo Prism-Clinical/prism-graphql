@@ -26,7 +26,7 @@ Card P6.7n fixes the exact words.
 definitions {
   period "Pregnancy"
     one for each pregnancy
-    starts 40 weeks before "Chosen due date"
+    starts 40 weeks before "Chosen due date" settles
     starts 40 weeks before "Other due date"
     starts on "Last period"
     ends on "Birth or other end"
@@ -70,11 +70,11 @@ With a birth on 2024-03-10 and a pregnancy from 2026-07-14, run on 2027-01-01:
 
 All of them hold for any timeframe.
 
-- **R-PREG-1 `period`.** A statement at the top of a plan. It has one or more `starts` lines, at most one `ends` line, and `lasts at most`. Each start and end names an `event` that the plan declares in the usual way, with its own codes, sources and `use`. A start lies on the event, or a length before or after it. The length is a quantity the author writes, or a field of the event's record, such as how long a pregnancy lasted. A due date lies in the future, and a period accepts that. VOCAB R-EVT-6, which makes an event after the run unknown, is about `elapsed` and stays.
-- **R-PREG-2 Order of the `starts` lines.** The first one with a date on file is used, and the result says which. A line whose records disagree does not fall through to the next: the provider is asked, as for every disagreement, unless the plan says otherwise (FLEX R-FLEX-21).
+- **R-PREG-1 `period`.** A statement at the top of a plan. It has one or more `starts` lines, at most one `ends` line, and `lasts at most`. Each start and end names an `event` that the plan declares in the usual way, with its own codes, sources and `use`. A start lies on the event, or a length before or after it. The length is a quantity the author writes, or a field of the event's record, such as how long a pregnancy lasted. A line may also say `settles` (R-PREG-18), `by date` (R-PREG-20) and `note` (R-PREG-21), and the period may have `current …` (R-PREG-22) and `disagreement …` (R-PREG-19): [AGE](2027-01-02-ppl-timeframe-age-design.md). A due date lies in the future, and a period accepts that. VOCAB R-EVT-6, which makes an event after the run unknown, is about `elapsed` and stays.
+- **R-PREG-2 Which `starts` line counts.** *(Changed on 2027-01-02, after the owner's "yes to all" on gestational age. It took the first line with a date, whether or not anyone had chosen it.)* The first line marked `settles` with a date on file is used. Without one, every line with a date counts, and each start is tried. The result says which were used and always shows every start that differs. **Where the starts differ and none settles, the provider is asked only where the answer could change a result for this patient.** This is an exception to the default for records that disagree (FLEX R-FLEX-21), and it holds for the start of any timeframe, wherever that start is used. The plan can say otherwise on the period. A line that settles and whose records disagree or can't be read does not fall through to the next. In full: AGE R-PREG-18 and R-PREG-19.
 - **R-PREG-3 `lasts at most` is required.** It has no default. Without it, an entry that nobody closed would go on for years. A timeframe with no end on file is going on if it can have started no longer ago than this. Otherwise it is over, and its last day is unknown within that length.
 - **R-PREG-4 `one for each <field>`.** For a timeframe that can happen more than once. The field is the one by which records name theirs, as an Epic due date and a birth name their pregnancy. Without the line there is one timeframe.
-- **R-PREG-5 `during current` and `during earlier`.** The current one holds the run date. An earlier one ended before the current one began or, if there is none, before the run date. If two could be current, the provider picks. `through <n> days or weeks after` lets the stretch end that much later, but never into the current one. With `during current … through <n> after` *(2027-01-02)*, a timeframe that has ended stays the current one for that item until that long after its end, or until the next one begins, whichever is first. Without `through`, nothing is current once the timeframe has ended. The clause is optional and is part of the contract's identity. `evidence` takes both forms. `reading` and `event` take `current` only, because two earlier timeframes would give two values (TIME R-HIST-7). It goes with `episode any` and `encounter any`.
+- **R-PREG-5 `during current` and `during earlier`.** The current one holds the run date, unless the plan knows that it isn't going on (`current while`, AGE R-PREG-22). An earlier one ended before the current one began or, if there is none, before the run date. If two could be current, the provider picks. `through <n> days or weeks after` lets the stretch end that much later, but never into the current one. With `during current … through <n> after` *(2027-01-02)*, a timeframe that has ended stays the current one for that item until that long after its end, or until the next one begins, whichever is first. Without `through`, nothing is current once the timeframe has ended. The clause is optional and is part of the contract's identity. `evidence` takes both forms. `reading` and `event` take `current` only, because two earlier timeframes would give two values (TIME R-HIST-7). It goes with `episode any` and `encounter any`.
 - **R-PREG-6 The record's own date decides.** `observed` is compared with the stretch. For an `event` it is the date that `dated by` names, because that is when the event happened *(2027-01-02)*: a course ordered on 10 July that ended on 17 July belongs to a pregnancy that began on 14 July. An event that lies ahead (VOCAB R-EVT-9) is inside a timeframe that is going on. `recorded` and `storedAt` are never used. The result is for one item in one run. Nothing is stored and the record does not change.
 - **R-PREG-7 Dates that are not exact.** A date of the record, the start or the end that is missing, or only a year or month, is tried on every day it could be. The same outcome for every day is the outcome (VOCAB R-TIME-8, DATES R-PDATE-5). Otherwise the record is in doubt.
 - **R-PREG-8 No start on file.** The start can then be any day that `lasts at most` allows. So an old record is still set aside with certainty, and only a recent one is in doubt. The provider is asked for the missing date, and may also answer that there is none now.
@@ -101,17 +101,17 @@ All of them hold for any timeframe.
 | The owner's decision | Where it is now |
 |---|---|
 | 1. The record's date decides; a visit linked to another pregnancy means asking | R-PREG-6 for every timeframe. The visit check is a line the plan writes (R-PREG-11) |
-| 2. Chosen due date less 40 weeks, else the last period, else ask | Two `starts` lines in the plan. Asking is the general rule (R-PREG-8) |
+| 2. Chosen due date less 40 weeks, else the last period, else ask | Two `starts` lines in the plan, the first marked `settles`. Asking is the general rule (R-PREG-8) |
 | 3. Care after a birth counts as history | `through … after`, on the items that want it |
 | 4. An old pregnancy is never the present one; if none fits, a conditional one or ask | `lasts at most` in the plan, then ask for the date |
 | 5. A provider may say "in this pregnancy" without a date | R-PREG-9, for every timeframe |
-| 6. Trust the clinic's choice of due date | The plan names the one the clinic marked first. The others are on file and stay visible |
+| 6. Trust the clinic's choice of due date | The plan marks that line with `settles`. The others are on file and stay visible |
 
 | Question that was open | Why it is gone |
 |---|---|
 | How an unconfirmed pregnancy works | It is not a special thing. A missing start is a missing fact: what is certain is used, the provider is asked for the rest, and a recommendation that depends on it stays unresolved, as today. Whether she is pregnant is an item of its own in the plan |
 | The 44 weeks | A number in the plan |
-| Several due dates and none chosen | The plan's second `starts` line finds them, they disagree, and the provider is asked unless the plan says otherwise (FLEX R-FLEX-21) |
+| Several due dates and none chosen | The plan's second `starts` line finds them, they disagree, and the provider is asked where it could change a result, unless the plan says otherwise (R-PREG-2) |
 | Counting back from a birth when the length of the pregnancy is on file | One more `starts` line, if the author wants it |
 
 **Example for the unconfirmed pregnancy.** She comes in pregnant on 1 January 2027. The only entry on file was due on 17 March 2024 and was never closed. With "at most 44 weeks" it is over. A current pregnancy can have begun on 27 February 2026 at the earliest. So a culture of 6 May 2025 is set aside at once, one of 10 December 2026 is in doubt, and the provider is asked for the due date. With 20 April 2027, the December culture counts.
@@ -140,9 +140,9 @@ It reads and stores what Epic says, and works nothing out.
 
 | Design | Fit |
 |---|---|
-| TIME R-HIST-1 to 7, SPEC R-LANG-6, EUSE section 2 | Unchanged. SPEC R-LANG-5 gains `during` in its list of optional clauses, and the order of the `starts` lines is an exception to R-LANG-11 |
+| TIME R-HIST-1 to 7, SPEC R-LANG-6, EUSE section 2 | Unchanged. SPEC R-LANG-5 gains `during` in its list of optional clauses, and the order of the `starts` lines that settle is an exception to R-LANG-11 |
 | TIME section 4, GBS:81 | It could not be written safely, because a culture between two pregnancies would count. With `during earlier` it can |
-| TIME section 5, gestational age from a due date | Unchanged. It is already a line in the plan |
+| TIME section 5, gestational age from a due date | Unchanged. It is already a line in the plan. Since 2027-01-02 a plan can also take the age from the timeframe it names (AGE R-PREG-17) |
 | EPIC R-EPIC-18 | Kept. A record never gets a pregnancy that Epic did not state |
 
 ## 8. Checks made, and what is untested
