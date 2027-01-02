@@ -9,6 +9,8 @@ Give each fresh session one of these messages and change only the card number an
 > Make the branch `feat/ppl-trial-p6-31` from the newest `feat/ppl-trial`. Write the tests the card asks for, using only the names and types in the card. Work out every expected value from the rules by hand, and put the sum in a comment when it isn't plain. Add the cases you think a builder would forget. Change an existing test only where the card says so. Write no product code. Skip no test.
 >
 > If the card is unclear, or two rules disagree, stop and report. Don't choose. Otherwise push, and report the number of tests and anything you added beyond the card.
+>
+> Commit with this repository's usual git author and by the commit rules of its CLAUDE.md, with no Co-Authored-By or Claude-Session line.
 
 ## Builder
 
@@ -17,6 +19,8 @@ Give each fresh session one of these messages and change only the card number an
 > Make the tests pass. Change only the files the card names. Don't change a test the example writer wrote. If you think one is wrong, stop and report it with the rule. You may add tests in a file of your own.
 >
 > Plant the mistake the card names, check that a test fails, and take it out again. Run the type check, the build and the whole test suite once, after your last change. Push, and report what you ran, the result, and anything that didn't fit. Then stop.
+>
+> Commit with this repository's usual git author and by the commit rules of its CLAUDE.md, with no Co-Authored-By or Claude-Session line.
 
 ## Reviewer
 
@@ -30,3 +34,5 @@ Give each fresh session one of these messages and change only the card number an
 > 5. Check that only the files in the card changed, and that no example test was changed after the example writer pushed it.
 >
 > Never fix anything. Report each fault with an example, as blocking or small, and how many you found. If nothing blocks, merge the branch into `feat/ppl-trial`, run the whole suite once there, push, and say the card passed. If something blocks, the same builder session repairs it and you check again.
+>
+> Commit with this repository's usual git author and by the commit rules of its CLAUDE.md, with no Co-Authored-By or Claude-Session line.
