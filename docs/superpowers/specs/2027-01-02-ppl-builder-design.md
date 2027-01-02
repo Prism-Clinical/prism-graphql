@@ -204,7 +204,7 @@ Each slice can be used by itself and is reviewed before the next one builds on i
 |---|---|---|
 | B1 | Library: comments, a tree for the sound statements, the parts of a statement with every clause (R-BLD-25), when it is one fact (R-BLD-32), the lists of choices | Nothing visible |
 | B2 | Library: changes to a text in a named file, with R-BLD-24 and R-BLD-29 | Nothing visible |
-| B3a | Drafts as a list of files, with their earlier texts, edited as whole PPL text (R-BLD-18 to R-BLD-20, 22, 37). Needs nothing of B1 or B2. **Built and reviewed on 2027-01-02, not live** ([plan](../plans/2027-01-02-ppl-builder-b3a-drafts.md)) | An author can write and keep a draft on the site |
+| B3a | Drafts as a list of files, with their earlier texts, edited as whole PPL text (R-BLD-18 to R-BLD-20, 22, 37). Needs nothing of B1 or B2. **Built and reviewed on 2027-01-02, live since 12:21 UTC that day** ([plan](../plans/2027-01-02-ppl-builder-b3a-drafts.md)) | An author can write and keep a draft on the site |
 | B3b | The outline, with each part edited as PPL text (R-BLD-1 to R-BLD-6, 21, 25, 26 to 28, 39 to 45). **Partly built**, as far as B1.1 allows: the outline is shown and leads to the place in the whole text, where the editing still is (`feat/ppl-outline`, `feat/care-plan-outline`, reviewed, not live, [go-live steps](../plans/2027-01-02-ppl-outline-go-live.md)). One line for one fact waits for B1.4. What uses a line waits for B1.3, and the text of one line can be edited after B2 | The plan can be read and changed part by part |
 | B4 | Forms: the plan, source documents and their new versions (R-BLD-36), sources, open questions | |
 | B5 | Forms: facts, rules with names, conditions (R-BLD-11, 12, 30 to 35). The language card comes first | |

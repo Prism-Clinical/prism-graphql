@@ -1,6 +1,6 @@
 # Putting drafts on goprism.net
 
-**Status: ready and tried on a test copy. Not live, and it needs a yes of its own from Wyeth.** Design: [BUILD](../specs/2027-01-02-ppl-builder-design.md), plan: [drafts](2027-01-02-ppl-builder-b3a-drafts.md).
+**Status: live since 2027-01-02, 12:21 UTC, with Wyeth's yes of 12:12 UTC for drafts.** See [On the live server](#on-the-live-server). Design: [BUILD](../specs/2027-01-02-ppl-builder-design.md), plan: [drafts](2027-01-02-ppl-builder-b3a-drafts.md).
 
 It starts from the state after [slices 5, 5a, 5b and 5c](2027-01-02-ppl-try-and-finish-go-live.md) are live, and not before.
 
@@ -84,6 +84,12 @@ On 2027-01-02, on a test copy with its own PostgreSQL, its own pm2 and private p
 A second person rehearsed the steps and lost no draft. They also filled the test copy: with 600 MB of drafts and 474 MB of submissions, the earlier service refused every new submission.
 
 **Not tried:** a real reboot, a disk that is really full, and the folder check in "Before", because the test copy has its own folders.
+
+## On the live server
+
+All four steps ended without an error, and nothing had to be undone. Afterwards, on goprism.net in a browser, with the made-up knee plan: a draft started from files, unfinished text still there after a reload, the draft found in the list, an earlier text looked at and taken back, version 0.5 continued in a draft and submitted as 0.6 with its test carried along, and both drafts removed. No page error and no failed request. `pathway-service` and `gateway` were not restarted.
+
+The copy of the database from before is `ppl_db-before-211284f5-1798892494.sql`, and the earlier pages are `dashboard-build-before-b55d18e6`, both in `/home/claude/live`. The knee plan by "Prism go-live check" now has versions 0.3 to 0.6.
 
 ## Afterwards
 
