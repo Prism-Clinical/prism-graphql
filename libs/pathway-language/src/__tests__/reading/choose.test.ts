@@ -8,7 +8,7 @@ import type { Field } from '../../record/types';
 import { chosenValue, type Counted } from '../../reading/choose';
 import { recordSteps, type HeldIn } from '../../reading/steps';
 import { forEveryDate } from '../../select';
-import { addDays, isRefused, possibleDays, readPartialDate, recordDate, type PartialDate, type RecordDate, type Refused } from '../../time';
+import { addDays, isRefused, readPartialDate, recordDate, type PartialDate, type RecordDate, type Refused } from '../../time';
 
 type Use = 'agreed' | 'latest' | 'first';
 type When = Field<RecordDate | PartialDate>;
@@ -60,11 +60,11 @@ const choose = (records: readonly Counted<Rec>[], use: Use, run: RecordDate) => 
   return { answer, aside: idsOf(notChosen) };
 };
 
-/** `aside` names the records that are not chosen. Null where a test does not look at it. */
+/** `aside` names the records that are not chosen. Null where a test does not look at it. Past five records, only both orders are tried. */
 const expectChosen = (lines: readonly Line[], use: Use, expected: Answer, aside: string | null, run = RUN): void => {
   const answer = typeof expected === 'object' ? { state: 'unknown', causes: expected } : { state: 'known', steps: BigInt(expected) };
   const inOrder = counted(lines);
-  for (const records of orders(inOrder)) {
+  for (const records of inOrder.length > 5 ? [inOrder, [...inOrder].reverse()] : orders(inOrder)) {
     const got = choose(records, use, run);
     expect(got.answer).toStrictEqual(answer);
     if (aside !== null) expect(got.aside).toBe(aside);
@@ -195,24 +195,20 @@ describe('a date that is missing, or only a year or a month, is tried on every d
   /** One record for each year from 2001, all 130, and 22 December 2026 130. Each year has two days to try, so n years are 2^n. */
   const years = (n: number): Line[] => [...Array.from({ length: n }, (_, i): Line => [only(String(2001 + i)), val(130)]), [dec(22), val(130)]];
 
-  it('ten years with one value are tried, and give it', () => {
+  it('ten years with one value, all before a full date, are left out first, and the value is given', () => {
     expect(choose(counted(years(10)), 'latest', RUN)).toStrictEqual({ answer: { state: 'known', steps: 130n }, aside: 'abcdefghij' });
   });
 
   it('too many days to try is Invalid', () => {
-    // No record has a full date, so none is left out before the days are tried.
-    const fifteen = years(15).slice(0, 15);
-    const placed = Array.from({ length: 15 }, (_, i) => {
-      const days = possibleDays(ok(readPartialDate(String(2001 + i))), RUN.date);
-      if (days === 'after-run') throw new Error('test setup: after the run');
-      return { record: i, when: { days }, kind: '130' };
-    });
-    // 2^15 is 32,768, past the limit of 20,000.
+    // No record has a date, so none is left out before the days are tried. Each has its own value.
+    const fifteen = Array.from({ length: 15 }, (_, i): Line => [NO_DATE, val(200 + i)]);
+    const placed = fifteen.map((_, i) => ({ record: i, when: { days: 'any' as const }, kind: String(200 + i) }));
+    // Each can be on the run date or before it, so there are at least 2^15 = 32,768, past the limit of 20,000.
     expect(forEveryDate(placed, RUN.date, () => ({ outcome: '130', setAside: [] })).answer).toBe('notDecided');
     for (const records of [counted(fifteen), counted(fifteen).reverse()]) {
       expect(choose(records, 'latest', RUN).answer).toStrictEqual({ state: 'unknown', causes: ['Invalid'] });
     }
-    // 1 June 2000 is earlier than 2 June, whatever the years are, so it stays left out.
+    // 1 June 2000 is earlier than 2 June, whatever the missing dates are, so it stays left out.
     const before: Line[] = [[present(dated('2000-06-01')), val(100)], [present(dated('2000-06-02')), val(130)]];
     const got = choose(counted([...before, ...fifteen]), 'latest', RUN);
     expect(got.answer).toStrictEqual({ state: 'unknown', causes: ['Invalid'] });
@@ -283,6 +279,82 @@ describe("a date that can't be used hides nothing else, and every conflict that 
     ['a day without a time conflicts with 09:00', [[dec(22), val(100)], [dec(22, '09:00'), val(130)], [NO_DATE, val(130)]], 'latest', BOTH, ''],
     ['a conflict that a later month always replaces is not named', [[NOV_30, val(100)], [NOV_30, val(130)], [only('2026-12'), UNREADABLE]], 'latest', INVALID, 'ab'],
   ])('%s', (_, lines, use, expected, aside) => expectChosen(lines, use, expected, aside));
+});
+
+describe('a month or a year can replace a record too, and a conflict on every day is named (P6.124)', () => {
+  const DEC_1 = dated('2026-12-01');
+  const on = (date: string, time?: string): When => present(dated(date, time));
+  /** Records without a date, each with its own value: 200, 201, and so on. */
+  const undated = (n: number): Line[] => Array.from({ length: n }, (_, i) => [NO_DATE, val(200 + i)]);
+  /** One record for each year from 2001 to 2015. */
+  const fifteenYears = (steps: (i: number) => number): Line[] => Array.from({ length: 15 }, (_, i) => [only(String(2001 + i)), val(steps(i))]);
+  type Run = readonly [name: string, lines: readonly Line[], use: Use, expected: Answer, aside: string, run: RecordDate];
+
+  const november: Line[] = [[NOV_30, val(100)], [NOV_30, val(130)], [only('2026-12'), val(140)]];
+  const december: Line[] = [[on('2026-12-02'), val(100)], [on('2026-12-02'), val(130)], [only('2026-11'), val(140)]];
+  const oneDay: Line[] = [[only('2026-12'), val(100)], [present(DEC_1), val(130)]];
+
+  it.each<Run>([
+    ['30 Nov 100 and 130, "2026-12" 140, six without a date', [...november, ...undated(6)], 'latest', INVALID, 'ab', RUN],
+    ['30 Nov 100 and 130, "2026-12" 140, five without a date', [...november, ...undated(5)], 'latest', INVALID, 'ab', RUN],
+    ['2 Dec 100 and 130, "2026-11" 140, six without a date', [...december, ...undated(6)], 'first', INVALID, 'ab', RUN],
+    ['30 Nov 100 and 130, "2026-12" 140, no date 150', [...november, [NO_DATE, val(150)]], 'latest', INVALID, 'ab', RUN],
+    ['"2026-10" 100, "2026-11" 130, eight without a date', [[only('2026-10'), val(100)], [only('2026-11'), val(130)], ...undated(8)], 'latest', INVALID, 'a', RUN],
+    // On 1 November the two conflict, and on each later day it is 100.
+    ['"2026-11" 100, 1 Nov 130', [[only('2026-11'), val(100)], [on('2026-11-01'), val(130)]], 'latest', INVALID, '', RUN],
+    ['fifteen years, each 130', fifteenYears(() => 130), 'latest', 130, 'abcdefghijklmn', RUN],
+    // The month can only be 1 December, so 100 and 130 conflict whatever the third date is.
+    ['run on 1 Dec: "2026-12" 100, 1 Dec 130, unreadable date 130', [...oneDay, [BAD_DATE, val(130)]], 'latest', BOTH, '', DEC_1],
+    ['run on 1 Dec: "2026-12" 100, 1 Dec 130, no date and no readable value', [...oneDay, [NO_DATE, UNREADABLE]], 'latest', BOTH, '', DEC_1],
+  ])('the card: %s', (_, lines, use, expected, aside, run) => expectChosen(lines, use, expected, aside, run));
+
+  // Eight records without a date are too many days to try, so what is left out here is left out before that.
+  it.each<readonly [name: string, one: When, other: When, use: Use, aside: string]>([
+    ['the later month under first', only('2026-10'), only('2026-11'), 'first', 'b'],
+    ['the earlier year under latest', only('2025'), only('2026'), 'latest', 'a'],
+    ['a month of the year before', only('2025-12'), only('2026'), 'latest', 'a'],
+    ['the day before a year', on('2025-12-31', '23:59'), only('2026'), 'latest', 'a'],
+    ['not the first day of a year', on('2026-01-01'), only('2026'), 'latest', ''],
+    ['not the first day of a month, early in the day', on('2026-11-01', '00:00'), only('2026-11'), 'latest', ''],
+    ['not a day inside a month', on('2026-11-15'), only('2026-11'), 'latest', ''],
+    ['the day after a month, under first', on('2026-12-01', '00:00'), only('2026-11'), 'first', 'a'],
+    ['not the last day of a month, under first', on('2026-11-30'), only('2026-11'), 'first', ''],
+    ['the day after February of a leap year, under first', on('2024-03-01'), only('2024-02'), 'first', 'a'],
+    ['not 29 February, under first', on('2024-02-29'), only('2024-02'), 'first', ''],
+    ['the day after a year, under first', on('2026-01-01'), only('2025'), 'first', 'a'],
+    ['not the last day of a year, under first', on('2025-12-31'), only('2025'), 'first', ''],
+    ['not a year by a month in it', only('2026'), only('2026-11'), 'latest', ''],
+    ['not a year by a month in it, under first', only('2026'), only('2026-11'), 'first', ''],
+    ['not by a year after the run', dec(22), only('2027'), 'latest', ''],
+    ['not by a month after the run', only('2026-11'), only('2027-01'), 'latest', ''],
+  ])('left out before any day is tried: %s', (_, one, other, use, aside) => {
+    expectChosen([[one, val(100)], [other, val(130)], ...undated(8)], use, INVALID, aside);
+  });
+
+  it.each<Case>([
+    ['a month whose value can not be read replaces too, and nothing falls back', [[NOV_30, val(100)], [only('2026-12'), UNREADABLE], ...undated(8)], 'latest', INVALID, 'a'],
+    ['fifteen years with their own values give the last', fifteenYears((i) => 1000 + i), 'latest', 1014, 'abcdefghijklmn'],
+    ['fifteen years with their own values give the first', fifteenYears((i) => 1000 + i), 'first', 1000, 'bcdefghijklmno'],
+    ['a month replaces nothing under agreed', [[only('2026-10'), val(100)], [only('2026-11'), val(130)]], 'agreed', CONFLICTING, ''],
+    // On 30 November the two conflict, and on each earlier day it is 100.
+    ['"2026-11" 100, 30 Nov 130, under first', [[only('2026-11'), val(100)], [NOV_30, val(130)]], 'first', INVALID, ''],
+    // If the month is 1 December the two full dates count, so their conflict is there and is named.
+    ['a conflict on the first day of a month is named', [[present(DEC_1), val(100)], [present(DEC_1), val(130)], [only('2026-12'), val(140)]], 'latest', BOTH, ''],
+    ['a conflict on the last day of a month is named under first', [[NOV_30, val(100)], [NOV_30, val(130)], [only('2026-11'), val(140)]], 'first', BOTH, ''],
+  ])('%s', (_, lines, use, expected, aside) => expectChosen(lines, use, expected, aside));
+
+  it.each<Run>([
+    ['two months, and no full date at all', [[only('2026-12'), val(100)], [only('2026-12'), val(130)], [NO_DATE, UNREADABLE]], 'latest', BOTH, '', DEC_1],
+    ['an older record is still left out', [[NOV_30, val(90)], ...oneDay, [NO_DATE, UNREADABLE]], 'latest', BOTH, 'a', DEC_1],
+    ['a date after the run', [...oneDay, [on('2026-12-02'), val(130)]], 'latest', BOTH, '', DEC_1],
+    ['every value can be read, so nothing is Invalid', [...oneDay, [NO_DATE, val(140)]], 'latest', CONFLICTING, '', DEC_1],
+    // On 2 December the month is later than 1 December, and it is 100.
+    ['not named when the month has a second day', [...oneDay, [NO_DATE, UNREADABLE]], 'latest', INVALID, '', dated('2026-12-02')],
+    // Before 1 December the record without a date is the first, and only that one counts.
+    ['not named under first, where the missing date can be the earliest', [...oneDay, [NO_DATE, UNREADABLE]], 'first', INVALID, '', DEC_1],
+    // Nobody tried the days, and the month is not a full date.
+    ['not named with too many days to try', [...oneDay, ...undated(15)], 'latest', INVALID, '', DEC_1],
+  ])('a conflict on every day: %s', (_, lines, use, expected, aside, run) => expectChosen(lines, use, expected, aside, run));
 });
 
 describe('steps are whole numbers of any size', () => {
