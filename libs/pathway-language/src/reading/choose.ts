@@ -5,8 +5,8 @@
 import type { Field } from '../record/types';
 import { forEveryDate, replacedByUse } from '../select';
 import type { Placed, When } from '../select';
-import { isAfterRun, possibleDays } from '../time';
-import type { PartialDate, RecordDate } from '../time';
+import { isAfterRun, isRefused, order, possibleDays, recordDate } from '../time';
+import type { CalendarDate, PartialDate, RecordDate } from '../time';
 
 export type Counted<R> = {
   readonly record: R;
@@ -21,58 +21,86 @@ type Answer =
 /** `from` and `notChosen` hold every record once. `notChosen` has only records that are left out on every possible day. */
 export type Chosen<R> = { readonly from: readonly R[]; readonly notChosen: readonly R[] } & Answer;
 
-const INVALID: Answer = { state: 'unknown', causes: ['Invalid'] };
+const unknown = (conflicting: boolean, invalid: boolean): Answer => ({ state: 'unknown', causes: [...(conflicting ? ['Conflicting' as const] : []), ...(invalid ? ['Invalid' as const] : [])] });
 
-/** When a record was, or why its date cannot be used. */
-function whenOf(observed: Field<RecordDate | PartialDate>, run: RecordDate): When | 'unreadable' | 'after-run' {
-  if (observed.state === 'malformed') return 'unreadable';
+/** When a record was, or null for a date that cannot be used: an unreadable one, and one after the run. */
+function whenOf(observed: Field<RecordDate | PartialDate>, run: RecordDate): When | null {
+  if (observed.state === 'malformed') return null;
   if (observed.state === 'absent') return { days: 'any' };
   const date = observed.value;
-  if (typeof date !== 'string') return isAfterRun(date, run) ? 'after-run' : { at: date };
+  if (typeof date !== 'string') return isAfterRun(date, run) ? null : { at: date };
   const days = possibleDays(date, run.date);
-  return days === 'after-run' ? days : { days };
+  return days === 'after-run' ? null : { days };
 }
 
+const valuesOf = (records: readonly Counted<unknown>[]): Set<bigint> => new Set(records.flatMap(({ value }) => (value.state === 'known' ? [value.steps] : [])));
+
 /** What the records that count give together. A value that cannot be read is never passed over. */
-function together(counting: readonly Counted<unknown>[]): Answer {
-  const values = new Set(counting.flatMap(({ value }) => (value.state === 'known' ? [value.steps] : [])));
-  const unreadable = counting.some(({ value }) => value.state === 'unknown');
+function together(counting: readonly Counted<unknown>[], badDate: boolean): Answer {
+  const values = valuesOf(counting);
+  const invalid = badDate || counting.some(({ value }) => value.state === 'unknown');
   const [steps] = values;
-  if (steps !== undefined && values.size === 1 && !unreadable) return { state: 'known', steps };
-  return { state: 'unknown', causes: [...(values.size > 1 ? ['Conflicting' as const] : []), ...(unreadable ? ['Invalid' as const] : [])] };
+  return steps !== undefined && values.size === 1 && !invalid ? { state: 'known', steps } : unknown(values.size > 1, invalid);
+}
+
+const wholeDay = (date: CalendarDate): RecordDate => {
+  const made = recordDate(date, null);
+  if (isRefused(made)) throw new Error(`invariant: ${date} is a day`);
+  return made;
+};
+
+/**
+ * The records that are replaced whatever the missing dates are: another one with a full, usable date is later than
+ * every day they can be (under `first`, earlier). They never change the answer, and leaving them out before any day
+ * is tried keeps the days few.
+ */
+function certainlyReplaced<R>(placed: readonly Placed<R>[], use: 'latest' | 'first'): Set<R> {
+  const full = placed.flatMap(({ when }) => ('at' in when ? [when.at] : []));
+  /** The last day it can be under `latest`, and the first under `first`. Null where nothing is certain. */
+  const edgeOf = (when: When): RecordDate | null => {
+    if ('at' in when) return when.at;
+    if (when.days === 'any' || !('first' in when.days)) return null;
+    return wholeDay(use === 'latest' ? when.days.last : when.days.first);
+  };
+  const isReplaced = (when: When): boolean => {
+    const edge = edgeOf(when);
+    return edge !== null && full.some((other) => order(other, edge) === (use === 'latest' ? 'later' : 'earlier'));
+  };
+  return new Set(placed.filter(({ when }) => isReplaced(when)).map(({ record }) => record));
 }
 
 /** The value of a reading from its records. Throws without records, because the caller has already said `Missing`. */
 export function chosenValue<R>(records: readonly Counted<R>[], use: 'agreed' | 'latest' | 'first', run: RecordDate): Chosen<R> {
   if (records.length === 0) throw new Error('A reading without records is Missing, and has no value to choose.');
-  const all = records.map(({ record }) => record);
+  const whens = records.map(({ observed }) => whenOf(observed, run));
+  // `agreed` does not look at the date, except that none may be after the run.
+  const badDate = records.some(({ observed }, i) => whens[i] === null && (use !== 'agreed' || observed.state !== 'malformed'));
+  if (use === 'agreed') return { from: records.map(({ record }) => record), notChosen: [], ...together(records, badDate) };
 
-  const placed: Placed<Counted<R>>[] = [];
-  let badDate = false;
-  for (const record of records) {
-    const when = whenOf(record.observed, run);
-    if (when === 'after-run' || (when === 'unreadable' && use !== 'agreed')) badDate = true;
-    else if (when !== 'unreadable') placed.push({ record, when, kind: record.value.state === 'known' ? String(record.value.steps) : 'unknown' });
-  }
-  // The card: a date "makes the answer Invalid". That is read as Invalid alone, also when the values conflict.
-  // No day was tried, so no record is shown to be left out on every possible day, and every record is in `from`.
-  if (badDate) return { from: all, notChosen: [], ...INVALID };
-  if (use === 'agreed') return { from: all, notChosen: [], ...together(records) };
+  // A date that cannot be used makes the answer Invalid. Apart from that, its record counts as one without a date.
+  const placed = records.map((record, i): Placed<Counted<R>> => ({ record, when: whens[i] ?? { days: 'any' }, kind: record.value.state === 'known' ? String(record.value.steps) : 'unknown' }));
+  const leftOut = certainlyReplaced(placed, use);
+  const open = placed.filter(({ record }) => !leftOut.has(record));
 
   const answers = new Map<string, Answer>();
-  const tried = forEveryDate(placed, run.date, (dateOf) => {
-    const replaced = new Set(replacedByUse(records, dateOf, use));
-    const answer = together(records.filter((record) => !replaced.has(record)));
+  const tried = forEveryDate(open, run.date, (dateOf) => {
+    const offered = open.map(({ record }) => record);
+    const replaced = new Set(replacedByUse(offered, dateOf, use));
+    const answer = together(offered.filter((record) => !replaced.has(record)), false);
     const outcome = answer.state === 'known' ? String(answer.steps) : answer.causes.join();
     answers.set(outcome, answer);
     return { outcome, setAside: [...replaced] };
   });
-  // Too many days to try: as above, nothing is shown to be left out.
-  if (tried.answer === 'notDecided') return { from: all, notChosen: [], ...INVALID };
-  const leftOut = new Set(tried.setAsideEvery);
+  // With too many days to try, only the records that are certainly replaced are known to be left out.
+  if (tried.answer !== 'notDecided') for (const record of tried.setAsideEvery) leftOut.add(record);
+
+  const everyDay = tried.answer === 'same' ? answers.get(tried.outcome)! : null;
+  // A conflict between full dates is there whatever the missing dates are, unless every day replaces it.
+  const conflict = valuesOf(open.filter(({ record, when }) => 'at' in when && !leftOut.has(record)).map(({ record }) => record)).size > 1;
+  const conflictEveryDay = everyDay?.state === 'unknown' && everyDay.causes.includes('Conflicting');
   return {
     from: records.filter((record) => !leftOut.has(record)).map(({ record }) => record),
     notChosen: records.filter((record) => leftOut.has(record)).map(({ record }) => record),
-    ...(tried.answer === 'same' ? answers.get(tried.outcome)! : INVALID),
+    ...(everyDay !== null && !badDate ? everyDay : unknown(conflict || conflictEveryDay, true)),
   };
 }
