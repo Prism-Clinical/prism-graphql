@@ -57,6 +57,7 @@ Going back loses two things, which are then in the copy only: the tests that som
 | `code`, `build` | A folder named after the commit in `/home/claude/live` | `git -C <main checkout> worktree remove --force <the folder>`, and the step again |
 | `service`, before "the database is changed" | Nothing has changed | The step again |
 | `service`, after "the database is changed" | The earlier service runs on the changed database. It shows everything, but saving a plan with tests or adding a test fails | The step again: it sees that the database is changed already and goes on. Or `undo-service` |
+| `service`, after the earlier service was stopped | No service, so the care plan pages do not answer | `undo-service` at once, which starts the earlier one, and then the step again. The step alone refuses, because it finds no service to stop |
 | `service` or `build`, killed hard | The trial may still run on its private port. The step refuses to start until it is gone, or it would check that old one | `ss -ltnp 'sport = :4019'` (`:3018` for `build`) names it. Stop it, and then the step again |
 | `swap`, between its two moves | The dashboard has no build, so the site answers with errors until this is done | `undo-swap` at once |
 | `undo-service`, at its copy, as on a full disk | Nothing has changed, and the new service runs | Make room, and the step again |
