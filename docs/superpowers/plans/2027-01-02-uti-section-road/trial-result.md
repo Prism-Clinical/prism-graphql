@@ -28,3 +28,22 @@ Two changes, both aimed at faults between cards:
 2. **The joined branch is reviewed by a fresh session after every five cards,** and always before a card that connects earlier ones to a plan's result.
 
 A card stays small, but a sum and the place that uses it may be one card if that is still one behavior and five files.
+
+## Added later: a sixth card
+
+The first card of the care plan builder (B1.1, `feat/ppl-builder-parts`, dca742c4) was built in the same way, after the comparison above. It went less smoothly.
+
+| | B1.1 |
+|---|---|
+| Words in the card | 516, and 833 after corrections |
+| Found by its own reviewer | 2 blocking, 10 small |
+| Found after joining | no review of a joined branch yet |
+| Rounds of repair | 2 |
+| Stopped because the card was wrong | 2 times, both because its text contradicted itself |
+| Work, without waiting | 99 minutes: 15 for the examples, 41 to build, 43 to review |
+| Lines of source changed, and of tests | 413, and 811 |
+| Minutes for 100 lines of source | about 24 |
+
+**What it changes.** The cost for each line is the same as for the other five. The separate review earned its place, because it caught two serious faults before anything was built on them. So the advice to keep this way of working stands, and is a little stronger. The sentence "no card needed rework" is true of the first five only.
+
+**A third change.** Three stops in six cards came from the card itself. So **a card's examples are tried against the real code before the card is given out**, and the full suite is run with that throwaway version, to find the existing tests that change. This was done for P6.36, P6.37, P6.39, P6.40 and P6.116. All the examples held, but the list of changing tests in P6.39 had missed 16 tests. That is the same kind of mistake that stopped P6.35.

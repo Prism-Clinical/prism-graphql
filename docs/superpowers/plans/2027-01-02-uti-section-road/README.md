@@ -50,7 +50,7 @@ Lanes: **N** numbers and dates, **M** medications, **A** allergy check, **U** th
 | P6.57 | A case states the expected drug, dose, route, frequency and duration | 53, 55 | grammar, `case/` | M, G |
 | P6.58 | A case states the value of a reading, and `38 weeks` in a case is read as a length of time | 44, 57 | grammar, `case/` | N, G |
 | **P6.59** | **The UTI treatment section, first version**, with made-up patients | 45, 47, 52, 56, 57, 58, 116 | a program and its cases only | U |
-| [P6.116](P6.116.md) | A "no" about one code is not a "no" about the whole list. Today "no kidney infection" makes "any urinary infection" a no, which can hide a real infection. By default the fact is now not known, under policy version '1'. Agreed by the coordinator on 2027-01-02 | the disagreement follow-up (e9f16d1d) | `s6/base`, `s6/causes` | U |
+| [P6.116](P6.116.md) | A "no" about one code is not a "no" about the whole list. Today "no kidney infection" makes "any urinary infection" a no, which can hide a real infection. By default the fact is now not known, under policy version '1'. Agreed by the coordinator on 2027-01-02 | the disagreement follow-up (e9f16d1d) | `s6/base` | U |
 
 The section writes `policy 'explicit-assertion' version '1'` on every item, because version '0' keeps the old "no". It doesn't need P6.117 and P6.118, but is better with them: after P6.116 a plain "no" about a list of several codes comes from the provider's answer to a question about that list. Without P6.118, its made-up patients deny each code.
 
@@ -83,7 +83,7 @@ For every example writer: when a comparison of two `bigint` values fails and Jes
 
 ## Who works side by side
 
-- **At once, as soon as the trial branch is frozen:** P6.36, P6.37, P6.39 and P6.40. They share no file. Their base is `feat/ppl-trial` (a3d2b184) with `feat/ppl-every-date` (38ea6fef), this branch and `docs/ppl-plan-defaults` (c400d64c) merged in. That was tried on 2027-01-02: only two lists in the docs conflict, the type check is clean, and 5,158 of 5,159 tests pass. The one that fails tests a refused write, and can't pass for the root user it was run as. P6.38 follows as soon as P6.36 has joined. At about three builds at a time, leave P6.40 for the first free place, because nothing waits for it before P6.63.
+- **At once, as soon as the trial branch is frozen:** P6.36, P6.37, P6.39 and P6.40. They share no file. Their base is `feat/ppl-uti-base` (69f79bfc). The examples of these four and of P6.116 were tried on it. P6.38 follows as soon as P6.36 has joined. At about three builds at a time, leave P6.40 for the first free place, because nothing waits for it before P6.63.
 - **P6.37 needs P6.7b part 1.** On 2027-01-02 neither `feat/ppl-trial` nor `feat/ppl-phase6-next` holds `feat/ppl-every-date` (38ea6fef). Join it before P6.37 starts.
 - **The grammar has one holder at a time,** in this order: 35, 39, 49, 50, 53, 57, 58, 60, and then P6.74. Some "Needs" above are there only for this order: 50 after 49, 53 after 50, 57 after 53, 58 after 57, and 60 after 58.
 - **The compiled program has one holder at a time:** 38, 41, 43, 51, 54, 62. They all change `compile/types.ts`, and 47 does too. 51 needs 43 only for this reason.
