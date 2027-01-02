@@ -1,11 +1,11 @@
 import type { Token } from 'antlr4ng';
 import { buildTree } from './build-tree';
 import type { PplDiagnostic } from './diagnostic';
-import { asDiagnostics, before, byPlace, cutProgram, endOf, isTopLine, lex, nameOf, parsePiece, readCut, startOf } from './parse';
+import { asDiagnostics, before, byPlace, cutProgram, endOf, isName, isTopLine, lex, nameOf, parsePiece, readCut, startOf } from './parse';
 import type { Cut, Problem } from './parse';
 import type { Position, Span } from './span';
-import { decodeText } from './text';
-import type { StatementNode } from './tree';
+import { decodeText, sharedName } from './text';
+import type { StatementNode, TextNode } from './tree';
 
 export interface PlanPart {
   /**
@@ -93,24 +93,42 @@ export function partsOf(
   if ('at' in read) throw new Error(`Statements that can be read one by one cannot be read together: ${read.message}`);
   const built = buildTree(read, fileName);
   const nodes = new Map(owners.map((draft, i) => [draft, built.tree.statements[i]!]));
-  sweep(drafts, cut, built.diagnostics, ({ span }) => span.start, (draft, diagnostic) => mistakes.get(draft)!.push(diagnostic));
+  sweep(drafts, cut, built.diagnostics, ({ span }) => span.start, (draft, diagnostic) => {
+    // An `include` inside the braces of the definitions is told once that it belongs at the top, as by `parseProgram`.
+    const word = draft.piece[0]!;
+    const told = isTopLine(draft.piece) && [...draft.problems].some(({ at, end }) => byPlace(at, startOf(word)) === 0 && byPlace(end, endOf(word)) === 0);
+    if (!told || diagnostic.code !== 'SYNTAX_ERROR') mistakes.get(draft)!.push(diagnostic);
+  });
 
-  const lines = sourceText.replace(/^\uFEFF/, '').split(/\r?\n/);
+  const lineEnds = sourceText.replace(/^\uFEFF/, '').split(/\r?\n/).map((line) => [...line].length + 1);
   const parts = drafts.map((draft): PlanPart => {
     const node = nodes.get(draft) ?? null;
-    const name = draft.header ? null : nameOf(draft.piece);
     const end = endOf(cut.all[draft.to]!);
     // A quote that is never closed was closed by the parser, one place after the end of its line.
-    const column = Math.min(end.column, [...lines[end.line - 1]!].length + 1);
+    const column = Math.min(end.column, lineEnds[end.line - 1]!);
     return {
       kind: draft.broken ? null : draft.header ? 'header' : (node?.kind ?? null),
-      name: node?.kind === 'expansion' ? node.valueset.value : name === null ? null : decodeText(name, fileName, () => {}).value,
+      name: draft.header ? null : partName(draft.piece, fileName),
       span: { file: fileName, start: startOf(cut.all[draft.from]!), end: { line: end.line, column } },
       node,
       diagnostics: mistakes.get(draft)!.sort((a, b) => byPlace(a.span.start, b.span.start)),
     };
   });
   return { parts, comments: placeComments(cut.comments, parts, fileName), diagnostics };
+}
+
+/** The name of a part, from its words, so that a broken part has the name it has when it is put right. */
+function partName(piece: readonly Token[], file: string): string | null {
+  const first = nameOf(piece);
+  if (first === null) return null;
+  const at = piece.indexOf(first);
+  const read = (token: Token): TextNode => decodeText(token, file, () => {});
+  if (piece[at + 1]?.text !== '.') return read(first).value;
+  const second = piece[at + 2];
+  if (second === undefined || !isName(second)) return null;
+  // An expansion is named after its value set, which can be of a shared file. Every other statement gives a new
+  // name, and a short name before that is a mistake.
+  return piece[0]!.text === 'expansion' ? sharedName(read(first), read(second)).value : read(second).value;
 }
 
 /** Joins the pieces that are one part to the author, and adds the words that the cutting left out. */
@@ -128,13 +146,12 @@ function join(cut: Cut): Draft[] {
       previous.to = to;
       previous.broken ||= broken;
       if (!broken) previous.sound.push(piece);
-      // What is wrong in the rest of a mistake is that same mistake.
-      for (const problem of continues ? reported : [...reported, ...hidden]) previous.problems.add(problem);
+      for (const problem of [...reported, ...hidden]) previous.problems.add(problem);
       return;
     }
     const gap = broken || to - from + 1 === piece.length ? null : readAsWritten(cut, from, to, i === 0);
     // A text that begins with `include` has a header without its first lines.
-    const noHeader = header && i > 0 ? results[0]!.reported : [];
+    const noHeader = header && i > 0 ? [...results[0]!.reported, ...results[0]!.hidden] : [];
     drafts.push({
       piece,
       from,

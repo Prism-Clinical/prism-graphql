@@ -56,3 +56,107 @@ it('a text that begins with a statement has no header, and its statements can be
   expect(parts).toMatchObject([{ kind: 'define', name: 'D', diagnostics: [] }]);
   expect(diagnostics).toHaveLength(1);
 });
+
+describe('a character that is no word', () => {
+  const cannot = (character: string) => `The character '${character}' cannot be used here.`;
+  const sound = 'define "C": "D"\n';
+
+  it.each([
+    ['after another mistake', 'define "A": "B" and ½', [expect.stringContaining("Expected a condition after 'and'"), cannot('½')]],
+    ['after the last word of a statement that ends too early', 'define "A": #', [expect.stringContaining('Expected'), cannot('#')]],
+    ['after another one', 'define "A": "B" # $', [cannot('#'), cannot('$')]],
+    ['between two words, after another mistake', 'define "A": and $ "B"', [expect.stringContaining('Expected'), cannot('$')]],
+    ['in a statement on the wrong side of the braces', `codesystem "A": 'c' #`, [expect.stringContaining('belongs in the definitions section'), cannot('#')]],
+    ['in a step that is the rest of the mistake before it', 'root "A" when "X" recommend "P" }\nstep "S" when and # { }', [expect.any(String), cannot('#')]],
+  ])('is a mistake of its part: %s', (_what, statement, messages) => {
+    const [part, ...others] = outline(`${HEADER}${statement}\n${sound}`);
+    expect(part!.slice(1)).toEqual(messages);
+    expect(others).toEqual([['define C']]);
+  });
+
+  it('is a mistake of the header, in its own lines and in an `include` line that has another mistake', () => {
+    for (const header of [HEADER.replace("'1'", '1 #'), `${HEADER}include A version 3 #\n`, `include A version 3 #\n`]) {
+      const { parts } = partsOf(header + sound, 'x.ppl');
+      expect(parts!.map((part) => part.kind)).toEqual([null, 'define']);
+      expect(parts![0]!.diagnostics.map(({ message }) => message)).toEqual(expect.arrayContaining([expect.stringContaining('Expected'), cannot('#')]));
+    }
+  });
+
+  it('is named by a part wherever it stands, whatever else is wrong', () => {
+    const plan = `${HEADER}include S version '1' // i\ndefinitions {\n  codesystem "C": 'c' // c\n  expansion "V" covers "C" codes { 'x' from "C" }\n}\n/* d */\ndefine "D": "A" and not S."B"\nroot "R" when "D" {\n  step "T" when "A" { recommend "P" }\n  step "U" when "B" { recommend "P" }\n}\nonly one "O": "A", "B"\n`;
+    expect(parseProgram(plan, 'x.ppl').diagnostics).toEqual([]);
+    const words = plan.match(/'[^']*'|"[^"]*"|\/\*[\s\S]*?\*\/|\/\/[^\n]*|\w+|\s+|[^\s\w]/g)!;
+    const damaged = words.flatMap((word, i) => {
+      const [start, end] = [words.slice(0, i).join(''), words.slice(i + 1).join('')];
+      // Put before a word, in the place of it, in the place of it and of the word before, and twice with a wrong word between.
+      return [`${start} # ${word}${end}`, `${start} ½ ${end}`, `${words.slice(0, Math.max(0, i - 2)).join('')} # $ ${end}`, `${start} # and $ ${end}`, `${start} and ½`];
+    });
+    let seen = 0;
+    for (const text of damaged) {
+      const { parts } = partsOf(text, 'x.ppl');
+      const named = new Set(parts!.flatMap((part) => part.diagnostics.map(({ span, message }) => `${span.start.line}:${span.start.column} ${message}`)));
+      // Comments and quoted text are blanked out, so that what is left of these characters stands outside every word.
+      const open = text.replace(/'[^']*'|"[^"]*"|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, (found) => found.replace(/[^\n]/g, ' '));
+      open.split('\n').forEach((line, i) =>
+        [...line].forEach((character, column) => {
+          if (!'#$½'.includes(character)) return;
+          seen += 1;
+          expect([text, [...named]]).toEqual([text, expect.arrayContaining([`${i + 1}:${column + 1} ${cannot(character)}`])]);
+        }),
+      );
+    }
+    expect(seen).toBeGreaterThan(800);
+  });
+});
+
+describe('the name of a broken part with a short name in it', () => {
+  it.each([
+    ['expansion S."V" covers "C" codes', 'S."V"'], // as in its sound form, below
+    ['expansion "V" covers "C" codes', 'V'],
+    ['expansion S. covers "C" codes', null],
+    ['define S."D": "E"', 'D'],
+    ['define S. : "E"', null],
+  ])('%s', (statement, name) => {
+    expect(partsOf(`${HEADER}definitions { ${statement} }\n`, 'x.ppl').parts![1]).toMatchObject({ kind: null, name });
+  });
+
+  it('is for an expansion the name of its sound form', () => {
+    expect(outline(`${HEADER}definitions { expansion S."V" covers "C" codes { 'x' from "C" } }\n`)).toEqual([['expansion S."V"']]);
+  });
+});
+
+describe('an `include` inside the braces of the definitions', () => {
+  it('has one message for that, as parseProgram gives, and its other mistakes', () => {
+    const wrong = expect.stringContaining('does not belong in the definitions section');
+    for (const before of ['', `codesystem "C": 'c' `]) {
+      const last = (include: string) => outline(`${HEADER}definitions { ${before}${include} }\n`).at(-1);
+      expect(last("include S version '1'")).toEqual(['broken null', wrong]);
+      expect(last('include S')).toEqual(['broken null', wrong, expect.stringContaining("no 'version'")]);
+    }
+  });
+});
+
+it('a comment between two statements on one line stands before the second (R-BLD-4)', () => {
+  const { comments } = partsOf(`${HEADER}define "A": "X" /* c */ define "B": "Y"\n`, 'x.ppl');
+  expect(comments).toMatchObject([{ part: 2, where: 'before' }]);
+});
+
+it('a part of a plan whose header is broken is still read as a part, so every short name is known', () => {
+  const statement = 'define "D": S."R"\n';
+  const { parts } = partsOf(`ppl 2\npart "P" of\n${statement}`, 'x.ppl');
+  const sound = partsOf(`ppl 2\npart "P" of X\n${statement}`, 'x.ppl').parts!;
+  expect(parts![0]!.kind).toBeNull();
+  expect(sound[1]!.node).toMatchObject({ condition: { kind: 'reference' } });
+  expect(parts![1]!.node).toEqual(sound[1]!.node);
+});
+
+it('a broken statement inside the braces of the definitions also says that it is on the wrong side', () => {
+  expect(outline(`${HEADER}definitions { define "D": and }\n`)).toEqual([
+    ['broken D', expect.stringContaining('does not belong in the definitions section'), expect.stringContaining('Expected')],
+  ]);
+});
+
+it('a text that begins with a step has its mistake in that part, though there is no part before it', () => {
+  const { parts } = partsOf('\nstep "S" when "A" { recommend "P" }\ndefine "D": "X"\n', 'x.ppl');
+  expect(parts).toMatchObject([{ kind: null, name: 'S', diagnostics: [{ message: expect.stringContaining("'step' belongs inside") }] }, { kind: 'define' }]);
+});

@@ -79,7 +79,7 @@ const CONDITION_STARTS = [
 /** CQL's two-word tokens that swallow the start of an unquoted name after `or` (trial finding D5). */
 const OR_WORDS = new Set(['after', 'before', 'less', 'more'].map((word) => literal(`or ${word}`)));
 
-const isName = (token: Token | undefined): boolean => token !== undefined && NAMES.includes(token.type);
+export const isName = (token: Token | undefined): boolean => token !== undefined && NAMES.includes(token.type);
 export const startOf = (token: Token): Position => ({ line: token.line, column: token.column + 1 });
 // Every token is on one line: strings and quoted names cannot hold a line break, and comments are not tokens here.
 export const endOf = (token: Token): Position => ({ line: token.line, column: token.column + 1 + [...(token.text ?? '')].length });
@@ -322,11 +322,14 @@ export function readTokens(
 export interface PieceResult {
   /** True when its words cannot be read: a syntax error, a character that is no word, or a quote that is not closed. */
   readonly broken: boolean;
-  /** True when it is the rest of the broken piece before it, such as a step after a root with a brace missing. */
+  /**
+   * True when it is the rest of the broken piece before it, such as a step after a root with a brace missing. Its own
+   * syntax error is then that same mistake, and is not given.
+   */
   readonly continues: boolean;
   /** Its mistakes that `parseProgram` reports. */
   readonly reported: readonly Problem[];
-  /** Its mistakes that `parseProgram` leaves out, because it reports at most one for each piece. */
+  /** Its mistakes that `parseProgram` leaves out, because it reports at most one for each piece. Every character that is no word is here or in `reported`. */
   readonly hidden: readonly Problem[];
 }
 
@@ -568,6 +571,7 @@ export function cutProgram(sourceText: string, fileName: string): Cut | { readon
     if (i === 0 && tokens.length === 0) return { broken: true, continues: false, reported: [], hidden: [] };
     const nextStart = pieces[i + 1]?.[0];
     let first: (typeof found)[number] | null = null;
+    const firstBad = nextBad;
     while (nextBad < badCharacters.length && (nextStart === undefined || before(badCharacters[nextBad]!.at, startOf(nextStart)))) {
       first ??= badCharacters[nextBad]!;
       nextBad += 1;
@@ -578,8 +582,10 @@ export function cutProgram(sourceText: string, fileName: string): Cut | { readon
     const error = results[i]!;
     const broken = 'at' in error;
     const own = broken && (first === null || before(error.at, first.at)) ? error : first;
-    const continues = broken && previousBroken && NODE_WORDS.includes(piece[0]?.type ?? -1);
-    const sameMistake = broken && (continues || (routesBroken && error.stray === true) || groupsInside.has(piece));
+    const rest = broken && previousBroken && NODE_WORDS.includes(piece[0]?.type ?? -1);
+    const sameMistake = broken && (rest || (routesBroken && error.stray === true) || groupsInside.has(piece));
+    // After an empty header there is no piece that it could be the rest of.
+    const continues = rest && (i > 1 || pieces[0]!.length > 0);
     previousBroken = broken;
     routesBroken ||= broken && ROUTE_WORDS.has(piece[0]?.type ?? -1);
     if (broken && !sameMistake && (first === null || before(error.at, first.at))) first = error;
@@ -592,7 +598,7 @@ export function cutProgram(sourceText: string, fileName: string): Cut | { readon
       broken: own !== null || quotes.length > 0,
       continues,
       reported: first === null ? quotes : [...quotes, first],
-      hidden: [own, wrongSide].filter((problem) => problem !== null && problem !== first) as Problem[],
+      hidden: [...(continues ? [] : [own, wrongSide]), ...badCharacters.slice(firstBad, nextBad)].filter((problem) => problem !== null && problem !== first) as Problem[],
     };
   });
 
