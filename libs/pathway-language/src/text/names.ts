@@ -257,6 +257,7 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
         citations(statement.cites);
         break;
       case 'recommendation':
+        if (statement.action && 'drug' in statement.action && statement.action.drug) lookup(statement.action.drug.valueSet, ['valueset'], 'a value set');
         if (statement.indicated?.kind === 'when') condition(statement.indicated.condition);
         conditionList(statement.requires);
         conditionList(statement.excluded);

@@ -460,13 +460,51 @@ export type ConditionListNode =
 /** One quantity, or a range with both its ends. A range is kept as written; nothing picks a value inside it (R-MED-2). */
 export type DoseNode = QuantityNode | { readonly kind: 'range'; readonly span: Span; readonly low: QuantityNode; readonly high: QuantityNode };
 
-/** `action medication '…'` as written (P6.35). A clause that is not written is null. */
+/** A whole number above zero, as written: how many times (R-MED-1). */
+export interface CountNode {
+  readonly kind: 'count';
+  readonly span: Span;
+  readonly value: string;
+}
+
+/**
+ * A length of time in a medication, as written: a number above zero and a word from `seconds` to `years`
+ * (R-FLEX-14). `1 day` and `1 days` stay different. Nothing is worked out from it.
+ */
+export interface LengthNode {
+  readonly kind: 'length';
+  readonly span: Span;
+  readonly value: string;
+  /** Its `value` is empty when no word was written, which always comes with an error diagnostic. */
+  readonly unit: WordNode<string>;
+}
+
+/** `frequency once`, or a number of times or a range of them `per` a length. */
+export type FrequencyNode =
+  | { readonly kind: 'once'; readonly span: Span }
+  | {
+      readonly kind: 'per';
+      readonly span: Span;
+      readonly times: CountNode | { readonly kind: 'range'; readonly span: Span; readonly low: CountNode; readonly high: CountNode };
+      readonly per: LengthNode;
+    };
+
+/** `duration none`, one length, or a range with both its ends. */
+export type DurationNode =
+  | { readonly kind: 'none'; readonly span: Span }
+  | LengthNode
+  | { readonly kind: 'range'; readonly span: Span; readonly low: LengthNode; readonly high: LengthNode };
+
+/** `action medication '…'` as written (P6.35, P6.39). A clause that is not written is null. */
 export interface MedicationNode {
   readonly span: Span;
   readonly kind: WordNode<'medication'>;
   readonly name: TextNode;
+  readonly drug: { readonly span: Span; readonly valueSet: NameRef } | null;
   readonly dose: { readonly span: Span; readonly value: DoseNode } | null;
   readonly route: { readonly span: Span; readonly value: TextNode } | null;
+  readonly frequency: { readonly span: Span; readonly value: FrequencyNode } | null;
+  readonly duration: { readonly span: Span; readonly value: DurationNode } | null;
   readonly note: { readonly span: Span; readonly value: TextNode } | null;
 }
 
