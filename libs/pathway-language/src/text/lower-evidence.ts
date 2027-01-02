@@ -11,8 +11,8 @@ import type { Report } from './text';
 import type { CriterionNode, EvidenceNode, TextNode, VersionedNode } from './tree';
 
 /** The one policy of this subset as text writes it: `policy 'explicit-assertion' version '0'`. */
-const POLICY_ID = 'explicit-assertion';
-const POLICY_VERSION = '0';
+export const POLICY_ID = 'explicit-assertion';
+export const POLICY_VERSION = '0';
 
 /**
  * An ID and its version as one pinned identifier, `id@version`, which is how the engine names them (P2.5). With no
@@ -176,7 +176,7 @@ export function lowerEvidence(node: EvidenceNode, names: NameTable, report: Repo
 }
 
 /** The answers of this subset's one question type, as text writes them. */
-const ANSWERS = ['Affirmed', 'Denied'] as const;
+export const ANSWERS = ['Affirmed', 'Denied'] as const;
 
 /**
  * The question of an `ask clinician` clause, or null when there is none or it cannot be compiled. The answer type
