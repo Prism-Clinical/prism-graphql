@@ -46,6 +46,7 @@ import type {
   ConditionListNode,
   CountNode,
   DefineNode,
+  DoseAmountNode,
   DoseNode,
   DurationNode,
   FindingNode,
@@ -140,10 +141,11 @@ function watch(tools: TreeTools): { sound: boolean; readonly report: TreeTools['
 }
 
 /**
- * A dose: one quantity above zero with a quoted unit, or a range of two in one unit (R-MED-3). There is no list of
- * units, and nothing is converted. The two ends are compared only when each is sound by itself.
+ * The amount of a dose, or of one part of it: one quantity above zero with a quoted unit, or a range of two in one
+ * unit (R-MED-3). There is no list of units, and nothing is converted. The two ends are compared only when each is
+ * sound by itself.
  */
-function buildDose(ctx: DoseAmountContext, tools: TreeTools): DoseNode {
+function buildDose(ctx: DoseAmountContext, tools: TreeTools): DoseAmountNode {
   const { spanOf } = helpers(tools);
   const watched = watch(tools);
   const { report } = watched;
@@ -171,6 +173,20 @@ function buildDose(ctx: DoseAmountContext, tools: TreeTools): DoseNode {
     report('SYNTAX_ERROR', span, `The low end of this dose range, ${low.value}, is above its high end, ${high.value}.`);
   }
   return { kind: 'range', span, low, high };
+}
+
+/** What follows `dose`: an amount alone, or parts (R-MED-4). The grammar reads the first part in the clause itself. */
+function buildDoseClause(ctx: MedicationDoseContext, tools: TreeTools): DoseNode {
+  const { ref, spanOf } = helpers(tools);
+  const amount = buildDose(ctx.doseAmount(), tools);
+  const first = ctx.reference();
+  if (first === null) return amount;
+  const parts = [
+    { span: spanBetween(tools.file, ctx.doseAmount().start!, first.stop!), amount, of: ref(first) },
+    ...ctx.dosePart().map((c) => ({ span: spanOf(c), amount: buildDose(c.doseAmount(), tools), of: ref(c.reference()) })),
+  ];
+  reportRepeats(asNames(parts.map((part) => part.of)), 'dose', tools.report);
+  return { kind: 'parts', span: spanBetween(tools.file, ctx.doseAmount().start!, ctx.stop!), parts };
 }
 
 /** The number of a frequency or a duration: above zero, and within the ceiling that buildQuantity has for every other number. */
@@ -261,7 +277,7 @@ function buildMedication(ctx: RecommendationActionContext, tools: TreeTools): Me
       drug ??= { span, valueSet: ref(clause.reference()) };
     } else if (clause instanceof MedicationDoseContext) {
       found.push({ clause: 'dose', span });
-      dose ??= { span, value: buildDose(clause.doseAmount(), tools) };
+      dose ??= { span, value: buildDoseClause(clause, tools) };
     } else if (clause instanceof MedicationRouteContext) {
       found.push({ clause: 'route', span });
       route ??= { span, value: text(clause.STRING()) };
