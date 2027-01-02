@@ -80,6 +80,10 @@ export type AllergyFields = {
   readonly reaction: Field<readonly Field<Reaction>[]>;
   readonly severity: Field<readonly Field<string>[]>;
 };
+/** The made-up types, for tests and case files (card P6.36). */
+export type DemoMeasurementFields = { readonly value: Field<Quantity> };
+export type DemoDateFields = { readonly target: Field<RecordDate | PartialDate> };
+export type DemoAllergyFields = { readonly clinicalStatus: Field<string>; readonly verificationStatus: Field<string> };
 
 /**
  * One version of a demo record: the fields every record has, and `assertion`. A record needs a readable source,
@@ -89,8 +93,10 @@ export type AllergyFields = {
 export type EvidenceRecord = CommonRecord & DemoFields;
 /** A record of one of the five Epic types. Its `assertionKind` is a kind its type allows, `Measured` for a measurement. */
 export type EpicRecord = CommonRecord & (MeasurementFields | BloodPressureFields | ProblemFields | AllergyFields);
+/** A record of one of the made-up types. Not part of `EpicRecord`: an Epic record with a field left out would then pass the type check. */
+export type MadeUpRecord = CommonRecord & (DemoMeasurementFields | DemoDateFields | DemoAllergyFields);
 /** Any record the builder makes. */
-export type AnyRecord = EvidenceRecord | EpicRecord;
+export type AnyRecord = EvidenceRecord | EpicRecord | MadeUpRecord;
 
 /** The fields that every record has, whatever its type. */
 export type CommonRecord = {
